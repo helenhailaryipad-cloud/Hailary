@@ -12,7 +12,7 @@ const Party = {
   // Tier ladder: our familiars, small and cute first (ids are WonderGear pet ids, art familiar-<n>).
   tiers: [['d47', 'Bubblewing'], ['d4', 'Leafcurl'], ['d5', 'Cinderpip'], ['d6', 'Shellkin'], ['d8', 'Plumwing'], ['d11', 'Sandfrill'],
     ['d15', 'Frostglass'], ['d22', 'Venomfrill'], ['d27', 'Bloomwing'], ['d36', 'Pearl Seraph'], ['d43', 'Starborn']],
-  points(tier) { return 10 * tier; },           // making a tier-n pet: +10 x n (tier 2 = +20, as in the reference's gallery)
+  points(tier) { return 10 * tier; },           // making a tier-n pet: +10 x n (tier 2 = +20)
   eventDays: 2, anchor: Date.UTC(2026, 10, 23),
   staminaMax: 200, regenMs: 5 * 60e3, potionStamina: 5,
   itemIds: ['fire', 'cake', 'wand', 'potion'],
@@ -29,10 +29,10 @@ const Party = {
     [12000, 'potion', 3, 'potion', 'wand'], [14000, 'stonebag', 6, 'gembox', 'essence'], [16000, 'essence', 3, 'petegg', 'chest2'],
     [18000, 'gold2', 3, 'wish', 'sealbag'], [22000, 'fire', 1, 'fire', 'potion'], [26000, 'sealbag', 6, 'chest3', 'shardbag'],
     [30000, 'exp2', 6, 'gembox', 'wish'], [34000, 'shardbag', 6, 'chest3', 'essence'], [38000, 'stonebag', 6, 'petegg', 'gembox'],
-    [42000, 'gold2', 6, 'wish', 'chest3'], [46000, 'exp2', 6, 'petegg', 'sealbag'], [52000, 'gembox', 3, 'chest3', 'wish'],
-    [58000, 'essence', 3, 'petegg', 'gembox'], [64000, 'sealbag', 3, 'petegg', 'chest3'], [72000, 'cake', 1, 'petegg', 'potion']]
+    [42000, 'gold2', 6, 'wish', 'chest3'], [46000, 'exp2', 6, 'petegg', 'sealbag'], [53000, 'gembox', 3, 'chest3', 'wish'],
+    [59000, 'essence', 3, 'petegg', 'gembox'], [65500, 'sealbag', 3, 'petegg', 'chest3'], [70000, 'cake', 1, 'petegg', 'potion']]
     .map(([at, m, n, h1, h2]) => ({ at, b: { [m]: n }, a: { [m]: n * 2 }, h: h1 === h2 ? { [h1]: 2 } : { [h1]: h1 === 'potion' ? 5 : 1, [h2]: h2 === 'potion' ? 5 : 1 } })),
-  unlock: { a: 680, h: 1280 }, refund: { a: 60, h: 300 }, value: { a: 7000, h: 29000 },   // prisms (real money is not built)
+  unlock: { a: 650, h: 1220 }, refund: { a: 60, h: 300 }, value: { a: 7000, h: 29000 },   // prisms (real money is not built)
   packs: [
     { id: 'p1', name: 'Event Pack I', price: 30, limit: 1, give: { potion: 20, gold: 2000 } },
     { id: 'p2', name: 'Event Pack II', price: 120, limit: 2, give: { potion: 20, fire: 1, gold: 5000 } },

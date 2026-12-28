@@ -47,9 +47,9 @@ const Schedule = {
     for (let k = 0; k < 7; k++) {
       const t = d0 + k * this.day + 12 * 36e5, wd = new Date(t).getUTCDay(), row = { t, k, wd, items: [] };
       const it = (label, value, go, screen) => row.items.push({ label, value, go, screen });
-      if (typeof RankRush !== 'undefined') it('Ranking Rush', RankRush.theme(t).name.replace(' Ranking', ''), "go('rankRush')", 'rankRush');
+      if (typeof RankRush !== 'undefined') it('Sky Cup', RankRush.theme(t).name.replace(' Ranking', ''), "go('rankRush')", 'rankRush');
       if (typeof Gathering !== 'undefined') it('Evening 20:00', Gathering.venue(t).name, "go('gathering')", 'gathering');
-      if (typeof Titans !== 'undefined' && Titans.realmDays.includes(wd)) it('Forgotten Realm', '20:45-21:25', "titanOpen('realm','schedule')", 'titans');
+      if (typeof Titans !== 'undefined' && Titans.realmDays.includes(wd)) it('Forgotten Realm', tiRealmDays().split(', ')[1].replace(' UTC', ''), "titanOpen('realm','schedule')", 'titans');
       if (typeof Glyphs !== 'undefined') { const id = Glyphs.isle(t), k2 = Glyphs.kinds.find(x => x.id === id); it('Elder Isles', id === 'rift' ? 'Prism Rift (all)' : (k2 ? k2.name : id) + ' Isle', "glyphsOpen('schedule')", 'glyphs'); }
       if (typeof Rainbow !== 'undefined') it('Rainbow Bridge', Rainbow.arches[Rainbow.bloomOf(t)].name + ' blooms', "rainbowOpen('schedule')", 'bridgeRoom');
       if (typeof Zephyr !== 'undefined' && Zephyr.storm(t)) it('Gale Ridge', 'Storm: double essence', "zephyrOpen('schedule')", 'zephyrRoom');
@@ -70,7 +70,7 @@ const Schedule = {
         now: cloudModeNow(now).name, ends: endW, next: [{ name: cloudModeNow(now + w).name, at: endW }] }); }
     const WG = globalThis.WonderGear;
     if (WG?.supremeSale) { const a = WG.supremeSale(now), b = WG.supremeSale(a.end + 1e3), c = WG.supremeSale(b.end + 1e3);
-      out.push({ id: 'elite', name: 'Elite Sale', every: WG.supremeRules.saleDays + ' days each', art: 'left-elite', go: "go('eliteSale')", now: a.set.name, ends: a.end, next: [{ name: b.set.name, at: a.end }, { name: c.set.name, at: b.end }] }); }
+      out.push({ id: 'elite', name: 'Crown Boutique', every: WG.supremeRules.saleDays + ' days each', art: 'left-elite', go: "go('eliteSale')", now: a.set.name, ends: a.end, next: [{ name: b.set.name, at: a.end }, { name: c.set.name, at: b.end }] }); }
     if (WG?.featPet) { const nm = id => WG.familiars.find(p => p.id === id)?.name || id, e = WG.featEnds(now);
       out.push({ id: 'feat', name: 'Featured Summon', every: 'a new pet every Monday', art: 'comp-summon-oracle', go: "go('citySummon')", now: nm(WG.featPet(now)), ends: e, next: [{ name: nm(WG.featPet(now, 1)), at: e }] }); }
     if (typeof Hunt !== 'undefined') { const wk = Hunt.week(now), e = Hunt.weekEnds(now);

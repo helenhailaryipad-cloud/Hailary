@@ -29,31 +29,31 @@ const Realms = {
     // the gear tiers T1-T31 (a tier opens at its level, no floor order), four bosses a tier at Lv. tier start + 0 / 10 / 25 / 35
     // (`gearLv`, level decides, not power); `free` entries a day. Solo Sanctum is personal: one boss a run, no respawn
     // timers, its whole reward every run (better quality odds). Moonless Deep drops Necklaces & Amulets, Starwoven Labyrinth
-    // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins mind reliquaries.
-    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 50, free: 5, personal: true, prefix: 'Lone',
+    // set stones of the tier, Runebound Vault Titan rune caskets, Dawnmind Ruins dream reliquaries.
+    { id: 'solo', name: 'Solo Sanctum', gives: 'High drop rate', gear: true, lv: 52, free: 5, personal: true, prefix: 'Lone',
       ranks: [[1, .5], [10, .22], [2, .28]], reward: f => ({ gold: 600 + 150 * f, gear: 2, items: { chest1: 1 } }) },
-    { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 100, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
+    { id: 'deep', name: 'Moonless Deep', gives: 'Necklace & Amulet', gear: true, lv: 105, free: 3, prefix: 'Abyssal', slots: ['necklace', 'amulet'],
       ranks: [[1, .72], [10, .12], [2, .16]], reward: f => ({ gold: 500 + 120 * f, gear: 4 }) },
-    { id: 'maze', name: 'Starwoven Labyrinth', gives: 'Set stones', gear: true, lv: 200, free: 5, prefix: 'Starlost', each: true,
-      reward: f => ({ gold: 400 + 100 * f, items: { [f < 8 ? 'setAurora' : f < 13 ? 'setStar' : f < 17 ? 'setMoon' : 'setSun']: 1 + Math.floor(f / 10) } }) },
-    { id: 'rune', name: 'Runebound Vault', gives: 'Titan runes', gear: true, lv: 300, free: 5, prefix: 'Runebound', each: true,
+    { id: 'maze', name: 'Starwoven Labyrinth', gives: 'Set stones', gear: true, lv: 210, free: 5, prefix: 'Starlost', each: true,
+      reward: f => ({ gold: 400 + 100 * f, items: { [f < 7 ? 'setAurora' : f < 12 ? 'setStar' : f < 16 ? 'setMoon' : 'setSun']: 1 + Math.floor(f / 10) } }) },
+    { id: 'rune', name: 'Runebound Vault', gives: 'Titan runes', gear: true, lv: 315, free: 5, prefix: 'Runebound', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { titanSeal: 1 } }) },
-    { id: 'dawn', name: 'Dawnmind Ruins', gives: 'Mind gear', gear: true, lv: 900, free: 6, prefix: 'Dawnborn', each: true,
+    { id: 'dawn', name: 'Dawnmind Ruins', gives: 'Dream gear', gear: true, lv: 905, free: 6, prefix: 'Dawnborn', each: true,
       reward: f => ({ gold: 500 + 120 * f, items: { mindChest: 1 } }) },
     // second wave (2026-12-07, seven more photos of the reference's halls: pet gear, totem gear, dragon soul gear, element
     // gear, the three-times-a-week Lost Realm = our Forgotten Realm, avatar gear, parasite material): each pays the
     // materials of one of OUR systems.
-    { id: 'pet', name: 'Spirit Pet Haven', gives: 'Pet gear', gear: true, lv: 150, free: 5, prefix: 'Haven', each: true,
+    { id: 'pet', name: 'Spirit Pet Haven', gives: 'Pet gear', gear: true, lv: 145, free: 5, prefix: 'Haven', each: true,
       reward: f => ({ gold: 400 + 100 * f, shard: 2 + Math.floor(f / 4), items: { petTreat: 2 + Math.floor(f / 5), badgeOre: 1 } }) },
-    { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 250, free: 5, prefix: 'Totem', each: true,
+    { id: 'totem', name: 'Wildtotem Ruins', gives: 'Companion gear', gear: true, lv: 245, free: 5, prefix: 'Totem', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { compDust: 2 + Math.floor(f / 4), compGearStone: 1 } }) },
-    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 625, free: 3, rooms: true, mul: 5 / 3, prefix: 'Tidal', each: true,
+    { id: 'element', name: 'Elemental Shoals', gives: 'Element sigils', gear: true, lv: 630, free: 3, rooms: true, mul: 5 / 3, prefix: 'Tidal', each: true,
       reward: f => { const g = Math.min(8, 1 + Math.floor(f / 5)); return { gold: 400 + 100 * f, items: { ['gemW' + g]: 1, ['gemG' + g]: 1 } }; } },
-    { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 500, free: 5, prefix: 'Mirage', each: true,
+    { id: 'mirage', name: 'Mirage Gallery', gives: 'Relic dust', gear: true, lv: 515, free: 5, prefix: 'Mirage', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { relicDust: 3 + Math.floor(f / 4) } }) },
-    { id: 'isle', name: 'Wildheart Isle', gives: 'Evolution material', gear: true, lv: 600, free: 4, prefix: 'Wild', each: true,
+    { id: 'isle', name: 'Wildheart Isle', gives: 'Evolution material', gear: true, lv: 610, free: 4, prefix: 'Wild', each: true,
       reward: f => ({ gold: 400 + 100 * f, items: { spiritEmber: 1 + Math.floor(f / 10), petTreat: 2 } }) },
-    { id: 'wyrm', name: 'Wyrmsoul Ruins', gives: 'Dragon soul gear', gear: true, lv: 1000, free: 5, prefix: 'Wyrmsoul', each: true,
+    { id: 'wyrm', name: 'Wyrmsoul Ruins', gives: 'Dragon soul gear', gear: true, lv: 1015, free: 5, prefix: 'Wyrmsoul', each: true,
       reward: f => ({ gold: 500 + 120 * f, items: { sdStone: 1 + Math.floor(f / 8), sdVirid: 1, sdOcean: 1 } }) },
   ],
   // the boss pictures the game already has; realms draw their floor bosses from them in turn
@@ -68,13 +68,13 @@ const Realms = {
     ['guardian-t30', 'Aurora Phoenix'], ['guardian-t31', 'Celestial Dragon']],
   get(id) { return Realms.list.find(r => r.id === id); },
   index(id) { return Realms.list.findIndex(r => r.id === id); },
-  gearTiers: 31, gearStep: [0, 10, 20, 30],
+  gearTiers: 31, gearStep: [0, 12, 24, 36],
   floorsOf(id) { return Realms.get(id)?.gear ? Realms.gearTiers : Realms.floors; },
   heroLv(s) { return globalThis.WonderProgress ? WonderProgress.level(s.xp || 0) : 1; },
-  tierLv(f) { return (f - 1) * 50; },
+  tierLv(f) { return (f - 1) * 48; },
   gearLv(f, b) { return Math.max(1, Realms.tierLv(f) + Realms.gearStep[b]); },
   // a gear hall is open from its level (tests switch the level road off with WOW_NO_GATE)
-  hallOpen(s, id) { const R = Realms.get(id); return !!R && (!R.lv || globalThis.window?.WOW_NO_GATE === true || Realms.heroLv(s) >= R.lv); },
+  hallOpen(s, id) { const R = Realms.get(id); return !!R && (!R.lv || globalThis.window?.WOW_NO_GATE === true || Realms.heroLv(s) >= R.lv || (s?.unl?.old || []).includes('hall-' + id)); },
   halls() { return Realms.list.filter(r => r.gear).sort((a, b) => a.lv - b.lv); },
   ready(s, id, f, b, power) { const R = Realms.get(id); return R?.gear ? Realms.heroLv(s) >= Realms.gearLv(f, b) : power >= Realms.need(id, f, b); },
   // Power scale (2026-12-16): a boss needs `needF` of an on-curve player's power at its level (gear halls: the tier's boss level).
@@ -168,7 +168,7 @@ const Realms = {
       if (R.gear || f > (v.best[id] || 0)) (v.beat[id] ??= {})[f] = (v.beat[id][f] || 0) | (1 << b);
     }
     if (!kills.length) return { win: false, strong, ready: order.length };
-    if (total.gold) total.gold = Math.round(total.gold * Realms.goldMul(now));   // Golden Hour (Daily Must-Do, Time Limited)
+    if (total.gold) total.gold = Math.round(total.gold * Realms.goldMul(now));   // Golden Hour (Day Plan, Time Limited)
     v.used[id] = (v.used[id] || 0) + merge; Realms.give(s, total, id, f);
     let cleared = false;
     if (R.gear) { if (v.beat[id]?.[f] === 15 && f > (v.best[id] || 0)) { v.best[id] = f; cleared = true; } }

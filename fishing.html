@@ -374,7 +374,7 @@ function controls(){
 }
 window.addEventListener('blur',stopArrow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopArrow()});
-// Moonlit Fishing (Daily Must-Do, Time Limited): while the window is live species are drawn with 1.7 / mul (rarer fish)
+// Moonlit Fishing (Day Plan, Time Limited): while the window is live species are drawn with 1.7 / mul (rarer fish)
 function moonMul(){try{const m=parent!==window&&parent.MustDo?parent.MustDo.timedMul('fish'):1;return m>0?m:1}catch{return 1}}
 function finish(won){
  phase=won?'landed':'idle';stopArrow();controls();el('castLabel').textContent='Cast again';

@@ -9,7 +9,7 @@
 //   screen or while the page is hidden (the UI only adds seconds it watched).
 // - AI guildmates arrive and leave through the window at moments seeded by guild id + member + day (`mates`).
 // - Cheers (ball: Toast, pool: Splash) once every `cheerEvery` seconds: `cheerTicks` ticks of EXP and an emote.
-// - Sitting `attendSecs` counts for the daily lists (trailTick('gather'): Wayfarer, Must-Do Time Limited window).
+// - Sitting `attendSecs` counts for the daily lists (trailTick('gather'): Wayfarer, Day Plan Time Limited window).
 // Optional save `S.gather {day, secs, xp, cheers, last}` (`Gathering.valid`). Rules first (pure), UI below GATHERING_UI.
 // Open to everyone (2026-12-12, user: "the pool once a day, sit there and get EXP and small rewards"): without a guild
 // the AI guests are the social folk (`guests`, `crowd`); a home icon (`gatherHomeIcon`) glows while it is open; after
@@ -348,7 +348,7 @@ function gatherHomeIcon() {
   const now = Date.now(), live = Gathering.live(now), ven = Gathering.venue(Gathering.next(now).start);
   return `<button class="city-icon gg-home${live ? ' live' : ''}" onclick="ggFrom='home';gatherOpen()" aria-label="${esc(ven.name)}"><span class="city-glyph"><img src="${artPath('gather-icon')}" alt="">${Gathering.due(S, now) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">${ven.id === 'pool' ? 'Moonpool' : 'Ball'}</span></button>`;
 }
-// Guild Info banner (cityGuild) and the Must-Do / home hooks read this.
+// Guild Info banner (cityGuild) and the Day Plan / home hooks read this.
 function gatherBanner() {
   const now = Date.now(), live = Gathering.live(now), sp = Gathering.next(now), ven = Gathering.venue(sp.start);
   return `<button class="gg-banner" style="--gg-bg:url('${artPath(ven.art)}')" onclick="ggFrom='guild';gatherOpen()">${denPlain}<b>${esc(ven.name)}</b><small>${live ? 'Live now · gather for EXP' : 'Guild Gathering · ' + ggLocal(sp.start)}</small>${Gathering.due(S, now) ? '<i class="gld-dot"></i>' : ''}</button>`;

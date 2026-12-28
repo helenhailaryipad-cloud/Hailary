@@ -214,7 +214,7 @@ const Garden = {
     const v = Garden.state(s, now), p = v.plots[bed]; if (!Garden.ripe(p, now)) return null;
     const sd = Garden.seed(p.seed), out = { ...sd.give, items: { ...(sd.give.items || {}) } };
     for (const [id, ch] of Object.entries(sd.rare || {})) if (rng() < ch) out.items[id] = (out.items[id] || 0) + 1;
-    // Twilight Harvest (Daily Must-Do, Time Limited): gold, XP, materials and feed of a harvest x mul while it is live
+    // Twilight Harvest (Day Plan, Time Limited): gold, XP, materials and feed of a harvest x mul while it is live
     // the garden pup out in the garden adds `perk('harvest')` on top
     const m = (typeof MustDo !== 'undefined' ? MustDo.timedMul('harvest', now) : 1) * (1 + Garden.perk(s, 'harvest'));
     if (m !== 1) { for (const k of ['gold', 'xp', 'stone', 'gem', 'essence']) if (out[k]) out[k] = Math.round(out[k] * m); for (const box of ['feed', 'crop']) if (out[box]) out[box] = Object.fromEntries(Object.entries(out[box]).map(([k, n]) => [k, Math.round(n * m)])); }

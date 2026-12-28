@@ -14,17 +14,17 @@ const MatDun = {
     { id: 'footprint', comp: 'footprint', mat: 'matFootprint', name: 'Starstep Dungeon', what: 'Footprint', open: [44, 115, 205, 300] },
     { id: 'tail', comp: 'tail', mat: 'matTail', name: 'Plume Dungeon', what: 'Tail', open: [50, 122, 212, 298] },
     // Wing Ascension (wingup.js): plumes for levels, a chance of Starlight Quills per run (x the sweep multiplier)
-    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [100, 145, 205, 275], extra: ['wingQuill', [.2, .3, .45, .6]] },
+    { id: 'wing', comp: 'wings', mat: 'wingPlume', name: 'Skyplume Spire', short: 'Skyplume', what: 'Wings', open: [95, 140, 200, 275], extra: ['wingQuill', [.2, .3, .45, .6]] },
     // Three more (2026-12-05, user photos of the reference's Auto Sweep list of ten dungeons): one per system of ours that
     // still lacked a dungeon. `mats` overrides the material count per difficulty, `art` the banner, `btn` the result link.
     { id: 'beast', mat: 'petTreat', name: 'Beastfang Den', short: 'Beastfang', what: 'Pet', open: [56, 132, 220, 294], mats: [5, 8, 10, 13], extra: ['spiritEmber', [.2, .3, .45, .6]], art: 'd1', btn: ['Pets', "petOpen('Formation')"] },
     { id: 'relic', mat: 'relicDust', name: 'Relic Vault', short: 'Relic Vault', what: 'Relic', open: [62, 140, 228, 300], mats: [5, 8, 10, 13], extra: ['relicChest', [.05, .08, .12, .18]], art: 'relic-embercrown', btn: ['Relics', "relicsOpen('cityGameplay')"] },
-    { id: 'soul', mat: 'sfEssence', name: 'Soulforge Hall', short: 'Soulforge', what: 'Soulforge', open: [500, 540, 595, 660], mats: [3, 5, 8, 12], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Soulforge', "soulRoomOpen('up','cityGameplay')"] },
-    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Weapon', open: [700, 740, 795, 860], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Weapon', "holyRoomOpen('up','cityGameplay')"] },
-    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [800, 835, 890, 955], mats: [8, 14, 22, 32], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
-    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [1000, 1035, 1085, 1150], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
-    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pet Aura', open: [300, 345, 405, 470], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pet Aura', "auraRoomOpen('up','cityGameplay')"] },
-    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Radiance', open: [600, 640, 695, 765], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Radiance', "radRoomOpen('up','cityGameplay')"] }
+    { id: 'soul', mat: 'sfEssence', name: 'Starforge Hall', short: 'Starforge', what: 'Starforge', open: [495, 535, 590, 655], mats: [3, 5, 8, 12], extra: ['enchantScroll', [.2, .3, .45, .6]], art: 'soulforge-dawn', btn: ['Starforge', "soulRoomOpen('up','cityGameplay')"] },
+    { id: 'holy', mat: 'hwEssence', name: 'Hallowed Grove', short: 'Hallowed', what: 'Hallowed Weapon', open: [705, 745, 800, 865], mats: [3, 5, 8, 12], extra: ['hwSeraph', [.2, .3, .45, .6]], art: 'holyweapon-verdant', btn: ['Hallowed Weapon', "holyRoomOpen('up','cityGameplay')"] },
+    { id: 'aegis', mat: 'agEssence', name: 'Aegis Bastion', short: 'Aegis', what: 'Aegis', open: [815, 850, 905, 970], mats: [8, 14, 22, 32], extra: ['agDual', [.2, .3, .45, .6]], art: 'aegis-oak', btn: ['Aegis', "aegisRoomOpen('up','cityGameplay')"] },
+    { id: 'dragon', mat: 'sdStone', name: 'Dragon\'s Lair', short: 'Dragon', what: 'Spirit Dragon', open: [985, 1020, 1070, 1140], mats: [1, 2, 3, 4], extra: ['sdLotus', [.1, .15, .22, .3]], art: 'sdragon-mist', btn: ['Spirit Dragon', "dragonRoomOpen('up','cityGameplay')"] },
+    { id: 'aura', mat: 'paEssence', name: 'Aura Sanctum', short: 'Aura', what: 'Pawlight', open: [290, 335, 395, 465], mats: [3, 5, 8, 12], extra: ['paHoly', [.1, .15, .22, .3]], art: 'petaura-sunflare', btn: ['Pawlight', "auraRoomOpen('up','cityGameplay')"] },
+    { id: 'rad', mat: 'rxEssence', name: 'Radiant Spire', short: 'Radiant', what: 'Sunring', open: [595, 635, 690, 760], mats: [3, 5, 8, 12], extra: ['rxHoly', [.1, .15, .22, .3]], art: 'radiance-aurora', btn: ['Sunring', "radRoomOpen('up','cityGameplay')"] }
   ],
   // Our own ladder (user 2026-12-28: "not 20, 40, 60, 80 like there; go up to 300, and put something of our own in"): every dungeon climbs from the meadow to the stars,
   // each height a place of its own (stagefight.js MAT_PLACE). A height she has won before stays open whatever her level (`s` given).
@@ -52,7 +52,8 @@ const MatDun = {
   },
   left(s, id, now) { const v = this.state(s, now); return this.free + (v.bought[id] || 0) - (v.used[id] || 0); },
   stars(s, id, diff) { return s.matdun?.stars?.[id]?.[diff] || 0; },   // stars stay across days: no day reset here
-  unlocked(id, diff, lv, s) { return lv >= this.get(id).open[diff] || !!(s && this.stars(s, id, diff)); },
+  unlocked(id, diff, lv, s) { return lv >= this.get(id).open[diff] || !!(s && this.stars(s, id, diff)) || diff === 0 && this.roomOpen(s, id); },
+  roomOpen(s, id) { if (!s?.unl?.old?.length || typeof Unlocks === 'undefined') return false; const u = Object.keys(Unlocks.dun).find(k => Unlocks.dun[k] === id); return !!u && s.unl.old.includes(u); },
   starsFor(power, need) { let n = 0; for (const k of this.starAt) if (power >= need * k) n++; return n; },
   buy(s, id, now) {
     const v = this.state(s, now); if ((v.bought[id] || 0) >= this.maxBuy(s) || (s.scales || 0) < this.buyPrice) return false;
@@ -169,7 +170,7 @@ const MatDun = {
     out.push(['exp1', l.exp1, 0]);
     const seen = new Set(); return out.filter(r => r[0] && WonderGear.bagItemById[r[0]] && !seen.has(r[0]) && seen.add(r[0]));
   },
-  // Super Dungeon Ticket (bag item superTicket): one free sweep of every dungeon at its best 3-star difficulty; attempts stay.
+  // Grand Sweep Ticket (bag item superTicket): one free sweep of every dungeon at its best 3-star difficulty; attempts stay.
   superMul: 2,
   superPlan(s, lv) { return this.list.map(d => ({ id: d.id, diff: this.best(s, d.id, lv) })).filter(r => r.diff >= 0); },
   superUse(s, lv) {
@@ -229,10 +230,10 @@ function matDunRoom(tabs) {
     <div class="md-strip">${strip}</div>${tabs}</div>`;
 }
 // Dungeon tabs like the reference's strip (user photos 2026-12-14): one band of equal cells with dividers, the reference's
-// ten in its order (Mount, Wings, Soulforge, Elf, Hallowed Weapon, Radiance, Aura, Shield, Dragon, Cloak), then our own; a red "!"
+// ten in its order (Mount, Wings, Starforge, Elf, Hallowed Weapon, Sunring, Aura, Shield, Dragon, Cloak), then our own; a red "!"
 // where attempts are left; locked ones dimmed with their level; the chosen tab is kept in view.
 const MAT_TAB_ORDER = ['mount', 'wing', 'soul', 'elf', 'holy', 'rad', 'aura', 'aegis', 'dragon', 'cloak'];
-const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Soulforge', elf: 'Elf', holy: 'Hallowed Weapon', rad: 'Radiance', aura: 'Pet Aura', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
+const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Starforge', elf: 'Elf', holy: 'Hallowed Weapon', rad: 'Sunring', aura: 'Pawlight', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
 function matTabs() {
   const pos = id => { const i = MAT_TAB_ORDER.indexOf(id); return i < 0 ? 99 : i; };
   return MatDun.list.map((x, i) => [x, i]).sort((a, b) => pos(a[0].id) - pos(b[0].id) || a[1] - b[1]).map(a => a[0]);

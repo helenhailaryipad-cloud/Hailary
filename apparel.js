@@ -1,11 +1,11 @@
 'use strict';
-// Apparel (2026-12-03, user photos of the reference's Fashion page and its Apparel Records): every garment, Fashion Bow
+// Apparel (2026-12-03, user photos of the reference's Fashion page and its Wardrobe Book): every garment, Fashion Bow
 // and hairstyle she owns has its own activation stats (by kind and rarity) and a tier T1-T10. Tier-up = one more copy of
 // the item, bought with gold (`cost`: its price x the tier, free items at `freeGold`); each tier adds `tierStep` 50% of the
-// T1 stats. Exclusives (PREMIUM_LOOKS) tier up through their Supreme Set piece instead.
-// Apparel Records: the stars of ALL fashion (`stars`: items' tiers, own frames / bubbles 1 + tier, Supreme pieces 1 + tier,
+// T1 stats. Exclusives (PREMIUM_LOOKS) tier up through their Crown Set piece instead.
+// Wardrobe Book: the stars of ALL fashion (`stars`: items' tiers, own frames / bubbles 1 + tier, Crown Set pieces 1 + tier,
 // wings 1 + Wing Ascension stars, mounts 1) open record rows in order (row n needs `need(n)` = 1, 2, 4 ... 100 stars);
-// the highest activated row gives its stats and the Apparel Bonus % on all item stats (`bonus` in `stats()`).
+// the highest activated row gives its stats and the Wardrobe Bonus % on all item stats (`bonus` in `stats()`).
 // The item list comes from app.js (`Apparel.catalog = apparelCatalog`: every item with `own`). Optional save `S.apparel {t:{key:extra}, rec}`
 // (`Apparel.valid`). Rules first (pure), the UI is in app.js (Fashion). All numbers are placeholders.
 const Apparel = {
@@ -71,7 +71,7 @@ const Apparel = {
     return true;
   },
   due(s) { return this.canActivate(s, this.rec(s) + 1); },
-  // All owned items' stats (with the Apparel Bonus %) + the highest activated record row.
+  // All owned items' stats (with the Wardrobe Bonus %) + the highest activated record row.
   itemStats(s) {
     const out = {};
     for (const it of this.items(s)) for (const [k, n] of Object.entries(this.stats(it, this.tier(s, it.key)))) out[k] = (out[k] || 0) + n;

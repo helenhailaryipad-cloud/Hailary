@@ -2,7 +2,7 @@
 // Sky Arena (user 2026-11-28: "Gameplay is where upgrade materials are given; the arena is here too", then five photos
 // of the reference's Arena: three rivals standing on the arena floor with name, crown points, Easy tag and power; Ranking
 // Reward / Honor / Competition Ranking; Your Power, Challenge Record, My Ranking + points; Refresh / Challenge;
-// "Challenge restores in", Attempts +; a points ranking with medals and likes; Ranking Reward settled at 22:00 every day
+// "Challenge restores in", Attempts +; a points ranking with medals and likes; Ranking Reward settled at 21:00 every day
 // (honor + blue diamonds = our Moon Pearls); an Honor Shop restocked every day at 00:00). Own names, art and wording.
 // 2,000 simulated AI adventurers (labelled AI), ranked by Arena Points (crowns). Rules first, UI below LADDER_UI.
 // All numbers are placeholders.
@@ -14,7 +14,7 @@ const Ladder = {
   honorWin: 60, honorLoss: 20,
   xpWin: .05, xpLoss: .015,                    // share of the EXP her current level needs
   bigGap: 1.4,                                 // a fight is played out only when one side is this many times stronger (and not a repeat)
-  settleHour: 22,                              // ranking reward settles at 22:00 UTC
+  settleHour: 21,                              // ranking reward settles at 21:00 UTC
   likeMax: 10, likeGold: 100,
   men: ['Kaelen', 'Thorne', 'Orrin', 'Bram', 'Fennick', 'Rowan', 'Darian', 'Perrin', 'Tobiah', 'Aldric', 'Corwin', 'Hollis', 'Galen', 'Lorcan', 'Caspian', 'Evander', 'Ansel', 'Brennan', 'Cyrus', 'Dorian', 'Emeric', 'Faolan', 'Gideon', 'Hale', 'Ivo', 'Jasper', 'Kieran', 'Leander', 'Matthias', 'Nico', 'Oswin', 'Quillon'],
   women: ['Lyra', 'Mirabel', 'Seraphine', 'Elowen', 'Isolde', 'Calla', 'Nimue', 'Sylva', 'Wren', 'Junie', 'Maelis', 'Aveline', 'Ilsa', 'Juno', 'Niamh', 'Sela', 'Aria', 'Briony', 'Celeste', 'Delphine', 'Esme', 'Fleur', 'Giselle', 'Hazel', 'Iris', 'Liora', 'Marisol', 'Odette', 'Posy', 'Rosalind', 'Thea', 'Vivienne'],
@@ -78,7 +78,7 @@ const Ladder = {
     if (!v.liked || v.liked.day !== today) v.liked = { day: today, ids: [] };
     s.arena = v; return v;
   },
-  // Sets the field's power scale once and pays the ranking reward of every 22:00 settlement that passed.
+  // Sets the field's power scale once and pays the ranking reward of every 21:00 settlement that passed.
   roll(s, power, now = Date.now()) {
     const v = this.state(s, now), p = this.period(now); let due = null;
     if (!v.base) v.base = Math.max(1000, Math.round(power || 1000));
@@ -208,7 +208,7 @@ let ladderBusy = false, ladderPick = -1, ladderPage = 'arena', ladderTimer = 0, 
 function ladderState() {
   const { v, due } = Ladder.roll(S, stats().power);
   if (due) {
-    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Sky Arena: No.' + fmt(due.rank), from: 'Arena Herald', text: 'The arena ranking was settled at 22:00 UTC. Your place: No.' + fmt(due.rank) + '. ' + fmt(due.honor) + ' Honor and ' + fmt(due.pearls) + ' Moon Pearls went straight to your wallet.', items: {} });
+    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Sky Arena: No.' + fmt(due.rank), from: 'Arena Herald', text: 'The arena ranking was settled at 21:00 UTC. Your place: No.' + fmt(due.rank) + '. ' + fmt(due.honor) + ' Honor and ' + fmt(due.pearls) + ' Moon Pearls went straight to your wallet.', items: {} });
     save();
   }
   return v;
@@ -391,7 +391,7 @@ function ladderRewards() {
   const rows = Ladder.daily.map(b => { const lo = prev + 1; prev = b[0]; const on = v.in && me >= lo && me <= b[0];
     const label = b[0] === Infinity ? 'After No.' + fmt(lo - 1) : lo === b[0] ? '' : fmt(lo) + '-' + fmt(b[0]);
     return `<li class="${on ? 'on' : ''}">${lo === b[0] ? ladderMedal(lo) : `<span class="ar-medal">${label}</span>`}<span class="ar-rt">${ladderHonor('big')}<b>${fmt(b[1])}</b></span><span class="ar-rt">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>${fmt(b[2])}</b></span>${on ? '<em>Now</em>' : ''}</li>`; }).join('');
-  popup(`<div class="ar-pop"><h2>Ranking Reward</h2><ul class="ar-rew">${rows}</ul><p class="ar-note">Settled at 22:00 UTC every day · next in ${ladderClockText(Ladder.nextSettle() - Date.now())}</p></div>`);
+  popup(`<div class="ar-pop"><h2>Ranking Reward</h2><ul class="ar-rew">${rows}</ul><p class="ar-note">Settled at 21:00 UTC every day · next in ${ladderClockText(Ladder.nextSettle() - Date.now())}</p></div>`);
 }
 function ladderWareName(id) { return id.startsWith('pearls:') ? fmt(Number(id.slice(7))) + ' Moon Pearls' : WonderGear.bagItemById[id].name; }
 function ladderWareIcon(id) { return id.startsWith('pearls:') ? (typeof pearlIcon === 'function' ? pearlIcon('big') : '') : bagIcon(id); }

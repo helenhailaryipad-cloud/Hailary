@@ -10,14 +10,13 @@ const quests=[
 {id:'defender',name:'Guardian of the grove',desc:'Win Castle Defense twice.',kind:'defense',target:2,gold:1600},
 {id:'merger',name:'Dragon dreamer',desc:'Reach 600 points in Dragon Merge.',kind:'merge',target:600,gold:1000},
 {id:'treasure',name:'Fortune finder',desc:'Spin the boss reward wheel 5 times.',kind:'spins',target:5,gold:1200}];
-const wheel=[{label:'88 prisms',prisms:88,kind:'prism'},{label:'15 Starlit Vouchers',voucher:15,kind:'voucher'},{label:'2 Wish Tickets',wish:2,kind:'wish'},{label:'10 Starlit Vouchers',voucher:10,kind:'voucher'},{label:'88 prisms',prisms:88,kind:'prism'},{label:'20 crystals',stone:20,kind:'stone'},{label:'3 Wish Tickets',wish:3,kind:'wish'},{label:'30 Starlit Vouchers',voucher:30,kind:'voucher'},{label:'88 prisms',prisms:88,kind:'prism'},{label:'700 gold',gold:700,kind:'gold'},{label:'2 Wish Tickets',wish:2,kind:'wish'},{label:'10 Starlit Vouchers',voucher:10,kind:'voucher'}];
-// Boss Roulette (user photos of the reference's boss roulette: three 88-prism fields on a 12-field wheel, a spin never
+const wheel=[{label:'90 prisms',prisms:90,kind:'prism'},{label:'15 Starlit Vouchers',voucher:15,kind:'voucher'},{label:'2 Wish Tickets',wish:2,kind:'wish'},{label:'10 Starlit Vouchers',voucher:10,kind:'voucher'},{label:'90 prisms',prisms:90,kind:'prism'},{label:'20 crystals',stone:20,kind:'stone'},{label:'3 Wish Tickets',wish:3,kind:'wish'},{label:'30 Starlit Vouchers',voucher:30,kind:'voucher'},{label:'90 prisms',prisms:90,kind:'prism'},{label:'700 gold',gold:700,kind:'gold'},{label:'2 Wish Tickets',wish:2,kind:'wish'},{label:'10 Starlit Vouchers',voucher:10,kind:'voucher'}];
+// Boss Roulette (three prism fields on a 12-field wheel, a spin never
 // lands on a claimed field, spins come from daily boss-kill milestones, everything resets at 00:00 UTC). Boss kills =
 // dungeon guardians beaten today (each costs boss energy) (addBossKill). Optional save fields: a.wheelDay, a.wheelOpen
 // [field indices claimed today], a.wheelGot [milestone indices claimed today], a.bossDay {day,n}, a.wheelSkip.
-const WHEEL_STEPS=[1,2,3,4,6,7,9,12,15,20,25,30];// 1-9 as on the reference's wheel (user photo 2026-12-12), the rest ours
-// SVIP gates (user photo 2026-12-16 of the reference's World Boss wheel: "20 kills SVIP4, 25 SVIP5, 30 SVIP6; a free player never gets the 88s"):
-// steps 20 / 25 / 30 need SVIP 4 / 5 / 6, and a spin lands on the prism fields only when nothing else is left.
+const WHEEL_STEPS=[1,2,3,5,7,9,10,12,14,18,23,28];
+// SVIP gates: the last three steps need SVIP 4 / 5 / 6, and a spin lands on the prism fields only when nothing else is left.
 const WHEEL_SVIP={9:4,10:5,11:6};
 function wheelSvip(s){return typeof Patron!=='undefined'?Patron.level(s):0}
 function stepNeed(i){return WHEEL_SVIP[i]||0}
@@ -29,24 +28,23 @@ function stepClaim(s,i){const a=wheelToday(s);if(!(i>=0&&i<WHEEL_STEPS.length)||
 function stepClaimAll(s){let n=0;for(let i=0;i<WHEEL_STEPS.length;i++)n+=stepClaim(s,i);return n;}
 const fresh=()=>({clears:{},claimed:[],pending:0,spins:0,contracts:0});
 const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
-// Boss energy (user: "300 energy free a day = 15 bosses; to open the whole roulette you need 30 bosses, so you buy
-// 300 more; 60 prisms per 10 energy; sometimes the Secret Shop has it for 28 prisms, 90% off"). A dungeon guardian
+// Boss energy (user: the free energy of a day = 15 guardians; the whole roulette needs about twice as many). A dungeon guardian
 // entry costs ENERGY_BOSS. The free ENERGY_DAY refills at 00:00 UTC (dungeonDay.spent counts it); bought energy waits
 // in a.energyExtra (kept across days) and is used after the free energy. The Secret Shop drops in by itself after a
 // guardian she has beaten (user 2026-12-28: "it pops up at random after any of the bosses, one has to catch it; once a day, no more"; then: "mostly towards the end of
 // the first cycle, never at the first boss, and it must come every day, without it there is no roulette"): from `from` of the free energy spent on, `odds` a fight, and for sure with the fight after which
-// the free energy no longer pays another one; at most once a UTC day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Sundrops = 300 energy, they wait in the bag as long as she likes. Numbers are placeholders.
-const staminaLimit=300,ENERGY_BOSS=20,ENERGY_BUY={n:10,price:60},ENERGY_DEAL={n:15,item:'stam',e:20,price:35,was:1800,from:.65,odds:.12,mins:5};
-// Energy per guardian by tier (user photos 2026-11-27): T1-3 3, T4 6, T5 10, T6 12, T7 16, T8 18, T9+ 20. The Try-out
+// the free energy no longer pays another one; at most once a UTC day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Sundrops = 15 guardians, they wait in the bag as long as she likes. Numbers are placeholders.
+const staminaLimit=360,ENERGY_BOSS=24,ENERGY_BUY={n:12,price:65},ENERGY_DEAL={n:15,item:'stam',e:24,price:35,was:1950,from:.65,odds:.12,mins:5};
+// Energy per guardian by tier (`ENERGY_TIER`). The Try-out
 // guardian (first of a tier) is free, once per tier per UTC day. Boss Sweep: a guardian cleared before can be swept
 // (instant win) SWEEP_DAILY times a UTC day for its energy + SWEEP_PRISMS prisms. Placeholders.
-const ENERGY_TIER=[[9,20],[8,18],[7,16],[6,12],[5,10],[4,6],[1,3]],SWEEP_DAILY=10,SWEEP_PRISMS=10;
+const ENERGY_TIER=[[9,24],[8,21],[7,19],[6,15],[5,12],[4,7],[1,4]],SWEEP_DAILY=9,SWEEP_PRISMS=12;
 // Boss Sweep without the privilege (user 2026-11-27): 2 sweeps a UTC day, the first for energy only, the second for
-// energy + 2,000 Moon Pearls; "+" adds one more sweep (up to SWEEP_EXTRA), each priced on the doubling ladder
-// (4,000, 8,000 ...). Sweep Privilege (permanent, EUR 10.99, real payment not connected): +8 sweeps a day (10) at
+// energy + SWEEP_PEARLS Moon Pearls; "+" adds one more sweep (up to SWEEP_EXTRA), each priced on the doubling ladder
+// Sweep Privilege (permanent, real payment not connected): SWEEP_VIP.plus more sweeps a day at
 // energy + SWEEP_PRISMS prisms each, and SWEEP_VIP_REBATE prisms at once.
-const SWEEP_BASE=2,SWEEP_EXTRA=4,SWEEP_PEARLS=2000,SWEEP_VIP={eur:10.99,plus:8,rebate:680};
-function bossEnergy(tier){for(const [t,n]of ENERGY_TIER)if(tier>=t)return n;return 3}
+const SWEEP_BASE=2,SWEEP_EXTRA=4,SWEEP_PEARLS=1800,SWEEP_VIP={eur:10.99,plus:7,rebate:680};
+function bossEnergy(tier){for(const [t,n]of ENERGY_TIER)if(tier>=t)return n;return 4}
 function tryoutDone(s,tier,now){const a=s.adventure,day=WonderProgress.day(now);return a?.tryDay?.day===day&&a.tryDay.t.includes(tier)}
 function tryoutMark(s,tier,now){const a=state(s),day=WonderProgress.day(now);if(a.tryDay?.day!==day)a.tryDay={day,t:[]};if(!a.tryDay.t.includes(tier))a.tryDay.t.push(tier)}
 function sweepDay(s,now){const a=s.adventure,day=WonderProgress.day(now);return a?.sweepDay?.day===day?a.sweepDay:{day,n:0,x:0}}
@@ -62,15 +60,14 @@ function dailyDungeon(s,now){
  const day=WonderProgress.day(now),record=s.adventure?.dungeonDay;
  return record?.day===day?record:{day,spent:0,wins:0};
 }
-// Free energy by tier (user photos 2026-12-13 of a new account in the reference: Lv. 122, T3 World Boss, Energy 75/75, 3 a boss):
-// ENERGY_ROUNDS 25 entries of the hero's own tier, at most staminaLimit 300 (T1-3 75, T4 150, T5 250, T6+ 300). Placeholders.
-const ENERGY_ROUNDS=25;
+// Free energy by tier: ENERGY_ROUNDS entries of the hero's own tier, at most staminaLimit. Placeholders.
+const ENERGY_ROUNDS=24;
 function energyBase(s){const t=globalThis.WonderGear?.bossTier?globalThis.WonderGear.bossTier(s||{}):9;return Math.min(staminaLimit,ENERGY_ROUNDS*bossEnergy(t));}
 function energyCap(s){return Math.round(energyBase(s)*(1+(typeof Patron!=='undefined'?Patron.perk(s,'energy'):0)/100));}
 function energyFree(s,now){return Math.max(0,energyCap(s)-dailyDungeon(s,now).spent);}
-function energyLeft(s,now){return energyFree(s,now)+(s.adventure?.energyExtra||0);}
+function energyLeft(s,now){return energyFree(s,now)+(s.adventure?.energyExtra?state(s).energyExtra:0);}
 function spendStamina(s,now,cost=ENERGY_BOSS){
- const daily=dailyDungeon(s,now),free=Math.max(0,energyCap(s)-daily.spent),extra=s.adventure?.energyExtra||0;
+ const daily=dailyDungeon(s,now),free=Math.max(0,energyCap(s)-daily.spent),extra=s.adventure?.energyExtra?state(s).energyExtra:0;
  if(free+extra<cost)return false;
  const take=Math.min(free,cost),a=state(s);a.dungeonDay={...daily,spent:daily.spent+take};if(cost>take)a.energyExtra=extra-(cost-take);return true;
 }
@@ -81,7 +78,8 @@ function dealLeft(s,now=Date.now()){const d=s.adventure?.deal;return d&&!d.b?Mat
 function buyDeal(s,now=Date.now()){if(!dealLeft(s,now)||(s.scales||0)<ENERGY_DEAL.price)return 0;s.scales-=ENERGY_DEAL.price;globalThis.WonderGear.bagAdd(s,ENERGY_DEAL.item,ENERGY_DEAL.n);state(s).deal.b=1;return ENERGY_DEAL.n;}
 const dayRx=/^\d{4}-\d{2}-\d{2}$/;
 function valid(a){return a===undefined||!!a&&(a.deal===undefined||!!a.deal&&dayRx.test(a.deal.d)&&Number.isFinite(a.deal.u)&&a.deal.u>0&&(a.deal.b===0||a.deal.b===1))&&(a.tryDay===undefined||!!a.tryDay&&dayRx.test(a.tryDay.day)&&Array.isArray(a.tryDay.t)&&a.tryDay.t.length<=64&&a.tryDay.t.every(t=>Number.isInteger(t)&&t>0&&t<=64))&&(a.sweepDay===undefined||!!a.sweepDay&&dayRx.test(a.sweepDay.day)&&Number.isInteger(a.sweepDay.n)&&a.sweepDay.n>=0&&a.sweepDay.n<=SWEEP_BASE+Math.max(SWEEP_EXTRA,SWEEP_VIP.plus)+5&&(a.sweepDay.x===undefined||Number.isInteger(a.sweepDay.x)&&a.sweepDay.x>=0&&a.sweepDay.x<=SWEEP_EXTRA))&&(a.sweepVip===undefined||typeof a.sweepVip==='boolean')&&(a.dungeonDay===undefined||(a.dungeonDay&&/^\d{4}-\d{2}-\d{2}$/.test(a.dungeonDay.day)&&int(a.dungeonDay.spent)&&a.dungeonDay.spent<=staminaLimit*2&&int(a.dungeonDay.wins)))&&(a.forgeQuest===undefined||(a.forgeQuest&&/^\d{4}-\d{2}-\d{2}$/.test(a.forgeQuest.day)&&int(a.forgeQuest.wins)&&a.forgeQuest.wins<=2&&int(a.forgeQuest.claimed)&&a.forgeQuest.claimed<=a.forgeQuest.wins))&&!!a.clears&&typeof a.clears==='object'&&!Array.isArray(a.clears)&&Object.keys(a.clears).length<=ids.length&&Object.entries(a.clears).every(([id,n])=>ids.includes(id)&&int(n))&&Array.isArray(a.claimed)&&a.claimed.length<=quests.length&&new Set(a.claimed).size===a.claimed.length&&a.claimed.every(id=>quests.some(q=>q.id===id))&&['pending','spins','contracts'].every(k=>int(a[k]))&&(a.wheelOpen===undefined||Array.isArray(a.wheelOpen)&&a.wheelOpen.length<=wheel.length&&new Set(a.wheelOpen).size===a.wheelOpen.length&&a.wheelOpen.every(i=>int(i)&&i<wheel.length))&&(a.wheelGot===undefined||Array.isArray(a.wheelGot)&&new Set(a.wheelGot).size===a.wheelGot.length&&a.wheelGot.every(i=>int(i)&&i<WHEEL_STEPS.length))&&(a.wheelDay===undefined||/^\d{4}-\d{2}-\d{2}$/.test(a.wheelDay))&&(a.bossDay===undefined||!!a.bossDay&&/^\d{4}-\d{2}-\d{2}$/.test(a.bossDay.day)&&int(a.bossDay.n))&&(a.energyExtra===undefined||int(a.energyExtra))&&(a.energyDeal===undefined||/^\d{4}-\d{2}-\d{2}$/.test(a.energyDeal))&&(a.wheelSkip===undefined||typeof a.wheelSkip==='boolean')&&(a.wheelBonus===undefined||!!a.wheelBonus&&typeof a.wheelBonus==='object');}
-function state(s){if(!s.adventure)s.adventure=fresh();return s.adventure;}
+// 2026-12-28 a guardian costs 24 energy instead of 20: what an older save still holds is worth as many guardians as before (`eu`)
+function state(s){if(!s.adventure)s.adventure={...fresh(),eu:1};const a=s.adventure;if(!a.eu){if(a.energyExtra)a.energyExtra=Math.ceil(a.energyExtra*1.2);a.eu=1}return a;}
 function progress(s,q){const a=s.adventure||fresh();return q.kind==='wins'?s.dungeonWins||0:q.kind==='unique'?Object.values(a.clears).filter(n=>n>0).length:q.kind==='defense'?s.defenseWins:q.kind==='merge'?s.mergeBest:a.spins;}
 function dailyForge(s){
  const day=globalThis.WonderProgress.day(),previous=s.adventure?.forgeQuest;
@@ -97,7 +95,7 @@ const EMBER_TO_STAR=5;
 function victory(s,id){if(!ids.includes(id))return 0;if((s.emberStars||0)>=6&&globalThis.WonderGear?.state){const eq=globalThis.WonderGear.state(s);s.equipment=eq;eq.materials.shard=(eq.materials.shard||0)+EMBER_TO_STAR}else s.emberShards=(s.emberShards||0)+10;const a=state(s),first=!a.clears[id];a.clears[id]=(a.clears[id]||0)+1;addBossKill(s);const today=dailyDungeon(s),daily=dailyForge(s);a.dungeonDay={...today,wins:today.wins+1};daily.wins=Math.min(2,daily.wins+1);a.forgeQuest=daily;return first?500+ids.indexOf(id)*150:0;}
 function claim(s,id){const a=state(s),q=quests.find(q=>q.id===id);if(!q||a.claimed.includes(id)||progress(s,q)<q.target)return 0;a.claimed.push(id);s.gold+=q.gold;return q.gold;}
 function contract(s){const a=state(s);if(Math.floor((s.dungeonWins||0)/3)<=a.contracts)return 0;a.contracts++;s.gold+=900;return 900;}
-// Fields the next spin may land on: the plain ones first; one 88-prism field each at SVIP 4 / 5 / 6. Without SVIP none, also not with spins carried over (user 2026-12-27: prisms are never free).
+// Fields the next spin may land on: the plain ones first; one prism field each at SVIP 4 / 5 / 6. Without SVIP none, also not with spins carried over (user 2026-12-27: prisms are never free).
 function spinPool(s){const a=wheelToday(s),shut=wheel.map((r,i)=>i).filter(i=>!a.wheelOpen.includes(i)),plain=shut.filter(i=>!wheel[i].prisms);return plain.length?plain:a.wheelOpen.filter(i=>wheel[i].prisms).length<Object.values(WHEEL_SVIP).filter(n=>wheelSvip(s)>=n).length?shut:[]}
 function spin(s,random=Math.random){const a=wheelToday(s),closed=spinPool(s);if(a.pending<1||!closed.length)return null;const index=closed[Math.min(closed.length-1,Math.max(0,Math.floor(random()*closed.length)))],reward=wheel[index];a.pending--;a.spins++;a.wheelOpen=[...a.wheelOpen,index];if(typeof trailTick==='function')trailTick('wheel');s.gold+=reward.gold||0;s.scales=(s.scales||0)+(reward.prisms||0);if(reward.voucher&&typeof Rites!=='undefined')Rites.addVouchers(s,reward.voucher);if(reward.wish&&globalThis.WonderGear?.bagAdd)globalThis.WonderGear.bagAdd(s,'wish',reward.wish);if(reward.stone){const eq=globalThis.WonderGear.state(s);s.equipment=eq;eq.materials.stone+=reward.stone}return {index,...reward};}
 globalThis.WonderAdventure={energyCap,energyBase,ENERGY_ROUNDS,ENERGY_TIER,SWEEP_DAILY,SWEEP_PRISMS,bossEnergy,tryoutDone,tryoutMark,sweepUsed,sweepLeft,sweepTake,sweepLimit,sweepPrice,sweepMore,sweepVipGrant,SWEEP_BASE,SWEEP_EXTRA,SWEEP_PEARLS,SWEEP_VIP,ENERGY_BOSS,ENERGY_BUY,ENERGY_DEAL,energyFree,energyLeft,buyEnergy,dealOdds,dealRoll,dealLeft,buyDeal,WHEEL_STEPS,WHEEL_SVIP,stepNeed,stepOpen,wheelToday,bossKills,addBossKill,stepClaim,stepClaimAll,ids,quests,wheel,staminaLimit,dailyDungeon,spendStamina,fresh,valid,state,progress,victory,claim,contract,spin,spinPool,dailyForge,claimForge};

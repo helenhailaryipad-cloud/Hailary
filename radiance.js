@@ -1,40 +1,40 @@
 'use strict';
-// Radiance room (2026-12-07, 9 user photos of the reference's Radiance page: Lv.1069, Hide, the heroine standing in her radiance,
-// Luminous Essence +10 Blessing Points (250/1088), Fallen Star Inscription "In Use 680/9999" HP +2,400, Holy Star Inscription
+// Sunring room (2026-12-07, 9 user photos of the reference's Sunring page: Lv.1069, Hide, the heroine standing in her radiance,
+// Luminous Essence +10 Glow Points (250/1088), Fallen Star Inscription "In Use 680/9999" HP +2,400, Holy Star Inscription
 // "192/2499" HP +4,800 DEF +240 Radiances Stats +2%, Waken Star Inscription "679/9999" DEF +120, five skills, a level HP 5,572 /
-// DEF 112 / Dodge 117 / RSL 112; Morphing SSR Floral Core / Azure Radiance: ATK 1,200, HP 12,000, ARP / DEF 600, Radiance Bonus
-// +5.00% every star, every star needs 1 copy (6-star = 6 x), tabs SSR / UR / MR). Built like the Pet Aura room (petaura.js); own
+// DEF 112 / Dodge 117 / RSL 112; Looks SSR Floral Core / Azure Sunring: ATK 1,200, HP 12,000, ARP / DEF 600, Sunring Bonus
+// +5.00% every star, every star needs 1 copy (6-star = 6 x), tabs SSR / UR / MR). Built like the Pawlight room (petaura.js); own
 // names, art and numbers (flat ~1/40, percents kept). The reference's RSL = our Crit RES.
 // - Upgrade: ONE level 0-1000, `need(lv)` 19 + lv (1,088 at Lv.1069 like the photo). Inscriptions Fallen Star (HP), Waken Star
-//   (DEF), Holy Star (HP + DEF + Radiance Bonus +2%). Radiance Bonus % = Holy + SSR stars + Companion Privilege: multiplies the
+//   (DEF), Holy Star (HP + DEF + Sunring Bonus +2%). Sunring Bonus % = Holy + SSR stars + Companion Privilege: multiplies the
 //   level and inscription stats.
-// - Morphing SSR Lotus Heart / Azure Whirl (Radiant Spire, guardians); UR four, MR one (Star Rites band `relic`); 20 stars, 11-20
+// - Looks SSR Lotus Heart / Azure Whirl (Radiant Spire, guardians); UR four, MR one (Star Rites band `relic`); 20 stars, 11-20
 //   drawn as little wings (user 2026-12-16; were moons), every star 1 copy. Dawnhalo is
 //   the free basic radiance. The shown radiance glows under the hero on the home screen; Hide turns that off.
 // Optional save `S.radiance {lv, pts, f{inscription: used}, ms{lookId: stars}, look, hide}` (`RadRoom.valid`). UI below RADIANCE_UI.
 // All numbers are placeholders.
 const RadRoom = {
   maxLv: 1000, ess: 'rxEssence', essPts: 10,
-  need(lv) { return 19 + lv; },
+  need(lv) { return 19 + lv + Math.floor(lv / 45); },
   perLv: { health: 140, defense: 3, dodge: .01, critResistance: .01 },
   souls: [
     { id: 'rxFallen', name: 'Fallen Star Inscription', give: { health: 60 }, cap: lv => Math.min(29999, 30 * lv) },
     { id: 'rxHoly', name: 'Holy Star Inscription', give: { health: 120, defense: 6 }, pct: 2, cap: lv => Math.min(2499, Math.ceil(lv / 10)) },
     { id: 'rxWaken', name: 'Waken Star Inscription', give: { defense: 3 }, cap: lv => Math.min(29999, 30 * lv) }],
   skills: [
-    { id: 'ward', name: 'Dawnlight Ward', at: 10, fx: { damageReduction: .5 }, text: 'A crescent of light turns part of every blow aside.' },
-    { id: 'petal', name: 'Starpetal Burst', at: 50, fx: { healthPercent: .5 }, text: 'Petals of starlight bloom and mend her.' },
-    { id: 'cross', name: 'Crossbeam', at: 150, fx: { critResistance: .3 }, text: 'Two beams cross over her and steady her guard.' },
-    { id: 'pillar', name: 'Heaven\'s Pillar', at: 300, fx: { defensePercent: 1 }, text: 'A pillar of light falls and hardens her armour.' },
-    { id: 'lynx', name: 'Starlight Lynx', at: 500, fx: { dodge: .3 }, text: 'A lynx of light walks beside her and pulls her out of harm.' }],
-  skillStep: 50, skillMax: 10, privPct: 7,
+    { id: 'ward', name: 'Dawnlight Ward', at: 8, fx: { damageReduction: .5 }, text: 'A crescent of light turns part of every blow aside.' },
+    { id: 'petal', name: 'Starpetal Burst', at: 45, fx: { healthPercent: .5 }, text: 'Petals of starlight bloom and mend her.' },
+    { id: 'cross', name: 'Crossbeam', at: 135, fx: { critResistance: .3 }, text: 'Two beams cross over her and steady her guard.' },
+    { id: 'pillar', name: 'Heaven\'s Pillar', at: 275, fx: { defensePercent: 1 }, text: 'A pillar of light falls and hardens her armour.' },
+    { id: 'lynx', name: 'Starlight Lynx', at: 460, fx: { dodge: .3 }, text: 'A lynx of light walks beside her and pulls her out of harm.' }],
+  skillStep: 45, skillMax: 10, privPct: 7,
   basic: { id: 'dawn', name: 'Dawnhalo' },
   looks: [
-    // reference SSR Floral Core / Azure Radiance: ATK 1,200, HP 12,000, ARP / DEF 600, Radiance Bonus 5% a star
+    // reference SSR Floral Core / Azure Sunring: ATK 1,200, HP 12,000, ARP / DEF 600, Sunring Bonus 5% a star
     { id: 'lotus', name: 'Lotus Heart', item: 'rxLotus', rar: 'SSR', stats: { attack: 30, health: 300, penetration: 15, defense: 15, radPct: 5 } },
     { id: 'azure', name: 'Azure Whirl', item: 'rxAzure', rar: 'SSR', stats: { attack: 30, health: 300, penetration: 15, defense: 15, radPct: 5 } },
     // UR (2 more photos, 2026-12-07): Flashing Star Brilliance ATK 4,800, HP 48,000, ARP / DEF 2,400; Overlord's aura half that;
-    // both Radiance Bonus +10% a star, 11-star shown with moons (20 stars), every star 1 copy. Gacha only (Star Rites).
+    // both Sunring Bonus +10% a star, 11-star shown with moons (20 stars), every star 1 copy. Gacha only (Star Rites).
     { id: 'aurora', name: 'Aurora Crown', item: 'rxAurora', rar: 'UR', stats: { attack: 120, health: 1200, penetration: 60, defense: 60, radPct: 10 } },
     { id: 'eclipse', name: 'Eclipse Corona', item: 'rxEclipse', rar: 'UR', stats: { attack: 120, health: 1200, penetration: 60, defense: 60, radPct: 10 } },
     { id: 'ember', name: 'Sunforge Star', item: 'rxEmber', rar: 'UR', stats: { attack: 60, health: 600, penetration: 30, defense: 30, radPct: 10 } },
@@ -42,7 +42,7 @@ const RadRoom = {
     // MR Dragon Fate Brilliance: ATK 48,000, HP 480,000, ARP / DEF 24,000, ATK% / HP Bonus +4.5% a star (its gear-set line not built)
     { id: 'seraph', name: 'Seraph Halo', item: 'rxSeraph', rar: 'MR', stats: { attack: 1200, health: 12000, penetration: 600, defense: 600, attackPercent: 4.5, healthPercent: 4.5 } }],
   starMax: 20, starStep: 1,
-  stepBy: {},   // every star the whole activation again, like the photos (6-star Azure = 6 x, Radiance Bonus 30%)
+  stepBy: {},   // every star the whole activation again, like the photos (6-star Azure = 6 x, Sunring Bonus 30%)
   step(id, k) { return this.stepBy[this.getLook(id).rar]?.[k] ?? this.starStep; },
   ascNeed: { SSR: Array(20).fill(1), UR: Array(20).fill(1), MR: Array(20).fill(1) },   // every star 1 copy (all photos: 0/1)
   from: { SSR: 'Radiant Spire and dungeon guardians', UR: 'Star Rites', MR: 'Star Rites' },
@@ -63,7 +63,7 @@ const RadRoom = {
   getLook(id) { return this.looks.find(m => m.id === id || m.item === id); },
   need2(id, st) { const m = this.getLook(id); return st < this.starMax ? this.ascNeed[m.rar][st] : 0; },
   privOn(s) { return typeof CompUp !== 'undefined' && CompUp.privOn(s); },
-  // Radiance Bonus %: Holy Star Inscriptions + every SSR star + Companion Privilege
+  // Sunring Bonus %: Holy Star Inscriptions + every SSR star + Companion Privilege
   pct(s, lv = this.level(s)) {
     const h = this.souls.find(f => f.pct); let p = this.used(s, h.id) * h.pct + (this.privOn(s) ? this.privPct : 0);
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st && m.stats.radPct) p += m.stats.radPct * st; }
@@ -96,7 +96,7 @@ const RadRoom = {
     return spent;
   },
   soulLeft(s, id) { const f = this.soul(id); return f ? Math.max(0, f.cap(this.level(s)) - this.used(s, id)) : 0; },
-  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown inscription.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Radiance level for more.'; return ''; },
+  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown inscription.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Sunring level for more.'; return ''; },
   useSoul(s, id, n = 1) {
     if (this.soulWhy(s, id)) return 0;
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
@@ -141,10 +141,10 @@ if (typeof module !== 'undefined') module.exports = RadRoom;
 
 
 // ---------------------------------------------------------------------------------------------------- RADIANCE_UI
-// Screen `radRoom`: the Pet Aura room's look (wg-* / sf-*), title "Lv.N <radiance>" / "N-star <radiance>", Hide, the hero standing
-// on the radiance disc, Transform, Privilege; Upgrade (skills, inscriptions, stats ▲, Blessing bar, essence); Morphing (SSR / UR / MR).
+// Screen `radRoom`: the Pawlight room's look (wg-* / sf-*), title "Lv.N <radiance>" / "N-star <radiance>", Hide, the hero standing
+// on the radiance disc, Transform, Privilege; Upgrade (skills, inscriptions, stats ▲, Blessing bar, essence); Looks (SSR / UR / MR).
 let rxTab = 'up', rxRar = 'SSR', rxSel = '', rxFrom = 'home';
-const RX_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', radPct: 'Radiance Bonus' };
+const RX_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', radPct: 'Sunring Bonus' };
 function rxStat(k) { return RX_STAT[k] || (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || k; }
 function rxVal(k, n) { return k === 'radPct' ? +n.toFixed(2) + '%' : wgVal(k, n); }
 function radRoomOpen(tab, from) { if (tab) rxTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'radRoom') rxFrom = (typeof roomFromOf === 'function' && roomFromOf(here)) || from || here || 'home'; go('radRoom'); }
@@ -158,7 +158,7 @@ function showRadRoom() {
   RadRoom.state(S);
   const lv = RadRoom.level(S), v = RadRoom.data(S), all = wgCP(RadRoom.bonus(S));
   if (rxTab === 'morph' && !RadRoom.looks.some(m => m.id === rxSel && m.rar === rxRar)) { const l = RadRoom.looks.filter(m => m.rar === rxRar); rxSel = (l.find(m => RadRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="radBack()" aria-label="Back">‹</button><b class="wg-ribbon">Radiance</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="radBack()" aria-label="Back">‹</button><b class="wg-ribbon">Sunring</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = rxTab === 'morph' ? RadRoom.getLook(rxSel) : null, st = m ? RadRoom.stars(S, m.id) : 0, shown = m ? m.id : RadRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${RadRoom.lookName(shown)}`;
   const moon = st > 10, starRow = m ? pipRow(st) : '';
@@ -169,7 +169,7 @@ function showRadRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="rxWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${RadRoom.privOn(S) ? 'on' : ''}" onclick="${RadRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${RadRoom.privPct}%</b><em>${RadRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = rxTab === 'morph' ? rxMorphPanel() : rxUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room rx-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${rxTab === 'up' ? 'on' : ''}" onclick="rxTab='up';showRadRoom()">${denPlain}Upgrade${RadRoom.level(S) < RadRoom.maxLv && RadRoom.have(S, RadRoom.ess) || RadRoom.souls.some(f => !RadRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${rxTab === 'morph' ? 'on' : ''}" onclick="rxTab='morph';showRadRoom()">${denPlain}Morphing${RadRoom.looks.some(x => !RadRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('radiance')}</section>`;
+   <div class="wg-tabs"><button class="${rxTab === 'up' ? 'on' : ''}" onclick="rxTab='up';showRadRoom()">${denPlain}Upgrade${RadRoom.level(S) < RadRoom.maxLv && RadRoom.have(S, RadRoom.ess) || RadRoom.souls.some(f => !RadRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${rxTab === 'morph' ? 'on' : ''}" onclick="rxTab='morph';showRadRoom()">${denPlain}Looks${RadRoom.looks.some(x => !RadRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('radiance')}</section>`;
 }
 function rxUpPanel(lv, v) {
   const now = RadRoom.growth(S, lv), next = lv < RadRoom.maxLv ? RadRoom.growth(S, lv + 1) : null, need = RadRoom.need(lv), pts = v.pts || 0;
@@ -178,10 +178,10 @@ function rxUpPanel(lv, v) {
   const rows = Object.keys(RadRoom.perLv).map(k => `<li><span>${rxStat(k)}</span><b>${rxVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${rxVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
   const p0 = RadRoom.pct(S, lv), why = RadRoom.upgradeWhy(S), ess = RadRoom.have(S, RadRoom.ess);
   return `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${souls}</div></div>
-   <div class="wg-row2"><ul class="wg-stats rx-many">${rows}${p0 ? `<li class="wg-pc"><span>Radiance Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
+   <div class="wg-row2"><ul class="wg-stats rx-many">${rows}${p0 ? `<li class="wg-pc"><span>Sunring Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= RadRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= RadRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${RadRoom.ess}')">${denPlain}${bagIcon(RadRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, RadRoom.ess) : `<p class="wg-why ok">Each Luminous Essence: +${RadRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, RadRoom.ess) : `<p class="wg-why ok">Each Luminous Essence: +${RadRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function rxMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${rxRar === r ? 'on' : ''}" onclick="rxRar='${r}';rxSel='';showRadRoom()">${denPlain}${r}${RadRoom.looks.some(x => x.rar === r && !RadRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -196,19 +196,19 @@ function rxMorphPanel() {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
-function rxHide(on) { RadRoom.state(S).hide = !!on; save(); toast(on ? 'Radiance hidden on the home screen' : 'Radiance shown under your hero'); }
-function rxUpgrade() { const lv0 = RadRoom.level(S), n = RadRoom.upgrade(S); if (!n) return toast(RadRoom.upgradeWhy(S) || 'Nothing to do'); save(); showRadRoom(); toast(RadRoom.level(S) > lv0 ? 'Radiance Lv.' + RadRoom.level(S) + '!' : '+' + n * RadRoom.essPts + ' Blessing Points'); }
+function rxHide(on) { RadRoom.state(S).hide = !!on; save(); toast(on ? 'Sunring hidden on the home screen' : 'Sunring shown under your hero'); }
+function rxUpgrade() { const lv0 = RadRoom.level(S), n = RadRoom.upgrade(S); if (!n) return toast(RadRoom.upgradeWhy(S) || 'Nothing to do'); save(); showRadRoom(); toast(RadRoom.level(S) > lv0 ? 'Sunring Lv.' + RadRoom.level(S) + '!' : '+' + n * RadRoom.essPts + ' Glow Points'); }
 function rxAscend(id) {
   const st0 = RadRoom.stars(S, id); if (!RadRoom.ascend(S, id)) return toast(RadRoom.ascWhy(S, id));
   save(); showRadRoom(); const m = RadRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Radiance Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${rxArt(id)}" alt=""><p>${st0 + 1} / ${RadRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(RadRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
+  resultShow({ title: st0 ? 'Star Lit!' : 'Sunring Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${rxArt(id)}" alt=""><p>${st0 + 1} / ${RadRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(RadRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
 }
 function rxWear(id) { if (!RadRoom.wear(S, id)) return toast('Not activated yet'); save(); showRadRoom(); toast(RadRoom.lookName(id) + ' shown'); }
 function rxSoul(id) {
   const f = RadRoom.soul(id), it = WonderGear.bagItemById[id], have = RadRoom.have(S, id), left = RadRoom.soulLeft(S, id), why = RadRoom.soulWhy(S, id);
-  const gv = Object.entries(f.give).map(([k, n]) => `${rxStat(k)} +${rxVal(k, n)}`).join(', ') + (f.pct ? `, Radiance Bonus +${f.pct}%` : '');
+  const gv = Object.entries(f.give).map(([k, n]) => `${rxStat(k)} +${rxVal(k, n)}`).join(', ') + (f.pct ? `, Sunring Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(RadRoom.used(S, id))}/${fmt(f.cap(RadRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Radiance level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
+   <p>After use, for good: <b>${gv}</b>. The higher the Sunring level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
@@ -216,7 +216,7 @@ function rxFeed(id, n) { const k = RadRoom.useSoul(S, id, n); if (!k) return toa
 function rxSkill(i) {
   const k = RadRoom.skills[i], lv = RadRoom.level(S), n = RadRoom.skillLv(lv, k), fx = (m) => Object.entries(k.fx).map(([key, x]) => `${rxStat(key)} +${rxVal(key, x * m)}`).join(', ');
   const nextAt = n ? (n < RadRoom.skillMax ? k.at + n * RadRoom.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${rxSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + RadRoom.skillMax : 'Opens at Radiance Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Radiance Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
+  popup(`<div class="wg-pop"><div class="wg-ph r-o">${rxSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + RadRoom.skillMax : 'Opens at Sunring Lv.' + k.at}</small></div></div><p>${k.text}</p>
+   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Sunring Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
   $('#modal').classList.add('bw-pop');
 }

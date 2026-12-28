@@ -49,7 +49,7 @@ async function initDbSave(){try{
 function fishSave(){return S}
 function save(){if(typeof Marks!=='undefined')Marks.stale();reconcileLeaflightMount();if(typeof trailSpend==='function')trailSpend();if(typeof TestLog!=='undefined')try{TestLog.onSave(S)}catch{}S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Device storage is unavailable. Export a backup.')}wallet();dbSaveWrite();if(typeof onlineSave==='function')onlineSave();if(cloudReady&&!cloudBlocked){clearTimeout(saveTimer);saveTimer=setTimeout(syncCloud,900)}}
 function wallet(){const compact=n=>n>=1000?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n):fmt(n);for(const [id,value,icon,label] of [['gold',S.gold,'◈','gold'],['scales',S.scales,'◇','prisms'],['pearls',S.pearls||0,'◦','pearls']]){const cell=$('#'+id);if(!cell)continue;cell.innerHTML=(id==='pearls'?`<img class="pearl-ico" src="${artPath('ui-pearl')}" alt="">`:uiIcon(id==='gold'?'gold':id==='tickets'?'wishes':'prism'))+compact(value)+' <small>'+label+'</small>';cell.title=fmt(value)+' '+label;cell.setAttribute('aria-label',fmt(value)+' '+label)}}
-// Every EXP bonus % in force now (stats, Blossom Vow No.1, SVIP, timed Must-Do window): gain() and the EXP previews share it.
+// Every EXP bonus % in force now (stats, Blossom Vow No.1, SVIP, timed Day Plan window): gain() and the EXP previews share it.
 function xpBonusNow(){return stats().expBonus+(typeof Vow!=='undefined'&&S.vow?Vow.buffOn(S.vow):0)+(typeof Patron!=='undefined'?Patron.perk(S,'exp'):0)+(typeof MustDo!=='undefined'?Math.round((MustDo.timedMul('xp')-1)*100):0)}
 function gain(g,t,x){if(g>0&&typeof Garden!=='undefined'&&Garden.goldMul)g=Math.round(g*Garden.goldMul(S));const awardedXP=globalThis.WonderProgress.award(S,x,xpBonusNow());S.gold+=g;S.pearls=(S.pearls||0)+t;save();return {gold:g,pearls:t,wishes:t,xp:awardedXP}}
 // A small pop-up card in the middle of the screen (Pets room): same dialog, compact look, no Menu button.
@@ -302,7 +302,7 @@ const reinaDresses = [
   ['aurora','Aurora Sorceress'], ['rosethorn','Rosethorn Duelist'], ['seafoam','Seafoam Siren'], ['ravenwing','Ravenwing Huntress'],
   ['sunflower','Sunflower Shepherdess'], ['frostqueen','Frostqueen Regalia'], ['autumn','Autumn Minstrel'], ['starlit','Starlit Astronomer'],
   ['coral','Coral Corsair'], ['jade','Jade Empress'],
-  // Supreme Set exclusives: only from the Fashion Elite Sale (supremeSets in gear-data.js), never for gold
+  // Crown Set exclusives: only from the Crown Boutique (supremeSets in gear-data.js), never for gold
   ['phoenix','Phoenix Empress'], ['snowqueen','Crystal Snow Queen'], ['peacock','Peacock Jade'], ['galaxy','Starlit Galaxy'],
   ['mermaid','Mermaid Princess'], ['icequeen','Ice Queen'], ['sweetheart','Sweetheart'], ['dragonempress','Celestial Dragon Empress'],
   // Star Pact union outfits (pact.js): only from the union rites and the Union Store, never for gold
@@ -325,14 +325,14 @@ for(const f of WonderGear.avatarFrames)reinaDresses.push({id:f.dress,outfit:THEM
 const PREMIUM_LOOKS=new Set(['fashion-wing-45','fashion-wing-42','fashion-wing-43','fashion-wing-44','phoenix','snowqueen','peacock','galaxy','fashion-wing-21','fashion-wing-22','fashion-wing-23','fashion-wing-24','mermaid','icequeen','sweetheart','fashion-wing-25','fashion-wing-26','fashion-wing-27','fashion-wing-28','fashion-wing-29','fashion-wing-30','fashion-wing-31','fashion-wing-32','fashion-wing-33','fashion-wing-34','fashion-wing-35','fashion-wing-36','fashion-wing-37','fashion-wing-38','dragonempress','fashion-wing-39','weapon:64']);
 const RITE_WINGS={'fashion-wing-45':'Dragon Hoard (grand prize)','fashion-wing-42':'Celestial Bloom (ultra prize)','fashion-wing-32':'Moonwell Rite (ultra prize)','fashion-wing-44':'Starfall Vault (ultra prize)','fashion-wing-28':'Moonwell Rite','fashion-wing-29':'Dragon Hoard','fashion-wing-30':'Starfall Vault','fashion-wing-31':'Celestial Bloom','fashion-wing-33':'Moonwell Rite','fashion-wing-34':'Moonwell Rite','fashion-wing-35':'Moonwell Rite','fashion-wing-36':'Moonwell Rite','fashion-wing-43':'Moonwell Rite'};
 function wingDungeonNote(id){return typeof WingRoom!=='undefined'&&WingRoom.getMorph(id)}
-// Supreme Set bows of their own (only from the Elite Sale's Weapon Pack, never for gold).
+// Crown Set bows of their own (only from the Crown Boutique's Weapon Pack, never for gold).
 const SUPREME_BOWS=new Set([64]);
 const PACT_LOOKS=new Set(['pactlantern','pactmoon','pactpicnic','pactcomet']);
 // Holiday Shop looks (season.js): owned when bought there, never sold for gold, not in Apparel.
 const SEASON_LOOKS=new Set(['xmsnow','xmtree','xmpenguin','xmelf','xmfairy','xmangel','fashion-wing-40','fashion-wing-41','hdqipao','hdlion','hdharlequin','hdvenice','hdcupid','hdrose','fashion-wing-46','jnicelan','jnaurora','fashion-wing-47']);
 const EDITION_LOOKS=new Set(['fashion-wing-48','fashion-wing-49','fashion-wing-50']);
 const premiumLocked=id=>(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id)||EDITION_LOOKS.has(id))&&!(ownsOutfit(id)||S.reinaFashion?.wingSkins?.includes(id)||S.reinaFashion?.wingSkin===id);
-function premiumNote(id){if(EDITION_LOOKS.has(id)&&typeof editionsOpen==='function')return editionsOpen('fashion');if(SEASON_LOOKS.has(id)&&typeof seasonOpen==='function')return seasonOpen('fashion');if(PACT_LOOKS.has(id))return toast('Friendship outfit · perform a friendship rite (drawer → Friendship)');if(wingDungeonNote(id))return toast('Dungeon wings · copies drop from dungeon guardians and Skyplume Spire (Wings room, Morphing)');if(typeof Atelier!=='undefined'&&Atelier.pool.includes(id)&&(Atelier.featured()===id||Atelier.owns(S,id)))return atelierOpen('fashion',id);if(RITE_WINGS[id])return toast(typeof Atelier!=='undefined'&&Atelier.pool.includes(id)?'Star Rites · or the Wing Atelier in its week (Elite Sale → Wings)':'Star Rites exclusive · win it in '+RITE_WINGS[id]);toast('Supreme Set exclusive · find it in the Fashion Elite Sale')}
+function premiumNote(id){if(EDITION_LOOKS.has(id)&&typeof editionsOpen==='function')return editionsOpen('fashion');if(SEASON_LOOKS.has(id)&&typeof seasonOpen==='function')return seasonOpen('fashion');if(PACT_LOOKS.has(id))return toast('Friendship outfit · perform a friendship rite (drawer → Friendship)');if(wingDungeonNote(id))return toast('Dungeon wings · copies drop from dungeon guardians and Skyplume Spire (Wings room, Looks)');if(typeof Atelier!=='undefined'&&Atelier.pool.includes(id)&&(Atelier.featured()===id||Atelier.owns(S,id)))return atelierOpen('fashion',id);if(RITE_WINGS[id])return toast(typeof Atelier!=='undefined'&&Atelier.pool.includes(id)?'Star Rites · or the Wing Atelier in its week (Crown Boutique → Wings)':'Star Rites exclusive · win it in '+RITE_WINGS[id]);toast('Crown Set exclusive · find it in the Crown Boutique')}
 for(const dress of reinaDresses)outfitCatalog[dress.id]=dress;
 outfitCatalog.leaflight={id:'leaflight',outfit:'Leaflight',gold:0,reinaOnly:true};
 let clothingPreview;
@@ -372,10 +372,10 @@ function apparelChip(click){const k=apparelKey(click);return k&&Apparel.item(S,k
 function apparelUp(key){const r=Apparel.up(S,key);if(!r)return toast(Apparel.why(S,key)||'Cannot tier up');save();render();toast('Tier-up: T'+r.tier+' · −'+fmt(r.cost)+' gold')}
 const FX_TABS=[['Dresses','Garment','fit-icon-grove'],['Weapons','Bow','weapon-style-14'],['Avatar','Avatar',''],['Bubble','Bubble',''],['Hair','Hair','fit-icon-hair-12'],['Wings','Wings','fashion-wing-11'],['Mounts','Mounts','mount-icon-moon-unicorn']];
 // Avatar frames and chat bubbles (user photos of the reference's Fashion: Avatar and Bubble tabs). They come from the
-// Supreme Sets; here they are shown, activated / tiered up (when their set is on sale) and worn.
+// Crown Sets; here they are shown, activated / tiered up (when their set is on sale) and worn.
 let decoPick={Avatar:'',Bubble:''};
-// Avatar and Bubble tabs: the Supreme Set pieces (UR) and the frames / bubbles of their own (WonderGear.decoKinds),
-// best rarity first, as in the reference. A set piece is bought with its set in the Elite Sale; an own one is bought
+// Avatar and Bubble tabs: the Crown Set pieces (UR) and the frames / bubbles of their own (WonderGear.decoKinds),
+// best rarity first, as in the reference. A set piece is bought with its set in the Crown Boutique; an own one is bought
 // here (each copy = a tier).
 const FRAME_RAR={mr:0,ur:1,ssr:2,sr:3};
 function decoRoom(cat){
@@ -391,7 +391,7 @@ function decoRoom(cat){
  const cards=all.map(f=>{const o=info(f);
   return `<button class="fashion-card fx-card r-${f.rar} ${o.own?'':'locked'} ${worn===f.id?'worn':''}" aria-pressed="${f.id===sel.id}" onclick="decoPick['${cat}']='${f.id}';reinaAtelier()">${denPlain}<i class="fx-art fx-deco">${art(f.id,false)}</i><b class="fx-rar">${f.rar.toUpperCase()}</b>${worn===f.id?'<i class="fx-tick">✓</i>':o.own?'':'<i class="fx-lock">' + wico('lock') + '</i>'}${o.tier?`<i class="sup-tier">T${o.tier}</i>`:''}<span>${f.name}</span></button>`}).join('');
  let act=!i.own?'Activate':max?'Max tier':'Tier-up',dis=max,note;
- if(sel.set){const onSale=r.supremeSale().set.id===sel.id;dis=dis||!onSale;note=i.own?'Owned · T'+i.tier:onSale?'Supreme Set · on sale now':'Supreme Set · in a later Elite Sale'}
+ if(sel.set){const onSale=r.supremeSale().set.id===sel.id;dis=dis||!onSale;note=i.own?'Owned · T'+i.tier:onSale?'Crown Set · on sale now':'Crown Set · in a later Crown Boutique'}
  else{const cur=sel.price.gold?'gold':'scales',cost=sel.price[cur];dis=dis||(S[cur]||0)<cost;note=(i.own?'Owned '+i.own+' · T'+i.tier+' · ':'')+(max?'':fmt(cost)+(cur==='gold'?' gold':' prisms'))}
  const buy=sel.set?`supremeGet('${sel.id}','${kind}')`:`decoGet('${kind}','${sel.id}')`;
  const panel=`<div class="fx-stats">${rows}</div><div class="fx-pick"><span class="fx-ptile r-${sel.rar} fx-deco">${art(sel.id,false)}</span><b>${sel.name}</b><small>${note}</small>
@@ -414,24 +414,24 @@ function themeJump(tab,id){
 function decoGet(kind,id){const g=WonderGear.decoBuy(S,kind,id),f=WonderGear.decoById(kind)[id];if(!g)return toast('Not enough '+(f.price.gold?'gold':'prisms'));
  save();render();toast(g.copies===1?f.name+' activated':'Tier-up: T'+g.tier)}
 const frameGet=id=>decoGet('frame',id);
-// Apparel Records (user photos of the reference): the stars of all fashion open record rows T1-T51 in order; the highest
-// activated row gives its stats and the Apparel Bonus % (src/apparel.js). Below: the collection counts as before.
+// Wardrobe Book (user photos of the reference): the stars of all fashion open record rows T1-T51 in order; the highest
+// activated row gives its stats and the Wardrobe Bonus % (src/apparel.js). Below: the collection counts as before.
 function apparelRecords(){
  const r=WonderGear,A=Apparel,c=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`,sets=r.supremeSets,st=A.stars(S),rec=A.rec(S);
  const dresses=fittingDresses.filter(([id])=>ownsRegisteredDress(id)&&!premiumLocked(id)).length,hairs=fittingHairs.filter(([n])=>n<=1||styleOwned(styleSets.Hair,n)).length;
  const bows=styleSets.Weapons.names.filter((n,i)=>n&&styleOwned(styleSets.Weapons,i+1)).length,wings=(S.reinaFashion?.wingSkins||[]).length,mts=mounts.filter(m=>ownsMount(m.id)).length;
  const deco=p=>sets.filter(x=>r.supremeCopies(S,x.id,p)).length;
- const chips=n=>{const o=A.rowStats(n);return `<i>ATK +${fmt(o.attack)}</i><i>HP +${fmt(o.health)}</i><i>ARP +${fmt(o.penetration)}</i><i>DEF +${fmt(o.defense)}</i><i class="ap-pct">Apparel Bonus +${A.rowPct(n)}%</i>`};
+ const chips=n=>{const o=A.rowStats(n);return `<i>ATK +${fmt(o.attack)}</i><i>HP +${fmt(o.health)}</i><i>ARP +${fmt(o.penetration)}</i><i>DEF +${fmt(o.defense)}</i><i class="ap-pct">Wardrobe Bonus +${A.rowPct(n)}%</i>`};
  const rows=Array.from({length:A.rows},(_,i)=>i+1).map(n=>{const need=A.need(n),done=n<=rec,can=A.canActivate(S,n),cur=n===rec;
   const btn=cur?'<b class="ap-on">Active</b>':done?'<b class="ap-done">✓</b>':can?`<button onclick="apparelActivate(${n})">${denPlain}Activate</button>`:`<b class="ap-need">${st.total<need?'Need '+fmt(need):'After T'+(n-1)}</b>`;
   return `<div class="ap-row ${cur?'cur':done?'done':can?'can':''}" ${n===Math.max(1,rec+(can?1:0))?'data-ap-here':''}><em>T${n}</em><div><span>Total fashion stars <b>${fmt(Math.min(st.total,need))}/${fmt(need)}</b></span><p>${chips(n)}</p></div>${btn}</div>`}).join('');
  const bonus=A.bonus(S);
- popup(`<div class="ap-pop"><h2>Apparel Records</h2>
-  <div class="ap-head"><div class="ap-star"><b>★ ${fmt(st.total)}</b><small>fashion stars</small></div><div class="ap-parts"><span>Garments · Bows · Hair <b>${st.fashion}</b></span><span>Frames · Bubbles <b>${st.deco}</b></span><span>Supreme pieces <b>${st.supreme}</b></span><span>Wings <b>${st.wings}</b></span><span>Mounts <b>${st.mounts}</b></span></div></div>
-  <p class="ap-now">${rec?`Record T${rec} active · Apparel Bonus +${A.rowPct(rec)}%`:'No record activated yet'} · from all owned fashion: ATK +${fmt(bonus.attack||0)}, HP +${fmt(bonus.health||0)}, DEF +${fmt(bonus.defense||0)}</p>
-  <p class="ap-hint">Stars = the tier of every garment, bow and hairstyle you own (Tier-up in Fashion), frames, bubbles, Supreme pieces, wings and mounts. Only the highest activated record counts.</p>
+ popup(`<div class="ap-pop"><h2>Wardrobe Book</h2>
+  <div class="ap-head"><div class="ap-star"><b>★ ${fmt(st.total)}</b><small>fashion stars</small></div><div class="ap-parts"><span>Garments · Bows · Hair <b>${st.fashion}</b></span><span>Frames · Bubbles <b>${st.deco}</b></span><span>Crown Set pieces <b>${st.supreme}</b></span><span>Wings <b>${st.wings}</b></span><span>Mounts <b>${st.mounts}</b></span></div></div>
+  <p class="ap-now">${rec?`Record T${rec} active · Wardrobe Bonus +${A.rowPct(rec)}%`:'No record activated yet'} · from all owned fashion: ATK +${fmt(bonus.attack||0)}, HP +${fmt(bonus.health||0)}, DEF +${fmt(bonus.defense||0)}</p>
+  <p class="ap-hint">Stars = the tier of every garment, bow and hairstyle you own (Tier-up in Fashion), frames, bubbles, Crown Set pieces, wings and mounts. Only the highest activated record counts.</p>
   <div class="ap-list">${rows}</div>
-  <h3>Collection</h3><div class="ap-coll">${c('Garments',dresses+' / '+fittingDresses.length)}${c('Fashion Bows',bows+' / '+styleSets.Weapons.names.filter(Boolean).length)}${c('Avatar Frames',deco('frame')+r.avatarFrames.filter(f=>r.frameCopies(S,f.id)).length+' / '+(sets.length+r.avatarFrames.length))}${c('Bubbles',deco('bubble')+r.chatBubbles.filter(f=>r.decoCopies(S,'bubble',f.id)).length+' / '+(sets.length+r.chatBubbles.length))}${c('Hairstyles',hairs+' / '+fittingHairs.length)}${c('Wings',wings+' / '+fashionWings.length)}${c('Mounts',mts+' / '+mounts.length)}${c('Supreme Sets complete',sets.filter(x=>r.supremeCount(S,x.id)===r.supremePieceIds.length).length+' / '+sets.length)}</div></div>`);
+  <h3>Collection</h3><div class="ap-coll">${c('Garments',dresses+' / '+fittingDresses.length)}${c('Fashion Bows',bows+' / '+styleSets.Weapons.names.filter(Boolean).length)}${c('Avatar Frames',deco('frame')+r.avatarFrames.filter(f=>r.frameCopies(S,f.id)).length+' / '+(sets.length+r.avatarFrames.length))}${c('Bubbles',deco('bubble')+r.chatBubbles.filter(f=>r.decoCopies(S,'bubble',f.id)).length+' / '+(sets.length+r.chatBubbles.length))}${c('Hairstyles',hairs+' / '+fittingHairs.length)}${c('Wings',wings+' / '+fashionWings.length)}${c('Mounts',mts+' / '+mounts.length)}${c('Crown Sets complete',sets.filter(x=>r.supremeCount(S,x.id)===r.supremePieceIds.length).length+' / '+sets.length)}</div></div>`);
  $('#modal').classList.add('bw-pop','ap-modal');
  const here=document.querySelector('#modal [data-ap-here]'),list=document.querySelector('#modal .ap-list');if(here&&list)list.scrollTop=Math.max(0,here.offsetTop-list.offsetTop-8);
 }
@@ -465,16 +465,16 @@ function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,c
     return `<section class="fashion-showcase fx-room" data-category="${category}">
     <div class="fx-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><strong>Fashion</strong><span class="fx-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="fx-wallet">${uiIcon('prism')}<b>${fmt(S.scales||0)}</b></span></div>
     <div class="fx-stage">${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div>${themeChips(pickTheme)}</div>`}<span class="fx-cp">⚔ ${fmt(current.power)}</span>
-      <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>${wico('scroll')}</i><small>Apparel Records</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Elite Sale</small></button></div>
+      <button class="fx-round l" onclick="apparelRecords()">${denPlain}<i>${wico('scroll')}</i><small>Wardrobe Book</small>${Apparel.due(S)?'<i class="ap-dot"></i>':''}</button><button class="fx-round r" onclick="go('eliteSale')">${denPlain}<i>✧</i><small>Crown Boutique</small></button></div>
     <div class="fx-panel">${panel||`<div class="fx-stats${ai?' ap-stats':''}">${ai?apRows:statRows}</div><div class="fx-pick"><span class="fx-ptile r-${meta}">${artHtml||(art?`<img src="${art}" alt="">`:'')}</span><b>${title}</b><small>${bonus?bonus+' · ':''}${owned?'Owned'+apNote:excl||fmt(price)+' gold'}</small><button class="fx-btn" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${denPlain}${btn}</button>${alt2}${apBtn}</div>`}</div>
     <div class="fx-tabs" role="group" aria-label="Fashion categories">${FX_TABS.map(([id,label,ic])=>`<button aria-pressed="${id===category}" onclick="changeFashionTab('${id}')">${denPlain}${ic?`<img src="${artPath(ic)}" alt="">`:`<i class="fx-tabico">${id==='Avatar'?'◯':'💬'}</i>`}<span>${label}</span></button>`).join('')}</div>
     <div class="fashion-cards fx-grid">${cards}</div>${extra}
-    <div class="fx-nav"><button aria-current="page">${denPlain}<b>${wico('gown')}</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>${wico('crown')}</b><span>Supreme Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>${wico('orb')}</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>${wico('casket')}</b><span>Elite Sale</span></button></div></section>`;
+    <div class="fx-nav"><button aria-current="page">${denPlain}<b>${wico('gown')}</b><span>Fashion</span></button><button onclick="go('citySupreme')">${denPlain}<b>${wico('crown')}</b><span>Crown Set</span></button><button class="fx-relics" onclick="relicsOpen('fashion')">${denPlain}<b>${wico('orb')}</b><span>Relics</span>${typeof Relics!=='undefined'&&Relics.due(S)?'<i class="fx-dot"></i>':''}</button><button onclick="go('eliteSale')">${denPlain}<b>${wico('casket')}</b><span>Crown Boutique</span></button></div></section>`;
   }
   return `<section class="fashion-showcase" data-category="${category}">
     ${stage||`<div class="fashion-stage"><div class="fashion-model"><img src="${portrait}" alt="${alt}"></div><span class="fashion-power">${uiIcon('power')} ${fmt(current.power)}</span></div>`}
     <div class="fashion-detail"><div class="fashion-values">${rows}</div><div class="fashion-selection"><h2>${title}</h2><small>${bonus?bonus+' · ':''}${owned?'Owned':excl||fmt(price)+' gold'}</small><button class="primary" ${equipped||(!owned&&!excl&&S.gold<price)?'disabled':''} onclick="${action}">${equipped?'Equipped':owned?'Equip':'Buy &amp; equip'}</button></div></div>
-    ${screen==='fashion'?'<button class="leaflight-set" onclick="wearLeaflightSet()">Wear Leaflight set</button><button class="leaflight-set supreme-link" onclick="go(\'citySupreme\')">Supreme Set</button>':''}<div class="fashion-picker">${screen==='fashion'?`<div class="fashion-tabs" role="group" aria-label="Fashion categories">${tabs}</div>`:''}<div class="fashion-cards">${cards}</div></div>${extra}</section>`;
+    ${screen==='fashion'?'<button class="leaflight-set" onclick="wearLeaflightSet()">Wear Leaflight set</button><button class="leaflight-set supreme-link" onclick="go(\'citySupreme\')">Crown Set</button>':''}<div class="fashion-picker">${screen==='fashion'?`<div class="fashion-tabs" role="group" aria-label="Fashion categories">${tabs}</div>`:''}<div class="fashion-cards">${cards}</div></div>${extra}</section>`;
 }
 function fittingRoom(){return registeredFashionRoom();}
 const outfitColors={roseguard:320,starfall:195,lilyveil:65,emberleaf:345,moonblossom:235};
@@ -539,7 +539,7 @@ function wingFittingRoom(){
     <h2>${selected.name}</h2>
     <div class="fashion-model"><img src="${portrait}" alt="Reina wearing ${selected.name}"></div>
   </div>`;
-  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:selected.id?'+'+WonderGear.fashionTraits.wings+' Shield HP':'',owned:price===0,price,equipped:selected.id===worn,action:'wearFashionWings()',stage,cards,excl:premiumLocked(selected.id)?((WonderGear.supremeSets||[]).some(set=>set.wings===selected.id)?'Elite Sale only':wingDungeonNote(selected.id)?'Dungeons only':typeof Atelier!=='undefined'&&Atelier.featured()===selected.id?'Wing Atelier · this week':typeof Atelier!=='undefined'&&Atelier.pool.includes(selected.id)?'Star Rites · Wing Atelier':'Star Rites only'):'',alt2:screen==='fashion'&&typeof wingUpButton==='function'?wingUpButton(selected.id)+(typeof wingRoomOpen==='function'?`<button class="fx-btn alt wu-asc wg-fxbtn" onclick="wingRoomOpen(wingDungeonNote('${selected.id}')?'morph':'up','fashion')">${denPlain}Wings room${WingRoom.due(S)?'<i class="wu-dot"></i>':''}</button>`:''):'',extra:screen==='citySkin'?`<button class="shared-fashion" onclick="switchSkin(0,'Upgrade',0)">Back to Wings</button>`:'' });
+  return fashionShowcase({portrait,alt:'Reina',title:selected.name,bonus:selected.id?'+'+WonderGear.fashionTraits.wings+' Shield HP':'',owned:price===0,price,equipped:selected.id===worn,action:'wearFashionWings()',stage,cards,excl:premiumLocked(selected.id)?((WonderGear.supremeSets||[]).some(set=>set.wings===selected.id)?'Crown Boutique only':wingDungeonNote(selected.id)?'Dungeons only':typeof Atelier!=='undefined'&&Atelier.featured()===selected.id?'Wing Atelier · this week':typeof Atelier!=='undefined'&&Atelier.pool.includes(selected.id)?'Star Rites · Wing Atelier':'Star Rites only'):'',alt2:screen==='fashion'&&typeof wingUpButton==='function'?wingUpButton(selected.id)+(typeof wingRoomOpen==='function'?`<button class="fx-btn alt wu-asc wg-fxbtn" onclick="wingRoomOpen(wingDungeonNote('${selected.id}')?'morph':'up','fashion')">${denPlain}Wings room${WingRoom.due(S)?'<i class="wu-dot"></i>':''}</button>`:''):'',extra:screen==='citySkin'?`<button class="shared-fashion" onclick="switchSkin(0,'Upgrade',0)">Back to Wings</button>`:'' });
 }
 // Mounts tab: Reina in her current look on the chosen mount.
 let mountPreview='';
@@ -743,7 +743,7 @@ const styleSets={
     'Balloon Ribbon','Gift Wing','Pumpkin Lantern','Wheat Sheaf','Anchor Corsair','Cogwheel Repeater','Holly Bell','Crimson Lantern','Shell Breeze','Encore Star','Tidecrest','Sandglass','Pixel Blaster','Heartflame','Vine Bloom','Crescent Moon',
     'Sakura Bough','Daisy Chain','Candy Cane','Teatime','Bunny Hop','Big Top','Scholar Quill','Violin Scroll','Snowman','Northern Glow','Oasis Lamp','Hibiscus',
     'Papillon','Kitten Paw','Fox Tail','Royal Crown','Knight Laurel','Owl Feather','Thunderclap','Amethyst Shard','Honeycomb','Rainbow Arc','Black Rose','Lotus Koi',
-    // Supreme Set bow 64 (Celestial Dragon Empress, Elite Sale only)
+    // Crown Set bow 64 (Celestial Dragon Empress, Crown Boutique only)
     'Azure Dragon Bow']}
 };
 let stylePick=null;
@@ -752,8 +752,8 @@ function wornStyle(set){
   return S.atelier?.[set.slot] || ((S.reinaFashion?.equipped & set.bit)?-1:0);
 }
 // Set hairs (2026-12-17, user: "mermaid hair, Christmas-tree hair: hair that matches the dress, like a set"): they come only with
-// their outfit (the Mermaid Princess Supreme Set's Hair Accessory, the Holiday Shop costumes), never for gold.
-const SET_HAIRS={22:{name:'Mermaid Princess Supreme Set',rar:'ur',own:s=>(s.supreme?.own?.['mermaid:hair']||0)>0,go:"go('eliteSale')"},23:{name:'Christmas Tree Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmtree'),go:"go('season')"},24:{name:'Snow Fairy Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmfairy'),go:"go('season')"},25:{name:'Christmas Angel Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmangel'),go:"go('season')"},26:{name:'Christmas Elf Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmelf'),go:"go('season')"}};
+// their outfit (the Mermaid Princess Crown Set's Hair Accessory, the Holiday Shop costumes), never for gold.
+const SET_HAIRS={22:{name:'Mermaid Princess Crown Set',rar:'ur',own:s=>(s.supreme?.own?.['mermaid:hair']||0)>0,go:"go('eliteSale')"},23:{name:'Christmas Tree Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmtree'),go:"go('season')"},24:{name:'Snow Fairy Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmfairy'),go:"go('season')"},25:{name:'Christmas Angel Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmangel'),go:"go('season')"},26:{name:'Christmas Elf Costume',rar:'sr',own:s=>typeof Season!=='undefined'&&Season.owns(s,'xmelf'),go:"go('season')"}};
 function styleOwned(set,n){
   if(n===11)return true;
   if(set?.slot==='hair'&&SET_HAIRS[n]&&SET_HAIRS[n].own(S))return true;
@@ -765,7 +765,7 @@ function wearStyle(){
   if((screen!=='fashion'&&!(screen==='citySkin'&&skinMode==='Appearance'))||!set||!Number.isInteger(n)||n< -1||n>set.names.length||(n>0&&!set.names[n-1]))return;
   const wardrobe=S.atelier??={owned:[]};
   if(!styleOwned(set,n)){
-    if(set.slot==='weapon'&&SUPREME_BOWS.has(n)){toast('Elite Sale only: the Weapon Pack of its Supreme Set');return}
+    if(set.slot==='weapon'&&SUPREME_BOWS.has(n)){toast('Crown Boutique only: the Weapon Pack of its Crown Set');return}
     if(set.slot==='hair'&&SET_HAIRS[n]){toast('Comes with the '+SET_HAIRS[n].name);return}
     if(S.gold<set.price){toast('Not enough gold');return}
     S.gold-=set.price;
@@ -790,7 +790,7 @@ function styleFittingRoom(set){
   const mask=(S.reinaFashion?.equipped||0)&~set.bit;
   const look={...S.atelier,[set.slot]:Math.max(0,pick)};
   const portrait=reinaLookPath(false,pick===-1?mask|set.bit:mask,currentDress(),look);
-  return fashionShowcase({portrait,alt:'Reina · '+name(pick),title:name(pick),bonus:pick?set.bonus:'',owned,price:set.price,equipped,action:'wearStyle()',cards,excl:set.slot==='weapon'&&SUPREME_BOWS.has(pick)&&!owned?'Elite Sale only':'',extra:screen==='citySkin'?`<button onclick="switchSkin(skinTab,'Morphing',skinVariant)">Back to Holy Weapon</button>`:''});
+  return fashionShowcase({portrait,alt:'Reina · '+name(pick),title:name(pick),bonus:pick?set.bonus:'',owned,price:set.price,equipped,action:'wearStyle()',cards,excl:set.slot==='weapon'&&SUPREME_BOWS.has(pick)&&!owned?'Crown Boutique only':'',extra:screen==='citySkin'?`<button onclick="switchSkin(skinTab,'Looks',skinVariant)">Back to Holy Weapon</button>`:''});
 }
 // A single, uncut head/body sprite owns every anatomical landmark.
 // Garments and hair are registered to this 500 x 800 coordinate system.
@@ -800,7 +800,7 @@ let fittingControlDress='grove',fittingControlHair=1;
 const fittingDresses=[['leaflight','Leaflight'],['grove','Emerald Leaves'],...reinaDresses.map(({id,outfit})=>[id,id==='frostlace'?'Amethyst Lace':outfit])];
 const fittingHairs=styleSets.Hair.names.map((name,i)=>[i+1,name]);
 // Apparel (src/apparel.js): every garment, Fashion Bow and hairstyle as a catalog entry with `own` read from the save s.
-// Exclusives (PREMIUM_LOOKS) are left out: they tier up as Supreme Set pieces. The hidden Leaflight bow (0 / 11) too.
+// Exclusives (PREMIUM_LOOKS) are left out: they tier up as Crown Set pieces. The hidden Leaflight bow (0 / 11) too.
 function apparelCatalog(s){
  const out=[],own=s.atelier?.owned||[],cos=s.costumes?.owned||[],free=['base','grove','leaflight'];
  for(const [id,name] of fittingDresses){if(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id))continue;const th=WonderGear.themeOfDress(id);
@@ -1271,7 +1271,7 @@ function heroPaintedLive(){
  const col=(typeof saberLook==='function'&&saberLook()?.col)||'#ffd36a';
  return `<div class="hero-live painted" style="--bow-glow:${col}"><i class="hl-phalo"></i><img class="hl-body" src="${reinaWorldLookPath()}" alt="${esc(S.name||'Hero')}" draggable="false">${bowSparks([.22,.12,.56,.66])}</div>`;
 }
-// Supreme Set wings carry a signature effect (2026-12-06, showpiece step 4; user: "some sets must really attract the buyer"):
+// Crown Set wings carry a signature effect (2026-12-06, showpiece step 4; user: "some sets must really attract the buyer"):
 // painted particles (atlas supfx-parts, build-supfx-art.py) drift around the wings: embers rise, snow and crystals fall,
 // feathers sway down, stars twinkle, bubbles and hearts float up. Left and right of the body only, never over the face.
 const SUPFX_KINDS=['ember','snow','feather','star','bubble','crystal','heart','spark'],SUPFX_N=18;
@@ -1436,7 +1436,7 @@ function reinaAtelier(){
     const picked=Boolean(reinaPreview & p.bit),owned=p.bit===2?ownsOutfit('moonblossom'):Boolean((S.reinaFashion?.owned || 0) & p.bit);
     return `<fieldset><legend>${p.slot}</legend><div><button aria-pressed="${!picked}" onclick="previewReina(${reinaPreview & ~p.bit})">${p.classic}</button><button aria-pressed="${picked}" onclick="previewReina(${reinaPreview | p.bit})">${p.name}<small>${pieceBonus[p.bit]} · ${owned?'Owned':fmt(p.price)+' gold'}</small></button></div></fieldset>`;
   }).join('');
-  $('#main').innerHTML=`<section class="reina-atelier"><div class="atelier-portrait"><h1>Reina</h1><div class="fashion-model"> ${fashionCategory==='Wings'?`<span class="fashion-plumes">${wingArt(fashionWing(wingPreview))}</span>`:''}<img src="${reinaLookPath(false,reinaPreview)}" alt="Reina wearing the selected pieces"></div></div><div class="atelier-controls"><h2>${inSkin?(fashionCategory==='Wings'?'Wing appearance':'Weapon appearance'):'Fashion'}</h2>${inSkin?`<button onclick="switchSkin(skinTab,'Morphing',skinVariant)">Back to ${skinPages[skinTab].name}</button>`:''}${fashionCategory==='Clothing'?'<button onclick="wardrobe(\'reina\')">Shared outfits</button>':''}${fashionCategory==='Wings'?'<fieldset><legend>Wing appearance</legend><div class="wing-choices">'+wings+'</div></fieldset>':rows}<div class="atelier-actions"><button class="primary" ${equipped||price>S.gold?'disabled':''} onclick="wearReinaLook()">${equipped?'Equipped':price?'Buy &amp; equip · '+fmt(price)+' gold':'Equip'}</button></div>${price>S.gold?'<small>Not enough gold</small>':''}</div></section>`;
+  $('#main').innerHTML=`<section class="reina-atelier"><div class="atelier-portrait"><h1>Reina</h1><div class="fashion-model"> ${fashionCategory==='Wings'?`<span class="fashion-plumes">${wingArt(fashionWing(wingPreview))}</span>`:''}<img src="${reinaLookPath(false,reinaPreview)}" alt="Reina wearing the selected pieces"></div></div><div class="atelier-controls"><h2>${inSkin?(fashionCategory==='Wings'?'Wing appearance':'Weapon appearance'):'Fashion'}</h2>${inSkin?`<button onclick="switchSkin(skinTab,'Looks',skinVariant)">Back to ${skinPages[skinTab].name}</button>`:''}${fashionCategory==='Clothing'?'<button onclick="wardrobe(\'reina\')">Shared outfits</button>':''}${fashionCategory==='Wings'?'<fieldset><legend>Wing appearance</legend><div class="wing-choices">'+wings+'</div></fieldset>':rows}<div class="atelier-actions"><button class="primary" ${equipped||price>S.gold?'disabled':''} onclick="wearReinaLook()">${equipped?'Equipped':price?'Buy &amp; equip · '+fmt(price)+' gold':'Equip'}</button></div>${price>S.gold?'<small>Not enough gold</small>':''}</div></section>`;
 }
 const fashionSeasons = [
   {hero:'paladin', tier:5}, {hero:'mage', tier:4},
@@ -1480,7 +1480,7 @@ const cityGroups=[
 // Promotions: only events with a working screen (user: "too messy"). ValuePass, GoldPass, SuperPack, DreamPass,
  // FestEvent, SpendRank and Chain Buy had nothing behind them; Rush Rank only repeated the Rank button. Bring an icon
  // back here when its screen exists.
- [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Elite Sale','sale'],['snow','Wishwell','wishwell']],
+ [['siege','Pet Siege','siege'],['vow','Blossom Vow','vow'],['elite','Crown Boutique','sale'],['snow','Wishwell','wishwell']],
  [['character','Character','character'],['bag','Bag','cityBag'],['pet','Pet','cityPet'],['companion','Companion','cityCompanion'],['skin','Skin','citySkin'],['forge','Forge','cityForge'],['fashion','Fashion','fashion']]
 ];
 // Drawer items with no screen yet are left out (QA 2026-12-03); add them back with their screen:
@@ -1618,9 +1618,9 @@ function homePowers(){
   ['Star Talents',"go('citySkill')",()=>Talents.left(S)>0],
   ['Pet Feeding',"go('cityPet')",()=>false],
   ['Wings',"wingRoomOpen('up','home')",()=>typeof WingRoom!=='undefined'&&WingRoom.due(S)],
-  ['Soulforge',"soulRoomOpen('up','home')",()=>typeof SoulRoom!=='undefined'&&SoulRoom.due(S)],
+  ['Starforge',"soulRoomOpen('up','home')",()=>typeof SoulRoom!=='undefined'&&SoulRoom.due(S)],
   ['Hallowed Weapon',"holyRoomOpen('up','home')",()=>typeof HolyRoom!=='undefined'&&HolyRoom.due(S)],
-  ['Pet Aura',"auraRoomOpen('up','home')",()=>typeof AuraRoom!=='undefined'&&AuraRoom.due(S)],
+  ['Pawlight',"auraRoomOpen('up','home')",()=>typeof AuraRoom!=='undefined'&&AuraRoom.due(S)],
   ['Starform',"starRoomOpen('home')",()=>typeof StarForm!=='undefined'&&StarForm.due(S)],   ['Zephyr Choir',"zephyrOpen('home')",()=>typeof Zephyr!=='undefined'&&Zephyr.due(S)],
   ['Skyship Voyage',"skyshipOpen('home')",()=>typeof Skyship!=='undefined'&&Skyship.due(S)],
   ['Rainbow Bridge',"rainbowOpen('home')",()=>typeof Rainbow!=='undefined'&&Rainbow.due(S,rbwPower())],
@@ -1629,13 +1629,13 @@ function homePowers(){
   ['Wonder Bloom',"vineRoomOpen('home')",()=>typeof Lumenvine!=='undefined'&&Lumenvine.due(S)],
   ['Starlit Loom',"loomOpen('home')",()=>typeof Loom!=='undefined'&&Loom.due(S)],
   ['Starmask',"starmaskOpen('home')",()=>typeof Starmask!=='undefined'&&Starmask.due(S)],
-  ['Radiance',"radRoomOpen('up','home')",()=>typeof RadRoom!=='undefined'&&RadRoom.due(S)],
+  ['Sunring',"radRoomOpen('up','home')",()=>typeof RadRoom!=='undefined'&&RadRoom.due(S)],
   ['Spirit Dragon',"dragonRoomOpen('up','home')",()=>typeof DragonRoom!=='undefined'&&DragonRoom.due(S)],
   ['Aegis',"aegisRoomOpen('up','home')",()=>typeof AegisRoom!=='undefined'&&AegisRoom.due(S)],
   ...(typeof ASCENT!=='undefined'?ASCENT.all().map(c=>[c.name,c.id+"RoomOpen('up','home')",()=>c.due(S)]):[]),
   ['Wing Ascension',"wingUpOpen()",()=>typeof WingUp!=='undefined'&&WingUp.due(S)],
   ['Rank Advance',"advanceOpen('home')",()=>typeof Advance!=='undefined'&&advDue()],
-  ['Mind',"mindOpen('home')",()=>typeof Mind!=='undefined'&&Mind.due(S)],
+  ['Dreamlight',"mindOpen('home')",()=>typeof Mind!=='undefined'&&Mind.due(S)],
   ['Relics',"relicsOpen('home')",()=>typeof Relics!=='undefined'&&Relics.due(S)],
   ['Starlight Grace',"graceOpen('home')",()=>typeof Grace!=='undefined'&&Grace.due(S)],
   ['Ancient Titans',"titanOpen('shrine','home')",()=>typeof Titans!=='undefined'&&Titans.due(S,WonderProgress.level(S.xp))],
@@ -1657,11 +1657,11 @@ function homeMenu(kind,btn){
  const r=btn.getBoundingClientRect(),h=el.parentElement.getBoundingClientRect();el.style.left=Math.max(4,Math.min(h.width-el.offsetWidth-4,r.left-h.left+r.width/2-el.offsetWidth/2))+'px';el.style.top=Math.max(4,r.top-h.top-el.offsetHeight-8)+'px';
  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!el.contains(e.target)&&!btn.contains(e.target)){el.remove();document.removeEventListener('pointerdown',off,true)}},true),0);
 }
-// Elite Sale as a plain promo icon beside Blossom Vow (user 2026-12-07: the big card was "colourful like a newspaper"):
+// Crown Boutique as a plain promo icon beside Blossom Vow (user 2026-12-07: the big card was "colourful like a newspaper"):
 // painted icon + caption + time-left chip like Blossom Vow; opens the sale on its first tab.
 function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'}catch{return ''}}
 // Home captions stay one short line (2026-12-18, one look for every home icon); the full name stays in aria-label.
-const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Elite Sale':'Elite','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
+const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Blossom Vow':'Vow','Crown Boutique':'Boutique','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
 function homeCap(l){return HOME_SHORT[l]||l}
 function cityIcon([icon,label,target=''], artPrefix='hud-'){
  if(icon==='more')return '<button class="city-icon city-more" id="city-drawer-toggle" aria-label="More" aria-controls="city-drawer" aria-expanded="false" onclick="toggleCityDrawer()"><span class="city-glyph"><img class="city-four" src="'+artPath('drawer-more')+'" alt=""></span><span class="city-caption">More</span></button>';
@@ -1718,7 +1718,7 @@ function home(){
  if(scene)sceneHome($('#main').querySelector('.city-hud'));if(typeof homeHideLocked==='function')homeHideLocked();rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit();strollGeo=null;if(typeof nbHome==='function')nbHome()});
 }
 // Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
-// icons start under the Ranking Rush card and Daily ... start under the last icon; when that would run into the Auto / pet
+// icons start under the Sky Cup card and Daily ... start under the last icon; when that would run into the Auto / pet
 // tools the Rush card drops its picture (class rush-slim). Positions are measured, so every screen shape works.
 function homeRightFit(){
  const hud=document.querySelector('#main .city-hud');if(!hud?.querySelector||!hud.offsetHeight)return;
@@ -2065,7 +2065,7 @@ function rename(){const n=(typeof Heroes!=='undefined'?Heroes.cleanName($('#hero
 // Test purchases (payment NOT connected): ?debug=1, or the chat preview where the owner plays with free test purchases (window.WOW_TEST_PAY).
 function wowTestPay(){try{if(typeof TestLog!=='undefined'&&typeof S!=='undefined'&&S&&!TestLog.canPay(S))return false;return new URLSearchParams(location.search).get('debug')==='1'||window.WOW_TEST_PAY===true}catch(e){return false}}
 function levelToolOn(){try{if(globalThis.WOW_SERVER||typeof S!=='undefined'&&S&&S.test)return false;return new URLSearchParams(location.search).get('debug')==='1'||window.WOW_LEVEL_TOOL===true}catch(e){return false}}
-// Stars 11-20 of room looks (Aegis, Radiance, Hallowed Weapon, Ascent rooms) are little golden wings, our own symbol (user 2026-12-16; were moons).
+// Stars 11-20 of room looks (Aegis, Sunring, Hallowed Weapon, Ascent rooms) are little golden wings, our own symbol (user 2026-12-16; were moons).
 // Our own star symbols (user 2026-12-16): stars 1-10 golden feathers, 11-20 golden wings, 21-30 winged crowns.
 function pipKind(n){return n>20?'crown':n>10?'wing':'feather'}
 function pipImg(k){return '<img class="wpip pip-'+k+'" src="'+artPath('ui-pip-'+k)+'" alt="'+k+'">'}

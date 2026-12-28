@@ -6,7 +6,7 @@
 // 1 free run a UTC day, then one bought entry from each side: hers for prisms, the partner's (free when they share 3+ hearts) = 3 at most. Rewards: Mirage Shards (they raise Heart Sync, a small lasting stat track), Heart Crystals and Red Roses (Blossom
 // Vow's pouch), intimacy with the partner. A matching pick (Hearts in Tune) doubles them. Placeholders throughout.
 const Mirage = {
-  free: 1, buyPrice: [20], mateEntry: { hearts: 3, prisms: 40 }, openLv: 200,
+  free: 1, buyPrice: [20], mateEntry: { hearts: 3, prisms: 40 }, openLv: 190,
   give: { mirShard: 5, crystal: 8, rose: 5 },        // per run; x2 when the picks match
   hearts: 20, heartsTune: 20,                         // intimacy points (100 = one heart)
   tuneBase: .34, tunePerHeart: .06, tuneVow: .1,      // chance that the partner makes the same pick

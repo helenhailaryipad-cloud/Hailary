@@ -4,8 +4,8 @@
 // NEVER guaranteed - user: "450 pulls in the reference gave one aura and small things"), the rite's AURA (a ring of light at her feet, real stats, copies raise its
 // tier), one of ten WISH ORBS (a collection with set bonuses at 4 / 7 / 10), then bag items. Luck: within 15 pulls an
 // orb is certain (never wings or an aura); it resets when one drops. Tickets of the NEXT rite for pulls here are the
-// Wishwell goals (src/wishwell.js). Own rewards as in the reference (her ChatGPT chat, docs/reference-gachas.md): Moonwell and
-// Dragon Hoard return their own tickets, Starfall Vault has no returns but lets her pick a prize at 360 / 720 / 800, Celestial
+// Wishwell goals (src/wishwell.js). Own rewards of each rite: Moonwell and
+// Dragon Hoard return their own tickets, Starfall Vault has no returns but lets her pick a prize (`choice`), Celestial
 // Bloom climbs Jackpot Levels (tickets back, then 50 free pulls twice; better odds each level) plus small prism steps. Duplicates turn into stardust for the Dust Shop.
 // Every number here is a placeholder. Rules are pure (node scripts/test-rites.mjs); the UI is below RITES_UI.
 const Rites = {
@@ -31,18 +31,18 @@ const Rites = {
   // Moonwell Rite is the WINGS rite (user 2026-12-06, photo of the reference's MagicRite with a row of MR / UR wings: "in magic
   // rite players win the wings mostly"): band `wingset` 1.5% = one of its MR wings (wingsBy.moon, five since 2026-12-17), skins halved.
   oddsBy: { moon: { ultra: .00005, wings: .0001, wingset: .003, pearl: 0, skin: .001, aura: .003, weapon: .002, orb: .05, relic: .0015, rare: .15 },
-    // Soulforge relics (user 2026-12-06, Soulforge Morphing photos: "these are in the gacha"): band `relic` = one of `relicBy`.
+    // Starforge relics (user 2026-12-06, Starforge Looks photos: "these are in the gacha"): band `relic` = one of `relicBy`.
     star: { ultra: .00005, wings: .0001, pearl: 0, skin: .0015, aura: .003, weapon: .002, orb: .05, relic: .002, rare: .15 },
     ember: { ultra: 0, wings: .0001, pearl: .004, skin: .002, aura: .003, weapon: .002, orb: .05, treasure: .005, relic: .001, rare: .15 },
     // Celestial Bloom: the MR companion looks (Dreamweave Veil cloak, Sunwatch Halo and Rosethorn Reliquary back items) drop only
     // here (user 2026-12-06: "the most beautiful attributes can ONLY be obtained from the gacha").
     bloom: { ultra: .00005, wings: .0001, pearl: 0, skin: .0015, aura: .003, weapon: .002, orb: .05, treasure: .0015, relic: .0008, rare: .15 } },
   // 2026-12-13 (user: "a free player makes a few dozen pulls a rite; they win nothing much, a few returns for the next rite"): skins,
-  // Moonwell set wings, Soulforge relics and treasures cut to about a quarter (a free full-day bot made ~3,300 pulls in 180 days and
+  // Moonwell set wings, Starforge relics and treasures cut to about a quarter (a free full-day bot made ~3,300 pulls in 180 days and
   // drew ~25 skins, ~13 set wings); 450 pulls now bring about one aura and one or two other showpieces. Rite Seals still buy copies.
   // Dragon Hoard treasures (user photos of every kind of prize in the reference's dragon gacha, good and bad): a 3-Star Red
   // coffer, a set stone, a soul and a feather with lasting stats. Rare pool also gives pet shards (2 of an Epic / Super Rare pet).
-  // Soulforge relic copies per rite [item, weight]: UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade) in Moonwell and
+  // Starforge relic copies per rite [item, weight]: UR (Moonlit Scepter, Phoenix Lantern, Dragonfang Twinblade) in Moonwell and
   // Starfall, MR one or more per rite (Starfall: Orrery, Rune Wheel, Scales; Moonwell: Valkyrie Helm; Hoard: Magma Talon; Bloom: Harp).
   relicBy: { moon: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfHelm', 1], ['sfScythe', 1], ['agSeraph', 1], ['paChrono', 2], ['paAstral', 2], ['rxMoonveil', 2], ['rxSeraph', 1]], star: [['sfScepter', 3], ['sfLantern', 3], ['sfTwinblade', 3], ['sfOrrery', 1], ['sfRunewheel', 1], ['sfScales', 1], ['agSunlion', 3], ['agArcforge', 1], ['agTome3', 3], ['agTome4', 1], ['paTide', 3], ['paSunflare', 3], ['rxAurora', 2], ['rxEclipse', 1]], ember: [['sfTalon', 1], ['agDragon', 1], ['sdNight', 1], ['paPhoenix', 2], ['paAbyss', 1], ['rxEmber', 2]], bloom: [['sfHarp', 1], ['paAstral', 2], ['paChrono', 1], ['agAbyss', 2], ['agWildhorn', 2], ['agTome3', 2], ['agTome4', 1], ['rxAurora', 1], ['rxMoonveil', 1], ['rxSeraph', 1]] },
   // Hallowed Weapons (2026-12-16, user: "almost no weapons in the gacha; players go to dungeons for weapons; why can't a staff, bow
@@ -113,17 +113,17 @@ const Rites = {
   skinsOf(rite) { return this.skinsBy[rite?.id] || []; },
   skinRite(id) { return this.list.find(r => r.elf === id || this.skinsOf(r).some(k => k.id === id)); },
   skinStats: {
-    // UR = 24x a gold SSR look a star + ATK% / HP% 3 (user photos of the reference's Morphing UR tab: ATK +28.8K, HP +288K,
+    // UR = 24x a gold SSR look a star + ATK% / HP% 3 (user photos of the reference's Looks UR tab: ATK +28.8K, HP +288K,
     // ARP / DEF +14.4K, ATK% / HP% +3% a star, 10 stars); ours at 1/40 like CompUp.rars. Rite SSR mounts a step above gold SSR.
     'elf-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
     'mount-ur': { attack: 720, health: 7200, penetration: 360, defense: 360, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
     'mount-ssr': { attack: 60, health: 600, penetration: 30, defense: 30, defensePercent: 1.5, finalPercent: 1 },
-    // UR cloaks (user photos of the reference's Cloak Morphing UR "Coronation Ceremony": ATK +4,800, HP +48K, ELEM. ATK / DEF
+    // UR cloaks (user photos of the reference's Cloak Looks UR "Coronation Ceremony": ATK +4,800, HP +48K, ELEM. ATK / DEF
     // +2,400, Cloak Stats +10% a star); the % is added by CompUp.slot (skinPct).
     // MR grand elf: 1.5x a UR elf a star.
     'elf-mr': { attack: 1080, health: 10800, penetration: 540, defense: 540, attackPercent: 4.5, healthPercent: 4.5, finalPercent: 18 },
     'cloak-ur': { attack: 120, health: 1200, elementalAttack: 60, elementalDefense: 60, finalPercent: 2 },
-    // UR footprints (user photos of the reference's Footprint Morphing UR "Stellar Trace": HP +192K, ARP +9,600, Accuracy / Dodge
+    // UR footprints (user photos of the reference's Footprint Looks UR "Stellar Trace": HP +192K, ARP +9,600, Accuracy / Dodge
     // +14,400, ATK% / HP Bonus +3% a star); Accuracy / Dodge are percents here, so small.
     'footprint-ur': { health: 4800, penetration: 240, accuracy: .6, dodge: .4, attackPercent: 3, healthPercent: 3, finalPercent: 2 } },
   skinPct: { 'cloak-ur': 10 },
@@ -139,7 +139,7 @@ const Rites = {
   grandOwned(s, rite) { return rite.wings ? (s.reinaFashion?.wingSkins || []).includes(rite.wings) : rite.elf ? (s.companionSkins || []).includes('elf:' + rite.elf) : (s.owned || []).includes(rite.pet); },
   wingNameOf(id) { return (this.list.find(r => r.wings === id) || {}).wingName || (this.wingSet().find(w => w.id === id) || {}).name || this.legacyWings[id] || ''; },
   // A rite's set of MR wings besides its grand prize (Moonwell only): every copy is a star like the grand wings, smaller stats.
-  // Gacha wings are MR (user photos of the reference's Wings Morphing MR tab, 2026-12-06: "these are in the gacha"): each has
+  // Gacha wings are MR (user photos of the reference's Wings Looks MR tab, 2026-12-06: "these are in the gacha"): each has
   // its own lines like the reference's (ATK, ARP, DEF, HP Bonus, Crit RES; about 1/4 of the reference, the dungeon UR wings are
   // 1/4 too); every copy is a star that adds them again.
   wingsBy: { moon: [{ id: 'fashion-wing-33', name: 'Crimson Masquerade', stats: { attack: 900, penetration: 300, defense: 300, healthPercent: 1, critResistance: .9, finalPercent: 2 } },
@@ -185,11 +185,11 @@ const Rites = {
       : kind === 'aura' ? { kind: 'aura', id, name: it.name, rarity: 'mythic' } : { kind: 'orb', id, name: it.name, rarity: 'epic' };
     r.copy = true; const got = this.give(s, v, r); got.seal = true; return got;
   },
-  scaleShop: [{ kind: 'pet', price: 30000, limit: 1 }, { id: 'dragonPearl', n: 1, price: 2000, limit: 2 }, { id: 'relicDust', n: 10, price: 2300, limit: 5 },
-    { id: 'relicChest', n: 1, price: 1950, limit: 5 }, { id: 'ascendShard', n: 5, price: 6000, limit: 5 }, { id: 'mythPlume', n: 1, price: 15000, limit: 5 },
-    { id: 'evoOre', n: 10, price: 4000, limit: 5 }, { id: 'chest3', n: 1, price: 15000, limit: 2 },
+  scaleShop: [{ kind: 'pet', price: 28000, limit: 1 }, { id: 'dragonPearl', n: 1, price: 2200, limit: 2 }, { id: 'relicDust', n: 10, price: 2100, limit: 5 },
+    { id: 'relicChest', n: 1, price: 1800, limit: 5 }, { id: 'ascendShard', n: 5, price: 5500, limit: 5 }, { id: 'mythPlume', n: 1, price: 14000, limit: 5 },
+    { id: 'evoOre', n: 10, price: 3800, limit: 5 }, { id: 'chest3', n: 1, price: 14500, limit: 2 },
     // SP Jadecrown Dragon (user photo of the reference's Dragon Scale Exchange: Emerald Dragon 30,000 scales, limit 1); appended so saved indices stay
-    { id: 'sdJade', n: 1, price: 30000, limit: 1 }],
+    { id: 'sdJade', n: 1, price: 32000, limit: 1 }],
   // Dragon Resonance: light resNeed Dragon Pearls (bag item dragonPearl) on the stone dragon, choose a blessing, resonate.
   resNeed: 7,
   resTargets: [{ kind: 'pet' }, { kind: 'aura' }, { kind: 'orb' }, { id: 'chest3', n: 3 }, { id: 'mythPlume', n: 3 }, { id: 'divineSpark', n: 5 }, { kind: 'grand' }],
@@ -227,7 +227,7 @@ const Rites = {
   rareOf(rite) { return [...this.rare, ...(this.rareBy[rite.id] || [])]; },
   commonOf(rite) { return [...this.common, ...(this.commonBy[rite.id] || [])]; },
   common: ['exp1', 'gold1', 'shardbag', 'stonebag', 'chest1'],
-  luckMax: 15, auraTiers: 5,
+  luckMax: 16, auraTiers: 5,
   // The rite's wings are certain only at pull 1,800 of the event (user: "wings are 'guaranteed' at 1,800 pulls"); the
   // aura and the ultra prize are never guaranteed. 900 since 2026-12-18 (user: "1,800 pulls is ~1,140 EUR, not comparable with wings
   // sold for 13 EUR"); the Wing Atelier (wingshop.js) also sells showpiece wings week by week.
@@ -239,23 +239,23 @@ const Rites = {
   // (src/wishwell.js, like the reference's Adventure Goals), claimed there by hand, not paid here.
   steps: [],
   extras: {
-    // Dragon Hoard's Accumulative Rewards (user photos): its own tickets back, a Dragon Pearl at 300.
-    dragon: [{ at: 120, cur: 750 }, { at: 250, cur: 1750 }, { at: 300, pearl: 1 }, { at: 400, cur: 2500 }, { at: 600, cur: 3000 }, { at: 950, cur: 4000 }, { at: 1350, cur: 4000 }, { at: 1800, cur: 4000 }],
-    choice: [{ at: 360, pick: 1 }, { at: 720, pick: 1 }, { at: 800, pick: 1 }],
-    // Moonwell's own returns (the reference's MagicRite: 80 / 160 / 250 / 385 / ~585 pulls).
-    returns: [{ at: 80, cur: 800 }, { at: 160, cur: 1600 }, { at: 250, cur: 2400 }, { at: 385, cur: 3200 }, { at: 585, cur: 4000 }],
-    // Celestial Bloom (the reference's GodGacha): Total Draw tickets at 1 / 20 / 35 / 50 pulls and Jackpot Levels 2-7 (jl): own
+    // Dragon Hoard's Accumulative Rewards : its own tickets back, a Dragon Pearl.
+    dragon: [{ at: 110, cur: 700 }, { at: 230, cur: 1650 }, { at: 320, pearl: 1 }, { at: 430, cur: 2600 }, { at: 650, cur: 3200 }, { at: 980, cur: 4000 }, { at: 1400, cur: 4100 }, { at: 1750, cur: 3900 }],
+    choice: [{ at: 340, pick: 1 }, { at: 690, pick: 1 }, { at: 830, pick: 1 }],
+    // Moonwell's own returns.
+    returns: [{ at: 90, cur: 900 }, { at: 175, cur: 1650 }, { at: 270, cur: 2450 }, { at: 410, cur: 3250 }, { at: 610, cur: 3900 }],
+    // Celestial Bloom small ticket steps and Jackpot Levels 2-7 (jl): own
     // tickets back, 50 free pulls at Lv. 6 and Lv. 7 (fp, banked in ev.fp, used before tickets).
-    jackpot: [{ at: 1, cur: 50 }, { at: 10, cur: 100, jl: 2 }, { at: 20, cur: 50 }, { at: 26, cur: 150, jl: 3 }, { at: 35, cur: 100 }, { at: 50, cur: 350 },
-      { at: 70, cur: 800, jl: 4 }, { at: 136, cur: 1000, jl: 5 }, { at: 241, fp: 50, jl: 6 }, { at: 409, fp: 50, jl: 7 }]
+    jackpot: [{ at: 1, cur: 50 }, { at: 12, cur: 100, jl: 2 }, { at: 22, cur: 50 }, { at: 30, cur: 150, jl: 3 }, { at: 40, cur: 100 }, { at: 55, cur: 350 },
+      { at: 75, cur: 800, jl: 4 }, { at: 145, cur: 1050, jl: 5 }, { at: 255, fp: 45, jl: 6 }, { at: 420, fp: 55, jl: 7 }]
   },
-  // Ticket packs for prisms, once each per event, each step dearer (user photos of the reference's Secret Shop: 500
-  // tickets for 50, 100 ... 450 crystals), all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
+  // milestones of a rite that was running when the numbers changed (2026-12-28): what she had already got stays got
+  wasAt: { dragon: [120, 250, 300, 400, 600, 950, 1350, 1800], choice: [360, 720, 800], returns: [80, 160, 250, 385, 585], jackpot: [1, 10, 20, 26, 35, 50, 70, 136, 241, 409] },
+  // Ticket packs for prisms, once each per event, each step dearer, all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
   // for real money directly (user): when payments come, money buys prism packs with tickets only as a bonus.
-  // After the nine dearer-each-time packs (50 ... 450), 500 tickets always cost packMore 500 prisms, no limit (user photos
-  // 2026-12-04: "the more pulls the dearer; after 450 prisms it is always 500"). Index packs.length = that open row;
+  // After the nine dearer-each-time packs (`packs`), 500 tickets always cost packMore prisms, no limit (user: "the more pulls the dearer"). Index packs.length = that open row;
   // saves from before kept index 9 (the old once-only 500 pack): still valid (packsOld). Bought open rows: optional ev.more.
-  packs: [50, 100, 150, 200, 250, 300, 350, 400, 450], packMore: 500, packsOld: 10, packTickets: 500,
+  packs: [45, 85, 130, 185, 240, 300, 365, 425, 480], packMore: 500, packsOld: 10, packTickets: 500,
   // Secret Shop prism packs (user: "you can also buy prisms for euros, with tickets and a few shards of some pet that
   // changes"): money buys PRISMS; tickets of the running rite and copies of the rite's featured pet come as a bonus.
   // Once per rite each. Real payment is not connected (cashBuy refuses), the rows only show the offer.
@@ -341,9 +341,9 @@ const Rites = {
   // Altar tiers (user photos of the reference's gacha: three reward rows, each pays "a selection reward" every N pulls of
   // the event; every item has its own limit per event, shown as left / limit). Items: [kind, id, n, limit].
   tiers: [
-    { id: 'legend', name: 'Legendary', every: 500, items: [['aura', '', 1, 2], ['item', 'chest3', 1, 2], ['orb', '', 1, 2], ['item', 'chest3', 2, 3], ['item', 'gembox', 3, 3]] },
-    { id: 'rare', name: 'Rare', every: 240, items: [['foot', '', 1, 2], ['item', 'chest2', 2, 4], ['item', 'petegg', 1, 3], ['item', 'sealbag', 2, 4], ['item', 'wish', 5, 4], ['item', 'gembox', 1, 4], ['item', 'essence', 2, 4]] },
-    { id: 'ord', name: 'Ordinary', every: 60, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
+    { id: 'legend', name: 'Legendary', every: 480, items: [['aura', '', 1, 2], ['item', 'chest3', 1, 2], ['orb', '', 1, 2], ['item', 'chest3', 2, 3], ['item', 'gembox', 3, 3]] },
+    { id: 'rare', name: 'Rare', every: 230, items: [['foot', '', 1, 2], ['item', 'chest2', 2, 4], ['item', 'petegg', 1, 3], ['item', 'sealbag', 2, 4], ['item', 'wish', 5, 4], ['item', 'gembox', 1, 4], ['item', 'essence', 2, 4]] },
+    { id: 'ord', name: 'Ordinary', every: 65, items: [['item', 'exp1', 5, 12], ['item', 'gold1', 5, 12], ['item', 'shardbag', 2, 10], ['item', 'stonebag', 3, 10], ['item', 'chest1', 2, 10], ['item', 'stam', 3, 8]] }
   ],
   // Prism value of each prize, shown on the result card and as "This pull's value".
   values: { rxAurora: 2000, rxEmber: 2000, rxMoonveil: 2000, rxSeraph: 6000, rxEclipse: 2000, rxLotus: 600, rxAzure: 600, paChrono: 2000, paSunflare: 2000, paAstral: 2000, paTide: 2000, paPhoenix: 2000, paAbyss: 2000, paStarglint: 600, paRosebloom: 600, sdNight: 6000, sdJade: 6000, sfScepter: 2000, sfLantern: 2000, sfTwinblade: 2000, sfOrrery: 4000, sfRunewheel: 4000, sfHarp: 4000, sfTalon: 4000, sfHelm: 4000, sfScales: 4000, sfScythe: 5000, hwMagma: 2000, hwBloom: 2000, hwStarlace: 2000, hwComet: 2000, hwWyrm: 2000, hwPrism: 2000, hwDawn: 6000, hwVoid: 2000, hwCinder: 2000, hwVerdant: 600, hwLily: 600, agSunlion: 2000, agAbyss: 2000, agWildhorn: 2000, agArcforge: 4000, agSeraph: 4000, agDragon: 4000, agTome1: 80, agTome2: 160, agTome3: 400, agTome4: 1200, agGlacier: 600, agRose: 600, cloakDream: 2500, backSunwatch: 2500, backRose: 2500, backTome: 90, backTomePlus: 400, ultra: 20000, wings: 3000, pet: 3000, dragonPearl: 400, relicDust: 20, aura: 1200, orb: 300, chest3: 400, gembox: 240, petegg: 300, chest2: 160, sealbag: 120, wish: 60, rosePouch: 150, titanSeal: 260, titanKey: 120, relicChest: 220, ascendShard: 180, evoOre: 100, wingQuill: 200, divineSpark: 260, spiritEmber: 140, mythPlume: 320, petTreat: 60, essence: 90, awakenCore: 120, enchantScroll: 120, rebirthStone: 260, setAurora: 60, setStar: 300, setMoon: 600, badgeOre: 50, compGearStone: 100, compFire: 300, hoardCoffer: 2000, setSun: 1500, shadeSoul: 600, sparrowFeather: 600, shards: 180, matMount: 80, matElf: 80, matCloak: 80, matFootprint: 60, wingPlume: 90, exp1: 20, gold1: 30, shardbag: 60, stonebag: 40, chest1: 50, stam: 30, exp2: 120, gold2: 200, gearbox: 150 },
@@ -364,7 +364,7 @@ const Rites = {
   // them up to 66% of power and growth sped up instead of slowing; the grand prizes keep their big jump.
   auraStats: { attack: 150, health: 1500, attackPercent: 3, healthPercent: 3, finalPercent: 2 },
   // Repeats are worth as much as the first copy (user: "a new item gives 30 million CP, a repeat only 1,500 ATK"): like the
-  // Supreme Sets, every copy is a tier and each tier adds the item's full stats once more. Rite wings now have their own
+  // Crown Sets, every copy is a tier and each tier adds the item's full stats once more. Rite wings now have their own
   // activation stats (they gave none before Wing Ascension). Copies of wings live in optional `S.rites.wc {wingId: n}`.
   wingStats: { attack: 1500, penetration: 500, defense: 500, healthPercent: 3, critResistance: 1.2, finalPercent: 18 },   // the grand wings of a rite (MR)
   wingTiers: 10, ultraTiers: 5, orbTiers: 5,
@@ -398,7 +398,8 @@ const Rites = {
     // The finished event's pull count stays in `prev` for the Wishwell (goals left unclaimed, coins; src/wishwell.js).
     if (v.ev && v.ev.period !== p && v.ev.pulls > 0) { v.prev = { period: v.ev.period, pulls: v.ev.pulls }; if (v.ev.pulls >= this.favMin && !v.ev.nw) v.fav = p; }
     const dn = Math.floor(now / 864e5); v.ad ??= { d: 0, n: 0, u: 0 }; if (v.ad.d !== dn) { v.ad.d = dn; v.ad.n++; }
-    if (!v.ev || v.ev.period !== p) v.ev = { period: p, pulls: 0, luck: 0, got: [], picks: 0, grand: false, packs: [], free: '' };
+    if (!v.ev || v.ev.period !== p) v.ev = { period: p, pulls: 0, luck: 0, got: [], picks: 0, grand: false, packs: [], free: '', nu: 1 };
+    if (!v.ev.nu) { const x = this.rite(p).extra, was = this.wasAt[x], now2 = this.extras[x]; if (was && now2) v.ev.got = v.ev.got.map(at => was.includes(at) ? now2[was.indexOf(at)].at : at); v.ev.nu = 1; }
     return v;
   },
   tickets(s, id) { return (s.rites?.t?.[id]) || 0; },
@@ -762,7 +763,7 @@ function riteNav(here, picks) {
     <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
 }
 // Secret Shop (user photos): prism packs for money with rite tickets and featured-pet copies as a bonus, then the
-// nine 500-ticket packs for 50 ... 450 prisms (once each per rite, "Sold out" stamps), then 500 tickets for 500 prisms
+// nine 500-ticket packs (once each per rite, "Sold out" stamps), then 500 tickets for `packMore` prisms
 // without limit, then the prism packs for money, then exchange and stardust.
 function riteSecret() {
   if (typeof bagArtVars === 'function') bagArtVars();
@@ -858,7 +859,7 @@ function riteInfo(kind, rid) {
     : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · ' + Rites.grandRar(rite), rar: Rites.grandRar(rite), stats: Rites.wingStatsOf(rite.wings), note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)} of one rite (the count starts again with the next).`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
     : { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], type: 'Aura · Mythic', rar: 'MR', stats: Rites.auraStats, note: `Exclusive to ${rite.name}. The worn aura glows under your feet; every owned aura gives its stats.`, tier: Rites.auraTier(S, rite.id), max: Rites.auraTiers };
   if (!it) return riteInfoDragon(kind);
-  // Stars like the reference's Morphing card: a star needs copyNeed copies and adds dupStep (20%) of the first copy's stats.
+  // Stars like the reference's Looks card: a star needs copyNeed copies and adds dupStep (20%) of the first copy's stats.
   const cps = kind === 'ultra' ? 1 + (S.rites?.wc?.[U.id] || 0) : sk ? S.rites?.sk?.[sk.id] || 0 : ws ? 1 + (S.rites?.wc?.[ws.id] || 0) : kind === 'wings' ? 1 + (S.rites?.wc?.[rite.wings] || 0) : S.rites?.auras?.[rite.id] || 0;
   const t = it.tier, pg = Rites.starProg(t ? cps : 0, it.max), now = Math.max(1, Rites.starMul(t)), up = t && t < it.max, d = Rites.dupStep, v = (k, n) => /Percent/.test(k) ? (+n.toFixed(2)) + '%' : /^(accuracy|dodge|critResistance)$/.test(k) ? (+n.toFixed(2)) + '%' : fmt(n);
   const st = Object.entries(it.stats).map(([k, n]) => `<p class="ri-st"><span>${/Percent/.test(k) ? '★ ' : ''}${RITE_STAT[k] || ({ accuracy: 'Accuracy', dodge: 'Dodge' })[k] || k}</span><b>+${v(k, n * now)}</b>${up ? `<em class="ri-up">▲ ${v(k, n * d)}</em>` : ''}</p>`).join('');
@@ -1015,7 +1016,7 @@ function riteRates() {
    <tr class="r-mythic"><td>Mythic</td><td>${Rites.auras[rite.id]} (aura)</td><td>${pct(o.aura)}</td></tr>
    <tr class="r-epic"><td>Epic</td><td>One of ten Wish Orbs</td><td>${pct(o.orb)}</td></tr>
    ${o.weapon ? `<tr class="r-mythic"><td>Hallowed Weapons (your class's form)</td><td>${(Rites.weaponBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.weapon * w / Rites.weaponBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.weapon)}</td></tr>` : ''}
-   ${o.relic ? `<tr class="r-mythic"><td>Soulforge, Shields, Dragons, Auras, Radiance, Crowns, Hearts, Lanterns, Grimoires, Zodiac</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
+   ${o.relic ? `<tr class="r-mythic"><td>Starforge, Shields, Dragons, Auras, Sunring, Crowns, Hearts, Lanterns, Grimoires, Zodiac</td><td>${(Rites.relicBy[rite.id] || []).map(([id, w]) => riteItemName(id) + ' ' + pct(o.relic * w / Rites.relicBy[rite.id].reduce((a, [, x]) => a + x, 0))).join(', ')}</td><td>${pct(o.relic)}</td></tr>` : ''}
    ${o.treasure ? `<tr class="r-epic"><td>Treasure</td><td>${[...new Set(Rites.treasureBy[rite.id] || [])].map(riteItemName).join(', ')}</td><td>${pct(o.treasure)}</td></tr>` : ''}
    <tr class="r-rare"><td>Rare</td><td>${Rites.rare.map(riteItemName).join(', ')}<br><b>${Rites.focus[rite.id]}:</b> ${(Rites.rareBy[rite.id] || []).map(id => riteItemName(id) + (Rites.rareN[id] > 1 ? ' ×' + Rites.rareN[id] : '')).join(', ')}${Rites.treasureBy[rite.id] ? ', shards of an Epic or Super Rare pet ×' + Rites.shardsN : ''}</td><td>${pct(o.rare)}</td></tr>
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
@@ -1143,7 +1144,7 @@ function riteResonanceGo() { if (Rites.rite(Rites.period()).extra !== 'dragon') 
 function riteInfoDragon(kind) {
   const rite = Rites.list.find(r => r.extra === 'dragon'), o = Rites.oddsOf(rite);
   if (kind === 'pearl') return popup(`<div class="den-item rt-vcard"><div class="den-item-head">${bagIcon('dragonPearl')}<div><b>Dragon Pearl</b><small>Type: <em>Resonance material</em></small><small>You have <b>${fmt(Rites.pearls(S))}</b> · lit ${S.rites?.dl || 0}/${Rites.resNeed}</small></div></div>
-   <h3>Item Description</h3><p>Light ${Rites.resNeed} Dragon Pearls on the stone dragon and choose the blessing you want, even ${esc(rite.petName)} itself. Drops in ${rite.name}, one comes at 300 pulls, two a rite in the Dragon Scale Exchange. Pearls and lit pearls are kept after the rite.</p>
+   <h3>Item Description</h3><p>Light ${Rites.resNeed} Dragon Pearls on the stone dragon and choose the blessing you want, even ${esc(rite.petName)} itself. Drops in ${rite.name}, one comes at 320 pulls, two a rite in the Dragon Scale Exchange. Pearls and lit pearls are kept after the rite.</p>
    <div class="rt-row"><button class="primary" onclick="$('#modal').close();riteGo('resonance')">${denPlain}Dragon Resonance</button></div></div>`);
   const p = WonderGear.familiars.find(f => f.id === rite.pet), own = (S.owned || []).includes(rite.pet), sh = WonderGear.petShards(S, rite.pet);
   popup(`<div class="ri-card k-pet"><div class="ri-stage"><i class="ri-rays"></i>${ritePetArt(rite, '')}<b class="ri-cp">⚔ ${fmt(WonderGear.petAttack(S, rite.pet))} ATK</b></div>

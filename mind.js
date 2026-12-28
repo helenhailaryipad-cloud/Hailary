@@ -1,14 +1,14 @@
 'use strict';
 // Mind (2026-12-07): the reference opens a new system every ~50 hero levels; at Lv. 900 it adds "Mind" (user photos:
-// a goddess with nine slots, Mind pieces with base stats + Perfect Stat, Theology sets "Awaken" 6-piece / "Revel"
+// a goddess with nine slots, Mind pieces with base stats + Star Line, Theology sets "Awaken" 6-piece / "Revel"
 // 3-piece per quality, Synthesize Orange -> Red from three pieces, tabs Bag / Enhance / Soul Tempering / Advance).
 // Own names, art and numbers (flat stats ~1/10 of the reference, percents 3x its cards: economy pass 2026-12-15). Rules first (pure), UI
 // below MIND_UI. Opens at hero Lv. `openLv` 900; the room can be looked at before that. Piece tier = the hero's
-// mind tier: T1 at Lv. 900, +1 every `tierStep` 50 levels (T13 at Lv. 1500). Enhance and Tempering belong to the SLOT
+// dream tier: T1 at `openLv`, +1 every `tierStep` levels. Enhance and Tempering belong to the SLOT
 // (a better piece keeps them). Optional save `S.mind {bag[{u,s,q,t}], eq[9], en[9], tp[9], uid, day, b{}}`
 // (`Mind.valid`), stats through `Mind.bonus` in `stats()`. All numbers are placeholders.
 const Mind = {
-  openLv: 900, tierStep: 50, tierMax: 13, bagMax: 300,
+  openLv: 895, tierStep: 48, tierMax: 13, bagMax: 300,
   // nine slots on the goddess: 1-6 = Dawnmind set, 7-9 = Reverie set; kind = which base / perfect lines it carries
   slots: [
     { id: 'omen', name: 'Omen Eye', kind: 'arp' },
@@ -55,9 +55,9 @@ const Mind = {
   ],
   pct: new Set(['accuracy', 'dodge', 'attackPercent', 'healthPercent', 'defensePercent', 'penetrationPercent', 'damageBonus']),
   lv(s) { return globalThis.WonderProgress ? globalThis.WonderProgress.level(s.xp || 0) : 1; },
-  // also needs Rank Advance R16 (the rank of Lv. 900); saves already wearing a piece keep it open
-  rankNeed: 16,
-  rankOpen(s) { return !globalThis.Advance || globalThis.Advance.rank(s) >= this.rankNeed || (Array.isArray(s?.mind?.eq) && s.mind.eq.some(Boolean)); },
+  // also needs Rank Advance `rankNeed`; saves already wearing a piece keep it open
+  rankNeed: 17,
+  rankOpen(s) { return !globalThis.Advance || globalThis.Advance.rank(s) >= this.rankNeed || (s?.unl?.old || []).includes("mind") || (Array.isArray(s?.mind?.eq) && s.mind.eq.some(Boolean)); },
   open(s) { return this.lv(s) >= this.openLv && this.rankOpen(s); },
   heroTier(s) { return Math.max(1, Math.min(this.tierMax, 1 + Math.floor((this.lv(s) - this.openLv) / this.tierStep))); },
   data(s) {
@@ -118,7 +118,7 @@ const Mind = {
   equipWhy(s, u) {
     if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.';
     const f = this.find(s, u); if (!f) return 'Not in the bag.';
-    if (f.p.t > this.heroTier(s)) return 'Needs mind tier T' + f.p.t + '.';
+    if (f.p.t > this.heroTier(s)) return 'Needs dream tier T' + f.p.t + '.';
     return '';
   },
   equip(s, u) {
@@ -155,7 +155,7 @@ const Mind = {
     const p = this.worn(s, i); if (!p) return 'Wear a piece in this slot first.';
     const e = this.enh(s, i);
     if (e >= this.quals[p.q].cap) return this.quals[p.q].name + ' pieces stop at +' + this.quals[p.q].cap + '.';
-    if (this.have(s, this.items.essence) < this.enhCost(e)) return 'Not enough Mind Essence.';
+    if (this.have(s, this.items.essence) < this.enhCost(e)) return 'Not enough Dreamlight Essence.';
     return '';
   },
   enhance(s, i, times = 1) {
@@ -177,9 +177,9 @@ const Mind = {
   advWhy(s, i) {
     if (!this.open(s)) return 'Opens at hero Lv. ' + this.openLv + '.';
     const p = this.worn(s, i); if (!p) return 'Wear a piece in this slot first.';
-    if (p.t >= this.heroTier(s)) return p.t >= this.tierMax ? 'Top tier.' : 'Mind tier T' + (p.t + 1) + ' opens at hero Lv. ' + (this.openLv + p.t * this.tierStep) + '.';
+    if (p.t >= this.heroTier(s)) return p.t >= this.tierMax ? 'Top tier.' : 'Dream tier T' + (p.t + 1) + ' opens at hero Lv. ' + (this.openLv + p.t * this.tierStep) + '.';
     const c = this.advCost(p.t);
-    if (this.have(s, this.items.prism) < c.prism) return 'Not enough Mind Prisms.';
+    if (this.have(s, this.items.prism) < c.prism) return 'Not enough Dream Prisms.';
     if ((s.gold || 0) < c.gold) return 'Not enough gold.';
     return '';
   },
@@ -251,7 +251,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mind = Mind;
 // ---------------------------------------------------------------------------------------------------- MIND_UI
 // Screen `mind` (light): the goddess with nine slot discs (quality frame, +enhance, red dot), the chosen slot's card,
 // tabs Bag / Enhance / Tempering / Advance / Synthesize, and pop-ups Set Overview, Stat Overview, Acquisition (with the
-// Moon Pearl market). Before Lv. 900 the room is a preview: a ribbon says when it opens and every action is disabled.
+// Moon Pearl market). Before that level the room is a preview: a ribbon says when it opens and every action is disabled.
 let mindSel = 0, mindTab = 'bag', mindSynQ = 1, mindSynT = 1, mindSynSlot = 0, mindSynPick = [], mindFrom = 'home';
 // slot disc positions on `mind-bg` (% of the stage): four left, four right, one over her head
 // (the stage shows the top 1,150 px of the 1024 x 1536 picture; the first seven sit on its painted halos)
@@ -286,12 +286,12 @@ function showMind() {
   const tabs = [['bag', 'Bag'], ['enh', 'Enhance'], ['tmp', 'Tempering'], ['adv', 'Advance'], ['syn', 'Synthesize']]
     .map(([k, n]) => `<button class="${mindTab === k ? 'on' : ''}" onclick="mindTab='${k}';showMind()">${denPlain}${n}</button>`).join('');
   $('#main').innerHTML = `<section class="mi-room">
-    <div class="mi-top"><button class="mi-back" data-back aria-label="Back" onclick="mindBack()">‹</button><h2>Mind</h2>
+    <div class="mi-top"><button class="mi-back" data-back aria-label="Back" onclick="mindBack()">‹</button><h2>Dreamlight</h2>
       <span class="mi-pow">⚔ ${fmt(wgCP(Mind.bonus(S)))}</span><div class="mi-wallet">${mindItemTile(Mind.items.essence)}<span class="mi-cost">${mindPearl()}<small><b>${fmt(S.pearls || 0)}</b></small></span></div></div>
     <div class="mi-stage" style="--mi-bg:url('${artPath('mind-bg')}')">${discs}
-      ${open ? '' : `<div class="mi-lock"><b>Opens at hero Lv. ${Mind.openLv}</b><small>You are Lv. ${lv}. A new mind tier every ${Mind.tierStep} levels after that.</small></div>`}
+      ${open ? '' : `<div class="mi-lock"><b>Opens at hero Lv. ${Mind.openLv}</b><small>You are Lv. ${lv}. A new dream tier every ${Mind.tierStep} levels after that.</small></div>`}
       <div class="mi-side"><button onclick="mindStatsPop()">${denPlain}Stat Overview</button><button onclick="mindSetsPop()">${denPlain}Sets</button><button onclick="mindGetPop()">${denPlain}Acquisition</button></div>
-      <div class="mi-tier">Mind tier <b>T${Mind.heroTier(S)}</b></div>
+      <div class="mi-tier">Dream tier <b>T${Mind.heroTier(S)}</b></div>
     </div>
     <div class="mi-tabs">${tabs}</div>
     <div class="mi-body">${mindBody(i, p, slot, open)}</div>
@@ -306,7 +306,7 @@ function mindBody(i, p, slot, open) {
     const bag = (Mind.peek(S).bag || []).slice().sort((a, b) => (b.s === i) - (a.s === i) || b.q - a.q || b.t - a.t || a.s - b.s);
     const tiles = bag.map(x => mindTile(x, `onclick="mindCard(${x.u},-1)"`, x.s === i ? 'mine' : '')).join('');
     return `${mindHead(i, p, slot)}<div class="mi-acts"><button class="mi-gold" ${open ? '' : 'disabled'} onclick="mindQuick()">${denPlain}Quick Equip</button><button class="mi-lilac" ${open && Mind.spares(S).length ? '' : 'disabled'} onclick="mindSmeltPop()">${denPlain}Smelt</button><span>${bag.length}/${Mind.bagMax}</span></div>
-      <div class="mi-grid">${tiles || '<p class="mi-note">No mind pieces yet. Open a Mind Reliquary (guardians, the Moon Pearl market in Acquisition).</p>'}</div>`;
+      <div class="mi-grid">${tiles || '<p class="mi-note">No dream pieces yet. Open a Dream Reliquary (guardians, the Moon Pearl market in Acquisition).</p>'}</div>`;
   }
   if (mindTab === 'enh') {
     const e = Mind.enh(S, i), why = Mind.enhWhy(S, i), st = p ? Mind.pieceStats(p, e, Mind.temper(S, i)) : null, nx = p ? Mind.pieceStats(p, e + 1, Mind.temper(S, i)) : null;
@@ -316,14 +316,14 @@ function mindBody(i, p, slot, open) {
   }
   if (mindTab === 'tmp') {
     const t = Mind.temper(S, i), why = Mind.temperWhy(S, i), e = Mind.enh(S, i), st = p ? Mind.flat(Mind.pieceStats(p, e, t)) : null, nx = p ? Mind.flat(Mind.pieceStats(p, e, t + 1)) : null;
-    return `${mindHead(i, p, slot)}<p class="mi-lvl">Tempering <b>${t}/${Mind.temperMax}</b> <small>each level +${Mind.temperStep * 100}% of the piece's base and Perfect Stat</small></p>
+    return `${mindHead(i, p, slot)}<p class="mi-lvl">Tempering <b>${t}/${Mind.temperMax}</b> <small>each level +${Mind.temperStep * 100}% of the piece's base and Star Line</small></p>
       ${p ? `<ul class="mi-stats">${mindRows(st, why ? null : nx)}</ul>` : ''}
       <div class="mi-acts">${mindItemTile(Mind.items.flame, Mind.temperCost(t))}<button class="mi-gold" ${why ? 'disabled' : ''} onclick="mindTemper(${i})">${denPlain}Temper</button></div>${why ? `<p class="mi-why">${why}</p>` : ''}`;
   }
   if (mindTab === 'adv') {
     const why = Mind.advWhy(S, i), c = p ? Mind.advCost(p.t) : null, e = Mind.enh(S, i), t = Mind.temper(S, i);
     const st = p ? Mind.flat(Mind.pieceStats(p, e, t)) : null, nx = p ? Mind.flat(Mind.pieceStats({ ...p, t: p.t + 1 }, e, t)) : null;
-    return `${mindHead(i, p, slot)}<p class="mi-lvl">${p ? `T${p.t} → <b>T${Math.min(Mind.tierMax, p.t + 1)}</b>` : 'Advance'} <small>up to your mind tier T${Mind.heroTier(S)}; enhance and tempering stay</small></p>
+    return `${mindHead(i, p, slot)}<p class="mi-lvl">${p ? `T${p.t} → <b>T${Math.min(Mind.tierMax, p.t + 1)}</b>` : 'Advance'} <small>up to your dream tier T${Mind.heroTier(S)}; enhance and tempering stay</small></p>
       ${p ? `<ul class="mi-stats">${mindRows(st, why ? null : nx)}</ul>` : ''}
       ${c ? `<div class="mi-acts">${mindItemTile(Mind.items.prism, c.prism)}<span class="mi-cost">${uiIcon('gold')}<small><b>${fmt(c.gold)}</b></small></span><button class="mi-gold" ${why ? 'disabled' : ''} onclick="mindAdv(${i})">${denPlain}Advance</button></div>` : ''}${why ? `<p class="mi-why">${why}</p>` : ''}`;
   }
@@ -348,20 +348,20 @@ function mindCard(u, slot) {
   if (!p) return;
   const e = worn ? Mind.enh(S, slot) : Mind.enh(S, p.s), t = worn ? Mind.temper(S, slot) : Mind.temper(S, p.s), st = Mind.pieceStats(p, e, t), sl = Mind.slots[p.s];
   const w = Mind.worn(S, p.s), why = worn ? '' : Mind.equipWhy(S, u);
-  mindPop(`<div class="mi-card" style="--qc:${Mind.quals[p.q].col}"><div class="mi-chead">${mindTile(p)}<div><b>${esc(sl.name)}</b>${mindQual(p.q)}<small>Tier ${p.t} · Mind Slot ${p.s + 1} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(p, e, t))))}</small></div></div>
-    <h4>Base Stats</h4><ul class="mi-stats">${mindRows(st.base)}</ul><h4>Perfect Stat</h4><ul class="mi-stats pf">${mindRows(st.perfect)}</ul>
+  mindPop(`<div class="mi-card" style="--qc:${Mind.quals[p.q].col}"><div class="mi-chead">${mindTile(p)}<div><b>${esc(sl.name)}</b>${mindQual(p.q)}<small>Tier ${p.t} · Dream Slot ${p.s + 1} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(p, e, t))))}</small></div></div>
+    <h4>Base Stats</h4><ul class="mi-stats">${mindRows(st.base)}</ul><h4>Star Line</h4><ul class="mi-stats pf">${mindRows(st.perfect)}</ul>
     <p class="mi-note">Slot enhance +${e} and Tempering ${t} are counted (they belong to the slot).</p>
     ${worn ? '' : `${w ? `<p class="mi-note">Worn now: ${Mind.quals[w.q].name} T${w.t} · Power ${fmt(wgCP(Mind.flat(Mind.pieceStats(w, e, t))))}</p>` : ''}<div class="mi-acts"><button class="mi-gold" ${why ? 'disabled' : ''} onclick="mindEquip(${u})">${denPlain}Equip</button><button class="mi-lilac" onclick="mindSmeltOne(${u})">${denPlain}Smelt · +${Mind.smeltValue(p)}</button></div>${why ? `<p class="mi-why">${why}</p>` : ''}`}</div>`);
 }
 function mindEquip(u) { if (Mind.equip(S, u)) { save(); modal(); mindSel = Mind.worn(S, mindSel)?.u === u ? mindSel : Mind.slots.findIndex((_, k) => Mind.worn(S, k)?.u === u); showMind(); toast('Equipped'); } }
 function mindQuick() { const n = Mind.quick(S); save(); showMind(); toast(n ? n + ' pieces equipped' : 'Nothing better in the bag'); }
-function mindSmeltOne(u) { const r = Mind.smelt(S, [u]); save(); modal(); showMind(); toast('+' + r.essence + ' Mind Essence'); }
+function mindSmeltOne(u) { const r = Mind.smelt(S, [u]); save(); modal(); showMind(); toast('+' + r.essence + ' Dreamlight Essence'); }
 function mindSmeltPop() {
   const sp = Mind.spares(S), e = sp.reduce((a, p) => a + Mind.smeltValue(p), 0);
   mindPop(`<div class="mi-card"><h3>Smelt</h3><p class="mi-note">Pieces no better than what their slot wears.</p><div class="mi-grid">${sp.map(p => mindTile(p)).join('')}</div>
-    <div class="mi-acts"><span>${bagIcon(Mind.items.essence)} +${fmt(e)} Mind Essence</span><button class="mi-gold" onclick="mindSmeltAll()">${denPlain}Smelt ${sp.length}</button></div></div>`);
+    <div class="mi-acts"><span>${bagIcon(Mind.items.essence)} +${fmt(e)} Dreamlight Essence</span><button class="mi-gold" onclick="mindSmeltAll()">${denPlain}Smelt ${sp.length}</button></div></div>`);
 }
-function mindSmeltAll() { const r = Mind.smelt(S, Mind.spares(S).map(p => p.u)); save(); modal(); showMind(); toast(r.n + ' smelted · +' + r.essence + ' Mind Essence'); }
+function mindSmeltAll() { const r = Mind.smelt(S, Mind.spares(S).map(p => p.u)); save(); modal(); showMind(); toast(r.n + ' smelted · +' + r.essence + ' Dreamlight Essence'); }
 function mindEnh(i, n) { const k = Mind.enhance(S, i, n); if (!k) return toast(Mind.enhWhy(S, i)); save(); showMind(); toast('+' + k + ' · slot +' + Mind.enh(S, i)); }
 function mindTemper(i) { if (!Mind.temperUp(S, i)) return toast(Mind.temperWhy(S, i)); save(); showMind(); toast('Tempering ' + Mind.temper(S, i)); }
 function mindAdv(i) {
@@ -386,13 +386,13 @@ function mindSetsPop(q = 0) {
     const n = Mind.setCount(S, set, q);
     return `<div class="mi-set"><b>${set.name} <small>${n}/${set.slots.length} · slots ${set.slots[0] + 1}-${set.slots[set.slots.length - 1] + 1}</small></b>${set.at.map(([need, st]) => `<p class="${n >= need ? 'on' : ''}"><em>${need} pieces</em>${Object.entries(st).map(([k, v]) => mindLabel(k) + ' +' + mindVal(k, Mind.round(k, v * Mind.quals[q].mul))).join(' · ')}</p>`).join('')}</div>`;
   }).join('');
-  mindPop(`<div class="mi-card"><h3>Mind Sets</h3><div class="mi-qs">${qs}</div><p class="mi-note">A worn piece of this quality or finer counts. Every quality's set bonus adds up.</p>${sets}</div>`);
+  mindPop(`<div class="mi-card"><h3>Dream Sets</h3><div class="mi-qs">${qs}</div><p class="mi-note">A worn piece of this quality or finer counts. Every quality's set bonus adds up.</p>${sets}</div>`);
 }
 function mindGetPop() {
   const now = Date.now();
   const rows = Mind.market.map(w => { const it = WonderGear.bagItemById[w.item], why = Mind.buyWhy(S, w.id, now);
     return `<div class="mi-ware">${bagIcon(w.item)}<span><b>${esc(it.name)} ×${w.n}</b><small>${Mind.bought(S, w.id, now)}/${w.max} today</small></span><button class="mi-gold" ${why ? 'disabled' : ''} title="${esc(why)}" onclick="mindBuy('${w.id}')">${denPlain}${mindPearl()}${fmt(w.pearls)}</button></div>`; }).join('');
-  mindPop(`<div class="mi-card"><h3>Acquisition</h3><p class="mi-note">Mind Reliquaries (one Orange piece, 12% a 2-Star Red) drop from dungeon guardians; Smelt gives Mind Essence. Moon Pearl market (resets 00:00 UTC):</p>${rows}
+  mindPop(`<div class="mi-card"><h3>Acquisition</h3><p class="mi-note">Dream Reliquaries (one Orange piece, 12% a 2-Star Red) drop from dungeon guardians; Smelt gives Dreamlight Essence. Moon Pearl market (resets 00:00 UTC):</p>${rows}
     <div class="mi-acts">${mindItemTile(Mind.items.chest)}<button class="mi-gold" ${Mind.have(S, Mind.items.chest) ? '' : 'disabled'} onclick="mindOpenChests()">${denPlain}Open Reliquaries</button></div></div>`);
 }
 function mindBuy(id) { if (!Mind.buy(S, id)) return toast(Mind.buyWhy(S, id, Date.now())); save(); mindGetPop(); toast('Bought'); }
@@ -401,5 +401,5 @@ function mindOpenChests() {
   const got = []; let ess = 0;
   for (let k = 0; k < n; k++) { WonderGear.bagTake(S, Mind.items.chest, 1); const r = Mind.chestRoll(S); if (r.smelt) ess += r.smelt; else got.push(r.p); }
   save(); modal(); showMind();
-  resultShow({ title: 'Reliquaries opened', kicker: n + ' × Mind Reliquary', win: true, body: `<div class="mi-grid won">${got.map(p => mindTile(p)).join('')}</div>${ess ? `<p class="mi-note">Bag full: +${ess} Mind Essence</p>` : ''}`, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: 'Reliquaries opened', kicker: n + ' × Dream Reliquary', win: true, body: `<div class="mi-grid won">${got.map(p => mindTile(p)).join('')}</div>${ess ? `<p class="mi-note">Bag full: +${ess} Dreamlight Essence</p>` : ''}`, buttons: [['Confirm', 'gold', '']] });
 }

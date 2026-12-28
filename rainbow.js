@@ -2,17 +2,17 @@
 // Rainbow Bridge (2026-12-18, our own daily system in the airy Wings style): a bridge of seven coloured crystal arches spans from
 // Reina's flower island up to a far sky castle. The hero stands on the last arch she has lit.
 // - Arches light IN ORDER (Ruby, Amber, Sunlit, Verdant, Skyglass, Twilight, Amethyst) by a one-time Light Trial: her power must
-//   reach `trialF` of the curve power (WonderScale.power) at the arch's level `trialLv` (Lv. 850 ... 1000).
+//   reach `trialF` of the curve power (WonderScale.power) at the arch's level `trialLv`.
 // - A lit arch levels 0-100 with Rainbow Shards (`rbwShard`, `need(lv)` shards a level); flat stats grow with WonderScale.grow, a
 //   few have a small linear percent line, and every `glowStep` 20 levels the arch gains a percent "glow" step.
 // - Lv. 50 is a breakthrough: the next level first needs `gateCost` Prism Dew (`rbwDew`, only from Prism Falls).
 // - Bloom: each UTC weekday one arch blooms (Monday Ruby ... Sunday Amethyst): feeding it costs half (stats never change by day, so power never dips at midnight).
 // - Rainbow Walker: all seven arches at Lv. 50 = All Stats +1%; all at Lv. 100 = +1.5% more.
-// - Its own Material Dungeon Prism Falls (`MatDun.list` id `rainbow`, Lv. 850 / 900 / 950 / 1000): shards + a Prism Dew chance.
+// - Its own Material Dungeon Prism Falls (`MatDun.list` id `rainbow`): shards + a Prism Dew chance.
 // Optional save `S.rainbow {o arches lit 0-7, lv[7], b[7] 0|1}` (`Rainbow.valid`). UI below RAINBOW_UI. All numbers are placeholders.
 const Rainbow = {
   OPEN_LV: 850, maxLv: 100, gate: 50, gateCost: 2, glowStep: 20, needStep: 5, bloomMul: 1,
-  trialF: .7, trialLv: [850, 875, 900, 925, 950, 975, 1000],
+  trialF: .7, trialLv: [870, 890, 910, 935, 955, 980, 1005],
   need(lv) { return 6 + Math.floor(lv / this.needStep); },
   arches: [
     { id: 'red', name: 'Ruby Arch', col: '#e8465f', kind: 'ATK', per: { attack: 280 }, glow: { attackPercent: .5 } },
@@ -124,7 +124,7 @@ if (typeof module !== 'undefined') module.exports = Rainbow;
 if (typeof window !== 'undefined') window.Rainbow = Rainbow;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Rainbow.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, rbw: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'rainbow')) MatDun.list.push({ id: 'rainbow', mat: 'rbwShard', name: 'Prism Falls', short: 'Prism Falls', what: 'Rainbow Bridge', open: [850, 885, 940, 1005], mats: [8, 12, 18, 26], art: 'rbw-falls', btn: ['Rainbow Bridge', "rainbowOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'rainbow')) MatDun.list.push({ id: 'rainbow', mat: 'rbwShard', name: 'Prism Falls', short: 'Prism Falls', what: 'Rainbow Bridge', open: [870, 910, 965, 1030], mats: [8, 12, 18, 26], art: 'rbw-falls', btn: ['Rainbow Bridge', "rainbowOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Rainbow.dungeonPay(s, diff, mul, rng), hall: () => Rainbow.hall });
 if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.rainbow = 'rainbow';   // the daily dungeon line of the upgrade rooms (gear-ui.js)
 

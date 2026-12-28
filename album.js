@@ -187,7 +187,7 @@ globalThis.Album = Album;
 // bag items: Wonder Card (universal, replaces a card's copies) and the nine pink Muse cards (use = activate / one copy)
 if (typeof WonderGear !== 'undefined') {
   const add = it => { if (!WonderGear.bagItemById[it.id]) { WonderGear.bagItems.push(it); WonderGear.bagItemById[it.id] = it; } };
-  add({ id: 'wonderCard', name: 'Wonder Card', kind: 'Gallery Item', rarity: 'o', mat: true, art: true, album: true, text: 'Ascends any Wonder Album card in place of its copies. SVIP packs, Daily Must-Do chest, guardians.' });
+  add({ id: 'wonderCard', name: 'Wonder Card', kind: 'Gallery Item', rarity: 'o', mat: true, art: true, album: true, text: 'Ascends any Wonder Album card in place of its copies. SVIP packs, Day Plan chest, guardians.' });
   Album.set('pk').cards.forEach((c, i) => add({ id: 'museCard' + i, name: c[1], kind: 'Gallery Item', rarity: 'r', img: c[0], album: true, give: { album: 'pk:' + i }, text: 'Pink Album card. Use to activate it or add a copy: ' + Object.entries(c[3] || {}).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n + '%').concat(Object.entries(Album.stats('pk:' + i, 1)).map(([k, n]) => ((WonderGear.labels || {})[k] || k) + ' +' + n)).join(', ') + '.' }));
 }
 
@@ -262,7 +262,7 @@ function albumNextLine(sid, id) {
 }
 function albumAscend() { const r = Album.ascend(S, albumSel); if (!r) return; save(); showAlbum(); const el = document.querySelector('.al-card.on'); if (el) { el.classList.add('up'); } }
 function albumPop(html) { popup(`<div class="al-pop">${html}</div>`); $('#modal').classList.add('bw-pop', 'sk-pop', 'al-mpop'); }
-function albumWildInfo() { albumPop(`<h2>${albumWildIcon('big')} Wonder Cards</h2><p>A universal card: it can ascend any card of the album in place of its copies.</p><p>You have <b>${Album.wild(S)}</b>.</p><p class="al-note">From: SVIP Exclusive Benefits packs (SVIP 7-15, 50 each), the Daily Must-Do 300 Activeness chest (${Album.wildMust}) and sometimes dungeon guardians.</p>`); }
+function albumWildInfo() { albumPop(`<h2>${albumWildIcon('big')} Wonder Cards</h2><p>A universal card: it can ascend any card of the album in place of its copies.</p><p>You have <b>${Album.wild(S)}</b>.</p><p class="al-note">From: SVIP Exclusive Benefits packs (SVIP 7-15, 50 each), the last chest of the Day Plan (${Album.wildMust}) and sometimes dungeon guardians.</p>`); }
 function albumSetInfo() {
   const x = Album.set(albumSet), t = Album.tier(S, albumSet);
   const rows = Array.from({ length: Album.tierMax }, (_, k) => `<li class="${k < t ? 'got' : ''}"><span>T${k + 1}</span><small>Cards Lv. ${(k + 1) * Album.tierStep}</small><b>ATK +${((k + 1) * Album.tierPct).toFixed(1)}% · HP +${((k + 1) * Album.tierPct).toFixed(1)}%</b></li>`).join('');

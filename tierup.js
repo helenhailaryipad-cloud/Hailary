@@ -65,7 +65,7 @@ function tierUpHelp(){
   [sm('gear-armor-t3')+'<i>→</i>'+sm('gear-armor-t4'),'Climb a tier','The same piece, one tier higher.'],
   [uiIcon('enhance'),'Keeps everything','Quality, enhancement, gems and stars stay.'],
   [howPic('forge-ascendShard'),'Pay with shards',`A T5 piece: ${R.shard*5} shards, ${R.stone*5} crystals, ${fmt(R.gold*5)} gold.`]],
-  'Orange (2★) or finer · a new tier opens every 50 levels.');
+  'Orange (2★) or finer · a new tier opens every ' + (WonderGear.bossLevel(2)) + ' levels.');
 }
 function tierUpCommit(){
  const r=WonderGear,res=r.tierUpGear(S,tierUpUid);if(!res.ok){toast(res.error);return}

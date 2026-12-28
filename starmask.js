@@ -21,12 +21,12 @@
 const Starmask = {
   tierMax: 10, capBase: 200, capStep: 50,
   grades: [
-    { id: 1, name: 'Valiant', mul: 1, base: 1750, slope: 10.5, cur: [7.48, .03434], pts: 100, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
-    { id: 2, name: 'Sage', mul: 1.6, base: 2955, slope: 15, cur: [11.66, .02796], pts: 400, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
-    { id: 3, name: 'Eon', mul: 2.56, base: 4772, slope: 24, cur: [18, .028], pts: 1600, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
-    { id: 4, name: 'Sovereign', mul: 4.096, base: 3912, slope: 20, istep: .0703, elem: [1538, 1600, 1663, 1725], cur: [17, .03], pts: 6400, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
-  step: [1, 1.1, 1.2, 1.3],
-  kinds: [{ health: 10500, defense: 225, elementalAttack: 375, elementalDefense: 375 }, { attack: 525, penetration: 225, elementalAttack: 375, elementalDefense: 375 }],
+    { id: 1, name: 'Valiant', mul: 1, base: 1800, slope: 10.5, cur: [7.6, .0345], pts: 100, stone: 'mkStone1', rar: 'p', open: 250, copy: [.04, .05, .06, .08], names: ['Dusk Warden Mask', 'Amberwing Mask', 'Cinderfang Mask', 'Blossomclaw Mask'] },
+    { id: 2, name: 'Sage', mul: 1.62, base: 3020, slope: 15, cur: [11.8, .0282], pts: 400, stone: 'mkStone2', rar: 'o', open: 300, copy: [0, .03, .04, .05], names: ['Tideglass Mask', 'Goldleaf Mask', 'Nightsea Mask', 'Jadeveil Mask'] },
+    { id: 3, name: 'Eon', mul: 2.6, base: 4850, slope: 24, cur: [18, .028], pts: 1600, stone: 'mkStone3', rar: 'r', open: 350, copy: [0, 0, .02, .03], names: ['Aurora Mask', 'Eclipse Mask', 'Solstice Mask', 'Zenith Mask'] },
+    { id: 4, name: 'Sovereign', mul: 4.15, base: 4000, slope: 20, istep: .072, elem: [1500, 1565, 1630, 1700], cur: [17, .03], pts: 6400, stone: 'mkStone4', rar: 'r', open: 400, copy: [0, 0, 0, .012], names: ['Celestial Mask', 'Crimson Crown Mask', 'Abyssal Crown Mask', 'Prismatic Crown Mask'] }],
+  step: [1, 1.09, 1.19, 1.3],
+  kinds: [{ health: 10300, defense: 230, elementalAttack: 365, elementalDefense: 365 }, { attack: 535, penetration: 220, elementalAttack: 365, elementalDefense: 365 }],
   grade(g) { return this.grades[g - 1]; },
   id(g, i) { return 'mk' + g + (i + 1); },
   // every mask: { id, g, i, name, step, kind (0 HP / 1 ATK type) }
@@ -34,7 +34,7 @@ const Starmask = {
   mask(id) { return this.all.find(m => m.id === id); },
   cap(t) { return this.capBase + this.capStep * t; },
   // bar size: Heroic photos Lv.70 2,442 (mask 1), Lv.99 3,562 and Lv.103 3,803 (mask 4); Immortal Lv.95 4,315 and Lv.96 4,332 (mask 1); Eon / Sovereign curves are guesses; +4.7% from Lv.100
-  need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.cur[0] * lv + g.cur[1] * lv * lv) * (1 + m.i * (g.istep || .0866)) * (lv >= 100 ? 1.047 : 1)); },
+  need(m, lv) { const g = this.grade(m.g); return Math.round((g.base + g.cur[0] * lv + g.cur[1] * lv * lv) * (1 + m.i * (g.istep || .088)) * (lv >= 100 ? 1.05 : 1)); },
   // every mask stat x `statMul` (economy pass 2026-12-15: the room gave 18% of power 90 days after it opened, about twice the other rooms)
   statMul: .5,
   act(m) { const k = this.kinds[m.kind], x = this.step[m.i] * this.grade(m.g).mul * this.statMul, out = {}; const g = this.grade(m.g); for (const [key, n] of Object.entries(k)) out[key] = (g.elem && key.startsWith('elemental')) ? Math.round(g.elem[m.i] * this.statMul) : Math.round(n * x); return out; },
@@ -73,8 +73,8 @@ const Starmask = {
       [{ dark: { health: 6250, elementalDefense: 313 }, light: { attack: 313, elementalAttack: 313 } }, { dark: { basicHealth: 7 }, light: { basicAttack: 7 } }, { dark: { dodge: 3 }, light: { accuracy: 3 } }],
       [{ dark: { health: 16000, elementalDefense: 800 }, light: { attack: 800, elementalAttack: 800 } }, { dark: { basicHealth: 14 }, light: { basicAttack: 14 } }, { dark: { dodge: 2.4, critResistance: .8 }, light: { accuracy: 2.4, crit: .8 } }],
       [{ dark: { basicDef: 18 }, light: { basicArp: 18 } }, { dark: { defensePercent: 2 }, light: { penetrationPercent: 2 } }, { dark: { dodge: 2.1, critResistance: 1.2 }, light: { accuracy: 2.1, crit: 1.2 } }],
-      [{ dark: { basicDef: 32 }, light: { basicArp: 32 } }, { dark: { defensePercent: 3.5 }, light: { penetrationPercent: 3.5 } }, { dark: { dodge: 1.8, critResistance: 1.6 }, light: { accuracy: 1.8, crit: 1.6 } }]],
-    divBasicBy: [8, 14, 22, 30.4], divGiveBy: [1, 2, 3, 3.5],
+      [{ dark: { basicDef: 30 }, light: { basicArp: 30 } }, { dark: { defensePercent: 3.6 }, light: { penetrationPercent: 3.6 } }, { dark: { dodge: 1.9, critResistance: 1.5 }, light: { accuracy: 1.9, crit: 1.5 } }]],
+    divBasicBy: [8, 14, 22, 30], divGiveBy: [1, 2, 3, 3.6],
     divs: [{ id: 'darkgod', name: 'Dark God', dark: 3, key: 'healthPercent' }, { id: 'chaos', name: 'Chaos', dark: 2, key: 'healthPercent' },
       { id: 'order', name: 'Order', dark: 1, key: 'attackPercent' }, { id: 'holy', name: 'Holy', dark: 0, key: 'attackPercent' }]
   },
@@ -214,7 +214,7 @@ for (const g of Starmask.grades) {
 for (const g of Starmask.grades) { const id = Starmask.cultItem(g.id); Starmask.items[id] = { id, name: g.name + ' Testament', kind: 'Starmask Cultivation', rarity: g.rar, text: 'Used to raise the Cultivation level of the ' + g.name + ' masks (Cultivation button).' }; }
 Starmask.items.mkFlip = { id: 'mkFlip', name: 'Duality Crystal', kind: 'Starmask Reversal Material', rarity: 'r', text: 'Used to reverse the Dark and Light of the Cultivation slots (Reversion button).' };
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Starmask.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, msk: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starmask')) MatDun.list.push({ id: 'starmask', mat: 'mkStone1', name: 'Masquerade Hall', short: 'Masquerade Hall', what: 'Starmask', open: [800, 840, 895, 960], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starmask', "starmaskOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starmask')) MatDun.list.push({ id: 'starmask', mat: 'mkStone1', name: 'Masquerade Hall', short: 'Masquerade Hall', what: 'Starmask', open: [790, 830, 885, 950], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starmask', "starmaskOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- STARMASK_UI
@@ -265,7 +265,7 @@ function showStarmask() {
   const body = `<div class="wg-panel sm-panel"><div class="sm-tabs">${tabs}</div><div class="sm-strip">${cards}</div>${modes}
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul><div class="wg-lv">${head}<div class="sm-act">${tile}<div class="sm-btns">${action}</div></div>
     ${why ? whyGet(why, up ? gr.stone : m.id) : `<p class="wg-why ok">${up ? 'A ' + gr.name + ' Soul Stone gives ' + gr.pts + ' points' : 'Activation stats are added once more'}</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button onclick="vineRoomOpen('starmask')">${denPlain}Wonder Bloom</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('starmask')">${denPlain}Starform</button><button onclick="vineRoomOpen('starmask')">${denPlain}Wonder Bloom</button><button class="on">${denPlain}Starmask</button><button onclick="mindOpen('starmask')">${denPlain}Dreamlight</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room sm-room">${top}${stage}${body}${bar}</section>`;
 }
 function smkGradeGo(g) { smkGrade = g; smkSel = 0; showStarmask(); }

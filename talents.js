@@ -1,9 +1,7 @@
-// Star Talents (user sent a 232-photo handout of the reference's Talent screen: "make the same in the Skill tab; it is
-// universal for every class"). Four constellations with the reference's structure (node counts, max levels, links,
-// prerequisites, branch-point gates) and our own names, art and effects. Rules in `Talents` (pure, tested by
+// Star Talents: four constellations of talents, the same for every class; our own levels, prerequisites, gates, names, art and effects. Rules in `Talents` (pure, tested by
 // scripts/test-talents.mjs); the screen is below the TALENTS_UI marker. All numbers are placeholders.
 const Talents = {
-  fromLevel: 400,         // 1 talent point per hero level above this (as in the reference; user 2026-11-25)
+  fromLevel: 380,         // 1 talent point per hero level above this
   resetPrice: 100,        // prisms for a full reset (free while nothing is spent)
   branches: [
     { id: 'off', name: 'Offensive', sky: 'Falcon', art: 'talent-sky-off' },
@@ -15,56 +13,56 @@ const Talents = {
   // fx = [[stat, per level]] (stats of WonderGear.stats bonuses, or proc:* handled in battle), text = effect line.
   // The order is the order of the icon atlas talent-icons (7 x 6).
   list: [
-    ['dawn', 'off', 'Dawnfeather', 10, 16, 16, ['sylph'], [], null, [['attack', 8], ['attackPercent', .2]], 'ATK +{attack}, ATK +{attackPercent}%'],
-    ['sylph', 'off', 'Sylph Bond', 10, 42, 26, ['dawn', 'plume'], [['dawn', 6]], ['off', 11], [['penetration', 4], ['critDamage', .5]], 'ARP +{penetration}, Crit DMG +{critDamage}%'],
-    ['talon', 'off', 'Talon Strike', 10, 79, 14, ['dread'], [], null, [['proc:stun', 1.5]], 'Each hit has a {proc:stun}% chance to stun the foe for 1 s'],
-    ['dread', 'off', "Hunter's Dread", 10, 68, 34, ['talon', 'volley'], [['talon', 6]], ['off', 30], [['proc:stunned', 2]], '+{proc:stunned}% damage to stunned foes'],
-    ['frost', 'off', 'Frost Echo', 5, 52, 45, ['edge'], [], null, [['elementalAttack', 12]], 'Celestial Arrow gains {elementalAttack} Elemental ATK'],
-    ['plume', 'off', 'Radiant Plumage', 10, 24, 54, ['sylph', 'giant'], [['sylph', 6]], ['off', 30], [['attackPercent', .3], ['penetration', 6]], 'ATK +{attackPercent}%, ARP +{penetration}'],
-    ['edge', 'off', 'Starforged Edge', 30, 50, 71, ['frost'], [], ['off', 15], [['penetration', 5], ['attack', 4]], 'ARP +{penetration}, ATK +{attack}'],
-    ['volley', 'off', 'Skyward Volley', 1, 81, 63, ['dread'], [['dread', 5]], ['off', 40], [['elementalAttack', 60], ['proc:stun', 3]], 'Celestial Arrow +{elementalAttack} Elemental ATK, stun chance +{proc:stun}%'],
-    ['giant', 'off', 'Giantbane', 1, 31, 80, ['plume'], [['plume', 5]], ['off', 40], [['proc:boss', 10]], '+{proc:boss}% damage to bosses'],
-    ['swift', 'def', 'Swiftstep', 10, 45, 22, ['mist'], [], null, [['dodge', .4]], 'Dodge +{dodge}%'],
-    ['shell', 'def', 'Shellguard', 15, 80, 16, ['stone'], [], null, [['health', 60], ['defense', 2]], 'HP +{health}, DEF +{defense}'],
-    ['mist', 'def', 'Mistveil', 10, 20, 41, ['swift', 'tide'], [['swift', 6]], ['def', 11], [['dodge', .3], ['block', .2]], 'Dodge +{dodge}%, Block +{block}%'],
-    ['wingward', 'def', 'Wingward', 30, 49, 49, [], [], ['def', 15], [['healthPercent', .15], ['defensePercent', .15]], 'HP +{healthPercent}%, DEF +{defensePercent}%'],
-    ['stone', 'def', 'Stonehide', 10, 71, 42, ['shell', 'spirit'], [['shell', 6]], ['def', 11], [['defensePercent', .3]], 'DEF +{defensePercent}%'],
-    ['spirit', 'def', 'Steadfast Spirit', 5, 82, 60, ['stone', 'resolve'], [['stone', 6]], ['def', 30], [['critResistance', 1]], 'Crit RES +{critResistance}%'],
-    ['tide', 'def', 'Tidal Renewal', 10, 18, 67, ['mist', 'coral'], [['mist', 6]], ['def', 30], [['proc:regen', .5]], 'Restores {proc:regen}% of max HP every 10 s in battle'],
-    ['coral', 'def', 'Coral Bulwark', 1, 45, 77, ['tide'], [['tide', 5]], ['def', 40], [['damageReduction', 5]], 'DMG reduction +{damageReduction}%'],
-    ['resolve', 'def', 'Ancient Resolve', 1, 66, 84, ['spirit'], [['spirit', 5]], ['def', 40], [['block', 5], ['damageReduction', 2]], 'Block +{block}%, DMG reduction +{damageReduction}%'],
-    ['quake', 'uni', 'Rootquake Roar', 30, 18, 14, ['heartwood'], [], ['off', 6], [['attack', 5], ['penetration', 2], ['accuracy', .2]], 'ATK +{attack}, ARP +{penetration}, Accuracy +{accuracy}'],
-    ['heartwood', 'uni', 'Heartwood Bow', 25, 34, 34, ['quake', 'thorn'], [['quake', 9]], ['off', 11], [['attackPercent', .3], ['attack', 6]], 'ATK +{attackPercent}%, ATK +{attack}'],
-    ['thorn', 'uni', 'Thornlash', 10, 20, 52, ['heartwood', 'sunsap'], [['heartwood', 9]], ['off', 18], [['proc:lash', 2]], 'Each hit has a {proc:lash}% chance to lash the foe for 60% more'],
-    ['sunsap', 'uni', 'Sunsap Blade', 25, 14, 70, ['thorn', 'grove'], [['thorn', 10]], ['off', 30], [['elementalAttack', 10]], 'Elemental ATK +{elementalAttack}'],
-    ['grove', 'uni', 'Grove Master', 10, 38, 82, ['sunsap'], [['sunsap', 10]], ['off', 40], [['damageBonus', .6]], 'DMG bonus +{damageBonus}%'],
-    ['leaves', 'uni', 'Breath of Leaves', 30, 81, 14, ['elder'], [], ['def', 6], [['health', 60], ['defense', 2], ['dodge', .1]], 'HP +{health}, DEF +{defense}, Dodge +{dodge}%'],
-    ['elder', 'uni', 'Elder Bark', 25, 64, 34, ['leaves', 'rider', 'ever'], [['leaves', 9]], ['def', 11], [['healthPercent', .3], ['health', 80]], 'HP +{healthPercent}%, HP +{health}'],
-    ['rider', 'uni', 'Mooncrown Rider', 30, 50, 53, ['elder'], [['elder', 9]], ['def', 18], [['defense', 4], ['speed', .2]], 'DEF +{defense}, Speed +{speed}'],
-    ['ever', 'uni', 'Evergreen Ward', 10, 80, 52, ['elder', 'moonsap'], [['elder', 9]], ['def', 18], [['defensePercent', .3]], 'DEF +{defensePercent}%'],
-    ['moonsap', 'uni', 'Moonsap Mail', 25, 85, 70, ['ever', 'bloom'], [['ever', 10]], ['def', 30], [['elementalDefense', 10]], 'Elemental DEF +{elementalDefense}'],
-    ['bloom', 'uni', 'Undying Bloom', 10, 61, 82, ['moonsap'], [['moonsap', 10]], ['def', 40], [['damageReduction', .5]], 'DMG reduction +{damageReduction}%'],
-    ['ember', 'mas', 'Dragonfire Affinity', 10, 71, 5, ['relic'], [], null, [['elementalAttack', 8]], 'Elemental ATK +{elementalAttack}'],
-    ['relic', 'mas', 'Wyrm Relic', 10, 38, 15, ['ember', 'scale'], [['ember', 4]], null, [['attack', 10], ['critDamage', 1]], 'ATK +{attack}, Crit DMG +{critDamage}%'],
-    ['scale', 'mas', 'Fearless Scale', 10, 59, 32, ['relic', 'roar'], [['relic', 6]], null, [['crit', .3]], 'Crit +{crit}%'],
-    ['roar', 'mas', 'Endless Roar', 10, 84, 30, ['scale', 'wrath'], [['scale', 8]], null, [['accuracy', .5]], 'Accuracy +{accuracy}'],
-    ['wrath', 'mas', 'Blazing Wrath', 10, 75, 51, ['roar'], [['roar', 10]], null, [['damageBonus', .5]], 'DMG bonus +{damageBonus}%'],
-    ['heartgem', 'mas', 'Dragon Heartgem', 30, 30, 32, ['sovereign'], [], null, [['defense', 4], ['defensePercent', .1]], 'DEF +{defense}, DEF +{defensePercent}%'],
-    ['sovereign', 'mas', 'Sky Sovereign', 30, 50, 48, ['heartgem', 'forged'], [['heartgem', 12]], null, [['attackPercent', .15], ['healthPercent', .15], ['defensePercent', .15]], 'ATK +{attackPercent}%, HP +{healthPercent}%, DEF +{defensePercent}%'],
-    ['forged', 'mas', 'Wyrmforged Set', 30, 62, 66, ['sovereign'], [['sovereign', 16]], null, [['health', 100]], 'HP +{health}'],
-    ['soul', 'mas', 'Emberheart Soul', 20, 14, 70, ['plate'], [], null, [['elementalDefense', 8]], 'Elemental DEF +{elementalDefense}'],
-    ['plate', 'mas', 'Wyrmscale Plate', 20, 27, 55, ['soul', 'totem'], [['soul', 4]], null, [['health', 80], ['healthPercent', .1]], 'HP +{health}, HP +{healthPercent}%'],
-    ['totem', 'mas', 'Ancestral Totem', 10, 41, 74, ['plate', 'aegis'], [['plate', 6]], null, [['critResistance', .5], ['health', 40]], 'Crit RES +{critResistance}%, HP +{health}'],
-    ['aegis', 'mas', 'Flame Aegis', 10, 54, 90, ['totem', 'cinder'], [['totem', 8]], null, [['block', .5], ['dodge', .2]], 'Block +{block}%, Dodge +{dodge}%'],
-    ['cinder', 'mas', 'Cinder Barrier', 10, 77, 80, ['aegis'], [['aegis', 10]], null, [['damageReduction', .4]], 'DMG reduction +{damageReduction}%']
+    ['dawn', 'off', 'Dawnfeather', 12, 84, 16, ['sylph'], [], null, [['attack', 6.5], ['attackPercent', .17]], 'ATK +{attack}, ATK +{attackPercent}%'],
+    ['sylph', 'off', 'Sylph Bond', 9, 58, 26, ['dawn', 'plume'], [['dawn', 7]], ['off', 13], [['penetration', 4.5], ['critDamage', .56]], 'ARP +{penetration}, Crit DMG +{critDamage}%'],
+    ['talon', 'off', 'Talon Strike', 8, 21, 14, ['dread'], [], null, [['proc:stun', 1.88]], 'Each hit has a {proc:stun}% chance to stun the foe for 1 s'],
+    ['dread', 'off', "Hunter's Dread", 12, 32, 34, ['talon', 'volley'], [['talon', 5]], ['off', 32], [['proc:stunned', 1.67]], '+{proc:stunned}% damage to stunned foes'],
+    ['frost', 'off', 'Frost Echo', 6, 48, 45, ['edge'], [], null, [['elementalAttack', 10]], 'Celestial Arrow gains {elementalAttack} Elemental ATK'],
+    ['plume', 'off', 'Radiant Plumage', 11, 76, 54, ['sylph', 'giant'], [['sylph', 5]], ['off', 32], [['attackPercent', .27], ['penetration', 5.5]], 'ATK +{attackPercent}%, ARP +{penetration}'],
+    ['edge', 'off', 'Starforged Edge', 26, 50, 71, ['frost'], [], ['off', 14], [['penetration', 6], ['attack', 4.5]], 'ARP +{penetration}, ATK +{attack}'],
+    ['volley', 'off', 'Skyward Volley', 3, 19, 63, ['dread'], [['dread', 8]], ['off', 42], [['elementalAttack', 20], ['proc:stun', 1]], 'Celestial Arrow +{elementalAttack} Elemental ATK, stun chance +{proc:stun}%'],
+    ['giant', 'off', 'Giantbane', 3, 69, 80, ['plume'], [['plume', 7]], ['off', 42], [['proc:boss', 3.33]], '+{proc:boss}% damage to bosses'],
+    ['swift', 'def', 'Swiftstep', 9, 55, 22, ['mist'], [], null, [['dodge', .44]], 'Dodge +{dodge}%'],
+    ['shell', 'def', 'Shellguard', 18, 20, 16, ['stone'], [], null, [['health', 50], ['defense', 1.5]], 'HP +{health}, DEF +{defense}'],
+    ['mist', 'def', 'Mistveil', 12, 80, 41, ['swift', 'tide'], [['swift', 5]], ['def', 13], [['dodge', .25], ['block', .17]], 'Dodge +{dodge}%, Block +{block}%'],
+    ['wingward', 'def', 'Wingward', 26, 51, 49, [], [], ['def', 14], [['healthPercent', .17], ['defensePercent', .17]], 'HP +{healthPercent}%, DEF +{defensePercent}%'],
+    ['stone', 'def', 'Stonehide', 11, 29, 42, ['shell', 'spirit'], [['shell', 10]], ['def', 13], [['defensePercent', .27]], 'DEF +{defensePercent}%'],
+    ['spirit', 'def', 'Steadfast Spirit', 6, 18, 60, ['stone', 'resolve'], [['stone', 7]], ['def', 32], [['critResistance', .83]], 'Crit RES +{critResistance}%'],
+    ['tide', 'def', 'Tidal Renewal', 8, 82, 67, ['mist', 'coral'], [['mist', 8]], ['def', 32], [['proc:regen', .62]], 'Restores {proc:regen}% of max HP every 10 s in battle'],
+    ['coral', 'def', 'Coral Bulwark', 3, 55, 77, ['tide'], [['tide', 5]], ['def', 42], [['damageReduction', 1.67]], 'DMG reduction +{damageReduction}%'],
+    ['resolve', 'def', 'Ancient Resolve', 3, 34, 84, ['spirit'], [['spirit', 4]], ['def', 42], [['block', 1.67], ['damageReduction', .67]], 'Block +{block}%, DMG reduction +{damageReduction}%'],
+    ['quake', 'uni', 'Rootquake Roar', 26, 82, 14, ['heartwood'], [], ['off', 8], [['attack', 6], ['penetration', 2.5], ['accuracy', .23]], 'ATK +{attack}, ARP +{penetration}, Accuracy +{accuracy}'],
+    ['heartwood', 'uni', 'Heartwood Bow', 22, 66, 34, ['quake', 'thorn'], [['quake', 12]], ['off', 13], [['attackPercent', .34], ['attack', 7]], 'ATK +{attackPercent}%, ATK +{attack}'],
+    ['thorn', 'uni', 'Thornlash', 12, 80, 52, ['heartwood', 'sunsap'], [['heartwood', 8]], ['off', 21], [['proc:lash', 1.67]], 'Each hit has a {proc:lash}% chance to lash the foe for 60% more'],
+    ['sunsap', 'uni', 'Sunsap Blade', 28, 86, 70, ['thorn', 'grove'], [['thorn', 7]], ['off', 32], [['elementalAttack', 9]], 'Elemental ATK +{elementalAttack}'],
+    ['grove', 'uni', 'Grove Master', 9, 62, 82, ['sunsap'], [['sunsap', 14]], ['off', 42], [['damageBonus', .67]], 'DMG bonus +{damageBonus}%'],
+    ['leaves', 'uni', 'Breath of Leaves', 28, 19, 14, ['elder'], [], ['def', 8], [['health', 64], ['defense', 2], ['dodge', .11]], 'HP +{health}, DEF +{defense}, Dodge +{dodge}%'],
+    ['elder', 'uni', 'Elder Bark', 22, 36, 34, ['leaves', 'rider', 'ever'], [['leaves', 12]], ['def', 13], [['healthPercent', .34], ['health', 91]], 'HP +{healthPercent}%, HP +{health}'],
+    ['rider', 'uni', 'Mooncrown Rider', 26, 50, 53, ['elder'], [['elder', 8]], ['def', 21], [['defense', 4.5], ['speed', .23]], 'DEF +{defense}, Speed +{speed}'],
+    ['ever', 'uni', 'Evergreen Ward', 12, 20, 52, ['elder', 'moonsap'], [['elder', 11]], ['def', 21], [['defensePercent', .25]], 'DEF +{defensePercent}%'],
+    ['moonsap', 'uni', 'Moonsap Mail', 28, 15, 70, ['ever', 'bloom'], [['ever', 7]], ['def', 32], [['elementalDefense', 9]], 'Elemental DEF +{elementalDefense}'],
+    ['bloom', 'uni', 'Undying Bloom', 9, 39, 82, ['moonsap'], [['moonsap', 14]], ['def', 42], [['damageReduction', .56]], 'DMG reduction +{damageReduction}%'],
+    ['ember', 'mas', 'Dragonfire Affinity', 12, 29, 5, ['relic'], [], null, [['elementalAttack', 6.5]], 'Elemental ATK +{elementalAttack}'],
+    ['relic', 'mas', 'Wyrm Relic', 8, 62, 15, ['ember', 'scale'], [['ember', 5]], null, [['attack', 12.5], ['critDamage', 1.25]], 'ATK +{attack}, Crit DMG +{critDamage}%'],
+    ['scale', 'mas', 'Fearless Scale', 9, 41, 32, ['relic', 'roar'], [['relic', 5]], null, [['crit', .33]], 'Crit +{crit}%'],
+    ['roar', 'mas', 'Endless Roar', 11, 16, 30, ['scale', 'wrath'], [['scale', 6]], null, [['accuracy', .45]], 'Accuracy +{accuracy}'],
+    ['wrath', 'mas', 'Blazing Wrath', 12, 25, 51, ['roar'], [['roar', 8]], null, [['damageBonus', .42]], 'DMG bonus +{damageBonus}%'],
+    ['heartgem', 'mas', 'Dragon Heartgem', 24, 70, 32, ['sovereign'], [], null, [['defense', 5], ['defensePercent', .12]], 'DEF +{defense}, DEF +{defensePercent}%'],
+    ['sovereign', 'mas', 'Sky Sovereign', 32, 50, 48, ['heartgem', 'forged'], [['heartgem', 10]], null, [['attackPercent', .14], ['healthPercent', .14], ['defensePercent', .14]], 'ATK +{attackPercent}%, HP +{healthPercent}%, DEF +{defensePercent}%'],
+    ['forged', 'mas', 'Wyrmforged Set', 28, 38, 66, ['sovereign'], [['sovereign', 18]], null, [['health', 107]], 'HP +{health}'],
+    ['soul', 'mas', 'Emberheart Soul', 18, 86, 70, ['plate'], [], null, [['elementalDefense', 9]], 'Elemental DEF +{elementalDefense}'],
+    ['plate', 'mas', 'Wyrmscale Plate', 22, 73, 55, ['soul', 'totem'], [['soul', 7]], null, [['health', 73], ['healthPercent', .09]], 'HP +{health}, HP +{healthPercent}%'],
+    ['totem', 'mas', 'Ancestral Totem', 12, 59, 74, ['plate', 'aegis'], [['plate', 9]], null, [['critResistance', .42], ['health', 33]], 'Crit RES +{critResistance}%, HP +{health}'],
+    ['aegis', 'mas', 'Flame Aegis', 9, 46, 90, ['totem', 'cinder'], [['totem', 7]], null, [['block', .56], ['dodge', .22]], 'Block +{block}%, Dodge +{dodge}%'],
+    ['cinder', 'mas', 'Cinder Barrier', 11, 23, 80, ['aegis'], [['aegis', 6]], null, [['damageReduction', .36]], 'DMG reduction +{damageReduction}%']
   ].map(([key, branch, name, max, x, y, links, pre, gate, fx, text], n) => ({ key, branch, name, max, x, y, links, pre, gate, fx, text, n })),
   get byKey() { const m = {}; for (const t of this.list) m[t.key] = t; Object.defineProperty(this, 'byKey', { value: m }); return m; },
   of(save) { const v = save && save.heroTalents; return v && typeof v === 'object' ? v : {}; },
-  level(save, key) { const n = this.of(save)[key]; return Number.isSafeInteger(n) && n > 0 ? n : 0; },
+  level(save, key) { const n = this.of(save)[key]; return Number.isSafeInteger(n) && n > 0 ? Math.min(n, this.byKey[key]?.max || 0) : 0; },
   heroLevel(save) { return typeof WonderProgress !== 'undefined' ? WonderProgress.level(save.xp || 0) : (save.level || 1); },
-  // points need Rank Advance R6 (user photos: "Talents: unlock talent system" at R6, Lv. 400); saves with a talent learned keep them
-  rankNeed: 6,
-  rankOpen(save) { return !globalThis.Advance || globalThis.Advance.rank(save) >= this.rankNeed || Object.values(save?.heroTalents || {}).some(n => n > 0); },
+  // points need Rank Advance `rankNeed`; saves with a talent learned keep them
+  rankNeed: 7,
+  rankOpen(save) { return !globalThis.Advance || globalThis.Advance.rank(save) >= this.rankNeed || (save?.unl?.old || []).includes('talents') || Object.values(save?.heroTalents || {}).some(n => n > 0); },
   earned(save) { return this.rankOpen(save) ? Math.max(0, this.heroLevel(save) - this.fromLevel) : 0; },
   spent(save, branch) { return this.list.reduce((a, t) => a + (!branch || t.branch === branch ? this.level(save, t.key) : 0), 0); },
   left(save) { return Math.max(0, this.earned(save) - this.spent(save)); },
@@ -85,6 +83,13 @@ const Talents = {
     while (added < count && !this.blocks(save, key).length) { save.heroTalents = { ...this.of(save), [key]: this.level(save, key) + 1 }; added++; }
     return added;
   },
+  // the levels of the talents changed on 2026-12-28: points above today's highest level go into the next open talents by themselves, so nobody loses power
+  settle(save) {
+    const h = save.heroTalents; if (!h || typeof h !== 'object') return 0; let over = 0;
+    for (const t of this.list) if (h[t.key] > t.max) { over += h[t.key] - t.max; h[t.key] = t.max; }
+    let n = 0; for (let go = true; go && n < over;) { go = false; for (const t of this.list) if (n < over && this.learn(save, t.key, 1)) { n++; go = true; } }
+    return n;
+  },
   reset(save) {
     if (!this.spent(save)) return { ok: false, why: 'Nothing to reset' };
     if ((save.scales || 0) < this.resetPrice) return { ok: false, why: 'Not enough prisms' };
@@ -96,7 +101,7 @@ const Talents = {
   bonus(save) { const b = {}; for (const t of this.list) { const lv = this.level(save, t.key); if (lv) for (const [s, v] of t.fx) if (!s.startsWith('proc:')) b[s] = (b[s] || 0) + v * lv; } return b; },
   procs(save) { const p = {}; for (const t of this.list) { const lv = this.level(save, t.key); if (lv) for (const [s, v] of t.fx) if (s.startsWith('proc:')) p[s.slice(5)] = (p[s.slice(5)] || 0) + v * lv; } return p; },
   learnedCount(save, branch) { return this.list.filter(t => t.branch === branch && this.level(save, t.key) > 0).length; },
-  valid(v) { return v === undefined || !!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, n]) => Object.hasOwn(this.byKey, k) && Number.isSafeInteger(n) && n >= 0 && n <= this.byKey[k].max); }
+  valid(v) { return v === undefined || !!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, n]) => Object.hasOwn(this.byKey, k) && Number.isSafeInteger(n) && n >= 0 && n <= 32); }   // an older save may hold more than today's highest level: the points come back by themselves (`level`)
 };
 if (typeof module !== 'undefined') module.exports = { Talents };
 

@@ -7,14 +7,14 @@
 // Own names, art and numbers. Her partner is an AI adventurer (3+ hearts) or one of her OWN other heroes (she plays for two).
 // The pact belongs to this hero's save; the outfits and titles stay when it ends, the Union Bonus does not. Placeholders.
 const Pact = {
-  openLv: 200, needHearts: 3, chestDays: 3, annDays: 30, outfitMax: 5,
+  openLv: 175, needHearts: 3, chestDays: 3, annDays: 30, outfitMax: 5,
   // Rites: the first one done forms the pact; each once per pact. Cost in Moon Pearls (free currency) or prisms.
   rites: [
-    { id: 'lantern', name: 'Lantern Rite', cost: { pearls: 99999 }, outfit: 'pactlantern', lock: 300, coin: 100, give: {}, cere: false,
+    { id: 'lantern', name: 'Lantern Rite', cost: { pearls: 85000 }, outfit: 'pactlantern', lock: 300, coin: 100, give: {}, cere: false,
       pledge: 'Friends from this day on', text: 'Release one paper lantern together and seal your friendship. The Lantern Promise outfit and a Love Lock.' },
-    { id: 'starlight', name: 'Starlight Rite', cost: { prisms: 999 }, outfit: 'pactlantern', lock: 999, coin: 300, give: { rose: 10, crystal: 20 }, cere: true,
+    { id: 'starlight', name: 'Starlight Rite', cost: { prisms: 950 }, outfit: 'pactlantern', lock: 960, coin: 300, give: { rose: 10, crystal: 20 }, cere: true,
       pledge: 'Friends under every star', text: 'A friendship ceremony under the first stars: lanterns and a pledge of friendship. The Lantern Promise outfit, a bigger Love Lock and gifts.' },
-    { id: 'moon', name: 'Moonlit Grand Rite', cost: { prisms: 1314 }, outfit: 'pactmoon', lock: 1314, coin: 500, give: { rose: 20, ring: 2, crystal: 40 }, cere: true,
+    { id: 'moon', name: 'Moonlit Grand Rite', cost: { prisms: 1350 }, outfit: 'pactmoon', lock: 1400, coin: 500, give: { rose: 20, ring: 2, crystal: 40 }, cere: true,
       pledge: 'Friends through every sky, by moon and by sun', grand: true, text: 'The grand friendship ceremony by moonlight: lanterns, fireworks, petals and a pledge of friendship. The Moonlit Accord outfit, the biggest Love Lock and gifts.' }],
   outfits: {
     pactlantern: { name: 'Lantern Promise', stats: { attack: 40, health: 600, defense: 20 } },
@@ -41,9 +41,9 @@ const Pact = {
     { id: 'opicnic', item: 'pactpicnic', n: 1, coin: 3000, limit: 1, outfit: true }, { id: 'ocomet', item: 'pactcomet', n: 1, coin: 4000, limit: 1, outfit: true }],
   // Lantern Festival (the reference's wedding ceremony in the city, user photo 2026-12-15): after a pact, once per pact and only if
   // she wants, a 60-second celebration; AI guests and her own fireworks / petal rain / lantern envelopes raise the Joy gauge;
-  // 520 / 1,314 / 3,344 pay prizes. Guests add `guestPerSec`; her acts cost gold or prisms and add their joy.
-  fest: { secs: 60, guestPerSec: 18, goals: [{ at: 520, give: { rose: 10, crystal: 20, coin: 100 } }, { at: 1314, give: { ring: 2, crystal: 40, coin: 200 } }, { at: 3344, give: { box: 2, crystal: 80, coin: 400 } }],
-    acts: [{ id: 'fire', name: 'Fireworks', joy: 120, cost: { gold: 20000 }, max: 5 }, { id: 'petal', name: 'Petal Rain', joy: 260, cost: { prisms: 20 }, max: 5 }, { id: 'env', name: 'Lantern Envelope', joy: 520, cost: { prisms: 60 }, max: 3 }] },
+  // `goals` pay prizes. Guests add `guestPerSec`; her acts cost gold or prisms and add their joy.
+  fest: { secs: 60, guestPerSec: 18, goals: [{ at: 600, give: { rose: 10, crystal: 20, coin: 100 } }, { at: 1400, give: { ring: 2, crystal: 40, coin: 200 } }, { at: 3200, give: { box: 2, crystal: 80, coin: 400 } }],
+    acts: [{ id: 'fire', name: 'Fireworks', joy: 120, cost: { gold: 20000 }, max: 5 }, { id: 'petal', name: 'Petal Rain', joy: 260, cost: { prisms: 20 }, max: 5 }, { id: 'env', name: 'Lantern Envelope', joy: 500, cost: { prisms: 60 }, max: 3 }] },
   // Together today (2026-12-26, user: joint tasks for friends, a bonus for dungeons done together): three tasks a UTC day, what BOTH do counts. An AI friend
   // does up to `duoAi` of a goal through the day, her own other hero really has to play (its own `du`); each task can be done alone.
   duoPool: [['dungeon', 'Defeat guardians', 8, "go('dungeons')"], ['expdun', 'Clear the EXP Forest', 2, "go('expLobby')"], ['matdun', 'Raid Material Dungeons', 6, "playSection=0;matPick='';go('cityGameplay')"],
@@ -240,7 +240,7 @@ const Pact = {
   exRead(s, now = Date.now()) { const v = s.pact && s.pact.ex, d = this.day(now); return v && v.d === d ? v : { d, n: 0, t: [] }; },
   exOk(id) { return !!(globalThis.WonderGear && WonderGear.bagItemById[id]) && !this.exBlock.test(id); },
   exHave(s, id) { return globalThis.WonderGear ? WonderGear.bagCount(s, id) : 0; },
-  exTake(s, id, n) { if (this.exHave(s, id) < n) return false; if (!s.bag) s.bag = { ...WonderGear.bagStarter }; s.bag[id] -= n; if (!s.bag[id]) delete s.bag[id]; return true; },   // no Ranking Rush count: nothing is spent
+  exTake(s, id, n) { if (this.exHave(s, id) < n) return false; if (!s.bag) s.bag = { ...WonderGear.bagStarter }; s.bag[id] -= n; if (!s.bag[id]) delete s.bag[id]; return true; },   // no Sky Cup count: nothing is spent
   exItems(s) { return Object.keys(s.bag || (globalThis.WonderGear ? WonderGear.bagStarter : {})).filter(id => this.exOk(id) && this.exHave(s, id) > 0).sort((a, b) => this.exHave(s, b) - this.exHave(s, a)); },
   sendWhy(s, id, n, now = Date.now()) {
     if (!this.on(s)) return 'Make a friendship first'; if (!this.mayGive(s)) return this.giveWhy(); if (!this.isHero(s.pact.p)) return 'Parcels go to your own hero; swap with your AI friend below';

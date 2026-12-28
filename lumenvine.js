@@ -9,7 +9,7 @@
 // - Five fixed passives (no levels) open at Lv. 120 / 240 / 360 / 480 / 600. Own Material Dungeon Blossom Grove (`MatDun.list`, id `lumenvine`).
 // Optional save `S.lvine {lv, pts, f{blossom: used}}` (`Lumenvine.valid`). UI below LUMENVINE_UI.
 const Lumenvine = {
-  maxLv: 1000, capStep: 24, privPct: 7,
+  maxLv: 1000, capStep: 22, privPct: 7,
   need(lv) { return Math.round(30 + 36 * lv); },
   perLv: { attack: 5, penetration: 2, defense: 2, health: 120 },
   potions: [{ id: 'vnDew', name: 'Dewdrop Nectar', pts: 100 }, { id: 'vnBloom', name: 'Blossom Nectar', pts: 600 }, { id: 'vnSun', name: 'Sunpetal Nectar', pts: 3000 }],
@@ -110,11 +110,11 @@ const Lumenvine = {
 if (typeof module !== 'undefined') module.exports = Lumenvine;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Lumenvine.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, vin: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Wonder Bloom', open: [800, 840, 895, 960], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Wonder Bloom', "vineRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Wonder Bloom', open: [845, 885, 940, 1005], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Wonder Bloom', "vineRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- LUMENVINE_UI
-// Screen `vineRoom`: the Radiance room's look (wg-* / sf-*): the hero as a blue constellation silhouette on the night sky, skills and
+// Screen `vineRoom`: the Sunring room's look (wg-* / sf-*): the hero as a blue constellation silhouette on the night sky, skills and
 // crystals, stats with the gain of the next level, the Blessing bar, the three nectars, Improve / Auto Enhance.
 let vineFrom = 'home';
 function vineRoomOpen(from) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'vineRoom') vineFrom = from || here || 'home'; go('vineRoom'); }
@@ -141,7 +141,7 @@ function showVineRoom() {
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="vineImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="vineImprove(true)">${denPlain}Auto Enhance</button></div>
      ${why ? whyGet(why, Lumenvine.potions[0].id) : `<p class="wg-why ok">Nectars give ${Lumenvine.potions.map(p => p.pts).join(' / ')} Growth Points</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('vineRoom')">${denPlain}Starform</button><button class="on">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('vineRoom')">${denPlain}Starmask</button><button onclick="mindOpen('vineRoom')">${denPlain}Mind</button></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button onclick="starRoomOpen('vineRoom')">${denPlain}Starform</button><button class="on">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('vineRoom')">${denPlain}Starmask</button><button onclick="mindOpen('vineRoom')">${denPlain}Dreamlight</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room vn-room">${top}${stage}${body}${bar}</section>`;
 }
 function vineImprove(all) {

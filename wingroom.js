@@ -1,12 +1,12 @@
 'use strict';
 // Wings room (2026-12-06, user photos of the reference's Wings page: Upgrade with Wings Essence, three feathers and five
-// skills, Morphing UR / MR; "these wings are given in dungeons"). Own names, art and numbers (about 1/40 of the reference,
+// skills, Looks UR / MR; "these wings are given in dungeons"). Own names, art and numbers (about 1/40 of the reference,
 // like the companions). Two halves:
-// - Upgrade: ONE wings level 0-1000 for all wings. Wing Plumes are the essence (+10 Blessing Points each; a level needs
+// - Upgrade: ONE wings level 0-1000 for all wings. Wing Plumes are the essence (+10 Glow Points each; a level needs
 //   `need(lv)`). Each level adds HP / DEF / Dodge / Crit RES. Three feathers (bag items) add lasting stats up to a limit
 //   that grows with the level; the Sunphoenix Feather also adds +0.2% Wings Stats each. Five skills open at Lv. 10 / 50 /
 //   150 / 300 / 600 and rise every 50 levels. The Companion Privilege adds its 7% here too.
-// - Morphing: dungeon wings (UR): Duskmoth and Polar Plume. Their copies (bag items wsDuskmoth / wsPolar) drop from
+// - Looks: dungeon wings (UR): Duskmoth and Polar Plume. Their copies (bag items wsDuskmoth / wsPolar) drop from
 //   dungeon guardians and Skyplume Spire. The first copy activates them (Fashion wings too), Ascend spends copies for the
 //   next star (up to 10); every star adds their stats again. MR tab = the Star Rites wings (shown, won in the rites).
 // Optional save `S.wingroom {lv, pts, f{featherId: used}, ms{wingId: stars}}` (`WingRoom.valid`). Rules first (pure),
@@ -20,12 +20,12 @@ const WingRoom = {
     { id: 'featherFinch', name: 'Lilac Finch Feather', give: { dodge: .03 }, cap: lv => 4 * lv },
     { id: 'featherSun', name: 'Sunphoenix Feather', give: { health: 120, dodge: .06 }, pct: .2, cap: lv => lv }],
   skills: [
-    { id: 'gale', name: 'Gale Ward', at: 10, fx: { dodge: .4 }, text: 'A ring of wind turns blows aside.' },
-    { id: 'blade', name: 'Featherblade', at: 50, fx: { attackPercent: .8 }, text: 'Feathers sharpen every arrow and blade.' },
-    { id: 'phoenix', name: 'Phoenix Rise', at: 150, fx: { healthPercent: 1 }, text: 'A phoenix spirit warms the heart.' },
-    { id: 'guard', name: 'Sky Guardian', at: 300, fx: { defensePercent: 1.2 }, text: 'A guardian spirit stands behind the wings.' },
-    { id: 'vortex', name: 'Astral Vortex', at: 600, fx: { damageReduction: .5 }, text: 'A small storm of stars swallows the worst hits.' }],
-  skillStep: 50, skillMax: 10,
+    { id: 'gale', name: 'Gale Ward', at: 8, fx: { dodge: .4 }, text: 'A ring of wind turns blows aside.' },
+    { id: 'blade', name: 'Featherblade', at: 45, fx: { attackPercent: .8 }, text: 'Feathers sharpen every arrow and blade.' },
+    { id: 'phoenix', name: 'Phoenix Rise', at: 135, fx: { healthPercent: 1 }, text: 'A phoenix spirit warms the heart.' },
+    { id: 'guard', name: 'Sky Guardian', at: 275, fx: { defensePercent: 1.2 }, text: 'A guardian spirit stands behind the wings.' },
+    { id: 'vortex', name: 'Astral Vortex', at: 560, fx: { damageReduction: .5 }, text: 'A small storm of stars swallows the worst hits.' }],
+  skillStep: 45, skillMax: 10,
   privPct: 7,
   morph: [
     { id: 'fashion-wing-37', name: 'Duskmoth', item: 'wsDuskmoth', rar: 'UR', stats: { attack: 300, penetration: 100, defense: 100, healthPercent: 1.2 } },
@@ -83,7 +83,7 @@ const WingRoom = {
     const k = Math.min(n, this.have(s, id), this.featherLeft(s, id)); if (k < 1) return 0;
     this.take(s, id, k); const v = this.state(s); v.f[id] = (v.f[id] || 0) + k; return k;
   },
-  // Morphing: activate / ascend with copies
+  // Looks: activate / ascend with copies
   ascWhy(s, id) { const m = this.getMorph(id); if (!m) return 'Unknown wings.'; const st = this.stars(s, m.id); if (st >= this.starMax) return 'All stars lit.'; if (this.have(s, m.item) < this.ascNeed[st]) return 'Need ' + this.ascNeed[st] + ' copies.'; return ''; },
   ascend(s, id) {
     if (this.ascWhy(s, id)) return false;
@@ -123,7 +123,7 @@ if (typeof module !== 'undefined') module.exports = WingRoom;
 // ---------------------------------------------------------------------------------------------------- WINGROOM_UI
 // Screen `wingRoom` (light, full screen): top bar (Back, "Wings" ribbon, gold, prisms), the title "Lv.N <wings>" with the
 // CP of the room, the worn wings big, Transform / Privilege Bonus on the right; Upgrade: five skill discs + three feather
-// tiles, stats with ▲ next level, the Blessing bar, the plume tile and Upgrade; Morphing: UR / MR tabs, wing cards, stats
+// tiles, stats with ▲ next level, the Blessing bar, the plume tile and Upgrade; Looks: UR / MR tabs, wing cards, stats
 // now ▲ next star, copies have/need, Ascend, Transform. Opened from the home Power Up menu, the Skin room, Fashion (Wings)
 // and the item cards of plumes, feathers and wing copies.
 let wingTab = 'up', wingRar = 'UR', wingSel = '', wingFrom = 'home';
@@ -163,7 +163,7 @@ function showWingRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="wingWear('${shown}')">${denPlain}<span>${worn ? 'Worn' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${WingRoom.privOn(S) ? 'on' : ''}" onclick="${WingRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${WingRoom.privPct}%</b><em>${WingRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = wingTab === 'morph' ? wgMorphPanel() : wgUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && rushHave(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Morphing${WingRoom.morph.some(x => !WingRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${typeof sfSwitch === 'function' ? sfSwitch('wings') : ''}</section>`;
+   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && rushHave(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Looks${WingRoom.morph.some(x => !WingRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${typeof sfSwitch === 'function' ? sfSwitch('wings') : ''}</section>`;
 }
 function wgUpPanel(lv, v) {
   const now = WingRoom.growth(S, lv), next = lv < WingRoom.maxLv ? WingRoom.growth(S, lv + 1) : null, need = WingRoom.need(lv), pts = v.pts || 0;
@@ -175,7 +175,7 @@ function wgUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${WingRoom.pct(S) ? `<li class="wg-pc"><span>Wings Stats</span><b>+${+WingRoom.pct(S).toFixed(1)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= WingRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= WingRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${WingRoom.ess}')">${denPlain}${bagIcon(WingRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, WingRoom.ess) : `<p class="wg-why ok">Each Wing Plume: +${WingRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, WingRoom.ess) : `<p class="wg-why ok">Each Wing Plume: +${WingRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 // MR = the Star Rites wings (rite grand wings, Moonwell's set, old Dragon Hoard wings, golden ultra): stars = copies won.
 function wgMRList() {
@@ -215,7 +215,7 @@ function wgMorphPanel() {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Next star adds the full stats again' : 'Activates the wings for good (Fashion too)')}</p>`}</div></div></div>`;
 }
-function wingUpgrade() { const lv0 = WingRoom.level(S), n = WingRoom.upgrade(S); if (!n) return toast(WingRoom.upgradeWhy(S) || 'Nothing to do'); save(); showWingRoom(); toast(WingRoom.level(S) > lv0 ? 'Wings Lv.' + WingRoom.level(S) + '!' : '+' + n * WingRoom.essPts + ' Blessing Points'); }
+function wingUpgrade() { const lv0 = WingRoom.level(S), n = WingRoom.upgrade(S); if (!n) return toast(WingRoom.upgradeWhy(S) || 'Nothing to do'); save(); showWingRoom(); toast(WingRoom.level(S) > lv0 ? 'Wings Lv.' + WingRoom.level(S) + '!' : '+' + n * WingRoom.essPts + ' Glow Points'); }
 function wingAscend(id) {
   const st0 = WingRoom.stars(S, id); if (!WingRoom.ascend(S, id)) return toast(WingRoom.ascWhy(S, id));
   save(); showWingRoom(); const m = WingRoom.getMorph(id);

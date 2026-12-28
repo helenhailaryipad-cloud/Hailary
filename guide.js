@@ -33,7 +33,7 @@ const Guide = {
       { name: 'Summon', pic: 'hud-summon', go: "go('citySummon')", text: 'Draw new pets and their shards.' },
       { name: 'Pet Gear and Talents', pic: 'forge-badgeOre', go: "go('cityPet')", text: 'Gear and talents belong to the pet slot.' },
       { name: 'Pet Evolution', pic: 'forge-spiritEmber', go: "petOpen('Evolve')", text: 'Three evolutions: stronger pet, bigger bolts.' },
-      { name: 'Pet Aura', pic: 'petaura-dew', u: 'aura', go: "go('auraRoom')", text: 'A glowing circle under your pets.' }
+      { name: 'Pawlight', pic: 'petaura-dew', u: 'aura', go: "go('auraRoom')", text: 'A glowing circle under your pets.' }
     ] },
     { id: 'comp', name: 'Companions', pic: 'hud-companion', line: 'Each room grows with its own dungeon material.', cards: [
       { name: 'Companions', pic: 'hud-companion', u: 'companion', go: "go('cityCompanion')", text: 'Elf, mount, cloak, back, footprint, tail.' },
@@ -53,7 +53,7 @@ const Guide = {
       { name: 'Tickets', pic: 'ui-prism', go: "riteView='shop';go('rites')", text: 'Each rite has its own tickets; they never expire.' },
       { name: 'Wishwell', pic: 'hud-snow', go: "go('wishwell')", text: 'Pulls pay tickets for the next rite.' },
       { name: 'Rite Seals', pic: 'hud-treasure', go: "riteView='altar';go('rites')", text: 'Every pull gives a seal; seals buy prizes.' },
-      { name: 'Elite Sale', pic: 'left-elite', go: "go('eliteSale')", text: 'Supreme Sets, piece by piece.' }
+      { name: 'Crown Boutique', pic: 'left-elite', go: "go('eliteSale')", text: 'Crown Sets, piece by piece.' }
     ] },
     { id: 'daily', name: 'Daily', pic: 'tool-rewards', line: 'Most rewards renew at 00:00 UTC.', cards: [
       { name: 'Twin Mirage', pic: 'forge-mirShard', u: 'mirage', go: "mirageOpen('run','guide')", text: 'A daily boss with a partner.' },
@@ -61,11 +61,11 @@ const Guide = {
       { name: 'Museum', pic: 'mz-isle', u: 'yard', go: "museumOpen('guide')", text: 'Your fish, cards and relics on show, at Home.' },
       { name: 'Walk and dyes', pic: 'garden-moonbell', u: 'yard', go: "dyesOpen('guide')", text: 'Gather plants, make dyes, colour your gowns.' },
       { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'Become friends: outfits and a bonus.' },
-      { name: 'Daily Must-Do', pic: 'mustdo-bag-1', go: "go('mustdo')", text: 'Today\'s list; Activity opens chests.' },
+      { name: 'Day Plan', pic: 'mustdo-bag-1', go: "go('mustdo')", text: 'Today\'s list; Activity opens chests.' },
       { name: 'Wayfarer Quests', pic: 'hud-bounty', go: "go('cityTrail')", text: 'Daily quests in three tiers.' },
       { name: 'Daily Blessings', pic: 'hud-benefits', go: "go('blessings')", text: 'Sign in every day for gifts.' },
       { name: 'Boss Roulette', pic: 'wheel-emerald', go: 'openBossWheel()', text: 'Bosses beaten today give spins.' },
-      { name: 'Ranking Rush', pic: 'hud-rush', u: 'rankRush', go: "go('rankRush')", text: 'A daily upgrade race, new theme each day.' },
+      { name: 'Sky Cup', pic: 'hud-rush', u: 'rankRush', go: "go('rankRush')", text: 'A daily upgrade race, new theme each day.' },
       { name: 'Sky Garden', pic: 'garden-icon', u: 'garden', go: "go('garden')", text: 'Plant, farm, craft and cook.' },
       { name: 'Mini Games', pic: 'comp-minigames-icon', go: "go('games')", text: 'Two rewarded runs a day each.' },
       { name: 'Sky Quiz', pic: 'blessings-banner', go: "quizOpen()", text: 'Five new questions every day.' },

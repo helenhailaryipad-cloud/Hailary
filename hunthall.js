@@ -1,10 +1,10 @@
 'use strict';
-// Hunt Hall (user 2026-12-06, photos of the reference's Gear Hunt / Supreme Treasure Hunt and the Ranking Rush key packs:
+// Hunt Hall (user 2026-12-06, photos of the reference's Gear Hunt / Supreme Treasure Hunt and the Sky Cup key packs:
 // "the number of key chests differs for first and later places"). Own names and wording, placeholders throughout.
-// Two draw pools: Gear Hunt (Treasure Keys) and Supreme Hunt (Supreme Keys). A draw costs one key or 20 prisms; ten
+// Two draw pools: Gear Hunt (Treasure Keys) and Royal Hunt (Royal Keys). A draw costs one key or 20 prisms; ten
 // 10 / 200, fifty 45 / 900 (-10%). Every draw +10 Luck; at `luckMax` 360 the next draw is the grand piece (then Luck
 // resets). Grand / orb prizes are equipment of her open tier (a weapon and four accessories), the rest bag items.
-// Every draw +1 Hunt Mark for the hall's shop (weekly limits). Keys come from the Ranking Rush key packs (rankrush.js,
+// Every draw +1 Hunt Mark for the hall's shop (weekly limits). Keys come from the Sky Cup key packs (rankrush.js,
 // `keyPack` 25 / 15 / 10 / 5 by bracket: choose Treasure or Supreme keys) and the hall shop.
 // Optional save `S.hunt2 {luck{gear,supreme}, n{gear,supreme}, marks, log[], shop{week,b{}}, skip}` (`HuntHall.valid`).
 const HuntHall = {
@@ -12,13 +12,13 @@ const HuntHall = {
   draws: [[1, 1, 20], [10, 10, 200], [50, 45, 900]],          // [draws, keys, prisms]
   pools: {
     gear: {
-      name: 'Gear Hunt', key: 'huntKey', grand: ['bow', 5], grands: [[13, 7]], // 4-Star Dark Gold weapon; from T13 a 5-Star Relic
+      name: 'Gear Hunt', key: 'huntKey', grand: ['bow', 5], grands: [[14, 7]], // 4-Star Dark Gold weapon; from T14 a 5-Star Relic
       orbs: [['spiritluck', 4], ['necklace', 4], ['amulet', 4], ['spiritguard', 4]], // 3-Star Red accessories
       odds: { grand: .004, orb: .06 },
       common: [['ascendShard', 2, 14], ['enchantScroll', 2, 14], ['gembox', 1, 10], ['awakenCore', 3, 14], ['gearbox', 1, 12], ['evoOre', 2, 14], ['stonebag', 2, 22]],
     },
     supreme: {
-      name: 'Supreme Hunt', key: 'supremeKey', grand: ['bow', 6], grands: [[13, 8]], // 5-Star Pink weapon; from T13 a Rainbow one
+      name: 'Royal Hunt', key: 'supremeKey', grand: ['bow', 6], grands: [[14, 8]], // 5-Star Pink weapon; from T14 a Rainbow one
       orbs: [['crown', 5], ['armor', 5], ['bracers', 5], ['boots', 5]], // 4-Star Dark Gold armour
       odds: { grand: .003, orb: .05 },
       common: [['setSun', 1, 8], ['setMoon', 2, 14], ['divineSpark', 1, 10], ['titanSeal', 1, 8], ['hoardCoffer', 1, 6], ['evoOre', 3, 18], ['enchantScroll', 3, 18], ['ascendShard', 3, 18]],
@@ -34,7 +34,7 @@ const HuntHall = {
     return v;
   },
   // Grand piece for her open tier (user 2026-12-11: "we can make Rainbow reachable, no need to copy their experience"):
-  // from T13 Gear Hunt gives a 5-Star Relic weapon and Supreme Hunt a Rainbow one (Divine Rainbow is crafted from it 1:1).
+  // from T14 Gear Hunt gives a 5-Star Relic weapon and Royal Hunt a Rainbow one (Divine Rainbow is crafted from it 1:1).
   grandOf(p, tier) { const P = this.pools[p]; let r = P.grand[1]; for (const [t, q] of P.grands || []) if (tier >= t) r = q; return [P.grand[0], r]; },
   left(s, p) { const v = this.data(s); return Math.max(1, Math.ceil((this.luckMax - (v.luck[p] || 0)) / this.luckStep)); },
   // what a draw costs now: keys first, else prisms
@@ -65,7 +65,7 @@ const HuntHall = {
     const w = this.shop[i], v = this.data(s); if (!w || this.shopLeft(s, i, now) <= 0 || (v.marks || 0) < w[2]) return false;
     v.marks -= w[2]; v.shop.b[i] = (v.shop.b[i] || 0) + 1; WonderGear.bagAdd(s, w[0], w[1]); return true;
   },
-  // Ranking Rush key pack: take all packs as one kind of key
+  // Sky Cup key pack: take all packs as one kind of key
   openPack(s, key, n) {
     if (!['huntKey', 'supremeKey'].includes(key)) return 0; n = Math.min(n || 0, WonderGear.bagCount(s, 'keyPack')); if (!(n > 0)) return 0;
     WonderGear.bagTake(s, 'keyPack', n); WonderGear.bagAdd(s, key, n); return n;
@@ -111,7 +111,7 @@ function showHuntHall() {
       <p class="hh-note">The grand prize is certain when Luck is full. Keys owned: <b>${fmt(keys)}</b>${packs ? ` · <button class="hh-pack" onclick="bagOpen('i:keyPack')">${denPlain}${bagIcon('keyPack')}Key packs ×${packs}</button>` : ''}</p>
       <div class="hh-draws">${[0, 1, 2].map(btn).join('')}</div>
     </div>
-    <div class="hh-nav">${[['rune', 'Rune Hunt', "titansOpenTomb()"], ['cloud', 'Cloud Hunt', "go('cityCloudWar')"], ['gear', 'Gear Hunt', "huntTab='gear';showHuntHall()"], ['supreme', 'Supreme Hunt', "huntTab='supreme';showHuntHall()"]].map(([k, n, js]) => `<button class="${huntTab === k ? 'on' : ''}" onclick="${js}">${denPlain}${n}${['gear', 'supreme'].includes(k) && WonderGear.bagCount(S, H.pools[k].key) ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>
+    <div class="hh-nav">${[['rune', 'Rune Hunt', "titansOpenTomb()"], ['cloud', 'Cloud Hunt', "go('cityCloudWar')"], ['gear', 'Gear Hunt', "huntTab='gear';showHuntHall()"], ['supreme', 'Royal Hunt', "huntTab='supreme';showHuntHall()"]].map(([k, n, js]) => `<button class="${huntTab === k ? 'on' : ''}" onclick="${js}">${denPlain}${n}${['gear', 'supreme'].includes(k) && WonderGear.bagCount(S, H.pools[k].key) ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>
   </section>`;
 }
 function titansOpenTomb() { go('titans'); if (typeof tiGo === 'function') tiGo('tomb'); }
@@ -147,9 +147,9 @@ function hhRules() {
   const H = HuntHall;
   howPop('Hunt Hall', [
     [howPic('forge-huntKey'), 'Gear Hunt', 'Treasure Keys draw weapons and jewellery.'],
-    [howPic('forge-supremeKey'), 'Supreme Hunt', 'Supreme Keys draw armour and finer weapons.'],
+    [howPic('forge-supremeKey'), 'Royal Hunt', 'Royal Keys draw armour and finer weapons.'],
     [uiIcon('star'), 'Luck fills up', `At ${H.luckMax} the next draw is the grand weapon.`]],
-    `Keys come from Ranking Rush packs · ${H.prism} prisms a draw without one.`);
+    `Keys come from Sky Cup packs · ${H.prism} prisms a draw without one.`);
 }
 // key pack card buttons (gear-ui bagOpen)
 function huntPackTake(key) { const n = HuntHall.openPack(S, key, WonderGear.bagCount(S, 'keyPack')); if (!n) return; save(); $('#modal').close(); toast('+' + n + ' ' + WonderGear.bagItemById[key].name + (n > 1 ? 's' : '')); if (screen === 'huntHall') showHuntHall(); else if (screen === 'cityBag' && typeof cityBag === 'function') cityBag(); }

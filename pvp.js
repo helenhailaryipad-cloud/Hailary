@@ -50,7 +50,7 @@ const Pvp = {
   },
   // AI adventurers have talents / companions by their level (placeholders; the hero must not get these for free).
   aiProcs(L) {
-    // Star Talents open at Lv. 400 with a point a level (a full talent tree ~ Lv. 880); companions by their own levels
+    // Star Talents open at Lv. 380 with a point a level (a full talent tree ~ Lv. 880); companions by their own levels
     const t = Math.min(1, Math.max(0, L - 400) / 480), pr = { spark: .02, heal: L >= 40 ? .05 : 0 };
     if (t) Object.assign(pr, { stun: +(18 * t).toFixed(1), lash: +(20 * t).toFixed(1), stunned: +(20 * t).toFixed(1), regen: +(5 * t).toFixed(1) });
     if (L >= 150) pr.thorns = 1; if (L >= 200) pr.fury = 1; if (L >= 300) pr.whip = 1; if (L >= 400) pr.tide = 1;
@@ -187,15 +187,15 @@ const Pvp = {
   },
   // Stats a player can raise and where they are raised (`w` is no longer used: the tip measures each stat's worth with WonderScale.cp).
   raise: [
-    { k: 'atk', name: 'ATK', w: 5, where: 'gear enhance, Soulforge, pets' },
-    { k: 'hp', name: 'HP', w: 1 / 3, where: 'Radiance, Wings room, companions' },
+    { k: 'atk', name: 'ATK', w: 5, where: 'gear enhance, Starforge, pets' },
+    { k: 'hp', name: 'HP', w: 1 / 3, where: 'Sunring, Wings room, companions' },
     { k: 'def', name: 'DEF', w: 4, where: 'Aegis, Forge Awaken' },
-    { k: 'pen', name: 'Armor Piercing', w: 3, where: 'Soulforge, Hallowed Weapon' },
+    { k: 'pen', name: 'Armor Piercing', w: 3, where: 'Starforge, Hallowed Weapon' },
     { k: 'crit', name: 'Crit Rate', w: 10, where: 'Star Talents, Hallowed Weapon' },
     { k: 'cdmg', name: 'Crit DMG', w: 8, where: 'Star Talents, Astral Grimoire' },
-    { k: 'cres', name: 'Crit RES', w: 15, where: 'Radiance, Wings room' },
+    { k: 'cres', name: 'Crit RES', w: 15, where: 'Sunring, Wings room' },
     { k: 'dodge', name: 'Dodge', w: 18, where: 'Wings room, Footprint' },
-    { k: 'acc', name: 'Accuracy', w: 12, where: 'Hallowed Weapon, Pet Aura' },
+    { k: 'acc', name: 'Accuracy', w: 12, where: 'Hallowed Weapon, Pawlight' },
     { k: 'speed', name: 'Speed', w: 1, where: 'boots enhance, Footprint' },
     { k: 'eatk', name: 'ELEM. ATK', w: 3, where: 'necklace and amulet enhance, Cloak' }
   ],

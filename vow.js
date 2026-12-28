@@ -2,24 +2,24 @@
 // friend for the event (2 days, user) and they send each other Red Roses, Blossom Rings and Heart Roseboxes. A gift gives
 // intimacy, Love Lock EXP (a lasting level with small stats) and, only between the two bonded partners when the
 // gifting is mutual, Bond Points x2 for the team. Bond Points, the daily Oath Goal and purchase counts reset at 00:00
-// UTC; each day's couple ranking (20 slots, simulated AI couples) closes at 21:00 UTC and pays once by mail. Oath Test:
+// UTC; each day's couple ranking (20 slots, simulated AI couples) closes at 22:00 UTC and pays once by mail. Oath Test:
 // dungeon guardians drop gifts; Oath Witness: a short bouquet-catching scene and +15% EXP the next day if her couple was
 // No.1. All numbers are placeholders. Rules first (pure, tested by scripts/test-vow.mjs), the screen below VOW_UI.
 const Vow = {
-  eventDays: 2, anchor: Date.UTC(2026, 10, 23), closeHour: 21, ceremony: [21 * 60 + 10, 21 * 60 + 30],
-  gifts: { rose: { name: 'Red Rose', pts: 120, lock: 29, card: 'b' }, ring: { name: 'Blossom Ring', pts: 520, lock: 99, card: 'p' }, box: { name: 'Heart Rosebox', pts: 1314, lock: 199, card: 'o' } },
+  eventDays: 2, anchor: Date.UTC(2026, 10, 23), closeHour: 22, ceremony: [22 * 60 + 10, 22 * 60 + 30],
+  gifts: { rose: { name: 'Red Rose', pts: 110, lock: 25, card: 'b' }, ring: { name: 'Blossom Ring', pts: 480, lock: 90, card: 'p' }, box: { name: 'Heart Rosebox', pts: 1250, lock: 190, card: 'o' } },
   giftIds: ['rose', 'ring', 'box'],
   // Own items kept in S.vow (everything else in a reward is a bag item or gold). Order = comp-vow-icons atlas.
   icons: ['rose', 'ring', 'box', 'lock', 'crystal', 'point', 'badge', 'bouquet'],
   names: { rose: 'Red Rose', ring: 'Blossom Ring', box: 'Heart Rosebox', crystal: 'Heart Crystal', lock: 'Love Lock', point: 'Bond Point', bouquet: 'Bouquet' },
   freeRoses: 3, msgMax: 20, sendMax: 99, mutual: 2, replyOdds: .6, replyRing: .15,
-  topNeed: 10000, rankNeed: 1314, partNeed: 520, slots: 20, topSlots: 3,
+  topNeed: 9500, rankNeed: 1200, partNeed: 480, slots: 20, topSlots: 3,
   lockStep: 150, lockMax: 100,   // 100 since 2026-12-15: ten Love Lock stages feed the Star Pact's Union Bonus (pact.js)
   lockStats: { attack: 12, health: 120, defense: 6 },
   expBuff: 15, dropDaily: 10, dropOdds: { rose: 1, ring: .15, box: .04 },
   venueSecs: 25, venueDaily: 12, venueCeremony: 24, venueGive: { rose: .35 }, venueCrystals: 2,
-  goals: [{ at: 520, give: { rose: 2, crystal: 3, exp1: 2, gold1: 1 } }, { at: 1314, give: { ring: 1, crystal: 5, chest1: 2, stonebag: 2 } },
-    { at: 5200, give: { ring: 2, crystal: 8, chest2: 1, shardbag: 2 } }, { at: 13140, give: { box: 1, crystal: 12, chest3: 1, gembox: 2 } }],
+  goals: [{ at: 480, give: { rose: 2, crystal: 3, exp1: 2, gold1: 1 } }, { at: 1200, give: { ring: 1, crystal: 5, chest1: 2, stonebag: 2 } },
+    { at: 4800, give: { ring: 2, crystal: 8, chest2: 1, shardbag: 2 } }, { at: 12500, give: { box: 1, crystal: 12, chest3: 1, gembox: 2 } }],
   ranks: [{ from: 1, to: 1, give: { crystal: 35, box: 2, chest3: 2, exp2: 3 } }, { from: 2, to: 3, give: { crystal: 25, box: 1, chest3: 1, exp2: 2 } },
     { from: 4, to: 10, give: { crystal: 15, ring: 2, chest2: 2, exp2: 1 } }, { from: 11, to: 20, give: { crystal: 10, ring: 1, chest2: 1, exp1: 3 } }],
   part: { give: { crystal: 10, rose: 3 } },
@@ -28,9 +28,9 @@ const Vow = {
     { id: 'box', item: 'box', n: 1, cost: { prisms: 150 }, limit: 3 }, { id: 'ringc', item: 'ring', n: 1, cost: { crystal: 30 }, limit: 5 },
     { id: 'boxc', item: 'box', n: 1, cost: { crystal: 80 }, limit: 2 }],
   packs: [{ id: 'p1', name: 'Petal Pack', limit: 1, price: 60, was: 600, give: { rose: 10, ring: 1, crystal: 10, chest1: 2 } },
-    { id: 'p2', name: 'Promise Pack', limit: 3, price: 198, was: 990, give: { rose: 15, ring: 3, crystal: 20, chest2: 1 } },
-    { id: 'p3', name: 'Vow Pack', limit: 5, price: 680, was: 3400, give: { ring: 8, box: 2, crystal: 40, chest2: 2 } },
-    { id: 'p4', name: 'Eternal Pack', limit: 5, price: 1280, was: 3200, give: { ring: 5, box: 5, crystal: 60, chest3: 1 } }],
+    { id: 'p2', name: 'Promise Pack', limit: 3, price: 190, was: 950, give: { rose: 15, ring: 3, crystal: 20, chest2: 1 } },
+    { id: 'p3', name: 'Vow Pack', limit: 5, price: 640, was: 3200, give: { ring: 8, box: 2, crystal: 40, chest2: 2 } },
+    { id: 'p4', name: 'Eternal Pack', limit: 5, price: 1220, was: 3050, give: { ring: 5, box: 5, crystal: 60, chest3: 1 } }],
   aiNames: ['Aster', 'Briar', 'Cael', 'Dara', 'Elio', 'Faye', 'Gwyn', 'Hale', 'Isra', 'Jory', 'Kestrel', 'Lark', 'Mira', 'Nyx', 'Oren', 'Pell', 'Quinn', 'Rhea',
     'Sol', 'Teo', 'Una', 'Vey', 'Wren', 'Xyla', 'Yori', 'Zane', 'Arlo', 'Bree', 'Cato', 'Dune', 'Elowen', 'Fen', 'Gale', 'Hollis', 'Ione', 'Jace', 'Kaia', 'Lio', 'Maren', 'Niko'],
   aiCouples: 20,
@@ -52,9 +52,9 @@ const Vow = {
   },
   // Team score: only mutual gifting inside the team counts, and then double for both (her sends + the partner's).
   team(v) { return v.pts > 0 && v.back > 0 ? this.mutual * (v.pts + v.back) : 0; },
-  // The score of the day; after 21:00 UTC the ranking is closed and the score stays as it was at the close.
+  // The score of the day; after 22:00 UTC the ranking is closed and the score stays as it was at the close.
   score(v) { return v.frozen ?? this.team(v); },
-  // Bring a save up to now. Pays (returns `due`) the ranking of a closed day once: after 21:00, or when a new day starts.
+  // Bring a save up to now. Pays (returns `due`) the ranking of a closed day once: after 22:00, or when a new day starts.
   roll(saved, now = Date.now()) {
     let v = saved ? JSON.parse(JSON.stringify(saved)) : this.fresh(now), due = null;
     const settle = () => { if (v.paid === v.day) return; const sc = this.score(v), rank = sc ? this.rankOf(sc, v.day) : 0, give = this.rewardFor(rank, sc);
@@ -174,7 +174,7 @@ function vowState() {
   if (due) {
     const rest = Vow.take(v, due.give), mail = {}; for (const [k, n] of Object.entries(rest)) if (WonderGear.bagItemById[k]) mail[k] = Math.min(99, n);
     const label = due.rank ? 'No.' + due.rank : 'participation';
-    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Blossom Vow: ' + label, from: 'Blossom Herald', text: 'The couple ranking of the day closed at 21:00 UTC. Your place: ' + label + ' (' + fmt(due.score) + ' Bond Points). Event gifts went straight to your Blossom Vow pouch.', items: mail });
+    if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Blossom Vow: ' + label, from: 'Blossom Herald', text: 'The couple ranking of the day closed at 22:00 UTC. Your place: ' + label + ' (' + fmt(due.score) + ' Bond Points). Event gifts went straight to your Blossom Vow pouch.', items: mail });
     else for (const [k, n] of Object.entries(rest)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Blossom Vow: ranking reward (' + label + ') sent by mail.');
     if (typeof toast === 'function') toast('Blossom Vow reward (' + label + ') sent by mail');
@@ -252,7 +252,7 @@ function vowTest(v) {
   $('#main').innerHTML = vowChrome('Oath Test', 'Prove your devotion in battle', body);
 }
 function vowWitness(v) {
-  const cards = [['Until 21:00 UTC the No.1 couple earns the Ceremony Parade.', 0], ['21:10 – 21:30 UTC the Oath Ceremony begins.', 1], ['Join the parade: catch bouquets, send blessings and make wishes for gifts.', 2], [`Next day: EXP +${Vow.expBuff}% if the No.1 couple is yours.`, 3]];
+  const cards = [['Until 22:00 UTC the No.1 couple earns the Ceremony Parade.', 0], ['22:10 – 22:30 UTC the Oath Ceremony begins.', 1], ['Join the parade: catch bouquets, send blessings and make wishes for gifts.', 2], [`Next day: EXP +${Vow.expBuff}% if the No.1 couple is yours.`, 3]];
   const buff = Vow.buffOn(v) ? `<p class="vw-buff">EXP +${Vow.expBuff}% is active today!</p>` : '';
   const body = `<div class="vw-photo"><img src="${artPath(typeof heroPainted === 'function' && heroPainted() ? 'vow-couple-' + heroPainted().art : 'comp-vow-couple')}" alt="A couple under the blossom tree"></div>${buff}<div class="vw-wcards">${cards.map(([t, n]) => `<div class="vw-wcard"><i style="background-position:${['27% 16%', '50% 50%', '60% 8%', '92% 24%'][n]}"></i><p>${t}</p></div>`).join('')}</div>
    <button class="vw-go" onclick="vowGo('venue')">${denPlain}Enter the Venue</button>`;
@@ -310,7 +310,7 @@ function vowRules() {
 function vowRewards() {
   const v = S.vow, rank = Vow.score(v) ? Vow.rankOf(Vow.score(v), v.day, Date.now()) : 0;
   const rows = Vow.ranks.map(t => [t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '–' + t.to, t.give, t.from]).concat([['Reach ' + fmt(Vow.partNeed), Vow.part.give, 99]]);
-  popup(`<div class="vp vp-rew">${vpHead('Bond Reward')}<div class="vp-pair one"><p><b>Current reward: ${rank ? 'No.' + rank : 'not ranked'}</b><small>Sent by mail after 21:00 UTC${v.last ? ' · last day: ' + (v.last.rank ? 'No.' + v.last.rank : 'not ranked') + ', ' + fmt(v.last.score) + ' pts' : ''}</small></p></div>
+  popup(`<div class="vp vp-rew">${vpHead('Bond Reward')}<div class="vp-pair one"><p><b>Current reward: ${rank ? 'No.' + rank : 'not ranked'}</b><small>Sent by mail after 22:00 UTC${v.last ? ' · last day: ' + (v.last.rank ? 'No.' + v.last.rank : 'not ranked') + ', ' + fmt(v.last.score) + ' pts' : ''}</small></p></div>
    <div class="vp-list">${rows.map(([t, g, n]) => `<div class="vp-card rw ${n <= 3 ? 'top t' + n : ''}"><span class="vp-rank">${n <= 3 ? `<i class="vw-badge" style="background-position:${(n - 1) * 50}% 0"></i>` : ''}<b>${t}</b></span><div class="vw-tiles">${vwTiles(g)}</div></div>`).join('')}</div></div>`);
 }
 // Searching Partner (user: "opposite sex; much better, stylish pop-ups"): the partner is of the other sex (`vowPartnerSex`: men for a heroine, AI women for a male class)

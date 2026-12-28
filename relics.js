@@ -1,5 +1,5 @@
 'use strict';
-// Relics (2026-12-02): twelve original magic artefacts (the reference's Relic tab of Fashion / Supreme Set, own names
+// Relics (2026-12-02): twelve original magic artefacts (the reference's Relic tab of Fashion / Crown Set, own names
 // and art). A relic is unlocked with Relic Dust (bag item `relicDust`), then raised ★0 -> ★5 with dust and gold; a copy
 // from a Relic Chest (`relicChest`) unlocks it or lights a star for free (a copy of a ★5 relic turns into dust). Every
 // owned relic adds its two stats for good; owning 4 / 8 / 12 adds the collection bonuses (`sets`). Stats go through

@@ -1,7 +1,7 @@
 'use strict';
 // Rank Advance (2026-12-07): user photos of the reference's class advancement (R15 / R16 at Lv. 850 / 900: three phases,
 // Phase 1 four conditions each activated by hand, Phase 2 ten marks with "Quick Activate", Phase 3 a Trial boss with CP,
-// rewards = an outfit + a rank title item, "Next turn" column Equip / Wings / Soulforge = better drops after advancing,
+// rewards = an outfit + a rank title item, "Next turn" column Equip / Wings / Starforge = better drops after advancing,
 // "Class Advancement Stats Bonus" pop-up, home bar "Advance to R16" with level progress). Own names, art and numbers.
 // Rules first (pure), UI below ADVANCE_UI. Twenty ranks R1-R20 (`levels`). The rank title of the highest rank reached
 // counts (stats replace the lower title), the rank stats and every mark add up. Drops: each rank reached multiplies
@@ -10,8 +10,8 @@
 // of the current rank, best = best % of the trial boss's HP. All numbers are placeholders.
 const Advance = {
   max: 28,
-  // user photos: R1 at Lv. 150 (an account at Lv. 122), R15 850, R16 900, R17 950 -> one rank every 50 levels up to 1500
-  levels: Array.from({ length: 28 }, (_, i) => 150 + 50 * i),
+  // our own ladder (2026-12-28): 28 ranks at uneven steps
+  levels: [90, 135, 185, 230, 280, 330, 380, 435, 485, 535, 590, 640, 695, 745, 790, 845, 895, 945, 995, 1050, 1105, 1155, 1210, 1265, 1320, 1375, 1430, 1485],
   titles: ['Dawn Initiate', 'Leaf Scout', 'Grove Ranger', 'Brook Seeker', 'Moss Warden', 'Ember Adept', 'Gale Rider', 'Frost Vanguard',
     'Thunder Herald', 'Moonblade', 'Sunlance', 'Starward Knight', 'Skyborne Champion', 'Wyrmcrest Hero', 'Aether Warden',
     'Celestial Paragon', 'Eclipse Sovereign', 'Astral Monarch', 'Eternal Seraph', 'Wonderborn Legend', 'Dawnfire Exarch',
@@ -25,14 +25,14 @@ const Advance = {
   sigil: 'advSigil',
   markCost(r) { return { sigil: 1 + Math.floor(r / 3), gold: 4000 * r }; }, // r = the rank being earned (1-20)
   // Phase 1 rows: level, lead pet level, guardian tier beaten, power
-  petNeed(r) { return Math.min(120, 5 * r); },
-  tierNeed(r) { return Math.max(1, Math.floor(this.levels[r - 1] / 50)); }, // the tier that opens 50 levels before the rank
+  petNeed(r) { return Math.min(120, 3 + 4 * r); },
+  tierNeed(r) { return Math.max(1, Math.floor(this.levels[r - 1] / 48)); }, // the tier that opens 50 levels before the rank
   // Power scale (2026-12-16): `cpF` of an on-curve player's power at the rank's level (WonderScale). Placeholders.
   cpF: .6,
   cpNeed(r) { return Math.round(WonderScale.power(this.levels[Math.max(0, Math.min(this.levels.length, r) - 1)]) * this.cpF); },
   bossCp(r) { return Math.round(this.cpNeed(r) * 1.15); },
   bossArt(r) { return 'guardian-t' + Math.min(31, 6 + r); },
-  bossCount(r) { return 14 + Math.round(10.4 * (r - 1)); }, // guardian wins of that tier or higher (reference: 14 at R1, 170 at R16)
+  bossCount(r) { return 12 + 9 * (r - 1); }, // guardian wins of that tier or higher
   // rank outfit (worn at once when earned): Reina gets a theme gown, a painted class one of its looks (`heroLooks`)
   gowns: ['thmeadow', 'thcandy', 'thbunny', 'thteaparty', 'thlibrary', 'thsnowfall', 'thoasis', 'thtropic', 'thpapillon', 'thkitty', 'thsakura', 'thcarnival', 'thlotus', 'thmelody', 'thknight', 'thstorm', 'thgem', 'thnorthlight', 'thgothic', 'throyal'],
   // rewards for advancing to rank r (besides the title): bag items
@@ -41,13 +41,13 @@ const Advance = {
   drops: [
     { id: 'equip', name: 'Equip', items: ['setStar', 'setMoon', 'setSun'], what: 'Star / Moon / Sun Set Stones', icon: 'setMoon', step: .05 },
     { id: 'wings', name: 'Wings', items: ['wsDuskmoth', 'wsPolar'], what: 'Duskmoth and Polar Plume wings copies', icon: 'wsDuskmoth', step: .05 },
-    { id: 'soul', name: 'Soulforge', items: ['sfKey', 'sfTome'], what: 'Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
+    { id: 'soul', name: 'Starforge', items: ['sfKey', 'sfTome'], what: 'Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
   ],
   // two more "Next rank" lines (user photos at Lv. 122): pet level cap and skill damage
   // systems a rank opens (shown as the last "Next rank" line of that rank; gates in talents.js / mind.js `rankNeed`)
   unlocks: {
-    6: { name: 'Talents', icon: 'enchantScroll', text: 'unlock the <em>Star Talents</em> system (talent points from Lv. 400)' },
-    16: { name: 'Mind', icon: 'mindChest', text: 'unlock the <em>Mind</em> system (nine mind slots, Lv. 900)' }
+    7: { name: 'Talents', icon: 'enchantScroll', text: 'unlock the <em>Star Talents</em> system (a talent point a level)' },
+    17: { name: 'Dreamlight', icon: 'mindChest', text: 'unlock the <em>Dreamlight</em> system (nine dream slots)' }
   },
   petCapStep: 2,    // +2 to every pet's level cap a rank (`petCapOf` in gear-data)
   skillStep: .05,   // +5% damage of the class burst skill a rank (Celestial Arrow / Blade ..., `battleSkill` in world.js)

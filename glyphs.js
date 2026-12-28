@@ -10,7 +10,7 @@
 // 2 skills are in use (`use`), a third once three skills reached Lv. 6. Enhance belongs to the SLOT (Glyph Dust; Skyshards = 100 dust).
 // Optional save `S.glyph {bag[], eq[4], en[4], uid, dust, sk{}, use[], es{}, isl{d,n}, cl}` (`Glyphs.valid`). Placeholders.
 const Glyphs = {
-  openLv: 950, tierStep: 50, tierMax: 12, bagMax: 300, twMax: 200, tuDust: 400, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
+  openLv: 935, tierStep: 45, tierMax: 12, bagMax: 300, twMax: 200, tuDust: 400, useBase: 2, useMore: 3, moreAt: 6, moreNeed: 3, starMax: 5, essMax: 10, shardDust: 100,
   grades: [{ id: 'pri', name: 'Primordial', mul: 1 }, { id: 'demi', name: 'Demigod', mul: 1.5 }, { id: 'sup', name: 'Supreme', mul: 2.2 }],
   // kind: emblem cell in glyph-emblems (4 x 3), grade, colour, kind of essence stats, skill [name, stat, per level]
   kinds: [
@@ -57,9 +57,9 @@ const Glyphs = {
   // Elder Isles: one isle a UTC weekday (0 = Sunday: the Prism Rift drops every Primordial kind), `isleDaily` runs a day
   isleDays: ['rift', 'dew', 'frost', 'bloom', 'storm', 'ember', 'gale'], isleDaily: 2, islePieces: 3, isleEss: .15,
   isleOdds: [.55, .35, .09, .01], isleShift: [-.04, 0, .03, .01], // quality odds at T1; each tier above moves them by isleShift
-  // Willpower (2026-12-18, user photos of the reference's Fallen God Wars Tier Preview: T1 0, T2 900, T3 1800 willpower): every worn glyph
+  // Willpower (2026-12-18): every worn glyph
   // gives willStar x stars x willQ[quality]; isle tier T opens with hero level AND willStep x (T - 1) willpower; the player picks the tier.
-  willStar: 100, willQ: [1, 1.5, 2, 3], willStep: 900, isleWaves: 4,
+  willStar: 100, willQ: [1, 1.5, 2, 3], willStep: 850, isleWaves: 4,
   // Wishing Oak: three orbs. cost per draw; prize table [what, % chance] (the rest of 100 = the last row)
   orbs: [
     { id: 'dew', name: 'Dew Orb', cur: 'gold', cost: 50000, art: 'glyph-orb-dew', text: 'Spend gold to wake the Wishing Oak.',

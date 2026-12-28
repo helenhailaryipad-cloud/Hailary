@@ -1,6 +1,6 @@
 'use strict';
-// Daily Must-Do (user 2026-11-28 pointed at the home "Daily" button and sent photos of the reference's Daily: an
-// Activeness bar with five chests (60 ... 300), one card per daily activity with a picture, a tag (EXP / Material /
+// Day Plan (user 2026-11-28 pointed at the home "Daily" button and sent photos of the reference's Daily: an
+// Activeness bar with five chests (`track`), one card per daily activity with a picture, a tag (EXP / Material /
 // Gear / Honor), Times x/y, Activity x/y and Completed; bottom tabs, one of them Auto Sweep: every material dungeon at
 // its best difficulty, attempts +, drops, "Sweep not available", Auto-purchase / Sweep ×3, Auto Sweep).
 // Own names and wording. Counts come from the systems themselves (Material dungeons, EXP Forest, Resource Realms,
@@ -13,7 +13,7 @@ const MustDo = {
     ['exp', 'EXP Forest', 'EXP', 2, 20, 'challenge-training', "go('expLobby')"],
     ['realms', 'Resource Realms', 'Material', 6, 30, 'realm-hub', "realmsToday()"],
     ['challenge', 'Challenge stages', 'EXP', 3, 20, 'challenge-bg-blossom', "go('cityExplore')"],
-    ['carnage', 'Cloud War', 'Gear', 600, 30, 'cloud-war-citadel', "go('cloudWar')"],
+    ['carnage', 'Cloud War', 'Gear', 660, 30, 'cloud-war-citadel', "go('cloudWar')"],
     ['cloudhunt', 'Cloud Hunt', 'Gear', 3, 20, 'chunt-icon', "go('cloudWar')"],
     ['rally', 'Sky Rally', 'Material', 1, 10, 'rally-boss', "go('skyRally')"],
     ['wheel', 'Boss Roulette', 'Gear', 3, 20, 'realm-gem', 'openBossWheel()'],
@@ -30,8 +30,8 @@ const MustDo = {
     ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
-  track: [[60, { gold: 3000, items: { exp1: 3 } }], [120, { items: { evoOre: 2, chest1: 2 } }], [180, { items: { stonebag: 2, chest2: 1 } }],
-    [240, { items: { awakenCore: 2, shardbag: 2 } }], [300, { items: { ascendShard: 2, chest3: 1, superTicket: 1 } }]],
+  track: [[50, { gold: 3000, items: { exp1: 3 } }], [110, { items: { evoOre: 2, chest1: 2 } }], [175, { items: { stonebag: 2, chest2: 1 } }],
+    [245, { items: { awakenCore: 2, shardbag: 2 } }], [320, { items: { ascendShard: 2, chest3: 1, superTicket: 1 } }]],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
     const v = s.mustdo && typeof s.mustdo === 'object' ? s.mustdo : {}, today = this.day(now);
@@ -82,9 +82,9 @@ const MustDo = {
     v.got.push(k); const g = t[1];
     if (g.gold) s.gold = (s.gold || 0) + g.gold; if (g.prisms) s.scales = (s.scales || 0) + g.prisms;
     for (const [id, n] of Object.entries(g.items || {})) WonderGear.bagAdd(s, id, n);
-    if (t[0] >= 300) globalThis.MrPets?.mustDrip?.(s);
-    if (t[0] >= 300) globalThis.Album?.addWild?.(s, globalThis.Album.wildMust); // Wonder Album: universal Wonder Cards   // Mythic pets: one shard a day from the top chest (mrpets.js)
-    const dice = globalThis.Treasure?.earn?.(s, 'must', now, k) || 0; // Treasure Hunt: Compass Dice from the 120 / 300 chests
+    if (k === this.track.length - 1) globalThis.MrPets?.mustDrip?.(s);
+    if (k === this.track.length - 1) globalThis.Album?.addWild?.(s, globalThis.Album.wildMust); // Wonder Album: universal Wonder Cards   // Mythic pets: one shard a day from the top chest (mrpets.js)
+    const dice = globalThis.Treasure?.earn?.(s, 'must', now, k) || 0; // Treasure Hunt: Compass Dice from the 2nd and 5th chest
     return dice ? { ...g, dice } : g;
   },
   due(s, lv, now) { const p = this.points(s, lv, now), v = this.state(s, now); return this.track.some((t, k) => p >= t[0] && !v.got.includes(k)) || this.bagDue(s, lv, now) || this.timedDue(s, now); },
@@ -301,7 +301,7 @@ function showMustDo() {
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Times <i>${fmt(r.n)}/${fmt(r.times)}</i></span><span>Activity <i>${r.pts}/${r.act}</i></span></div>
       ${r.lock ? `<span class="mu-lock">Lv. ${r.lock}</span>` : r.done ? '<span class="mu-stamp">Completed</span>' : `<button class="mu-go" onclick="${r.go}">${denPlain}Go</button>`}</div>`).join('');
   $('#main').innerHTML = `<section class="mu-room">
-    <div class="mu-banner"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Daily Must-Do</h2>
+    <div class="mu-banner"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Day Plan</h2>
       <div class="mu-track"><span class="mu-act"><b>${pts}</b><small>Activeness</small></span><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${chests}</div></div></div>
     <div class="mu-list">${cards}</div>${nav}</section>`;
 }
@@ -311,7 +311,7 @@ function mustClaim(k) {
   const g = MustDo.claim(S, k, level());
   if (!g) return mustChestPop(k);
   save(); showMustDo();
-  resultShow({ win: true, title: 'Activeness ' + t[0], kicker: 'Daily Must-Do', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
+  resultShow({ win: true, title: 'Activeness ' + t[0], kicker: 'Day Plan', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
 }
 function mustGains(g) { return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '') + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${uiIcon('prism')}<b>+${g.prisms}</b><small>Prisms</small></span>` : '') + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '') + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('') + (g.dice && typeof thIcon === 'function' ? `<span class="bag-gain" style="--rarity:#2fb6b0">${thIcon('dice', 'bag-ico')}<b>+${g.dice}</b><small>Compass Dice</small></span>` : ''); }
 function mustChestPop(k) { const t = MustDo.track[k]; popup(`<div class="md-pop"><h2>Activeness ${t[0]}</h2><p>Reach ${t[0]} Activeness today to open this chest. Resets at 00:00 UTC.</p><div class="bag-gains">${mustGains(t[1])}</div></div>`); }
@@ -323,12 +323,12 @@ function mustSweep(back, wallet) {
   const rows = MatDun.list.slice().sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat) || ord(a) - ord(b)).map(d => {
     const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.lootOf(d.id, Math.max(0, best));
     const locked = lv < d.open[0], rush = rushMat === d.mat;
-    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' · ' + MatDun.diffs[best] : locked ? '' : ' · ' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1]}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Rush today</em>` : ''}<span class="mu-swa">Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
+    return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' · ' + MatDun.diffs[best] : locked ? '' : ' · ' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1]}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Cup today</em>` : ''}<span class="mu-swa">Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
       <div class="mu-swb"><span class="mu-drops">${MatDun.drops(d.id, Math.max(0, best)).map(([id, n, c]) => `<button class="mu-dr" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n ? `<b>${fmt(n)}</b>` : `<small>${Math.round(c * 100)}%</small>`}</button>`).join('')}</span>
       ${p ? `<span class="mu-ready">Ready<b>×${p.runs}</b>${p.doubles ? `<small>${p.doubles} × Sweep ×3</small>` : ''}</span>` : `<span class="mu-not">${locked ? 'Unlocks at Lv. ' + d.open[0] : best < 0 ? 'Sweep not available' : 'No attempts left'}</span>`}</div></div>`;
   }).join('');
   const box = (k, label, on) => `<button class="mu-check ${on ? 'on' : ''}" onclick="mustOpt('${k}')">${denPlain}<i>${on ? '✓' : ''}</i>${label}</button>`;
-  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><div class="mu-super"><span>Super Dungeon Ticket: ${bagIcon('superTicket')}<b>${fmt(tix)}</b></span><button ${tix && sup.length ? '' : 'disabled'} onclick="mustSuperGo()">${denPlain}Use</button></div><p>${tix ? sup.length ? 'Use = free sweep ×' + MatDun.superMul + ' of ' + sup.length + ' dungeons, attempts stay' : 'Win three stars in a dungeon first' : 'One ticket a day from the 300 Activeness chest'}</p></div>
+  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><div class="mu-super"><span>Grand Sweep Ticket: ${bagIcon('superTicket')}<b>${fmt(tix)}</b></span><button ${tix && sup.length ? '' : 'disabled'} onclick="mustSuperGo()">${denPlain}Use</button></div><p>${tix ? sup.length ? 'Use = free sweep ×' + MatDun.superMul + ' of ' + sup.length + ' dungeons, attempts stay' : 'Win three stars in a dungeon first' : 'One ticket a day from the last chest'}</p></div>
     <div class="mu-list">${rows}</div>
     <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Sweep ×3', o.dbl)}</div>
       <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('prism')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}

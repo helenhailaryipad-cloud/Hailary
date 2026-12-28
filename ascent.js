@@ -1,19 +1,19 @@
 'use strict';
 // Ascent rooms (2026-12-07, user: "let's come up with our own; the principle is clear, they are all about the same"): five own
-// systems for the empty part of the Level road, one every 100 levels from Lv. 1100: Starcrown 1100, Primal Heart 1200, Spirit
-// Lantern 1300, Astral Grimoire 1400, Zodiac Wheel 1500. Each works like the Radiance / Soulforge rooms:
-// - Upgrade: ONE level 0-1000, its essence +10 Blessing Points, `need(lv)` 19 + lv; three feeds (two plain with a limit of 10 a
+// systems for the empty part of the Level road, at `lv`: Starcrown, Primal Heart, Spirit
+// Lantern 1300, Astral Grimoire 1400, Zodiac Wheel 1500. Each works like the Sunring / Starforge rooms:
+// - Upgrade: ONE level 0-1000, its essence +10 Glow Points, `need(lv)` 19 + lv; three feeds (two plain with a limit of 10 a
 //   level, one rare with 1 per ten levels that adds the room's Bonus %), five skills at Lv. 10 / 50 / 150 / 300 / 500 (+1 every
 //   50). Room Bonus % (rare feed + SSR stars + Companion Privilege 7) multiplies the level and feed stats.
-// - Morphing: a free basic look; two SSR looks (the room's own Material Dungeon), two UR and one MR (Star Rites
+// - Looks: a free basic look; two SSR looks (the room's own Material Dungeon), two UR and one MR (Star Rites
 //   band `relic` only, gacha-only beauty rule); 20 stars, 11-20 drawn as little wings (user 2026-12-16; were moons), every star one copy and the whole activation again.
 // - Its own Material Dungeon (`MatDun.list`, ids `asc-<room>`), Power Up row, Level road entry, bag items `<p>Essence`, feeds,
 //   copies (art `forge-<id>`), stage art `ascent-<room>-<look>`, skills atlas `ascent-<room>-skills` (scripts/build-ascent-art.py).
 // Optional save `S[room.save] {lv, pts, f{feed: used}, ms{lookId: stars}, look}` (validated by `AscentRoom.valid`). UI below
 // ASCENT_UI. All numbers are placeholders (flat ~1/40 of the reference like the other rooms).
 const AscentBase = {
-  maxLv: 1000, essPts: 10, skillStep: 50, skillMax: 10, privPct: 7, starMax: 20,
-  need(lv) { return 19 + lv; },
+  maxLv: 1000, essPts: 10, skillStep: 45, skillMax: 10, privPct: 7, starMax: 20,
+  need(lv) { return 19 + lv + Math.floor(lv / 45); },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.[this.save]; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
@@ -112,77 +112,77 @@ const ASCENT = {
   order: ['crown', 'heart', 'lantern', 'tome', 'zodiac'],
   rooms: {
     crown: {
-      id: 'crown', save: 'scrown', name: 'Starcrown', lv: 1100, p: 'cr', bonusName: 'Crown Bonus', thing: 'crown',
-      text: 'A crown floats over your hero: one level, crown gems, skills and morphing.',
+      id: 'crown', save: 'scrown', name: 'Starcrown', lv: 1085, p: 'cr', bonusName: 'Crown Bonus', thing: 'crown',
+      text: 'A crown floats over your hero: one level, crown gems, skills and looks.',
       perLv: { attack: 6, crit: .01, accuracy: .01 },
       feeds: [{ id: 'crSun', name: 'Sunstone Facet', give: { attack: 4 } }, { id: 'crRoyal', name: 'Royal Diamond', give: { attack: 8, crit: .04 }, pct: 2 }, { id: 'crMoon', name: 'Moonstone Facet', give: { crit: .02 } }],
-      skills: [{ name: 'Regal Strike', at: 10, fx: { damageBonus: .3 }, text: 'A golden blade of light falls with every crowned blow.' },
-        { name: 'Crown of Thorns', at: 50, fx: { penetrationPercent: .5 }, text: 'Thorns of light pierce the foe\'s armour.' },
-        { name: 'Sovereign Gaze', at: 150, fx: { accuracy: .3 }, text: 'The crown\'s eye never loses its target.' },
-        { name: 'Golden Decree', at: 300, fx: { attackPercent: .5 }, text: 'A royal decree sharpens every strike.' },
-        { name: 'Starfall Coronation', at: 500, fx: { crit: .3 }, text: 'Stars rain onto the crown and fire its strikes.' }],
+      skills: [{ name: 'Regal Strike', at: 8, fx: { damageBonus: .3 }, text: 'A golden blade of light falls with every crowned blow.' },
+        { name: 'Crown of Thorns', at: 45, fx: { penetrationPercent: .5 }, text: 'Thorns of light pierce the foe\'s armour.' },
+        { name: 'Sovereign Gaze', at: 135, fx: { accuracy: .3 }, text: 'The crown\'s eye never loses its target.' },
+        { name: 'Golden Decree', at: 275, fx: { attackPercent: .5 }, text: 'A royal decree sharpens every strike.' },
+        { name: 'Starfall Coronation', at: 460, fx: { crit: .3 }, text: 'Stars rain onto the crown and fire its strikes.' }],
       basic: { id: 'gilded', name: 'Gilded Circlet' },
       looks: [['thornrose', 'Thornrose Crown', 'SSR'], ['frostspire', 'Frostspire Diadem', 'SSR'], ['phoenix', 'Phoenix Crown', 'UR'], ['abyssal', 'Abyssal Tiara', 'UR'], ['tenstars', 'Crown of Ten Stars', 'MR']],
       dun: { name: 'Crownspire Vault', short: 'Crownspire' }
     },
     heart: {
-      id: 'heart', save: 'pheart', name: 'Primal Heart', lv: 1200, p: 'ph', bonusName: 'Heart Bonus', thing: 'heart',
-      text: 'An elemental heart beats beside you: element power, cores, skills and morphing.',
+      id: 'heart', save: 'pheart', name: 'Primal Heart', lv: 1190, p: 'ph', bonusName: 'Heart Bonus', thing: 'heart',
+      text: 'An elemental heart beats beside you: element power, cores, skills and looks.',
       perLv: { elementalAttack: 4, elementalDefense: 4, health: 60 },
       feeds: [{ id: 'phEmber', name: 'Ember Core', give: { elementalAttack: 3 } }, { id: 'phPrism', name: 'Prism Core', give: { elementalAttack: 6, elementalDefense: 6 }, pct: 2 }, { id: 'phTide', name: 'Tide Core', give: { elementalDefense: 3 } }],
-      skills: [{ name: 'Kindle', at: 10, fx: { elementalAttackPercent: .5 }, text: 'Fire wakes in the heart and burns in every element strike.' },
-        { name: 'Riptide', at: 50, fx: { elementalDefensePercent: .5 }, text: 'A tide of water rises around her and dulls element blows.' },
-        { name: 'Gale Pulse', at: 150, fx: { dodge: .3 }, text: 'A pulse of wind lifts her out of harm.' },
-        { name: 'Stoneblood', at: 300, fx: { healthPercent: .5 }, text: 'Earth hardens her blood and body.' },
-        { name: 'Fourfold Storm', at: 500, fx: { damageBonus: .5 }, text: 'All four elements break out of the heart at once.' }],
+      skills: [{ name: 'Kindle', at: 8, fx: { elementalAttackPercent: .5 }, text: 'Fire wakes in the heart and burns in every element strike.' },
+        { name: 'Riptide', at: 45, fx: { elementalDefensePercent: .5 }, text: 'A tide of water rises around her and dulls element blows.' },
+        { name: 'Gale Pulse', at: 135, fx: { dodge: .3 }, text: 'A pulse of wind lifts her out of harm.' },
+        { name: 'Stoneblood', at: 275, fx: { healthPercent: .5 }, text: 'Earth hardens her blood and body.' },
+        { name: 'Fourfold Storm', at: 460, fx: { damageBonus: .5 }, text: 'All four elements break out of the heart at once.' }],
       basic: { id: 'pebble', name: 'Pebble Heart' },
       looks: [['ember', 'Ember Heart', 'SSR'], ['tide', 'Tide Heart', 'SSR'], ['thunder', 'Thunder Heart', 'UR'], ['verdant', 'Verdant Heart', 'UR'], ['fourwinds', 'Heart of the Four Winds', 'MR']],
       dun: { name: 'Primal Rift', short: 'Primal Rift' }
     },
     lantern: {
-      id: 'lantern', save: 'slantern', name: 'Spirit Lantern', lv: 1300, p: 'ln', bonusName: 'Lantern Bonus', thing: 'lantern',
-      text: 'A spirit lantern lights your way: HP and guard, flames, skills and morphing.',
+      id: 'lantern', save: 'slantern', name: 'Spirit Lantern', lv: 1290, p: 'ln', bonusName: 'Lantern Bonus', thing: 'lantern',
+      text: 'A spirit lantern lights your way: HP and guard, flames, skills and looks.',
       perLv: { health: 150, defense: 3, dodge: .01, critResistance: .01 },
       feeds: [{ id: 'lnWisp', name: 'Wisp Flame', give: { health: 60 } }, { id: 'lnSoul', name: 'Soul Candle', give: { health: 120, defense: 6 }, pct: 2 }, { id: 'lnWick', name: 'Ward Wick', give: { defense: 3 } }],
-      skills: [{ name: 'Guiding Light', at: 10, fx: { damageReduction: .5 }, text: 'The lantern\'s beam turns part of every blow aside.' },
-        { name: 'Wisp Mend', at: 50, fx: { healthPercent: .5 }, text: 'A green wisp mends her wounds.' },
-        { name: 'Lantern Ward', at: 150, fx: { defensePercent: .5 }, text: 'A ring of lantern light hardens her armour.' },
-        { name: 'Will-o\'-Wisp', at: 300, fx: { dodge: .3 }, text: 'Dancing wisps lead foes astray.' },
-        { name: 'Eternal Vigil', at: 500, fx: { critResistance: .3 }, text: 'The flame never goes out; nothing catches her off guard.' }],
+      skills: [{ name: 'Guiding Light', at: 8, fx: { damageReduction: .5 }, text: 'The lantern\'s beam turns part of every blow aside.' },
+        { name: 'Wisp Mend', at: 45, fx: { healthPercent: .5 }, text: 'A green wisp mends her wounds.' },
+        { name: 'Lantern Ward', at: 135, fx: { defensePercent: .5 }, text: 'A ring of lantern light hardens her armour.' },
+        { name: 'Will-o\'-Wisp', at: 275, fx: { dodge: .3 }, text: 'Dancing wisps lead foes astray.' },
+        { name: 'Eternal Vigil', at: 460, fx: { critResistance: .3 }, text: 'The flame never goes out; nothing catches her off guard.' }],
       basic: { id: 'paper', name: 'Paper Lantern' },
       looks: [['lotus', 'Lotus Lantern', 'SSR'], ['frost', 'Frost Lantern', 'SSR'], ['sunbird', 'Sunbird Lantern', 'UR'], ['ghostfire', 'Ghostfire Lantern', 'UR'], ['thousand', 'Lantern of a Thousand Souls', 'MR']],
       dun: { name: 'Lanternlight Marsh', short: 'Lantern Marsh' }
     },
     tome: {
-      id: 'tome', save: 'grimoire', name: 'Astral Grimoire', lv: 1400, p: 'gm', bonusName: 'Grimoire Bonus', thing: 'grimoire',
-      text: 'A spellbook of stars floats open beside you: attack and armour piercing, pages, skills and morphing.',
+      id: 'tome', save: 'grimoire', name: 'Astral Grimoire', lv: 1385, p: 'gm', bonusName: 'Grimoire Bonus', thing: 'grimoire',
+      text: 'A spellbook of stars floats open beside you: attack and armour piercing, pages, skills and looks.',
       perLv: { attack: 5, penetration: 3, critDamage: .02 },
       feeds: [{ id: 'gmSeal', name: 'Runic Seal', give: { attack: 4 } }, { id: 'gmChapter', name: 'Celestial Chapter', give: { attack: 8, penetration: 6 }, pct: 2 }, { id: 'gmPage', name: 'Inkstar Page', give: { penetration: 3 } }],
-      skills: [{ name: 'Arcane Verse', at: 10, fx: { damageBonus: .3 }, text: 'Glowing letters burst from the pages at every strike.' },
-        { name: 'Piercing Glyph', at: 50, fx: { penetrationPercent: .5 }, text: 'A glyph spear finds the gap in any armour.' },
-        { name: 'Starquill Barrage', at: 150, fx: { critDamage: 1 }, text: 'Quills of starlight fly with her critical hits.' },
-        { name: 'Page Ward', at: 300, fx: { damageReduction: .3 }, text: 'Pages wheel round her and catch the blows.' },
-        { name: 'Final Chapter', at: 500, fx: { attackPercent: .5 }, text: 'The last chapter opens in a burst of gold.' }],
+      skills: [{ name: 'Arcane Verse', at: 8, fx: { damageBonus: .3 }, text: 'Glowing letters burst from the pages at every strike.' },
+        { name: 'Piercing Glyph', at: 45, fx: { penetrationPercent: .5 }, text: 'A glyph spear finds the gap in any armour.' },
+        { name: 'Starquill Barrage', at: 135, fx: { critDamage: 1 }, text: 'Quills of starlight fly with her critical hits.' },
+        { name: 'Page Ward', at: 275, fx: { damageReduction: .3 }, text: 'Pages wheel round her and catch the blows.' },
+        { name: 'Final Chapter', at: 460, fx: { attackPercent: .5 }, text: 'The last chapter opens in a burst of gold.' }],
       basic: { id: 'primer', name: 'Apprentice Primer' },
       looks: [['verdant', 'Verdant Codex', 'SSR'], ['tidebound', 'Tidebound Tome', 'SSR'], ['ember', 'Ember Grimoire', 'UR'], ['void', 'Void Codex', 'UR'], ['stars', 'The Book of Stars', 'MR']],
       dun: { name: 'Astral Library', short: 'Astral Library' }
     },
     zodiac: {
-      id: 'zodiac', save: 'zodiac', name: 'Zodiac Wheel', lv: 1500, p: 'zd', bonusName: 'Zodiac Bonus', thing: 'wheel',
+      id: 'zodiac', save: 'zodiac', name: 'Zodiac Wheel', lv: 1480, p: 'zd', bonusName: 'Zodiac Bonus', thing: 'wheel',
       text: 'The last road: a wheel of the twelve star signs turns behind you and raises every stat.',
       perLv: { attack: 4, health: 100, penetration: 2, defense: 2 },
       feeds: [{ id: 'zdStar', name: 'Star Dust', give: { attack: 3 } }, { id: 'zdSun', name: 'Sun Fragment', give: { attack: 6, health: 120 }, pct: 2 }, { id: 'zdMoon', name: 'Moon Dust', give: { health: 60 } }],
-      skills: [{ name: 'Ram\'s Charge', at: 10, fx: { attackPercent: .5 }, text: 'A golden ram charges ahead of her strikes.' },
-        { name: 'Crab Shell', at: 50, fx: { defensePercent: .5 }, text: 'A shell of starlight closes over her armour.' },
-        { name: 'Lion\'s Roar', at: 150, fx: { damageBonus: .3 }, text: 'A lion of light roars with every blow.' },
-        { name: 'Scales of Fate', at: 300, fx: { critResistance: .3 }, text: 'The scales weigh every hit and keep her steady.' },
-        { name: 'Twelve Stars Aligned', at: 500, fx: { healthPercent: .5 }, text: 'All twelve signs line up and fill her with light.' }],
+      skills: [{ name: 'Ram\'s Charge', at: 8, fx: { attackPercent: .5 }, text: 'A golden ram charges ahead of her strikes.' },
+        { name: 'Crab Shell', at: 45, fx: { defensePercent: .5 }, text: 'A shell of starlight closes over her armour.' },
+        { name: 'Lion\'s Roar', at: 135, fx: { damageBonus: .3 }, text: 'A lion of light roars with every blow.' },
+        { name: 'Scales of Fate', at: 275, fx: { critResistance: .3 }, text: 'The scales weigh every hit and keep her steady.' },
+        { name: 'Twelve Stars Aligned', at: 460, fx: { healthPercent: .5 }, text: 'All twelve signs line up and fill her with light.' }],
       basic: { id: 'bronze', name: 'Bronze Starwheel' },
       looks: [['aries', 'Aries Wheel', 'SSR'], ['pisces', 'Pisces Wheel', 'SSR'], ['leo', 'Leo Wheel', 'UR'], ['scorpio', 'Scorpio Wheel', 'UR'], ['twelve', 'Wheel of the Twelve Heavens', 'MR']],
       dun: { name: 'Starwheel Observatory', short: 'Observatory' }
     }
   },
-  // stats of the looks for every room (reference / 40 like Radiance): SSR, UR, MR
+  // stats of the looks for every room (reference / 40 like Sunring): SSR, UR, MR
   lookStats: { SSR: { attack: 30, health: 300, penetration: 15, defense: 15, roomPct: 5 }, UR: { attack: 120, health: 1200, penetration: 60, defense: 60, roomPct: 10 }, MR: { attack: 1200, health: 12000, penetration: 600, defense: 600, attackPercent: 4.5, healthPercent: 4.5 } },
   // Star Rites: which rite shows which UR / MR (band `relic`), and their prize values
   rites: { moon: ['crown', 'lantern'], star: ['tome', 'zodiac'], ember: ['heart'], bloom: ['lantern', 'heart'] },
@@ -198,12 +198,12 @@ for (const key of ASCENT.order) {
   const c = ASCENT.rooms[key], P = c.p, cap = t => t[0].toUpperCase() + t.slice(1);
   c.ess = P + 'Essence';
   c.looks = c.looks.map(([id, name, rar]) => ({ id, name, rar, item: P + cap(id), stats: { ...ASCENT.lookStats[rar] } }));
-  // late rooms open when the hero is already many times stronger than at Radiance (Lv. 600): flat stats x `ASCENT.mul[room]`
-  // (2026-12-15, 365-day sim: at Radiance scale Starcrown gave 1.7% of power after 115 days); percent lines unchanged
+  // late rooms open when the hero is already many times stronger than at Sunring (Lv. 600): flat stats x `ASCENT.mul[room]`
+  // (2026-12-15, 365-day sim: at Sunring scale Starcrown gave 1.7% of power after 115 days); percent lines unchanged
   const m = ASCENT.mul[key], up = o => { for (const k of ASCENT.flat) if (o[k]) o[k] = Math.round(o[k] * m); };
   up(c.perLv); for (const f of c.feeds) up(f.give); for (const l of c.looks) up(l.stats);
   c.items = {
-    [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: '+10 Blessing Points for the ' + c.name + ' level. From ' + c.dun.name + ' (Material).' },
+    [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: '+10 Glow Points for the ' + c.name + ' level. From ' + c.dun.name + ' (Material).' },
     ...Object.fromEntries(c.feeds.map(f => [f.id, { id: f.id, name: f.name, kind: c.name + ' Material', rarity: f.pct ? 'r' : 'o', text: Object.entries(f.give).map(([k, n]) => (typeof WG_STAT !== 'undefined' && WG_STAT[k] || (typeof WonderGear !== 'undefined' && WonderGear.labels || {})[k] || k) + ' +' + n).join(', ') + (f.pct ? ', ' + c.bonusName + ' +' + f.pct + '% for good; limit 1 per 10 levels.' : ' for good; limit 10 a level.') + ' From ' + c.dun.name + '.' }])),
     ...Object.fromEntries(c.looks.map(m => [m.item, { id: m.item, name: m.name, kind: c.name + ' Look · ' + m.rar, rarity: m.rar === 'SSR' ? 'o' : 'r', text: 'Unlocks this ' + m.rar + ' ' + c.thing + ' look; each copy adds a star (max 20). ' + (m.rar === 'SSR' ? c.dun.name + '.' : 'Star Rites only.') }]))
   };
@@ -226,8 +226,8 @@ if (typeof module !== 'undefined') module.exports = ASCENT;
 
 
 // ---------------------------------------------------------------------------------------------------- ASCENT_UI
-// Screens `<room>Room`: the Soulforge room's look (wg-* / sf-*): the object floating on the stage, Upgrade (skills, feeds, stats ▲,
-// Blessing bar, essence) and Morphing (SSR / UR / MR), a switch between the five Ascent rooms at the bottom.
+// Screens `<room>Room`: the Starforge room's look (wg-* / sf-*): the object floating on the stage, Upgrade (skills, feeds, stats ▲,
+// Blessing bar, essence) and Looks (SSR / UR / MR), a switch between the five Ascent rooms at the bottom.
 let ascTab = 'up', ascRar = 'SSR', ascSel = '', ascFrom = 'home', ascKey = 'crown';
 function ascOpen(key, tab, from) {
   const c = ASCENT.get(key); if (!c) return; if (tab) ascTab = tab;
@@ -262,7 +262,7 @@ function showAscent(key) {
   const body = ascTab === 'morph' ? ascMorphPanel(c) : ascUpPanel(c, lv, v);
   const upDue = lv < c.maxLv && c.have(S, c.ess) || c.feeds.some(f => !c.feedWhy(S, f.id)), mDue = c.looks.some(x => !c.ascWhy(S, x.id));
   $('#main').innerHTML = `<section class="wg-room sf-room as-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${ascTab === 'up' ? 'on' : ''}" onclick="ascTab='up';showAscent()">${denPlain}Upgrade${upDue ? '<i class="wg-dot"></i>' : ''}</button><button class="${ascTab === 'morph' ? 'on' : ''}" onclick="ascTab='morph';showAscent()">${denPlain}Morphing${mDue ? '<i class="wg-dot"></i>' : ''}</button></div>${ascSwitch(c.id)}</section>`;
+   <div class="wg-tabs"><button class="${ascTab === 'up' ? 'on' : ''}" onclick="ascTab='up';showAscent()">${denPlain}Upgrade${upDue ? '<i class="wg-dot"></i>' : ''}</button><button class="${ascTab === 'morph' ? 'on' : ''}" onclick="ascTab='morph';showAscent()">${denPlain}Looks${mDue ? '<i class="wg-dot"></i>' : ''}</button></div>${ascSwitch(c.id)}</section>`;
 }
 function ascUpPanel(c, lv, v) {
   const now = c.growth(S, lv), next = lv < c.maxLv ? c.growth(S, lv + 1) : null, need = c.need(lv), pts = v.pts || 0;
@@ -274,7 +274,7 @@ function ascUpPanel(c, lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${p0 ? `<li class="wg-pc"><span>${c.bonusName}</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= c.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= c.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${c.ess}')">${denPlain}${bagIcon(c.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, c.ess) : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, c.ess) : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function ascMorphPanel(c) {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && !c.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -288,7 +288,7 @@ function ascMorphPanel(c) {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
-function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.upgrade(S); if (!n) return toast(c.upgradeWhy(S) || 'Nothing to do'); save(); showAscent(); toast(c.level(S) > lv0 ? c.name + ' Lv.' + c.level(S) + '!' : '+' + n * c.essPts + ' Blessing Points'); }
+function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.upgrade(S); if (!n) return toast(c.upgradeWhy(S) || 'Nothing to do'); save(); showAscent(); toast(c.level(S) > lv0 ? c.name + ' Lv.' + c.level(S) + '!' : '+' + n * c.essPts + ' Glow Points'); }
 function ascAscend(id) {
   const c = ASCENT.get(ascKey), st0 = c.stars(S, id); if (!c.ascend(S, id)) return toast(c.ascWhy(S, id));
   save(); showAscent(); const m = c.getLook(id);
@@ -313,7 +313,7 @@ function ascSkill(i) {
 }
 
 // Spare look copies (2026-12-15, one-year sim: SSR copies of the room looks piled past their top star, e.g. 200+ Lotus Heart).
-// A copy beyond what the look still needs for its last star can be dismantled into that room's essence: Blessing Points
+// A copy beyond what the look still needs for its last star can be dismantled into that room's essence: Glow Points
 // `Spares.pts` SSR 200 / UR 600 / MR 1500 / SP 1500 per copy, paid in whole essences (room `essPts`). Bag item card "Dismantle".
 // Rules only, no save fields. Placeholders.
 const Spares = {
