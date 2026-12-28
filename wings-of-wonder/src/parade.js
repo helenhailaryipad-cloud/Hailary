@@ -36,8 +36,8 @@ if (typeof globalThis !== 'undefined') globalThis.Parade = Parade;
 
 // ================================================================================================ PARADE_UI
 let prdR = null; const prdShots = new Map();
-// Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. art, height / width, spots, height of the names, of the first pair's name on a phone.
-const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.337, .566, .285], [.697, .566, .285]], lab: .655, low: .675 }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.268, .598, .232], [.740, .598, .232]], lab: .675, low: .745 } };
+// Two ships (2026-12-28, user: "lying everything fits, upright it is cut off a lot"): the long one for a lying screen, a short one with wide platforms for an upright screen. art, height / width, spots, height and x of the medals 1 / 2 / 3.
+const PRD_SHIP = { long: { art: 'parade-ship', ar: 1278 / 2792, spot: [[.513, .528, .325], [.337, .566, .285], [.697, .566, .285]], lab: .655, at: [.513, .3436, .687] }, short: { art: 'parade-shiptall', ar: 1859 / 2334, spot: [[.501, .572, .262], [.268, .598, .232], [.740, .598, .232]], lab: .685, at: [.501, .2755, .728] } };
    // the three platforms on the ship: x, y of the feet, height of a figure (shares of the picture's width, height, height)
 // The clothes of places 1 / 2 / 3 (2026-12-28, user chose them from a picture: "they need no wings, it would be too much"): gold feathers and sun, silver and sapphire, a quiet wine-rose with a train of feathers (its own cut, not a recoloured copy, and never brighter than the first two). No wings,
 // no weapons on the ship. A painted class = <art>-look-win<n>, Reina = the wardrobe dress win<n> with her own hair. Nobody can buy them.
@@ -103,9 +103,9 @@ function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { cons
 // The ship with its guests of honour is painted once at its size; only this one picture moves.
 function prdShip(r) {
   if (r.ship) return r.ship; const im = artBitmap(r.sp.art); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
-  const small = r.sw < 700;
   prdCrew(c, r.pairs, r.sw, r.sh, prdShots, r.sp.spot);
-  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' \u2726 ') : `${i + 1}   ${p.names.join(' \u2726 ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = r.sp.spot[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? r.sp.low : r.sp.lab); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
+  // only the place, no names (the user crossed them out): who they are stands in "Best pairs"
+  r.pairs.forEach((p, i) => { const z = Math.max(12, Math.min(20, r.sw * .021)), X = r.sp.at[i] * r.sw, Y = r.sh * r.sp.lab; c.beginPath(); c.arc(X, Y, z, 0, 6.3); c.fillStyle = ['#ffe08a', '#e6ebf4', '#efc4c9'][i]; c.strokeStyle = ['#c08a24', '#8b97b3', '#a8606f'][i]; c.lineWidth = z * .13; c.fill(); c.stroke(); c.font = `800 ${z * 1.25}px WonderRound,Arial,sans-serif`; c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, X, Y + z * .08); });
   r.up = up; return r.ship = cv;
 }
 function prdPill(c, x, y, w, h) { const a = h / 2; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, a); c.arcTo(x, y + h, x, y, a); c.arcTo(x, y, x + w, y, a); c.closePath(); c.fill(); c.stroke(); }
