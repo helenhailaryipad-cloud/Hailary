@@ -35,6 +35,7 @@ const Schedule = {
       ['Guild Beast', '3 challenges a day', 'guardian-t21', "guildGo('Beast')", 'cityGuild'],
       ['Guardian Hunt', 'Boss energy renews at 00:00', 'scene-dungeons', "go('dungeons')", 'dungeons'],
       ['Material Dungeons', '2 free attempts each a day', 'realm-gold', "go('cityGameplay');playSection=0;cityGameplay()", 'cityGameplay'],
+      ['Treasure Gallop', 'Chests against the clock, twice a day', 'chh-meadow', "gallopOpen('schedule')", 'gallop'],
       ['EXP Forest', '2 free entries a day', 'forge-zphEssence', "go('expLobby')", 'expLobby'],
       ...(fishAll ? [['Fishing', 'Ten casts a day · rarest fish 22:00-23:00', 'cover-fishing', "go('fishing')", 'fishing']] : []),
       ['Sky Quiz', 'Five new questions a day', 'blessings-banner', "quizOpen('schedule')", ''],

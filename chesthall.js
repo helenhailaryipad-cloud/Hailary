@@ -37,7 +37,7 @@ function chhStart(id, f) {
   const n = ChestHall.open(S, f); if (Realms.left(S, id) < 1) return realmNotice(id);
   if (!n) return rlPop(`<h2>Not yet</h2><p>T${f} opens at <b>Lv. ${Realms.gearLv(f, 0)}</b>; you are Lv. ${Realms.heroLv(S)}. Your entry is kept.</p>${rlLower(id, f, stats().power)}`);
   const run = { id, f, open: n, hall: 0, loot: ChestHall.loot(S, id, f), box: [], got: {}, n: 0, rage: 0, out: 0, kills: 0, used: false };
-  [Realms.boss(id, f, 0), Realms.boss(id, f, 1), Realms.boss(id, f, 2)].forEach(b => artBitmap(b.art)); ['realm-' + id, 'chh-gate', 'trek-chest', 'trek-chest-open'].forEach(a => artBitmap(a));
+  [Realms.boss(id, f, 0), Realms.boss(id, f, 1), Realms.boss(id, f, 2)].forEach(b => artBitmap(b.art)); ['realm-' + id, 'chh-chests', 'trek-chest', 'trek-chest-open'].forEach(a => artBitmap(a));
   clearInterval(realmTimer); stopGame(); screen = 'dungeon'; document.body.dataset.screen = screen; nav(); $('#main').scrollTop = 0;
   startBattle('chest', id, run);
 }
@@ -87,10 +87,10 @@ function chhScene(c, g, LW, LH, OY) {
   c.fillStyle = `rgba(${CHH_TINT[r.hall]},.13)`; c.fillRect(0, 0, LW, LH); return true;
 }
 function chhGate(c, g) {
-  const r = g.chestRun, a = g.crawl, im = artBitmap('chh-gate'); if (r.hall >= r.open - 1 || r.hall >= ChestHall.halls - 1 || !im?.complete || !im.naturalWidth) return;
-  const on = a.exitReady && r.box.every(b => b.open), cw = im.naturalWidth / 2, ch = im.naturalHeight, hh = 178, ww = hh * cw / ch, [x, y] = ChestHall.gate;
+  const r = g.chestRun, a = g.crawl, im = artBitmap('chh-chests'); if (r.hall >= r.open - 1 || r.hall >= ChestHall.halls - 1 || !im?.complete || !im.naturalWidth) return;
+  const on = a.exitReady && r.box.every(b => b.open), cw = 720, ch = 792, hh = 178, ww = hh * cw / ch, [x, y] = ChestHall.gate;
   if (on) crawlSpot(c, x, y + 2, 95, '255,214,120');
-  c.drawImage(im, on ? cw : 0, 0, cw, ch, x + 16 - ww / 2, y + 8 - hh, ww, hh);
+  c.drawImage(im, on ? cw : 0, 990, cw, ch, x + 16 - ww / 2, y + 8 - hh, ww, hh);
 }
 function chhChests(c, g) {
   const r = g.chestRun; if (!g.crawl.exitReady) return;
@@ -127,7 +127,7 @@ function chhEnd(g, won) {
   resultShow({ title: !won ? 'Out of the hall' : shut ? 'Time is up!' : 'All collected!', kicker: `${R.name} · T${r.f} · ${shut ? `${r.n} of ${r.n + shut} chests` : r.n === 1 ? '1 chest' : r.n + ' chests'}`, stars: Math.min(3, r.kills), win: won, body: `${any ? `<div class="bag-gains">${rlGains(r.got)}</div>` : ''}${shut ? `<p class="wr-line">${shut === 1 ? '1 chest stayed closed.' : shut + ' chests stayed closed.'}</p>` : ''}`, buttons: [...(left > 0 ? [[`Again · ${left} left`, 'gold', `resultClose();chhStart('${r.id}',${r.f})`]] : []), [any ? 'Collect' : 'Close', left > 0 ? 'violet' : 'gold', '']] });
 }
 function chhRules() {
-  howPop('Chest halls', [[howPic('guardian-t16'), 'Beat the boss', 'Rage rises with every hall.'], [howPic('trek-chest-open'), 'Run to the chests', 'One, two, then three. Tap where to go.'], [`<div class="chh-hw" style="background-image:url('${artPath('chh-gate')}')"></div>`, 'Through the gate', 'In the last hall you have ten seconds.']],
+  howPop('Chest halls', [[howPic('guardian-t16'), 'Beat the boss', 'Rage rises with every hall.'], [howPic('trek-chest-open'), 'Run to the chests', 'One, two, then three. Tap where to go.'], [`<div class="chh-hw" style="background-image:url('${artPath('chh-chests')}')"></div>`, 'Through the gate', 'In the last hall you have ten seconds.']],
     `${Realms.get(realmPick)?.free || 3} runs a day, more with SVIP. Only a chest you open is yours.`);
 }
 function chhLeave(to) {

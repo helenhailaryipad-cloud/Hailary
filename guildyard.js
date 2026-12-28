@@ -10,7 +10,7 @@ const GuildYard = {
     { id: 'lion', name: 'Winged lion', per: 150, joy: 'He watches over the gate.' }, { id: 'balloon', name: 'Sky balloon', per: 210, joy: 'From up there you see every island.' },
     { id: 'carousel', name: 'Pegasus carousel', per: 280, joy: 'Everybody wants the front horse.' }, { id: 'ship', name: 'Guild skyship', per: 360, joy: 'Built by all of you.' }],
   carry: 12, dayMax: 20, cartMax: 60,   // loads: an AI member a day, her deeds of a day at most, waiting on the cart at most
-  deeds: { dungeon: 1, expdun: 2, matdun: 1, realm: 1, gearhall: 1, harvest: 1, arena: 1, contest: 2, arcade: 2, guildhit: 2, guildwar: 2, quiz: 1, gather: 3, allyhelp: 2, cloudkill: 1, rally: 4, mirage: 3, walk: 1, journey: 3, siege: 2, fish: 1, dish: 2 },
+  deeds: { dungeon: 1, expdun: 2, matdun: 1, realm: 1, gearhall: 1, harvest: 1, arena: 1, contest: 2, arcade: 2, guildhit: 2, guildwar: 2, quiz: 1, gather: 3, allyhelp: 2, cloudkill: 1, rally: 4, mirage: 3, gallop: 2, walk: 1, journey: 3, siege: 2, fish: 1, dish: 2 },
   gift: i => ({ gold: 5000 * (i + 1), coins: 100 * (i + 1), items: { ascendShard: 1 + Math.floor(i / 2), ['chest' + (i < 2 ? 2 : 3)]: 1 } }),
   daily: b => ({ gold: 1000 * b, coins: 10 * b, items: b > 3 ? { chest1: 1 } : {} }),
   tales: [

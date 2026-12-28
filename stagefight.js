@@ -5,9 +5,11 @@
 const STG_START = .9, STG_IN = .7;                                     // seconds: she runs up; the boss comes in
 const STG_SECS = { full: [3.2, 9.5], easy: [2.4, 6.8] };               // guard, boss
 const STG_LOOK = { blossom: [0, 'Petal Guard', '#8fc27a'], frost: [1, 'Frost Guard', '#7fb4e0'], amber: [2, 'Amber Guard', '#e0a050'], moon: [1, 'Moon Guard', '#a08ad8'] };   // row of enemy-motion, name, colour
-const stgArena = run => run.md ? MAT_PLACE[run.md.diff][0] : 'challenge-arena-' + chTheme(run.idx).id;
-const stgBossArt = run => run.md ? run.md.boss : exploreBosses[run.idx % 9];
-const stgSec = g => { const r = g.stageRun; return r.md ? r.secs[g.stage] : r.secs[g.stage === 2 ? 1 : 0]; };
+const stgArena = run => run.gl ? 'chh-meadow' : run.md ? MAT_PLACE[run.md.diff][0] : 'challenge-arena-' + chTheme(run.idx).id;
+// the picture of a guardian is its `art`, not its id (trial guardians borrow one: by the id the boss was invisible)
+const stgFoeArt = id => DUNGEONS.find(d => d.id === id)?.art || id;
+const stgBossArt = run => run.gl ? stgFoeArt(run.gl.boss) : run.md ? stgFoeArt(run.md.boss) : exploreBosses[run.idx % 9];
+const stgSec = g => { const r = g.stageRun; return r.md || r.gl ? r.secs[g.stage] : r.secs[g.stage === 2 ? 1 : 0]; };
 // Material dungeons are fought the same way, every height at its own place: picture, guard, row of enemy-motion, colour.
 const MAT_PLACE = [['challenge-arena-blossom', 'Meadow Guard', 0, '#8fc27a'], ['mat-arena-clouds', 'Cloud Guard', 1, '#8db4e0'], ['mat-arena-storm', 'Storm Guard', 2, '#8f8fc8'], ['mat-arena-starlight', 'Star Guard', 1, '#a894d8']];
 // (user 2026-12-28: "I try to go through it and it just sweeps"): two guards, then a boss of its own for every dungeon and difficulty.
@@ -17,8 +19,9 @@ function matRun(id, diff) {
   return { md: { id, diff, boss: bosses[(n * 5 + diff * 3) % bosses.length].id }, row: MAT_PLACE[diff][2], secs: MAT_SECS, t0: STG_START };
 }
 function stgDungeon(run) {
+  if (run.gl) { const b = DUNGEONS.find(d => d.id === run.gl.boss); return { id: 'stage', name: 'Treasure Gallop', label: 'TREASURE GALLOP', boss: b.boss, enemy: [b.boss, b.boss, b.boss], recommended: level(), color: '#d8b45a', art: b.art || b.id, gold: 0, wishes: 0, xp: 0 }; }   // gallop.js: only the boss
   if (run.md) { const look = MAT_PLACE[run.md.diff], b = DUNGEONS.find(d => d.id === run.md.boss), d = MatDun.get(run.md.id);
-    return { id: 'stage', name: d.name, label: 'MATERIAL DUNGEON', boss: MatDun.diffs[run.md.diff], enemy: [look[1], look[1] + ' II', b.boss], recommended: level(), color: look[3], art: b.id, gold: 0, wishes: 0, xp: 0 }; }
+    return { id: 'stage', name: d.name, label: 'MATERIAL DUNGEON', boss: MatDun.diffs[run.md.diff], enemy: [look[1], look[1] + ' II', b.boss], recommended: level(), color: look[3], art: b.art || b.id, gold: 0, wishes: 0, xp: 0 }; }
   const look = STG_LOOK[chTheme(run.idx).id], boss = exploreBosses[run.idx % 9], name = BOSS_NAMES[boss];
   return { id: 'stage', name: 'Stage ' + chLabel(run.idx), label: 'CHALLENGE', boss: name, enemy: [look[1], look[1], name], recommended: level(), color: look[2], art: boss, gold: 0, wishes: 0, xp: 0 };
 }
@@ -65,12 +68,12 @@ function stgScene(c, g, LW, LH, OY) {
 // Paid the moment the boss falls, shown when he has burst; leaving in between loses nothing.
 function stgEnd(g, won) {
   const r = g.stageRun; if (!won) { stgLeave(); return; }
-  r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  r.pay = r.gl ? tglPay(r) : r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   setTimeout(() => { if (game === g) stgShow(g); }, DUNGEON_WIN_SHOW);
 }
-function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
+function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.gl) { tglShow(r, r.pay); return; } if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
 function stgMatBack(r) { matPick = r.md.id; matDiff = r.md.diff; openScreen('cityGameplay'); playSection = 0; cityGameplay(); }
 function stgLeave() {
   const g = game; gamePaused = false; if (g?.stageRun?.pay) { stgShow(g); return; }
-  if (g) { g.running = false; g.ended = true; } if (g?.stageRun?.md) { stgMatBack(g.stageRun); return; } openScreen('cityExplore');
+  if (g) { g.running = false; g.ended = true; } if (g?.stageRun?.gl) { openScreen('gallop'); return; } if (g?.stageRun?.md) { stgMatBack(g.stageRun); return; } openScreen('cityExplore');
 }

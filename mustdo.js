@@ -27,6 +27,7 @@ const MustDo = {
     ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
     ['flower', 'Send flowers', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],
     ['allyhelp', 'Help allies', 'Friends', 3, 15, 'help-shop', "allyHelpOpen('board','mustdo')"],
+    ['gallop', 'Treasure Gallop', 'Gear', 2, 15, 'chh-meadow', "gallopOpen('mustdo')"],
     ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
@@ -101,7 +102,7 @@ const MustDo = {
     challenge: { gold: 1500, items: { exp1: 6 } }, carnage: { items: { chest1: 3, chest2: 1 } },
     wheel: { gold: 700, items: { wish: 2 } }, arcade: { gold: 800, items: { gold1: 2 } },
     contest: { gold: 1000, items: { gearbox: 1 } }, siege: { gold: 600, items: { sealbag: 1 } },
-    pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, rally: { gold: 1000 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }, allyhelp: { gold: 600, items: { helpBadge: 4 } }
+    gallop: { gold: 1200, items: { chest1: 2 } }, pull: { items: { wish: 1 } }, summon: { items: { wish: 1 } }, guildsign: { gold: 500 }, rally: { gold: 1000 }, guildwar: { gold: 900, items: { chest1: 2 } }, cloudhunt: { items: { chest1: 2 } }, tomb: { gold: 600, items: { titanKey: 1 } }, flower: { gold: 300 }, allyhelp: { gold: 600, items: { helpBadge: 4 } }
   },
   give(id) {
     if (id.startsWith('md-')) {
