@@ -7262,7 +7262,7 @@ User: "so that they are not the same: there it was Rage. Here you simply collect
   winged = 2.5 times that and an item. ALL rewards are in the chests, paid when they open; what came out rises over them, the top bar counts it (no points any more).
 - The boss (the stage engine, stagefight.js, a run with `gl`, always Auto, never lost) gives nothing himself: when he falls ONE LAST BIG CHEST stands on the meadow and she opens it the same way. Boss and last chest wait if she leaves
   or the page reloads (`S.gallop.boss`, `last`).
-- The opening moment, chosen by the user after two rounds of pictures: a VIOLET ring lies on the grass around the chest, starts in front of us and fills, a small GOLDEN star runs ahead of it. The chest itself is what one looks at: it trembles, grows,
+- The opening moment, chosen by the user after two rounds of pictures: a VIOLET ring lies on the grass around the chest, starts in front of us and fills, a small GOLDEN star runs ahead of it (it was lost on the yellow-green grass: white rim, breathing white light, two beams, sparks falling behind; on the far side it hops over the lid, so it is never hidden). The chest itself is what one looks at: it trembles, grows,
   light comes out from under the lid, nothing covers it. RULE: the sign of a progress never takes the eye away from the thing itself; no medallions over things ("very massive, heavy").
 - Every mount works: a painted gallop where there is one (Silver Tabby), else the still picture rocks. Painted classes ride too.
 - Pictures `chh-meadow`, `chh-chests` (three colours, small / big, closed / open, and below them the gate of the chest halls: one file, because the version may hold 511 files and now does), `scripts/build-chest-art.py`.
