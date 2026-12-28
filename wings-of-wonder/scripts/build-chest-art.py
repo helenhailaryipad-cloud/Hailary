@@ -2,7 +2,8 @@
 """Pictures of the chest dungeons (chesthall.js, gallop.js).
 art-source/realms/chh-chests.webp (4 x 3: small closed | open, big closed | open; blue, gold, violet) and chh-gate.webp (gate asleep | awake) -> one file
 assets/generated/chh-chests.webp: 1440 x 1782, three rows of four cells 360 x 330 (feet on the lower edge of a cell), below them the two gates 720 x 792.
-art-source/realms/chh-meadow.webp -> assets/generated/chh-meadow.webp (the meadow of Treasure Gallop, 1920 x 2880, a little calmer)."""
+art-source/realms/chh-meadow.webp -> assets/generated/chh-meadow.webp (the meadow of Treasure Gallop, 1920 x 2880, a little calmer).
+art-source/realms/chh-open.webp -> the golden star of the opening ring, written into src/gallop.js as TGL_STAR (the artifact has no free file place)."""
 from pathlib import Path
 from PIL import Image, ImageEnhance
 import numpy as np
@@ -24,3 +25,8 @@ gate = clean(Image.open(SRC / 'chh-gate.webp').convert('RGBA')); GW = gate.width
 for i in (0, 1): out.paste(gate.crop((box[0] + i * GW // 2, box[1], box[2] + i * GW // 2, box[3])).resize((720, 792), Image.LANCZOS), (i * 720, 990))
 clean(out).save(OUT / 'chh-chests.webp', quality=95, method=6)
 f = ImageEnhance.Color(Image.open(SRC / 'chh-meadow.webp').convert('RGB')).enhance(.78); f.save(OUT / 'chh-meadow.webp', quality=90, method=6)
+
+import base64, io, re   # the star: centred square, 132 px
+st = Image.open(SRC / 'chh-open.webp').convert('RGBA').crop((1985, 555, 2777, 1377)); a = np.array(st); a[a[..., 3] < 10] = 0; st = Image.fromarray(a); st = st.crop(st.getbbox())
+n = max(st.size); q = Image.new('RGBA', (n, n)); q.paste(st, ((n - st.width) // 2, (n - st.height) // 2)); m = io.BytesIO(); q.resize((132, 132), Image.LANCZOS).save(m, 'WEBP', quality=92, method=6)
+g = ROOT / 'src/gallop.js'; t = g.read_text(); g.write_text(re.sub(r"const TGL_STAR = '[^']*';", lambda _: "const TGL_STAR = 'data:image/webp;base64," + base64.b64encode(m.getvalue()).decode() + "';", t))

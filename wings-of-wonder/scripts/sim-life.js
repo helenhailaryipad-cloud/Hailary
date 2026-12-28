@@ -51,8 +51,8 @@ function lifeEvening(t0) {   // 20:00 UTC: the ball or the pool (full: all of it
 function simLife(now, mode) {
   // the lake: all casts of the day (a light player leaves some), half the basket feeds the aquarium
   if (typeof Lake !== 'undefined') simTry('lake', () => { const n = mode === 'light' ? 5 : 10; for (let i = 0; i < n && Lake.cast(S, now); i++) { trailTick('fish'); Lake.catch(S, 1, now, simRand); } for (const id of Object.keys(S.fishCards || {})) if (Lake.basket(S) > 20) Lake.feedFish(S, id, now); });
-  // Treasure Gallop: every ride of the day, a middling rider, then the boss
-  if (typeof Gallop !== 'undefined' && lifeOpen('gallop')) simTry('gallop', () => { const v = Gallop.state(S, now), L = simLv(); let k = Gallop.left(S, now); while (k-- > 0) { v.used++; v.runs++; trailTick('gallop'); [30, 50, 80].forEach((p, i) => Realms.give(S, Gallop.pay(L, i, p))); v.best = 160; Realms.give(S, { items: { ...Gallop.prize[Gallop.step(160)] } }); } });
+  // Treasure Gallop: every ride of the day, a middling rider, then the boss and his last chest
+  if (typeof Gallop !== 'undefined' && lifeOpen('gallop')) simTry('gallop', () => { const v = Gallop.state(S, now), L = simLv(); let k = Gallop.left(S, now); while (k-- > 0) { v.used++; v.runs++; trailTick('gallop'); [[2, 1], [1, 1], [2, 1]].forEach((n, c) => n.forEach((m, big) => { while (m-- > 0) Realms.give(S, Gallop.loot(L, c, big)); })); v.top = 8; Realms.give(S, Gallop.loot(L, 1, 2)); } });
   if (!SIM_LIFE || (mode === 'visit' && Math.floor(now / 864e5) % 2)) return;
   const lv = simLv(), n = SIM_VISITS[mode] || 1, gap = 11 * 36e5 / n;
   simTry('quiz', () => { let k = 0; while (k++ < Quiz.daily && Quiz.left(S, now) > 0) { const q = Quiz.ask(Quiz.state(S, now).n, now); Quiz.answer(S, simRand() < .7 ? q.right : (q.right + 1) % 3, now); trailTick('quiz'); } Quiz.miles.forEach((_, i) => Quiz.claimMile(S, i)); });

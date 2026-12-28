@@ -7257,8 +7257,13 @@ Everything above that names the old numbers or names below is outdated. Code ids
 ## Treasure Gallop, the second dungeon she plays herself (2026-12-28)
 User: "so that they are not the same: there it was Rage. Here you simply collect chests, small and big, first blue, then golden or another colour, against the clock: the more you collected the better. No super rewards. And at the end a boss." `src/gallop.js`
 (`Gallop`, UI below `GALLOP_UI`, functions `tgl*`, CSS `.tgl-*`), screen `gallop`, Level road Lv. 24, two rides a day (+ SVIP perk `realmFree`). Doors: the hall strip beside Guardian Hunt, Gameplay -> Challenge, Day Plan, Guide, Schedule.
-- She rides HER OWN mount over a meadow and goes where the finger is (`tick`, pure rules; canvas only draws, the meadow is a CSS background): 15 s blue chests (crystals), 15 s golden (gold), 15 s violet (star shards); small ones 1 / 2 / 3 points, big winged ones three times
-  that, they fly off after 4.6 s. Each chest is paid when it opens; four marks (50 / 95 / 135 / 175 points) decide the boss's prize. The boss = the stage engine (stagefight.js, a run with `gl`), always Auto, never lost; if she leaves or the page reloads he waits (`S.gallop.boss`).
+- She rides HER OWN mount over a meadow and goes where the finger is (`tick`, pure rules; canvas only draws, the meadow is a CSS background): one minute, blue chests (crystals), golden (gold), violet (star shards).
+  A chest opens only while she stands beside it (`opening`: blue 4-5 s, golden 8-10, violet 6-7; user: "22 chests are too many"), so a ride is about 8 chests and each is rich (`loot`): small = its colour, big
+  winged = 2.5 times that and an item. ALL rewards are in the chests, paid when they open; what came out rises over them, the top bar counts it (no points any more).
+- The boss (the stage engine, stagefight.js, a run with `gl`, always Auto, never lost) gives nothing himself: when he falls ONE LAST BIG CHEST stands on the meadow and she opens it the same way. Boss and last chest wait if she leaves
+  or the page reloads (`S.gallop.boss`, `last`).
+- The opening moment, chosen by the user after two rounds of pictures: a VIOLET ring lies on the grass around the chest, starts in front of us and fills, a small GOLDEN star runs ahead of it. The chest itself is what one looks at: it trembles, grows,
+  light comes out from under the lid, nothing covers it. RULE: the sign of a progress never takes the eye away from the thing itself; no medallions over things ("very massive, heavy").
 - Every mount works: a painted gallop where there is one (Silver Tabby), else the still picture rocks. Painted classes ride too.
 - Pictures `chh-meadow`, `chh-chests` (three colours, small / big, closed / open, and below them the gate of the chest halls: one file, because the version may hold 511 files and now does), `scripts/build-chest-art.py`.
 - FOUND: the boss of nearly every material dungeon was INVISIBLE since the fights came (trial guardians borrow a picture: use `art`, never the id: `stgFoeArt`). test.mjs now checks that every stage boss has its picture file.

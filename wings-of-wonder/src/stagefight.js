@@ -71,7 +71,7 @@ function stgEnd(g, won) {
   r.pay = r.gl ? tglPay(r) : r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   setTimeout(() => { if (game === g) stgShow(g); }, DUNGEON_WIN_SHOW);
 }
-function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.gl) { tglShow(r, r.pay); return; } if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
+function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.gl) { openScreen('gallop'); tglLast(r); return; } if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
 function stgMatBack(r) { matPick = r.md.id; matDiff = r.md.diff; openScreen('cityGameplay'); playSection = 0; cityGameplay(); }
 function stgLeave() {
   const g = game; gamePaused = false; if (g?.stageRun?.pay) { stgShow(g); return; }
