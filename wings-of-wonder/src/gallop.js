@@ -6,7 +6,7 @@
 // by the stage engine (stagefight.js, a run with `gl`), always Auto, never lost. The run is used with the first chest; a boss who was not fought yet waits (`boss`).
 // Optional save S.gallop {day, used, best, runs, boss: points|null, n}. All numbers are placeholders.
 const Gallop = {
-  free: 2, secs: 15, worth: [1, 2, 3], bigMul: 3, keep: [4, 5, 5], life: 7, bigLife: 4.6, bigEvery: 4.4, opening: [.6, 1.3],
+  free: 2, secs: 15, worth: [1, 2, 3], bigMul: 3, keep: [4, 5, 5], life: 7, bigLife: 4.6, bigEvery: 4.4, opening: [1.1, 2],
   marks: [20, 40, 60, 78],
   kinds: ['Blue', 'Golden', 'Violet'], gives: ['Crystals', 'Gold', 'Star shards'],
   // the boss's prize by the marks she reached (0 ... 4)
@@ -143,21 +143,28 @@ let tglDot = null; function tglGlow() { if (tglDot) return tglDot; const c = tgl
 const tglRing = []; function tglHalo(k) { if (tglRing[k]) return tglRing[k]; const c = tglRing[k] = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), a = x.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, TGL_COL[k] + 'cc'); a.addColorStop(.5, TGL_COL[k] + '55'); a.addColorStop(1, TGL_COL[k] + '00'); x.fillStyle = a; x.fillRect(0, 0, 128, 128); return c; }
 function tglDraw(r) {
   const c = r.c, g = r.g; if (!c) return; const D = (y) => .84 + .28 * y / g.h, im = artBitmap('chh-chests'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
-  const list = g.box.map(b => [b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); g.box.forEach(b => { if (!b.open && b.p > 0) tglOpening(c, r.x0 + b.x, r.y0 + b.y, g.B * (b.big ? .74 : .55) * D(b.y), Math.min(1, b.p), b, r.t); }); g.box.forEach(word);
+  const ring = (b, front) => { if (!b.open && b.p > 0) tglHoop(c, r.x0 + b.x, r.y0 + b.y, g.B * (b.big ? .66 : .3) * D(b.y), Math.min(1, b.p), r.t, front); }; g.box.forEach(b => ring(b, false));
+  const list = g.box.map(b => [b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); g.box.forEach(word);
   function word(b) { if (!b.open) return; const o = (g.t - b.open) / .8, x = r.x0 + b.x, y = r.y0 + b.y, h = g.B * (b.big ? .74 : .55); c.globalAlpha = Math.min(1, (1 - o) * 2.5); const f = Math.max(20, g.B * (b.big ? .26 : .2)); c.font = `800 ${Math.round(f)}px WonderRound,Arial,sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = f * .24; c.strokeStyle = '#3d2a48'; const ty = y - h - 6 - o * g.B * .35; c.strokeText('+' + b.pts, x, ty); c.fillStyle = '#fffbe8'; c.fillText('+' + b.pts, x, ty); } c.globalAlpha = 1;
   function chest(b) {
     const x = r.x0 + b.x, y = r.y0 + b.y, z = D(b.y), a = g.t - b.at, h = g.B * (b.big ? .74 : .55) * z, w = h * 360 / 330, fall = Math.max(0, 1 - a / .3), o = b.open ? (g.t - b.open) / .8 : 0, end = b.out - g.t, fly = b.big && !b.open && end < .7 ? 1 - end / .7 : 0, blink = !b.open && !b.big && end < 1.6 ? .55 + .45 * Math.cos(end * 14) : 1;
-    const land = a > .3 && a < .5 ? Math.sin((a - .3) / .2 * Math.PI) * .12 : 0, pop = b.open ? 1 + .25 * Math.sin(Math.min(1, o * 2.4) * Math.PI) : 1, al = (b.open ? Math.min(1, (1 - o) * 2.2) : 1) * blink * (1 - fly);
-    c.globalAlpha = .9 * (1 - fall) * al; c.drawImage(tglGlow(), x - w * .52, y - h * .16, w * 1.04, h * .3); c.globalAlpha = al * (b.open ? 1 : b.big ? .85 : .5); c.drawImage(tglHalo(b.k), x - w * .75, y - h * .95, w * 1.5, w * 1.1);
-    if (!ok) return; c.globalAlpha = al * Math.min(1, a / .12); c.save(); c.translate(x, y - fall * fall * g.B * 1.6 - fly * fly * g.B * 2.2 + 3); c.scale(pop * (1 + land), pop * (1 - land)); if (b.p > 0 && !b.open) c.rotate(Math.sin(r.t * 34) * .035 * b.p); c.drawImage(im, 360 * ((b.big ? 2 : 0) + (b.open ? 1 : 0)), 330 * b.k, 360, 330, -w / 2, -h, w, h); c.restore();
+    const land = a > .3 && a < .5 ? Math.sin((a - .3) / .2 * Math.PI) * .12 : 0, wait = b.open ? 0 : Math.min(1, b.p || 0), pop = b.open ? 1 + .25 * Math.sin(Math.min(1, o * 2.4) * Math.PI) : 1 + .14 * wait, al = (b.open ? Math.min(1, (1 - o) * 2.2) : 1) * blink * (1 - fly);
+    c.globalAlpha = .9 * (1 - fall) * al; c.drawImage(tglGlow(), x - w * .52, y - h * .16, w * 1.04, h * .3); c.globalAlpha = al * (b.open ? 1 : Math.min(1, (b.big ? .85 : .5) + wait)); c.drawImage(tglHalo(b.k), x - w * .75, y - h * .95, w * 1.5, w * 1.1);
+    if (!ok) return; c.globalAlpha = al * Math.min(1, a / .12); c.save(); c.translate(x, y - fall * fall * g.B * 1.6 - fly * fly * g.B * 2.2 + 3); c.scale(pop * (1 + land), pop * (1 - land)); if (b.p > 0 && !b.open) c.rotate(Math.sin(r.t * 34) * .035 * b.p); c.drawImage(im, 360 * ((b.big ? 2 : 0) + (b.open ? 1 : 0)), 330 * b.k, 360, 330, -w / 2, -h, w, h); if (wait) { c.globalAlpha = al * wait; const sw = w * (b.big ? .86 : .5), sh = sw * .3; c.drawImage(tglSeam(), -sw / 2, -h * (b.big ? .47 : .3) - sh / 2, sw, sh); } c.restore(); ring(b, true);
     c.globalAlpha = 1;
   }
   const dt = Math.min(.05, r.t - (r.dt || r.t)); r.dt = r.t; for (const p of r.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; const q = p.t / p.l; if (q >= 1) continue; c.globalAlpha = 1 - q * q; c.fillStyle = TGL_COL[p.k]; const x = r.x0 + p.x, y = r.y0 + p.y, s = p.s * (1 - q * .4); c.beginPath(); c.moveTo(x, y - s * 1.4); c.lineTo(x + s, y); c.lineTo(x, y + s * 1.4); c.lineTo(x - s, y); c.fill(); } r.fx = r.fx.filter(p => p.t < p.l); c.globalAlpha = 1;
 }
-// The moment of opening: a ring over the chest fills while she stands by it (x, y = the chest's foot, h = its height, p = 0 ... 1)
-function tglOpening(c, x, y, h, p, b) {
-  const R = Math.max(20, h * .34), Y = y - h - R * .75; c.lineCap = 'round'; c.beginPath(); c.arc(x, Y, R, 0, 7); c.fillStyle = 'rgba(255,250,236,.92)'; c.fill(); c.lineWidth = R * .26; c.strokeStyle = '#e6d6b0'; c.stroke(); c.beginPath(); c.arc(x, Y, R, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); c.strokeStyle = '#e2992b'; c.stroke();
+// The moment of opening: a violet ring lies on the grass AROUND the chest and fills while she stands by it, a small star runs ahead of it (x, y = the chest's foot, h = the height of the drawn chest, p = 0 ... 1; front = the half before the chest)
+const TGL_HOOP = '#8f5fd6';
+function tglHoop(c, x, y, h, p, t, front) {
+  const T = Math.PI / 2, RX = h, RY = h * .37, cy = y - h * .12, q = T + p * Math.PI * 2, sx = x + Math.cos(q) * RX, sy = cy + Math.sin(q) * RY;
+  const el = (k, w, col) => { c.beginPath(); c.ellipse(x, cy, RX, RY, 0, T, T + k * Math.PI * 2); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  c.save(); c.lineCap = 'round'; c.save(); c.beginPath(); c.rect(x - h * 2, front ? cy - 1 : cy - h, h * 4, h + 1); c.clip(); el(1, h * .04, '#efe6cf'); el(p, h * .085, '#fff'); el(p, h * .055, TGL_HOOP); c.restore();
+  if (sy >= cy === front) tglStar(c, sx, sy, h * .38, t * 3); c.restore();
 }
+function tglStar(c, x, y, H, a) { const i = window.__star; if (!i) return; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(i, -H / 2, -H / 2 * i.height / i.width, H, H * i.height / i.width); c.restore(); }
+let tglSeamPic; function tglSeam() { if (tglSeamPic) return tglSeamPic; const v = document.createElement('canvas'); v.width = 256; v.height = 96; const c = v.getContext('2d'); c.setTransform(1, 0, 0, .375, 0, 0); const g = c.createRadialGradient(128, 128, 4, 128, 128, 126); g.addColorStop(0, 'rgba(255,252,225,1)'); g.addColorStop(.35, 'rgba(255,238,160,.75)'); g.addColorStop(1, 'rgba(255,225,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); return tglSeamPic = v; }
 // She on her mount (the same measures as on the home screen, live.js scMount): painted gallop where the mount has one, else the still picture rocks along.
 function tglHero(c, r, x, y, H) {
   const f = tglFig, g = r.g; c.globalAlpha = .95; c.drawImage(tglGlow(), x - H * .5, y - H * .1, H, H * .2); c.globalAlpha = 1; if (!f) return;
