@@ -35,7 +35,7 @@ const Gallop = {
   after(w, h) { const g = this.create(w, h); g.x = w * .16; g.y = h * .6; this.chest(g, w * .68, h * .52); return g; },
   // --- the boss: (ax, ay) = the arch he comes out of, hit = what one shot of hers does. He walks `walk` seconds, falls after about `need` shots' worth of damage.
   // His own throw goes where she stood when he raised himself (a shadow on the grass shows the place); being hit only stops her for a moment.
-  walk: 2.3, shot: .5, need: 24, blow: 2.7, wind: .8, fly: .45, fade: 1.05,
+  walk: 2.3, shot: .5, need: 24, blow: 2.7, wind: .8, fly: .45, fade: 1.05, hurt: .13, keepHer: .3,
   meet(g, ax, ay, id, hit = 100) { const hx = g.w * .68, hy = g.h * .52; g.box = []; g.by = null; g.tx = Math.max(g.B * .55, hx - g.B * 1.6); g.ty = hy + g.B * .06; return g.foe = { id, ax, ay, hx, hy, x: ax, y: ay, z: .4, t: 0, hit, max: hit * this.need, hp: hit * this.need, cd: .25, n: 0, next: this.walk + 1.3, sh: [], th: null, dead: 0, her: 1 }; },
   fight(g, dt) {
     const f = g.foe, B = g.B; f.t += dt; if (f.dead) { f.dead += dt; if (f.dead > this.fade) { g.ev.push(['left', f]); this.chest(g, f.x, f.y); } return; }
@@ -45,7 +45,7 @@ const Gallop = {
     if ((f.cd -= dt) <= 0) { f.cd += this.shot; f.sh.push({ x: g.x + g.dir * B * .28, y: g.y - B * .6, t: 0, sp: ++f.n % 5 === 0 }); g.ev.push(['shot', f]); }
     for (const s of f.sh) if ((s.t += dt) >= .27) { s.end = 1; const crit = !s.sp && g.rng() < .2, a = Math.round(f.hit * (s.sp ? 2.6 : crit ? 1.7 : 1) * (.88 + g.rng() * .24)); f.hp = Math.max(0, f.hp - a); g.ev.push(['hit', { a, kind: s.sp ? 'burst' : crit ? 'crit' : '', x: f.x, y: f.y }]); }
     f.sh = f.sh.filter(s => !s.end);
-    if (f.th) { f.th.t += dt; if (f.th.t >= this.wind + this.fly) { const h = f.th, was = f.her, on = Math.hypot(g.x - h.x, (g.y - h.y) * 1.4) < B * .45; f.th = null; f.next = f.t + this.blow - this.wind; if (on) { f.her = Math.max(.3, f.her - .13 - g.rng() * .05); f.cd += .45; g.vx += Math.sign(g.x - f.x || -1) * g.sp * .5; } g.ev.push(['blow', { x: h.x, y: h.y, on, d: was - f.her }]); } } else if (f.t >= f.next) f.th = { x: g.x, y: g.y, t: 0 };
+    if (f.th) { f.th.t += dt; if (f.th.t >= this.wind + this.fly) { const h = f.th, was = f.her, on = Math.hypot(g.x - h.x, (g.y - h.y) * 1.4) < B * .45; f.th = null; f.next = f.t + this.blow - this.wind; if (on) { f.her = Math.max(this.keepHer, f.her - this.hurt * (1 + g.rng() * .4)); f.cd += .45; g.vx += Math.sign(g.x - f.x || -1) * g.sp * .5; } g.ev.push(['blow', { x: h.x, y: h.y, on, d: was - f.her }]); } } else if (f.t >= f.next) f.th = { x: g.x, y: g.y, t: 0 };
     if (!f.hp) { f.dead = .001; f.sh = []; f.th = null; g.ev.push(['fell', f]); }
   },
   length() { return this.ends[2]; },
@@ -57,7 +57,7 @@ const Gallop = {
     g.box.push({ x: best[0], y: best[1], k, big, at: g.t, out: g.t + (big ? this.bigLife : this.life + g.rng() * 2), open: 0 });
   },
   tick(g, dt) {
-    g.t += dt; const L = this.length(), k = this.phase(g.t), live = g.last || !g.foe && g.t < L;
+    g.t += dt; const L = this.length(), k = this.phase(g.t), live = g.last || !g.foe && !g.gates && g.t < L;
     if (live && !g.last) {
       if (g.k !== k) { g.k = k; g.next = [g.t, g.t + 2.2]; for (const b of g.box) if (!b.open && b !== g.by) b.out = Math.min(b.out, g.t + 2.5); g.ev.push(['phase', k]); }
       if (g.t >= g.next[0] && g.box.filter(b => !b.open && !b.big).length < this.keep[k]) { this.spawn(g, k, false); g.next[0] = g.t + .22; }
@@ -71,7 +71,7 @@ const Gallop = {
     g.by = by; for (const b of g.box) if (!b.open) { b.p = Math.max(0, (b.p || 0) + (b === by ? dt / (b.last ? this.lastOpening : this.opening[b.k][b.big ? 1 : 0]) : -dt * .3)); if (b === by) b.out = Math.max(b.out, g.t + .3); if (b.p < 1) continue;
       b.open = g.t; g.cnt[b.k]++; if (b.big) g.big++; g.ev.push(['open', b]);
     }
-    g.box = g.box.filter(b => b.open ? g.t < b.open + .8 : g.t < b.out); if (!live && !g.foe && !g.last) for (const b of g.box) if (!b.open) b.out = Math.min(b.out, L + .3);
+    g.box = g.box.filter(b => b.open ? g.t < b.open + .8 : g.t < b.out); if (!live && !g.foe && !g.last && !g.gates) for (const b of g.box) if (!b.open) b.out = Math.min(b.out, L + .3);
     return !live;
   },
   // where she stops when the finger is on a chest: beside it, on the side she comes from, so that it stays in view
@@ -140,7 +140,7 @@ const TGL_KEYS = {}; if (typeof document !== 'undefined' && document.addEventLis
 function tglSize(r) {
   const W = r.cv.clientWidth, H = r.cv.clientHeight; if (!W || !H) return; if (r.W === W && r.H === H) return; const old = r.g, q = Math.min(2, window.devicePixelRatio || 1); r.W = W; r.H = H; r.q = q; r.cv.width = W * q; r.cv.height = H * q;
   const k = Math.max(W / 1920, H / 2880), w = 1920 * k, h = 2880 * k, px = (W - w) / 2, py = Math.min(0, Math.max(H - h, -h * .10)), top = Math.max(py + h * .225, 74 + Math.min(H * .19, W * .29)), bot = Math.min(py + h * .885, H - 34), l = Math.max(px + w * .09, 34), rt = Math.min(px + w * .91, W - 34);
-  r.x0 = l; r.y0 = top; r.bg = [px, py, w, h]; const g = r.mode === 'chest' ? Gallop.after(rt - l, bot - top) : Gallop.create(rt - l, bot - top); if (old) { const a = g.w / old.w, b = g.h / old.h; Object.assign(old, { w: g.w, h: g.h, sp: g.sp, B: g.B, x: old.x * a, y: old.y * b, tx: null }); old.box.forEach(o => { o.x *= a; o.y *= b; }); const f = old.foe; if (f) { [f.ax, f.ay] = tglArch(r); f.hx *= a; f.hy *= b; if (f.in) { f.x = f.hx; f.y = f.hy; } f.sh = []; f.th = null; } } else r.g = g;
+  r.x0 = l; r.y0 = top; r.bg = [px, py, w, h]; const g = r.make ? r.make(rt - l, bot - top) : r.mode === 'chest' ? Gallop.after(rt - l, bot - top) : Gallop.create(rt - l, bot - top); if (old) { const a = g.w / old.w, b = g.h / old.h; Object.assign(old, { w: g.w, h: g.h, sp: g.sp, B: g.B, x: old.x * a, y: old.y * b, tx: null }); old.box.forEach(o => { o.x *= a; o.y *= b; }); if (r.fit) { old.G = g.G; r.fit(old); } const f = old.foe; if (f) { [f.ax, f.ay] = r.fit ? [f.ax * a, f.ay * b] : tglArch(r); f.hx *= a; f.hy *= b; if (f.in) { f.x = f.hx; f.y = f.hy; } f.sh = []; f.th = null; } } else r.g = g;
   r.cv.style.backgroundSize = `${w}px ${h}px`; r.cv.style.backgroundPosition = `${px}px ${py}px`;
 }
 // the stone arch of the painting, as a point of the field (its threshold)
@@ -197,9 +197,9 @@ const tglWhites = new Map(); function tglWhite(im) { let v = tglWhites.get(im); 
 const TGL_H = b => b.last ? .92 : b.big ? .74 : .55;   // height of a chest's cell, in shares of her size
 function tglDraw(r) {
   const c = r.c, g = r.g; if (!c) return; const D = (y) => .84 + .28 * y / g.h, im = artBitmap('chh-chests'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
-  const f = g.foe; if (f) tglGate(c, r, f);
+  const f = g.foe; if (f && !g.gates) tglGate(c, r, f);
   const ring = (b, front) => { if (!b.open && b.p > 0) tglHoop(c, r.x0 + b.x, r.y0 + b.y, g.B * (b.big ? TGL_H(b) * .9 : .3) * D(b.y), Math.min(1, b.p), r.t, front); }; g.box.forEach(b => ring(b, false));
-  const list = g.box.map(b => [b === g.by || b.open ? Math.max(b.y, g.y + 1) : b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); if (f) list.push([f.y, () => tglFoe(c, r, f, D(f.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
+  const list = g.box.map(b => [b === g.by || b.open ? Math.max(b.y, g.y + 1) : b.y, () => chest(b)]); list.push([g.y, () => tglHero(c, r, r.x0 + g.x, r.y0 + g.y, g.B * D(g.y))]); if (g.gates) g.gates.forEach(a => list.push([a.y - 1, () => arcGate(c, r, a, D(a.y))])); if (f) list.push([f.y, () => tglFoe(c, r, f, D(f.y))]); list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
   function chest(b) {
     const x = r.x0 + b.x, y = r.y0 + b.y, z = D(b.y), a = g.t - b.at, h = g.B * TGL_H(b) * z, w = h * 360 / 330, fall = b.from ? 0 : Math.max(0, 1 - a / .3), up = b.from ? Math.min(1, a / .45) : 1, rise = up < 1 ? Math.max(.05, 1 + 2.2 * Math.pow(up - 1, 3) + 1.2 * Math.pow(up - 1, 2)) : 1, o = b.open ? (g.t - b.open) / .8 : 0, end = b.out - g.t, fly = b.big && !b.open && end < .7 ? 1 - end / .7 : 0, blink = !b.open && !b.big && end < 1.6 ? .55 + .45 * Math.cos(end * 14) : 1;
     const land = !b.from && a > .3 && a < .5 ? Math.sin((a - .3) / .2 * Math.PI) * .12 : 0, wait = b.open ? 0 : Math.min(1, b.p || 0), pop = b.open ? 1 + .25 * Math.sin(Math.min(1, o * 2.4) * Math.PI) : 1 + .14 * wait, al = (b.open ? Math.min(1, (1 - o) * 2.2) : 1) * blink * (1 - fly);
@@ -214,7 +214,7 @@ function tglGate(c, r, f) {
   const [px, py, w, h] = r.bg, k = Math.min(1, f.t / .4) * Math.max(0, Math.min(1, (Gallop.walk * .8 - f.t) / .8)); if (k <= 0) return; const x = px + w * .5, y = py + h * .135, L = w * (.17 + .012 * Math.sin(r.t * 5)); c.globalAlpha = k; c.drawImage(tglShine(), x - L / 2, y - L * .62, L, L * 1.24); c.globalAlpha = 1;
 }
 function tglFoe(c, r, f, D) {
-  const g = r.g, B = g.B, im = artBitmap(stgFoeArt(f.id)), x = r.x0 + f.x, y = r.y0 + f.y, z = f.z * D, ok = im?.complete && im.naturalWidth, q = ok ? im.naturalWidth / im.naturalHeight : 1, H = Math.min(1.62 * B, 1.85 * B / q) * z, W = H * q, step = f.in ? 0 : Math.abs(Math.sin(f.t * 6.2)), th = f.th, up = th ? Math.min(1, th.t / Gallop.wind) : 0, go = th && th.t > Gallop.wind ? Math.sin(Math.min(1, (th.t - Gallop.wind) / Gallop.fly) * Math.PI) : 0, side = g.x > f.x ? -1 : 1;
+  const g = r.g, B = g.B, im = artBitmap(f.art || stgFoeArt(f.id)), x = r.x0 + f.x, y = r.y0 + f.y - (f.hop && !f.in ? Math.sin(Math.min(1, f.t / Arches.walk) * Math.PI) * B * .5 : 0), z = f.z * D * (r.size || 1), ok = im?.complete && im.naturalWidth, q = ok ? im.naturalWidth / im.naturalHeight : 1, H = Math.min(1.62 * B, 1.85 * B / q) * z, W = H * q, step = f.in ? 0 : Math.abs(Math.sin(f.t * 6.2)), th = f.th, up = th ? Math.min(1, th.t / Gallop.wind) : 0, go = th && th.t > Gallop.wind ? Math.sin(Math.min(1, (th.t - Gallop.wind) / Gallop.fly) * Math.PI) : 0, side = g.x > f.x ? -1 : 1;
   if (th) { const e = .55 + .45 * up; c.globalAlpha = .75 * up; c.fillStyle = '#7a3fc0'; c.beginPath(); c.ellipse(r.x0 + th.x, r.y0 + th.y, B * .42 * e, B * .17 * e, 0, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }
   const die = f.dead ? Math.min(1, f.dead / Gallop.fade) : 0, a = Math.min(1, f.t / .35) * (1 - Math.max(0, die - .55) / .45); c.globalAlpha = a * .95; c.drawImage(tglGlow(), x - W * .5, y - W * .09, W, W * .2); if (!ok) { c.globalAlpha = 1; return; }
   c.save(); c.globalAlpha = a; c.translate(x + (die ? Math.sin(r.t * 60) * 5 * (1 - die) : 0) - side * go * B * .22, y - step * H * .045); c.scale(side, 1); c.rotate(f.in ? up * (1 - go) * .06 - go * .08 : Math.sin(f.t * 6.2) * .035); const br = Math.sin(r.t * 2.6) * .012, s = 1 + die * .12 + (th && !go ? up * .05 : 0); c.scale(s * (1 - br), s * (1 + br)); c.drawImage(im, -W / 2, -H + 4, W, H);

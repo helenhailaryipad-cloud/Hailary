@@ -27063,3 +27063,9 @@ html body #stage#stage#stage #main .chat-sheet .chat-smile{border:1px solid #e2c
 html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{border:1.5px solid #d4ad5c!important;background:linear-gradient(#fff3a8,#f5cd5c)!important;box-shadow:none!important}
 html body #stage#stage#stage #main .chat-sheet .chat-fold{border:1.5px solid #e2c47a!important;border-top:0!important;background:linear-gradient(#fffdf6,#f3e6c6)!important;box-shadow:none!important}
 html body #stage#stage#stage #main .chat-sheet .chat-tool{border:0!important;background:none!important;outline:0!important;box-shadow:none!important}
+/* ==== Hall of six arches (arches.js) */
+#stage .arc-room .arc-rage{flex:2.2!important;gap:8px!important}#stage .arc-room .arc-rage small{font:800 15px/1 Arial,sans-serif;color:#8a3a1c}#stage .arc-room .tgl-hud .arc-rage>i{flex:1;width:auto;height:14px;border-radius:7px;background:#ecdcc0;overflow:hidden}#stage .arc-room .arc-rage u{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#f0a83c,#d8573c);transition:width .5s}#stage .arc-room .tgl-hud .arc-rage>small{width:auto;height:auto}
+/* a locked hall's name can be read: its level stands on the red line, not on the name */
+#stage#stage #main .rl-sc em.lk{bottom:auto;top:3px;right:4px;gap:2px;grid-auto-flow:column}
+#stage#stage #main .rl-sc.lock .rl-red{right:auto;max-width:58%}
+@media (max-width:560px){#stage .arc-room .arc-rage small{font-size:13px}#stage .arc-room .arc-rage{gap:5px!important}}
