@@ -19868,6 +19868,7 @@ html body[data-screen=home] #stage #main .city-hud button.city-place img{height:
 .gpt-icon.icon-prism{background-image:url(assets/generated/ui-prism.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 
 /* Wishes retired (2026-12-14): the old pink "wishes" orb is gone; rewards and wallets show the Moon Pearl. */
+.gpt-icon.icon-energy{background-image:url(assets/generated/forge-stam.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 .gpt-icon.icon-pearl{background-image:url(assets/generated/ui-pearl.webp)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 
 /* ---------- Full-screen upgrade rooms (2026-12-15, iPad check): Spirit Dragon, Pet Aura, Radiance, Starform, Wonder Bloom, Starmask and the five Ascent rooms showed the old app header (logo, wallet) over their own top bar ---------- */
@@ -26862,3 +26863,13 @@ html body[data-screen=dungeon] #stage#stage #main #chhSay[hidden]{display:none}
 @media (max-width:560px){html body[data-screen=dungeon] #stage#stage #main #chhSay{font-size:16px;padding:6px 14px;top:96px}}
 /* Every boss hall: the boss's name on the same ivory plate as in Guardian Hunt */
 #stage #main .rl-v2:not(.ti-realm) .rl-head h2{display:inline-block;color:#5a2f12!important;-webkit-text-stroke:0;text-shadow:none!important;padding:4px 18px;border-radius:99px;background:#fffdf6e6}
+
+/* Energy has its own emblem, the winged Sundrop (user chose it from pictures, 2026-12-28): chip, lobby line, cost of a guardian, sweep, buttons. */
+#stage .en-chip .icon-energy{width:26px;height:26px;margin:-4px 0}
+#stage .rl-en{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 4px}
+#stage .rl-en .icon-energy{width:18px;height:18px;margin:-2px 0}
+#stage .rl-line .icon-energy{width:32px;height:32px;margin:-8px 0;vertical-align:middle}
+#stage #modal .sw-card .icon-energy{display:inline-block;width:28px;height:28px;margin:-6px 2px -6px 0;vertical-align:middle}
+#stage #modal.bw-pop .en-row span .icon-energy{width:32px;height:32px}
+#resultCard .wr-btn .icon-energy{display:inline-block;width:26px;height:26px;margin:-6px 1px -6px 4px;vertical-align:middle}
+html body[data-screen=dungeon] #stage #main .crawl-list .cl-en .en-chip .icon-energy{width:22px;height:22px}

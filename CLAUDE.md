@@ -7219,9 +7219,10 @@ and everybody is thrown out. Only 3-4 of them a day, more with SVIP." `src/chest
 Measured (Lv. 882): fights 8 / 10 / 15 s, about a minute a run. Backdrop = the realm's own painting (its ring under the fighters, mirrored in hall 2, a light tint per hall); gate `chh-gate` (`build-chest-art.py`, inside the version: `INSIDE`).
 - If she likes it: Dawnmind Ruins (900) and Wyrmsoul Ruins (1000) the same way. Second kind, not built: ONE hall, the same boss comes back after about a minute until Rage is full, chests by hand.
 
-## Energy: our own emblem (2026-12-28, waiting for her choice)
-User: "a bottle was theirs; energy can be something else, invent our own magical emblem, perhaps another name." Energy borrows the EXP star today and the sign ⚡. Three emblems painted (`art-source/ui/energy-{sunfeather,sundrop,lightseed}.webp`) and shown on whole screens. After her choice: energy chip,
-lobby line, cost on the boss cards, Boss Energy window, Boss Sweep, "Fight again", and the item Vigor Tonic (name + picture). RULE (user, same message): prices and numbers are never those of another game, take our own.
+## Energy: the Sundrop (2026-12-28)
+User chose number 2 of three painted emblems ("more interesting, more our style"): a golden drop of sunlight with wings. It is THE sign of boss energy everywhere: `uiIcon('energy')` (CSS `.icon-energy`, picture `forge-stam`, source
+`art-source/forge/stam.webp`; inside the version, `INSIDE`): energy chip, lobby line, cost on the guardian cards, Boss Energy, Boss Sweep, "Fight again" / "Try again", rules. The bag item (id `stam`) is called Sundrop now, never Vigor Tonic (older notes above still use
+that name); buttons say "Use", not "Drink". Never the EXP star or the lightning sign for energy. The Forgotten Realm's own two tries a window are "Entries", not energy. RULE (user): prices and numbers are never those of another game, take our own.
 
 ## No leftovers (user, 2026-12-28)
 About the reference: "they changed things but never removed them from the conditions, that is why there are so many bugs; the coloured stones simply vanished from the dungeons." RULE: whoever changes a reward or price also changes every text, list and price that
