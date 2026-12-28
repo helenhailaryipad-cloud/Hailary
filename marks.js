@@ -437,7 +437,7 @@ function marksPass() {
   }
   // Home stays calm (user 2026-12-26: "very motley, a little calmer"): while Upgrade carries the flame, the other doors to the same upgrades (pet, companion,
   // skin, fashion, forge, the pet discs, the portrait) stay quiet; the bag then calls only for chests to open. Inside every room nothing changes.
-  if (screen === 'home' && put.some(([b, k]) => k && b.classList.contains('wd-hero'))) for (const e of put) {
+  if ((screen === 'home' || screen === 'dungeon') && put.some(([b, k]) => k && b.classList.contains('wd-hero'))) for (const e of put) {
     const b = e[0]; if (!e[1] || b.classList.contains('wd-hero')) continue; const on = b.getAttribute('onclick') || '';
     if (on.includes("'bag'") || on.includes("'cityBag'")) { if (!markTry(() => Marks.anyOpen())) e[1] = ''; }
     else if (b.closest('.city-dock') || b.classList.contains('home-pet')) e[1] = '';

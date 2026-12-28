@@ -16,8 +16,13 @@ const BgFight = {
 /* BGFIGHT_UI */
 let bgfDone = null;   // a finished fight whose loot she has not looked at yet (already paid)
 const bgfCan = () => !!(game && game.kind === 'battle' && game.mode === 'dungeon' && !game.ended && !(typeof tutActive === 'function' && tutActive()));
-// In the hall, beside the cross: the bag and the Upgrade Hall. She looks in, the fight goes on.
-const bgfDoors = () => `<div class="bgf-doors"><button onclick="bgfLeave('cityBag')">${denPlain}<img src="${artPath('hud-bag')}" alt=""><span>Bag</span></button><button onclick="bgfLeave('powerHall')">${denPlain}<img src="${artPath('dock-heart')}" alt=""><span>Upgrade</span></button></div>`;
+// The home dock stands in the hall too (user 2026-12-28: "why not add the whole lower row while the boss is being beaten: she could change her clothes meanwhile"): pets, companion, bag, fashion, forge ...
+// She looks in, the fight goes on (go() hands it over). Rooms she has not opened yet are left out.
+function fightDock() {
+  const t = document.createElement?.('div'); if (!t?.querySelectorAll) return ''; t.innerHTML = homeDock();
+  if (typeof unlockOfBtn === 'function') for (const b of [...t.querySelectorAll('button')]) if (unlockOfBtn(b)) b.remove();
+  return `<div class="fight-dock">${t.innerHTML}</div>`;
+}
 // Leave the hall for the room `id`; the fight goes on.
 function bgfLeave(id) {
   const g = game;

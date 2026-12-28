@@ -36,7 +36,7 @@ const Gallop = {
   // --- the boss: (ax, ay) = the arch he comes out of, hit = what one shot of hers does. He walks `walk` seconds, falls after about `need` shots' worth of damage.
   // His own throw goes where she stood when he raised himself (a shadow on the grass shows the place); being hit only stops her for a moment.
   walk: 2.3, shot: .5, need: 24, blow: 2.7, wind: .8, fly: .45, fade: 1.05,
-  meet(g, ax, ay, id, hit = 100) { const hx = g.w * .68, hy = g.h * .52; g.box = []; g.by = null; g.tx = Math.max(g.B * .55, hx - g.B * 1.6); g.ty = hy + g.B * .06; return g.foe = { id, ax, ay, hx, hy, x: ax, y: ay, z: .4, t: 0, hit, max: hit * this.need, hp: hit * this.need, cd: .25, n: 0, next: this.walk + 1.3, sh: [], th: null, dead: 0 }; },
+  meet(g, ax, ay, id, hit = 100) { const hx = g.w * .68, hy = g.h * .52; g.box = []; g.by = null; g.tx = Math.max(g.B * .55, hx - g.B * 1.6); g.ty = hy + g.B * .06; return g.foe = { id, ax, ay, hx, hy, x: ax, y: ay, z: .4, t: 0, hit, max: hit * this.need, hp: hit * this.need, cd: .25, n: 0, next: this.walk + 1.3, sh: [], th: null, dead: 0, her: 1 }; },
   fight(g, dt) {
     const f = g.foe, B = g.B; f.t += dt; if (f.dead) { f.dead += dt; if (f.dead > this.fade) { g.ev.push(['left', f]); this.chest(g, f.x, f.y); } return; }
     const k = Math.min(1, f.t / this.walk), e = k * (2 - k) * .5 + k * k * (3 - 2 * k) * .5; f.x = f.ax + (f.hx - f.ax) * e; f.y = f.ay + (f.hy - f.ay) * e; f.z = .4 + .6 * e; if (k === 1 && !f.in) { f.in = 1; g.ev.push(['in', f]); }
@@ -45,7 +45,7 @@ const Gallop = {
     if ((f.cd -= dt) <= 0) { f.cd += this.shot; f.sh.push({ x: g.x + g.dir * B * .28, y: g.y - B * .6, t: 0, sp: ++f.n % 5 === 0 }); g.ev.push(['shot', f]); }
     for (const s of f.sh) if ((s.t += dt) >= .27) { s.end = 1; const crit = !s.sp && g.rng() < .2, a = Math.round(f.hit * (s.sp ? 2.6 : crit ? 1.7 : 1) * (.88 + g.rng() * .24)); f.hp = Math.max(0, f.hp - a); g.ev.push(['hit', { a, kind: s.sp ? 'burst' : crit ? 'crit' : '', x: f.x, y: f.y }]); }
     f.sh = f.sh.filter(s => !s.end);
-    if (f.th) { f.th.t += dt; if (f.th.t >= this.wind + this.fly) { const h = f.th, on = Math.hypot(g.x - h.x, (g.y - h.y) * 1.4) < B * .45; f.th = null; f.next = f.t + this.blow - this.wind; if (on) { f.cd += .45; g.vx += Math.sign(g.x - f.x || -1) * g.sp * .5; } g.ev.push(['blow', { x: h.x, y: h.y, on }]); } } else if (f.t >= f.next) f.th = { x: g.x, y: g.y, t: 0 };
+    if (f.th) { f.th.t += dt; if (f.th.t >= this.wind + this.fly) { const h = f.th, was = f.her, on = Math.hypot(g.x - h.x, (g.y - h.y) * 1.4) < B * .45; f.th = null; f.next = f.t + this.blow - this.wind; if (on) { f.her = Math.max(.3, f.her - .13 - g.rng() * .05); f.cd += .45; g.vx += Math.sign(g.x - f.x || -1) * g.sp * .5; } g.ev.push(['blow', { x: h.x, y: h.y, on, d: was - f.her }]); } } else if (f.t >= f.next) f.th = { x: g.x, y: g.y, t: 0 };
     if (!f.hp) { f.dead = .001; f.sh = []; f.th = null; g.ev.push(['fell', f]); }
   },
   length() { return this.ends[2]; },
@@ -165,7 +165,7 @@ function tglFightEv(r, n, x) {
   const g = r.g, B = g.B, burst = (X, Y, m, s, k) => { for (let i = 0; i < m; i++) { const a = Math.random() * 6.28, v = s * (.35 + Math.random() * .65); r.fx.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - s * .4, t: 0, l: .4 + Math.random() * .35, k, s: 4 + Math.random() * 5 }); } };
   if (n === 'in') document.querySelector('.tgl-hud')?.classList?.remove('off');
   else if (n === 'hit') { r.nn = (r.nn || 0) + 1; r.num.push({ text: fmt(x.a), kind: x.kind, x: x.x + (r.nn % 2 ? 1 : -1) * B * .3, y: x.y - B * (1.25 - (r.nn % 3) * .3), life: 1.15, row: r.nn % 3 }); if (r.num.length > 4) r.num.shift(); r.hit = r.t; burst(x.x, x.y - B * .75, x.kind ? 7 : 4, 150, 1); wowSfx?.(x.kind ? 'crit' : 'hit'); }
-  else if (n === 'blow') { r.boom = { ...x, t: r.t }; burst(x.x, x.y - B * .1, 8, 170, 2); if (x.on) wowSfx?.('hurt'); }
+  else if (n === 'blow') { r.boom = { ...x, t: r.t }; burst(x.x, x.y - B * .1, 8, 170, 2); if (x.on) { wowSfx?.('hurt'); r.num.push({ text: '−' + fmt(Math.round(WonderGear.stats(S).health * x.d)), kind: 'hurt', x: g.x, y: g.y - B * .95, life: 1.15, row: 0 }); } }
   else if (n === 'fell') { tglPay(); r.num = r.num.slice(-1); burst(x.x, x.y - B * .7, 14, 240, 1); wowSfx?.('crit'); }
   else if (n === 'left') { burst(x.x, x.y - B * .4, 20, 260, 1); tglSay('One last chest!', TGL_COL[1]); wowSfx?.('levelup'); }
 }
@@ -225,10 +225,13 @@ function tglFoe(c, r, f, D) {
   }
 }
 let tglOrbPic; function tglOrb() { if (tglOrbPic) return tglOrbPic; const v = tglOrbPic = document.createElement('canvas'); v.width = v.height = 128; const c = v.getContext('2d'), g = c.createRadialGradient(60, 58, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.16, '#f4e2ff'); g.addColorStop(.34, '#b47bff'); g.addColorStop(.52, '#7a3fc0'); g.addColorStop(.62, 'rgba(140,84,220,.45)'); g.addColorStop(1, 'rgba(150,96,230,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return v; }
+// Her own health while he is there: a short bar over her head.
+function tglHer(c, r, f) { const g = r.g, B = g.B, w = B * .72, x = r.x0 + g.x - w / 2, y = r.y0 + g.y - B * 1.14; r.her = r.her == null ? f.her : r.her + (f.her - r.her) * .2; c.fillStyle = '#fffaf0f0'; c.beginPath(); c.roundRect(x - 3, y - 3, w + 6, 14, 7); c.fill(); c.fillStyle = '#e5d8bd'; c.beginPath(); c.roundRect(x, y, w, 8, 4); c.fill(); c.fillStyle = f.her > .5 ? '#4cc46e' : '#f0a832'; c.beginPath(); c.roundRect(x, y, Math.max(8, w * r.her), 8, 4); c.fill(); }
 // What flies: her shots, his throw, the light he turns into, the numbers.
 function tglOver(c, r, dt) {
   const g = r.g, B = g.B, f = g.foe;
   if (f) {
+    if (f.in && !f.dead) tglHer(c, r, f);
     for (const s of f.sh) { const k = Math.min(1, s.t / .27), tx = f.x, ty = f.y - B * .75, an = Math.atan2(ty - s.y, tx - s.x), X = r.x0 + s.x + (tx - s.x) * k, Y = r.y0 + s.y + (ty - s.y) * k, w = B * .55; if (s.sp) for (const o of [-1, 1]) drawGoldenArrow(c, X, Y + o * B * .16 * (1 - k * .5), w, an - o * .05); drawGoldenArrow(c, X, Y, s.sp ? w * 1.25 : w, an); }
     if (f.th && f.th.t > Gallop.wind) { const k = Math.min(1, (f.th.t - Gallop.wind) / Gallop.fly), sx = f.x - (g.x > f.x ? -1 : 1) * B * .45, sy = f.y - B * .85, R = B * .2; for (let i = 6; i >= 0; i--) { const j = Math.max(0, k - i * .055), q = R * 2.5 * (1 - i * .11); c.globalAlpha = i ? .5 - i * .06 : 1; c.drawImage(tglOrb(), r.x0 + sx + (f.th.x - sx) * j - q / 2, r.y0 + sy + (f.th.y - B * .15 - sy) * j - Math.sin(j * Math.PI) * B * .35 - q / 2, q, q); } c.globalAlpha = 1; }
   }
