@@ -48,3 +48,20 @@ const old={...V.fresh(T0),period:17,day:D-3,partner:'kael',lock:900,gifts:{rose:
 assert.ok(V.valid(late.v));assert.ok(!V.valid({...n,gifts:{rose:-1,ring:0,box:0}}));assert.ok(!V.valid({...n,buys:{p1:5}}));assert.ok(!V.valid({...n,partner:'<x>'}));
 {const w=V.fresh(T0);V.bond(w,'kael');w.pts=9000;w.back=9000;const a=V.roll(w,T2).v;assert.deepEqual(JSON.parse(JSON.stringify(a.sh)),{d:D,p:'kael',s:36000},'the winners stand on the ship');assert.ok(V.valid(a));assert.ok(V.valid(V.roll(a,T0+7*day).v)&&V.roll(a,T0+7*day).v.sh.d===D,'still there on the next Saturday morning');assert.equal(late.v.sh,undefined);assert.ok(!V.valid({...a,sh:{d:1,p:'<b>',s:1}}))}
 console.log('PASS Two Wings: Saturdays only, treats from the first 20 wins, one friend, points when both give, globe, goals, shop, lanterns of the parade, ranking paid once, old saves');
+
+// Festival Quiz (festquiz.js): one clock for everybody, points of a pair, presents once a day.
+vm.runInContext(fs.readFileSync('src/quiz.js','utf8').split('// QUIZ_UI')[0]+'\n'+fs.readFileSync('src/festquiz.js','utf8').split('FESTQUIZ_UI')[0].replace(/\/\/ =+ $/,''),context);const Q=context.FestQuiz,start=D*day+(22*60+10)*6e4,sec=1000;
+assert.equal(Q.slot(T0),start,'on Saturday at 22:10');assert.equal(Q.slot(start+Q.len()-1),start);assert.equal(Q.slot(start+Q.len()),start+7*day,'then a week later');assert.ok(start+Q.len()<D*day+V.parade[1]*6e4,'over before the parade ends');
+assert.equal(Q.at(start-21*sec).mode,'wait');assert.equal(Q.at(start-19*sec).mode,'pre');assert.equal(Q.at(start).mode,'ask');assert.equal(Q.at(start+10*sec).mode,'show');assert.deepEqual([Q.at(start+13*sec).i,Q.at(start+Q.len()-1).i],[1,19]);
+const X=V.extra[0]*day;for(const m of [0,3,5,9,14,601])assert.ok(Q.slot(X+m*6e4)-(X+m*6e4)<=10*6e4,'try-out day: at most ten minutes of waiting');assert.ok(Q.at(X+864e5-3*6e4).left>=0);
+const pool=['Fox','Owl','Bear','Swan'].map(name=>({q:'Who is this?',name,art:'x'})),id=Q.at(start).id,qs=Array.from({length:20},(_,i)=>Q.q(id,i,pool));
+for(const [i,x] of qs.entries()){assert.equal(new Set(x.a).size,3);assert.ok(x.right>=0&&x.right<3);assert.equal(!!x.pic,Q.pictures.includes(i));assert.deepEqual(Q.q(id,i,pool),x,'the same for everybody')}
+assert.equal(new Set(qs.filter(x=>!x.pic).map(x=>x.q)).size,16,'no question twice');
+const play=(k,wrong)=>{const f=Q.fresh(id);for(let i=0;i<k;i++)assert.ok(Q.answer(f,wrong?(qs[i].right+1)%3:qs[i].right,start+i*13*sec+3000));return f};
+let f=play(20);assert.ok(!Q.answer(f,0,start+11*sec),'not after the time');assert.ok(Q.valid({fq:f})&&Q.valid({})&&!Q.valid({fq:{id:1,c:[],m:[]}}));
+const his=Array.from({length:20},(_,i)=>+Q.knows(id,'Kael',i)).reduce((a,b)=>a+b);assert.equal(Q.mine(f,'Kael',20,pool).pts,20+his);assert.equal(Q.mine(play(20,1),'Kael',20,pool).pts,his,'a wrong answer takes nothing away');
+{const g=Q.fresh(id);Q.answer(g,0,start+2000);Q.answer(g,1,start+7000);assert.deepEqual([g.c[0],g.m[0]],[1,70],'the last tap counts')}
+let W={fq:f};assert.equal(Q.settle(W,'Reina','Kael',pool,start+Q.len()-1),null);let z=Q.settle(W,'Reina','Kael',pool,start+Q.len());assert.ok(z.rank<=3&&z.give.ascendShard>=1&&!Object.keys(z.give).some(k=>/prism|gem/i.test(k)));assert.equal(Q.settle(W,'Reina','Kael',pool,start+Q.len()+1),null,'once');
+W.fq=play(20);assert.equal(Q.settle(W,'Reina','Kael',pool,start+Q.len()).give,null,'presents once a day');assert.equal(Q.settle({fq:play(9)},'Reina','Kael',pool,start+Q.len()).give,null);assert.ok(Q.settle({fq:play(10)},'Reina','Kael',pool,start+Q.len()).give);
+{const best=[];for(let w=0;w<60;w++)best.push(Q.table(id+w*7*1440,20)[0].pts);const m=best.reduce((a,b)=>a+b)/60;assert.ok(m>27&&m<36,'the best simulated pair: '+m)}
+console.log('PASS Festival Quiz');

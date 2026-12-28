@@ -142,10 +142,11 @@ const Vow = {
   },
   // ---- simulated AI couples and the daily ranking ----
   progress(d, now) { return Math.min(1, Math.max(0, (now - d * 864e5) / (this.closeHour * 36e5))); },
+  other(n) { return typeof S !== 'undefined' && S && typeof heroNm === 'function' && n.toLowerCase() === String(heroNm()).toLowerCase() ? 'Linnet' : n; },   // nobody else carries her own name
   couples(d, now = Date.now()) {
     // Every AI adventurer is in at most one pair a day: a shuffled name list, taken two by two.
     const f = this.progress(d, now), order = this.aiNames.map((_, i) => i).sort((a, b) => this.mix(d * 7 + 1, a) - this.mix(d * 7 + 1, b));
-    return Array.from({ length: this.aiCouples }, (_, i) => ({ names: [this.aiNames[order[2 * i]], this.aiNames[order[2 * i + 1]]], ai: true,
+    return Array.from({ length: this.aiCouples }, (_, i) => ({ names: [this.other(this.aiNames[order[2 * i]]), this.other(this.aiNames[order[2 * i + 1]])], ai: true,
       score: Math.round((300 + Math.pow(this.mix(d * 7 + 3, i), 1.8) * 16000) * Math.pow(f, .8)) }));
   },
   // Twenty slots: 1-3 need topNeed, 4-20 need rankNeed. Couples that miss the top need fill the slots from 4 on.
@@ -165,6 +166,7 @@ const Vow = {
       && obj(v.buys) && Object.entries(v.buys).every(([k, n]) => { const w = allBuys.find(x => x.id === k); return !!w && int(n, w.limit); })
       && int(v.drops, this.dropDaily) && int(v.venue, this.paradeCap) && (v.vg === undefined || int(v.vg, this.paradeGold)) && Number.isInteger(v.paid) && Number.isInteger(v.buff)
       && (v.last === null || obj(v.last) && Number.isInteger(v.last.day) && int(v.last.rank, this.slots) && int(v.last.score))
+      && (typeof FestQuiz === 'undefined' || FestQuiz.valid(v))
       && (v.sh === undefined || obj(v.sh) && Number.isInteger(v.sh.d) && id(v.sh.p) && int(v.sh.s))
       && Array.isArray(v.log) && v.log.length <= 10 && v.log.every(l => obj(l) && Number.isFinite(l.t) && id(l.to) && !!this.gifts[l.gift] && int(l.n, this.sendMax) && typeof l.msg === 'string' && l.msg.length <= this.msgMax);
   }
@@ -192,6 +194,7 @@ function vowShut() { return `Two Wings opens ${vowNextDay()}, in ${vowLeftLabel(
 function vowCountText(now = Date.now()) { if (!Vow.open(now)) return 'Opens ' + vowNextDay(now) + ' · in ' + vowLeftLabel(now); return Vow.closed(now) ? 'Ranking closed · the day ends in ' + vwClock(Vow.ends(Vow.day(now)) - now) : 'Today only · ranking closes in ' + vwClock(Vow.closeAt(Vow.day(now)) - now); }
 // State with the clock applied; a closed day's ranking reward is mailed once (treats go straight to S.vow).
 function vowState() {
+  if (typeof fqLate === 'function' && S.vow && Vow.valid(S.vow)) fqLate();
   const { v, due, late } = Vow.roll(S.vow, Date.now()); S.vow = v;
   if (due) {
     const rest = Vow.take(v, due.give), mail = {}; for (const [k, n] of Object.entries(rest)) if (WonderGear.bagItemById[k]) mail[k] = Math.min(99, n);
@@ -223,7 +226,7 @@ function vowChrome(title, sub, body, extra = '') {
    <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot || id === 'witness' && vowTab !== 'witness' && Vow.paradeOn() && v.venue < Vow.paradeCap ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
 }
 // The atlases as CSS variables on the page root, so pop-ups (outside the room) can use them too.
-function vowArtVars() { const r = document.documentElement; if (!r?.style?.setProperty) return; for (const [k, id] of [['--vwico', 'comp-vow-icons'], ['--vwnav', 'comp-vow-nav'], ['--vwbadge', 'comp-vow-badges'], ['--prl', 'parade-lanterns']]) r.style.setProperty(k, `url('${artPath(id)}')`); }
+function vowArtVars() { const r = document.documentElement; if (!r?.style?.setProperty) return; for (const [k, id] of [['--vwico', 'comp-vow-icons'], ['--vwnav', 'comp-vow-nav'], ['--vwbadge', 'comp-vow-badges'], ['--prl', 'parade-lanterns'], ['--fqban', 'parade-quizban'], ['--fqbrd', 'parade-quizboards']]) r.style.setProperty(k, `url('${artPath(id)}')`); }
 function vowGo(tab) { if (tab === 'bond') return vowBondPop(); if (tab === 'shop') return vowShopPop(); vowTab = tab; if (typeof screenChangedAt !== 'undefined') screenChangedAt = Date.now(); showVow(); }
 function showVow() {
   const v = vowState(); save(); vowStop(); vowArtVars();
@@ -282,7 +285,7 @@ function vowTest(v) {
 // The parade's page: a view of it, three picture steps, the way in (or when it begins).
 function vowWitness(v) {
   const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), n = Vow.open(now) ? v.venue : 0, lan = i => `<i class="prd-ln" style="--i:${i}"></i>`, d = Vow.day(Vow.paradeNext(now)) - Vow.day(now);
-  const steps = [[lan(0), 'Catch the lanterns', `Each brings a present, ${Vow.paradeCap} in one evening.`], [lan(2), 'Golden ones fall faster', 'Something better is inside.'], [lan(3), 'Send a wish', 'A handful falls for everybody.']];
+  const steps = [[lan(0), 'Catch the lanterns', `Each brings a present, ${Vow.paradeCap} in one evening.`], [lan(2), 'Golden ones fall faster', 'Something better is inside.'], [`<i class="fq-ic">?</i>`, 'Festival Quiz', on && Vow.extra.includes(Vow.day(now)) ? `${FestQuiz.n} questions, today every ${FestQuiz.tryEvery} min.` : `${FestQuiz.n} questions together, 22:10.`]];
   const body = `<div class="prd-pic" style="background-image:url('${artPath('parade-ship')}'),url('${artPath('parade-wide')}')"></div><div class="prd-steps">${steps.map(([p, h, l]) => `<div>${p}<p><b>${h}</b>${l}</p></div>`).join('')}
    ${on ? `<button class="vw-go prd-go" onclick="vowGo('venue')">${denPlain}To the parade <small>${n}/${Vow.paradeCap}</small></button>` : `<p class="vw-shut">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time, in ${vowUntil(Vow.paradeNext(now) - now)}.</p>`}
    <button class="vw-go prd-go alt" onclick="pierOpen('vow')">${denPlain}The winners on the ship</button></div>`;
@@ -335,7 +338,7 @@ function vowRules() {
     [pic('badge'), 'Choose a friend', 'You two are a pair for the day.'],
     [pic('box'), 'Win dungeons', `The first ${Vow.dropDaily} wins bring treats.`],
     [pic('ring'), 'Give each other', 'When both give, points count double.']],
-    `Every Saturday. At ${Vow.closeHour}:00 server time the ranking closes and the parade begins.`);
+    `Every Saturday. At ${Vow.closeHour}:00 server time the ranking closes and the parade begins, at 22:10 the Festival Quiz.`);
 }
 function vowRewards() {
   const v = S.vow, rank = Vow.score(v) ? Vow.open() ? Vow.rankOf(Vow.score(v), v.day, Date.now()) : 0 : 0;
