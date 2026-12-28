@@ -2357,7 +2357,7 @@ vm.runInContext(`
  for(const bad of [{day:'x'},{friends:['nope']},{sent:['nyra','nyra']},{mail:[{id:1}]},{chat:[{ch:'Globe',from:'x',text:'a',t:1}]},{xblock:1},{sys:[{text:1,t:1}]},{hearts:{nyra:999}}])if(valid({...S,social:{...S.social,...bad}}))throw Error('Invalid social accepted '+JSON.stringify(bad));
  // Screens: the home strip opens the chat; the four pages render; Gift All and Claim from the pages.
  S=defaults();openScreen('home');if(!$('#main').innerHTML.includes('city-chat')||!$('#main').innerHTML.includes('chatSheetOpen()'))throw Error('Home chat strip');
- chatChannel='Guild';let sheet=chatSheet(false);if(!sheet.includes('chat-sheet over')||!sheet.includes('Coordinate')||!sheet.includes('Shortcut')||!sheet.includes('rolled'))throw Error('Chat sheet');
+ chatChannel='Guild';let sheet=chatSheet(false);if(!sheet.includes('chat-sheet over')||!sheet.includes('Here')||!sheet.includes('Phrases')||!sheet.includes('rolled'))throw Error('Chat sheet');
  chatChannel='Squad';chatWith='nyra';if(chatTarget()!=='p:nyra'||!chatSheet(true).includes('chat-squad'))throw Error('Squad member talk');chatWith=null;
  chatChannel='System';if(!chatSheet(true).includes('System messages only'))throw Error('System is read-only');
  for(const page of ['Chat','Friends','Mail','Notes']){socialOpen(page);if(screen!=='citySocial'||!$('#main').innerHTML.includes('soc-p-'+page.toLowerCase()))throw Error('Social page '+page)}
@@ -4105,6 +4105,10 @@ chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,
 chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,attack:3e8,penetration:1e8};game.chestRun.open=1;run(()=>game.crawl.exitReady,70);const g9=S.gold;run(()=>game.ended,15);if(S.gold!==g9||game&&!game.ended||screen!=='realms')throw Error('chest hall: ten seconds over, the closed chest is gone');resultClose();
 stopGame();[S,screen]=keep}`,context);
 console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rage');
+// Auto off = she waits for the player: no arrow of her own; one tap on Attack one arrow, a held Attack keeps shooting, Auto on shoots by itself
+vm.runInContext(String.raw`{const keep=[S,screen];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(60);S.dungeonWins=3;startBattle('dungeon','mistwood');const g=game,c0=crawlShot;let n=0;crawlShot=function(q,e){if(!e)n++;return c0.apply(this,arguments)};g.auto=false;g.crawl.hero.x=g.crawl.hero.tx=330;g.crawl.engaged=true;g.hp=g.maxhp=1e12;g.enemy.hp=g.enemy.maxhp=1e12;
+const run=s=>{n=0;for(let i=0;i<s*30;i++){for(const k in g)if(/^(burst|volley|rain|falcon|thorn|comet)CD$/.test(k))g[k]=99;updateBattle(1/30)}return n};if(run(4)!==0)throw Error('Auto off: she still shoots');battleSkill('main');if(run(3)!==1)throw Error('Auto off: one tap, one arrow');g.holdShot=1;if(run(4)<3)throw Error('Auto off: held Attack');g.holdShot=0;if(run(2)>0)throw Error('Auto off: let go');g.auto=true;if(run(4)<3)throw Error('Auto on');crawlShot=c0;stopGame();[S,screen]=keep}`,context);
+console.log('PASS: Auto off waits for the player');
 // Treasure Gallop (gallop.js) and the picture of every stage boss
 {const arts=vm.runInContext(`JSON.stringify([...new Set([...MatDun.list.flatMap(d=>[0,1,2,3].map(k=>stgDungeon(matRun(d.id,k)).art)),...DUNGEONS.filter(d=>!WonderGear.bossTryout(d.id)).map(d=>stgFoeArt(d.id))])])`,context);for(const a of JSON.parse(arts))assert(fs.existsSync('src/assets/generated/'+a+'.webp'),'Stage boss has a picture: '+a);}
 vm.runInContext(String.raw`{const keep=[S,screen],G=Gallop,rng=k=>()=>(k=(k*16807)%2147483647)/2147483647;S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(30);

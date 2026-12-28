@@ -7270,3 +7270,9 @@ User: "so that they are not the same: there it was Rage. Here you simply collect
 - Every mount works: a painted gallop where there is one (Silver Tabby), else the still picture rocks. Painted classes ride too.
 - Pictures `chh-meadow`, `chh-chests` (three colours, small / big, closed / open, and below them the gate of the chest halls: one file, because the version may hold 511 files and now does), `scripts/build-chest-art.py`.
 - FOUND: the boss of nearly every material dungeon was INVISIBLE since the fights came (trial guardians borrow a picture: use `art`, never the id: `stgFoeArt`). test.mjs now checks that every stage boss has its picture file.
+
+## Fights on the whole screen, chat of normal size, Auto that can be switched off (2026-12-28)
+User (four photos from her iPad): "the chat is toooooo big", "no such white strips at the top, and the icons better on the right", "the Auto button does not work, it is always on auto". Every hall (dungeons, EXP Forest, Challenge, material dungeons, chest halls, Cloud War, Sky Rally):
+- No title, no cream frame: the hall reaches every edge. The foe's card stands left of the cross; on a phone both cards stand under it (`crawlSafe` in dungeon-crawl.js: reserved room in logical units). Bag and Upgrade hang one under the other below the foe's card (`--hb`), on a phone beside the cross.
+- Auto off = she WAITS for the player: before, only the skills stopped and her arrows flew on. One tap on Attack (or on the foe) = the first ready skill or one arrow, a held Attack keeps shooting (`g.shoot`, `g.holdShot`). The round picture is grey and reads "Auto off". Never chosen yet = on for whoever has beaten a guardian.
+- The chat's sizes were shares of the screen's width (letters of 40 px on a lying iPad): fixed sizes now, a card of at most 540 x 430 where the strip is. RULE: never size text in cqw without an upper limit; look at every room on a lying iPad.
