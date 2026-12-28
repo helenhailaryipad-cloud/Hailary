@@ -25,7 +25,7 @@ s.scales = 100; s.treasure.dice = 0;
 t(T.buy(s, 1, day + 864e5).ok && s.scales === 80 && s.treasure.dice === 1 && T.buy(s, 10, day + 864e5).err === 'limit' && T.buy(s, 9, day + 864e5).err === 'prisms', 'buy dice: price and limit');
 // quest / must-do dice
 for (let i = 0; i < 5; i++) T.earn(s, 'quest', day + 864e5); t(s.treasure.dice === 1 + T.questMax, 'quest dice capped a day');
-t(T.earn(s, 'must', day + 864e5, 1) === 1 && T.earn(s, 'must', day + 864e5, 0) === 0, 'Must-Do 120 chest gives a die');
+t(T.earn(s, 'must', day + 864e5, 1) === 1 && T.earn(s, 'must', day + 864e5, 0) === 0, 'Day Plan 120 chest gives a die');
 // storm: rng .99 first (n=6) then <.5 back
 s.treasure.pos = 0; const seq = [.99 * 0 + 5 / 6 + .01, .1]; let k = 0; const rs = () => seq[k++] ?? .1;
 r = T.roll(s, day + 864e5, rs); t(r.n === 6 && r.kind === 'storm' && r.storm === 'back' && s.treasure.pos === 3, 'squall: back three tiles');

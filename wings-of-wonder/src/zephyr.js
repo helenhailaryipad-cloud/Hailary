@@ -102,7 +102,7 @@ if (typeof module !== 'undefined') module.exports = Zephyr;
 // bag items, the Material Dungeon and its pay (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Zephyr.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, zph: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
 if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'zephyr')) {
-  MatDun.list.push({ id: 'zephyr', mat: 'zphEssence', name: 'Gale Ridge', short: 'Gale Ridge', what: 'Zephyr Choir', open: [450, 490, 540, 605], mats: [6, 10, 16, 24], art: 'zephyr-ridge', btn: ['Zephyr Choir', "zephyrOpen('cityGameplay')"] });
+  MatDun.list.push({ id: 'zephyr', mat: 'zphEssence', name: 'Gale Ridge', short: 'Gale Ridge', what: 'Zephyr Choir', open: [440, 480, 530, 595], mats: [6, 10, 16, 24], art: 'zephyr-ridge', btn: ['Zephyr Choir', "zephyrOpen('cityGameplay')"] });
   const pay0 = MatDun.pay, drops0 = MatDun.drops;
   MatDun.pay = function (s, id, diff, mul) {
     const out = pay0.call(this, s, id, diff, mul); if (id !== 'zephyr') return out;

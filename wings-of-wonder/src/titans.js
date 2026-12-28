@@ -7,28 +7,28 @@
 // III) + tier (T1-T3, level cap 20 / 30 / 60) + level + a shape (each kind has one 8-cell form, better qualities trim it).
 // Summoned titans (slot 1 free, 2-3 need hero level + Titan Summon Cards) give Reina their base stats + their placed stones, raised by the Titan's Chorus aura and the stones' Perfect
 // Stat, plus their own two passives (`Titans.bonus` in `stats()`). Sources: Tomb Searching (Seeker's Compasses), the
-// Forgotten Realm (Tue / Thu / Sat 20:45-21:25 UTC, 2 entries a window, AI damage ranking), the Dust Shop, Sealed Rune
+// Forgotten Realm (`realmDays`, `realmFrom` - `realmTo` UTC, 2 entries a window, AI damage ranking), the Dust Shop, Sealed Rune
 // Caskets and Seeker's Compasses as rare guardian drops (`bossRare`). Optional save `S.titans` (`Titans.valid`). Rules first
 // (pure), UI below TITANS_UI. All numbers are placeholders in named constants.
 const Titans = {
   W: 5, H: 8,
   // qualities: `mul` = base stat vs Orange (reference: Red = Orange x 5/3, Pink x 1.65, then +270 of 1620 a step),
-  // `pf` = Perfect Stat scale vs Orange (Red x 4/3, Pink x 1.2, 1-Moon x 1.08, linear to 3-Sun), `mark` = corner mark
+  // `pf` = Star Line scale vs Orange (Red x 4/3, Pink x 1.2, 1-Moon x 1.08, linear to 3-Sun), `mark` = corner mark
   quals: [
     { id: 'white', name: 'White', col: '#c9d3df', mul: .35, pf: 0 },
     { id: 'blue', name: 'Blue', col: '#4f9cf0', mul: .5, pf: 0 },
     { id: 'purple', name: 'Purple', col: '#a35cf0', mul: .7, pf: 0 },
     { id: 'orange', name: 'Orange', col: '#f39a2b', mul: 1, pf: 1 },
-    { id: 'red', name: 'Red', col: '#e8414f', mul: 5 / 3, pf: 4 / 3 },
-    { id: 'pink', name: 'Pink', col: '#f064b4', mul: 2.75, pf: 1.6 },
-    { id: 'moon1', name: 'Moonlit I', col: '#8f86f2', mul: 2.917, pf: 1.729, mark: '☾' },
-    { id: 'moon2', name: 'Moonlit II', col: '#7d78ef', mul: 3.083, pf: 1.862, mark: '☾☾' },
-    { id: 'moon3', name: 'Moonlit III', col: '#6b6bec', mul: 3.25, pf: 1.996, mark: '☾☾☾' },
-    { id: 'sun1', name: 'Sunlit I', col: '#f2b81e', mul: 3.417, pf: 2.129, mark: '☀' },
-    { id: 'sun2', name: 'Sunlit II', col: '#f0a617', mul: 3.583, pf: 2.262, mark: '☀☀' },
-    { id: 'sun3', name: 'Sunlit III', col: '#ec9212', mul: 3.75, pf: 2.396, mark: '☀☀☀' }
+    { id: 'red', name: 'Red', col: '#e8414f', mul: 1.7, pf: 1.35 },
+    { id: 'pink', name: 'Pink', col: '#f064b4', mul: 2.8, pf: 1.62 },
+    { id: 'moon1', name: 'Moonlit I', col: '#8f86f2', mul: 2.96, pf: 1.75, mark: '☾' },
+    { id: 'moon2', name: 'Moonlit II', col: '#7d78ef', mul: 3.12, pf: 1.88, mark: '☾☾' },
+    { id: 'moon3', name: 'Moonlit III', col: '#6b6bec', mul: 3.29, pf: 2.01, mark: '☾☾☾' },
+    { id: 'sun1', name: 'Sunlit I', col: '#f2b81e', mul: 3.46, pf: 2.15, mark: '☀' },
+    { id: 'sun2', name: 'Sunlit II', col: '#f0a617', mul: 3.62, pf: 2.28, mark: '☀☀' },
+    { id: 'sun3', name: 'Sunlit III', col: '#ec9212', mul: 3.8, pf: 2.42, mark: '☀☀☀' }
   ],
-  // eight stone kinds (atlas columns); `base` = stat at Orange T1 Lv. 1; `pair` picks the Perfect Stat lines
+  // eight stone kinds (atlas columns); `base` = stat at Orange T1 Lv. 1; `pair` picks the Star Line lines
   kinds: [
     { id: 'atk', stat: 'attack', name: 'Blade', base: 32, pair: 0 },
     { id: 'hp', stat: 'health', name: 'Heart', base: 640, pair: 0 },
@@ -39,7 +39,7 @@ const Titans = {
     { id: 'eatk', stat: 'elementalAttack', name: 'Storm', base: 16, pair: 3 },
     { id: 'edef', stat: 'elementalDefense', name: 'Leaf', base: 16, pair: 3 }
   ],
-  // Perfect Stat lines (Orange+, x quals[q].pf): [all summoned titans' stat %, Reina stat, from quality]; reference
+  // Star Line lines (Orange+, x quals[q].pf): [all summoned titans' stat %, Reina stat, from quality]; reference
   // 1-Moon ATK .83 / ARP Bonus .94 / ATK% .47, 2-Moon .90 / 1.01 / .50, all-ARP / all-DEF 1.66 / 1.79
   perfect: [
     [['attack', .4825, 'all'], ['penetration', .54, 'me'], ['attackPercent', .269, 'me', 5]],
@@ -50,7 +50,7 @@ const Titans = {
   // stat curve per level, shared by every kind and tier (reference T2 Red: 369, 406, 444, 483 ... a gain of +37 rising ~1 a
   // level), scaled so Lv. 1 = 1; levels run 1-60 across the tiers: T1 up to Lv. 20, T2 to 30, T3 to 60 (`lvCap`), Tier-up
   // keeps the level; `tierMul` only scales the smelt value
-  curve: l => (108 + 53 * l + l * l) / 162,
+  curve: l => (110 + 52 * l + 1.05 * l * l) / 163.05,
   tierMul: [1, 1.5, 2], maxTier: 3, maxLv: 60, lvCap: [20, 30, 60],
   // shapes: every kind has ONE base form of 8 cells (White / Blue / Purple); higher qualities trim cells from it
   // (`sizes`: Orange 7, Red 6, Pink 5, Moonlit 5-3, Sunlit 3-1), so a better stone takes less room. Each kind has two
@@ -108,8 +108,8 @@ const Titans = {
     ['dragon', 'Aurelion, the First Flame', 'cols', 'warm', [[10, 5], [11, 6]], 14, ['attackPercent', 5, 'First Flame'], ['healthPercent', 7, 'Golden Coil']]
   ].map(([id, name, mask, tint, need, chorus, p1, p2], i) => ({ id, name, mask, tint, need, chorus, pas: [p1, p2], i, gold: i >= 12 })),
   // titan base stats: ATK +10% a titan, HP 30x, DEF ATK / 2, Armor Piercing ATK / 20
-  baseAtk: 80, atkStep: 1.1,             // x4 since 2026-12-13: Titans open at Lv. 650 + R11, the old Lv. 50 numbers gave ~2% of power
-  slotLv: [1, 700, 800],                     // hero level for summon slot 1 / 2 / 3
+  baseAtk: 80, atkStep: 1.1,             // x4 since 2026-12-13: Titans open late, the old Lv. 50 numbers gave ~2% of power
+  slotLv: [1, 690, 785],                     // hero level for summon slot 1 / 2 / 3
   slotCards: [0, 3, 6],                     // Titan Summon Cards (bag item `titanCard`, Forgotten Realm drop) to unlock slot 2 / 3
   pasLvEvery: 100,                          // passive Lv. +1 for every 100 levels of the titan's placed stones (max 5)
   pasLvStep: .2,
@@ -123,7 +123,7 @@ const Titans = {
   // 1-Sun Add fills both with Red; the 2-Sun page counts her Red stones on every kind) + Rose Shards. The result's kind is
   // chosen apart.
   synthRed: 4,
-  synth(q) { return q <= 0 ? null : q >= 6 ? { from: this.synthRed, n: 2, shard: 50, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 50 : 0 }; },
+  synth(q) { return q <= 0 ? null : q >= 6 ? { from: this.synthRed, n: 2, shard: 40, core: q - 1 } : { from: q - 1, n: q <= 5 ? 3 : 2, shard: q >= 5 ? 40 : 0 }; },
   places: 10,
   bagMax: 500,
   // Tomb Searching (user photos 2026-12-02): five chambers on the sunken temple map (titan-tomb2), lit one at a time.
@@ -133,17 +133,17 @@ const Titans = {
   // lit, an Ember Torch (bag `titanTorch`, used first) or `jumpPrice` prisms light the Grand Hall at once.
   // x, y = chest centre in % of the 1024 x 1536 painting (measured); `way` = walkway points from this chamber to the next.
   chambers: [
-    { id: 'moss', name: 'Mossy Wing', exp: 10, top: 0, n: 1, dust: 5, x: 19, y: 57, way: [[30, 59.5], [41, 59.5]] },
-    { id: 'court', name: 'Front Court', exp: 20, top: 1, n: 1, dust: 8, x: 52, y: 60, way: [[65, 60.3], [76, 60.3], [76, 50]] },
-    { id: 'grand', name: 'Grand Hall', exp: 40, top: 2, n: 2, dust: 15, x: 75.5, y: 44, way: [[64, 43.4], [39, 43.4], [39, 38], [27.3, 37.5], [27.3, 33]] },
-    { id: 'vault', name: 'Gilded Vault', exp: 100, top: 3, n: 2, dust: 30, x: 27, y: 27, way: [[37.8, 23], [37.8, 17.4], [52, 17.4]] },
-    { id: 'altar', name: 'Sun Altar', exp: 200, top: 4, n: 3, dust: 60, x: 70, y: 16, way: [] }
+    { id: 'moss', name: 'Mossy Wing', exp: 12, top: 0, n: 1, dust: 5, x: 19, y: 57, way: [[30, 59.5], [41, 59.5]] },
+    { id: 'court', name: 'Front Court', exp: 24, top: 1, n: 1, dust: 8, x: 52, y: 60, way: [[65, 60.3], [76, 60.3], [76, 50]] },
+    { id: 'grand', name: 'Grand Hall', exp: 45, top: 2, n: 2, dust: 15, x: 75.5, y: 44, way: [[64, 43.4], [39, 43.4], [39, 38], [27.3, 37.5], [27.3, 33]] },
+    { id: 'vault', name: 'Gilded Vault', exp: 95, top: 3, n: 2, dust: 30, x: 27, y: 27, way: [[37.8, 23], [37.8, 17.4], [52, 17.4]] },
+    { id: 'altar', name: 'Sun Altar', exp: 185, top: 4, n: 3, dust: 60, x: 70, y: 16, way: [] }
   ],
   tombEntry: { x: 51.5, y: 78.5, way: [[51.5, 66]] },   // the round entry plate, joined to the Front Court
   tombMove: [[0, .45, .55], [.3, .3, .4], [.35, .3, .35], [.4, .3, .3], [.7, .3, 0]],
   tombBest: .35, tombBestStep: .03,          // chance of the chamber's best quality, + per Exploration level
   tombCap: lv => lv < 3 ? 2 : lv < 5 ? 3 : 4, // best quality any chest gives at this Exploration level (Purple / Orange / Red)
-  tombLvExp: n => 100 * n, tombMaxLv: 10,
+  tombLvExp: n => 105 * n, tombMaxLv: 10,
   awakenLv: i => Math.min(10, 1 + Math.floor(i / 3)),   // Exploration level a titan needs before it can be summoned
   jumpTo: 2, jumpPrice: 20,                 // Grand Hall, prisms when no torch is left
   freeDaily: 2,                             // free chest openings a UTC day (no compass needed)
@@ -158,7 +158,7 @@ const Titans = {
     { id: 'torch', name: 'Ember Torch', torch: 1, dust: 120, day: 1 }
   ],
   // Forgotten Realm: windows on UTC days (0 = Sunday), minutes from 00:00
-  realmDays: [2, 4, 6], realmFrom: 20 * 60 + 45, realmTo: 21 * 60 + 25, realmEntries: 2,
+  realmDays: [3, 5, 0], realmFrom: 20 * 60 + 35, realmTo: 21 * 60 + 15, realmEntries: 2,
   // six bosses (ids are kept in saves): three Fallen Titans (stronger, better drops and rank rewards, the final blow
   // wins a Realm Chest for the hunter's guild) and three Rune Wraiths (peaceful: everyone who hit one shares its drop).
   // Art: titan-boss-<id> (full figure) and titan-bosshead-<id> (round card), build-titans-art.py bosses
@@ -224,7 +224,7 @@ const Titans = {
   power(p) { return Math.round((this.quals[p.q].mul * this.lvMul(p) * 2700)*(globalThis.WonderScale?.mul||1)); },
   // Moonlit I ... Sunlit III read the reference's own steps (photos 2026-12-03: 1-Moon ... 1-Sun; 2-Sun / 3-Sun continue the
   // steps): [all titans' ATK / HP, all titans' ARP / DEF, second line, third line]
-  pfSteps: [[.83, 1.66, .94, .47], [.9, 1.79, 1.01, .5], [.96, 1.92, 1.08, .54], [1.02, 2.05, 1.15, .58], [1.09, 2.18, 1.22, .61], [1.15, 2.3, 1.3, .65]],
+  pfSteps: [[.85, 1.7, .95, .48], [.92, 1.84, 1.03, .52], [.99, 1.98, 1.11, .56], [1.06, 2.1, 1.19, .6], [1.12, 2.24, 1.27, .63], [1.19, 2.38, 1.35, .67]],
   perfectOf(p) {
     const f = this.quals[p.q].pf; if (!f) return [];
     const pair = this.kinds[p.k].pair, st = this.pfSteps[p.q - 6];
@@ -891,14 +891,14 @@ function tiPreview() {
    <p class="ti-note c"><b class="ti-qn" style="--qc:${Q.col}">${Q.name}</b>: ${Titans.sizes[tiPq].join(' or ')} cells · the higher the quality, the fewer cells a stone takes</p>
    <div class="ti-acts"><button class="ti-btn gold" onclick="$('#modal').close();tiGo('tomb')">${denPlain}Obtain</button></div>`);
 }
-// item card of one stone: base stat, Perfect Stat, shape on a 5 x 5 grid, actions
+// item card of one stone: base stat, Star Line, shape on a 5 x 5 grid, actions
 function tiCard(id) {
   const p = Titans.piece(S, id); if (!p) return; const Q = Titans.quals[p.q], K = Titans.kinds[p.k], at = Titans.where(S, id);
   const base = Titans.stat(p), pf = Titans.perfectOf(p);
   const btn = (label, act, cls = '') => `<button class="ti-btn ${cls}" onclick="$('#modal').close();${act}">${denPlain}${label}</button>`;
   tiPop(`<div class="ti-ch" style="--qc:${Q.col}">${tiIco(p.k, p.q, 'big')}<div><b>${esc(Titans.name(p))}</b><small>${Q.name} · T${p.t} · Lv.${p.l}</small><small>Rune Power ${tiN(Titans.power(p))}</small></div></div>
    <h4>Base Stats</h4><p class="ti-l">${Object.entries(base).map(([k, n]) => `${tiLabel(k)} <b>+${tiVal(k, n)}</b>`).join('')}</p>
-   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
+   <h4>Star Line</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
    <div class="ti-cardrow">${tiMini(p)}<p class="ti-foot">T${p.t} ${K.name} Rune Stone · ${Titans.shape(p.s).length} cells${at ? '<br>On ' + esc(Titans.get(at.tid).name.split(',')[0]) + "'s tablet" : ''}</p></div>
    <div class="ti-acts">${at ? btn('Remove', `tiRemove(${id})`) : btn('Place', `tiPick=${id};tiRot=0;tiPage='shrine';showTitans()`, 'gold')}${btn('Enhance', `tiEnhance(${id})`)}${at ? '' : btn('Smelt', `tiSmeltOne(${id})`)}</div>`);
 }
@@ -992,13 +992,13 @@ function tiSynth() {
      ${why ? `<p class="ti-why">${why}</p>` : ''}
      <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag · taken automatically, any kind${crafts ? ' · enough for ' + crafts + '×' : ''}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
 }
-// the stone a synthesis would make (Lv.1): base stats, Perfect Stat, the forms it can take; tap a kind or the circle
+// the stone a synthesis would make (Lv.1): base stats, Star Line, the forms it can take; tap a kind or the circle
 function tiSynCard(k) {
   const q = tiSq, t = tiSt, Q = Titans.quals[q], K = Titans.kinds[k], forms = Titans.synthForms(k, q);
   const p = { i: 0, k, q, t, l: 1, x: 0, s: forms[0] }, base = Titans.stat(p), pf = Titans.perfectOf(p);
   tiPop(`<div class="ti-ch" style="--qc:${Q.col}">${tiIco(k, q, 'big')}<div><b>${esc(Titans.name(p))}</b><small>${Q.name} · T${t} · Lv.1</small><small>Rune Power ${tiN(Titans.power(p))}</small></div></div>
    <h4>Base Stats</h4><p class="ti-l">${Object.entries(base).map(([a, n]) => `${tiLabel(a)} <b>+${tiVal(a, n)}</b>`).join('')}</p>
-   <h4>Perfect Stat</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
+   <h4>Star Line</h4>${pf.length ? pf.map(l => `<p class="ti-l">${l.to === 'all' ? `All assisting titans' ${tiLabel(l.stat)}` : esc(heroNm()) + "'s " + tiLabel(l.stat)} <b>+${tiN(l.v)}${l.to === 'all' || TI_PCT.has(l.stat) ? '%' : ''}</b></p>`).join('') : '<p class="ti-l off">From Orange quality on</p>'}
    <h4>Rune Form${forms.length > 1 ? ` <small>one of ${forms.length}, drawn when it is made</small>` : ''}</h4><div class="ti-cardrow c">${forms.slice(0, 4).map(s => tiMini({ ...p, s })).join('')}</div>
    <p class="ti-foot">Synthesis · T${t} ${K.name} Rune Stone</p>`);
 }
@@ -1167,6 +1167,7 @@ function tiBossState(b, now) {
   if (st.st === 'dead') return st.back ? ['wait', `Returns in <span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`] : ['wait', 'Rests till next window'];
   return ['lk', 'Not risen'];
 }
+function tiRealmDays() { const T = Titans, hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); return T.realmDays.map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(' · ') + ', ' + hm(T.realmFrom) + '-' + hm(T.realmTo) + ' UTC'; }
 function tiRealmSig(now) { return Titans.bosses.map(b => { const s = Titans.realmBoss(b.id, now); return s.st + s.life; }).join() + Titans.realmWin(now).open; }
 function tiRealm() {
   const now = Date.now(), w = Titans.realmWin(now), f = Titans.realm(S, now), left = Titans.realmLeft(S, now), pw = tiPow(), guild = Titans.realmGuild(S);
@@ -1193,7 +1194,7 @@ function tiRealm() {
     <aside class="rl-rew lr-rew"><h3>Rewards</h3><div class="lr-rlist">${rew}</div></aside></div>
    <div class="rl-panel">
     <div class="lr-cards">${cards}</div>
-    <p class="lr-sched">Bosses rise Tue · Thu · Sat, 20:45-21:25 UTC · ${w.open ? `closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</p>
+    <p class="lr-sched">Bosses rise ${tiRealmDays()} · ${w.open ? `closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</p>
     <div class="rl-line lr-line"><span>${wico('friends')} Hunters entered: <b>${Titans.realmHuntersIn(now) + (f.used ? 1 : 0)}</b></span>${guild ? `<span>Entries: <b class="${guild && w.open && left ? '' : 'none'}">${guild && w.open ? left : guild ? Titans.realmEntries : 0}/${Titans.realmEntries}</b></span>` : `<span class="lr-guild">Join a guild to enter <button onclick="go('cityGuild')">${denPlain}Guild ›</button></span>`}${f.dmg ? `<span>Damage: <b>${tiShort(f.dmg)}</b></span>` : ''}</div>
     <div class="rl-act"><span></span><button class="rl-go" ${why ? 'disabled' : ''} title="${esc(why)}" onclick="tiChallenge()">${denPlain}${!guild ? 'Needs a guild' : !w.open ? 'Sealed' : !left ? 'No entries left' : st.st !== 'alive' ? 'Boss has fallen' : 'Challenge'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>${tiNav()}</section>`;

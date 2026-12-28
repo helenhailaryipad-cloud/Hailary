@@ -16,7 +16,7 @@ const MrPets = {
   // Limited packs (user 2026-12-16: "opening the 5-star pet 31.99, 50 shards for the 6th star 20.99, 25 shards 10.99; limited, they
   // were on sale for a while and then gone; let them pop up again after some time"). The unlock is once ever; the shard packs once
   // per sale window. A window is open `winDays` days every `winEvery` days from `anchor` (UTC). Shards also drip from the Daily
-  // Must-Do 300 chest (`mustShard`, one to a pet she owns). 6-star = `starShards`; Awakening 1-10 = `awShards` each.
+  // Day Plan 300 chest (`mustShard`, one to a pet she owns). 6-star = `starShards`; Awakening 1-10 = `awShards` each.
   packs: [
     { n: 1, eur: 31.99, star: 5, text: 'Open the pet at 5★ (Adult form)' },
     { n: 2, eur: 20.99, shards: 50, text: '50 Mythic Shards: enough for 6★ (Ultimate form)' },
@@ -59,7 +59,7 @@ const MrPets = {
     return k;
   },
   addShards(s, id, n) { if (!this.owns(s, id)) return false; const v = this.raw(s); v.sh[id] = Math.min(9999, this.shards(s, id) + n); return true; },
-  // the Daily Must-Do 300 chest: one shard to a pet she owns (the one with fewer shards)
+  // the last Day Plan chest: one shard to a pet she owns (the one with fewer shards)
   mustDrip(s) { const own = this.list.filter(p => this.owns(s, p.id)).sort((a, b) => this.shards(s, a.id) - this.shards(s, b.id)); return own.length && this.addShards(s, own[0].id, this.mustShard) ? own[0].id : null; },
   upNeed(s, id) { const st = this.stars(s, id), aw = this.awaken(s, id); return !st ? null : st < 6 ? this.starShards : aw < this.awMax ? this.awShards : null; },
   up(s, id) { const need = this.upNeed(s, id); if (!need || this.shards(s, id) < need) return false; const v = this.raw(s); v.sh[id] -= need;
@@ -93,7 +93,7 @@ function showMrPets() {
   const W = M.win(), winLine = W.open ? `Limited offer · ends in ${mrLeft(W.ends)}` : `Sold out · next offer in ${mrLeft(W.next)}`;
   const packs = M.packs.map(k => { const w = M.why(S, p.id, k.n); return `<div class="mr-pack${w === 'Bought' || w === 'Owned' ? ' got' : ''}"><b>${k.n === 1 ? 'Open the pet' : k.shards + ' Shards'}</b><span>${k.text}</span><button ${w ? 'disabled' : ''} onclick="mrAsk('${p.id}',${k.n})">${denPlain}${w === 'Bought' || w === 'Owned' ? w + ' ✓' : w ? w : mrFmtEur(k.eur)}</button></div>`; }).join('');
   const need = M.upNeed(S, p.id), sh = M.shards(S, p.id);
-  const grow = own ? `<div class="mr-card mr-grow"><h4>Mythic Shards <small>${need ? (st < 6 ? '6★ Ultimate form' : 'Awakening ' + (aw + 1)) : 'MAX'}</small></h4><div class="mr-bar"><i style="width:${need ? Math.min(100, sh / need * 100) : 100}%"></i><b>${fmt(sh)}${need ? ' / ' + need : ''}</b></div><button class="mr-up" ${need && sh >= need ? '' : 'disabled'} onclick="mrUp('${p.id}')">${denPlain}${st < 6 ? 'Star-up' : 'Awaken'}</button><p class="mr-src">Shards: the limited packs below, and one a day from the Daily Must-Do 300 chest.</p></div>` : '';
+  const grow = own ? `<div class="mr-card mr-grow"><h4>Mythic Shards <small>${need ? (st < 6 ? '6★ Ultimate form' : 'Awakening ' + (aw + 1)) : 'MAX'}</small></h4><div class="mr-bar"><i style="width:${need ? Math.min(100, sh / need * 100) : 100}%"></i><b>${fmt(sh)}${need ? ' / ' + need : ''}</b></div><button class="mr-up" ${need && sh >= need ? '' : 'disabled'} onclick="mrUp('${p.id}')">${denPlain}${st < 6 ? 'Star-up' : 'Awaken'}</button><p class="mr-src">Shards: the limited packs below, and one a day from the last chest of the Day Plan.</p></div>` : '';
   $('#main').innerHTML = `<section class="mr-room" style="--mr:${p.color}">
    <div class="mr-top"><button class="mr-back" data-back onclick="mrBack()" aria-label="Back">‹</button><h2>Mythic Pets</h2><span class="mr-wallet">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
    <div class="mr-tabs">${tabs}</div>

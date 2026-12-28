@@ -1,14 +1,14 @@
 'use strict';
 // Companion growth (2026-12-05, user photos of the reference's Elf room: Upgrade with an essence bar and three symbol
-// items that each have a usage limit, Tier-up with stones and a "Elf Stats %" line, Morphing with SR / SSR / UR skins and
-// stars, Equip with six gear pieces, set bonus, Perfect Stat, Smelt / Fast Equip / Synthesize). Own names and numbers.
+// items that each have a usage limit, Tier-up with stones and a "Elf Stats %" line, Looks with SR / SSR / UR skins and
+// stars, Equip with six gear pieces, set bonus, Star Line, Smelt / Fast Equip / Synthesize). Own names and numbers.
 // Works for every companion slot (Elf, Mount, Cloak, Back Accessory, Footprint, Tail). Level and tier stay in
 // S.companions[key] (gear-data.js); everything new is in the optional save field S.compup. Pure rules first, UI below
 // COMPUP_UI. All numbers are placeholders.
 const CompUp = {
   keys: ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail'],
   lvMax: 1000, tierMax: 15,
-  essPts: 10,                                  // Blessing Points one slot essence (matElf ...) gives
+  essPts: 10,                                  // Glow Points one slot essence (matElf ...) gives
   need(lv) { return 10 * (1 + Math.floor(lv / 10)) * (1 + Math.floor(lv / 100)); },   // points for the next level (x2 from Lv. 100, x3 from 200 ...)
   goldUnder: 10,                               // below Lv. 10 a level can be paid with gold (100 x level) instead
   tierLv(t) { return t * 20; },                // level needed to leave tier t
@@ -58,24 +58,24 @@ const CompUp = {
   // Flat stats every tier above T1 (user photos of the reference's Elf Tier-up: ATK +70, HP +1,400, ARP +30, DEF +30 a tier);
   // added before the slot % like the growth. Placeholders.
   tierGive: { attack: 7, health: 140, penetration: 3, defense: 3 },
-  // Morphing: every owned appearance gives stats; stars 1-10 (1 = owned), each star the same again.
-  // Morphing per star (user photos of the reference's Morphing tabs SSR / UR / MR / SP: SSR ATK +1,200, HP +12K, ARP / DEF +600,
+  // Looks: every owned appearance gives stats; stars 1-10 (1 = owned), each star the same again.
+  // Looks per star (user photos of the reference's Looks tabs SSR / UR / MR / SP: SSR ATK +1,200, HP +12K, ARP / DEF +600,
   // Mount Stats +5% a star; UR 24x the flat stats + ATK% / HP% 3; SP 80x + 7.5%). Ours at 1/40 of the reference; UR = Star Rites
   // skins (Rites.skinStats, same scale). Placeholders.
   rars: { SR: { atk: 12, hp: 120, pen: 6, def: 6, pct: 3 }, SSR: { atk: 30, hp: 300, pen: 15, def: 15, pct: 5 } },
-  // Cloak morphing (user photos of the reference's Cloak Morphing: SSR Pink Phantom ATK +731, HP +7,310, ELEM. ATK / DEF +366,
+  // Cloak looks (user photos of the reference's Cloak Looks: SSR Pink Phantom ATK +731, HP +7,310, ELEM. ATK / DEF +366,
   // Cloak Stats +5% a star; SSR Cyberwatch ATK +2,500, HP +10K, ELEM. ATK +1,000, ELEM. DEF +500, +10% a star): elemental
   // stats instead of ARP / DEF, ours at 1/40 (gold SR = the Pink Phantom kind, gold SSR = the Cyberwatch kind).
   // MR (user photo of the reference's MR cloak "Dreams Come True": ATK +3,600, HP +36K, ELEM. ATK / DEF +1,800, Cloak Stats
   // +15% a star): a copy item instead of gold (useSkinItem).
   rarsBy: { back: { SR: { atk: 8, hp: 150, pen: 3, def: 3, pct: 0 }, SSR: { atk: 20, hp: 400, pen: 8, def: 8, pct: 0 }, MR: { atk: 212, hp: 4250, pen: 88, def: 88, pct: 0 } },
     cloak: { SR: { atk: 18, hp: 183, ea: 9, ed: 9, pct: 5 }, SSR: { atk: 62, hp: 250, ea: 25, ed: 12, pct: 10 }, MR: { atk: 90, hp: 900, ea: 45, ed: 45, pct: 15 } },
-    // Footprint morphing (user photo of the reference's SSR Frost Trace: HP +8,000, ARP +400, Accuracy / Dodge +600 a star, no
+    // Footprint looks (user photo of the reference's SSR Frost Trace: HP +8,000, ARP +400, Accuracy / Dodge +600 a star, no
     // ATK and no Trail Stats %). HP / ARP at 1/40; Accuracy and Dodge are percents here, so small. SR half of SSR.
     footprint: { SR: { hp: 100, pen: 5, acc: .05, dod: .05, pct: 0 }, SSR: { hp: 200, pen: 10, acc: .1, dod: .1, pct: 0 } } },
   rarsOf(key) { return this.rarsBy[key] || this.rars; },
   // ---- Back Accessory (user photos of the reference's Back Accessory page: every look has its OWN tier, T147 Dino Backpack,
-  // raised with three essences Basic / Fine / Advanced = 200 / 1,000 / 3,000 Blessing Points; a tier adds ATK +11, HP +219,
+  // raised with three essences Basic / Fine / Advanced = 200 / 1,000 / 3,000 Glow Points; a tier adds ATK +11, HP +219,
   // ARP / DEF +4 on an SR look, ATK +117, HP +2,336, ARP / DEF +48 on an MR one; activation SR ATK +300, HP +6,000, ARP / DEF
   // +120 a star, MR ATK +8,500, HP +170K, ARP / DEF +3,500; each look a Special Skill, Lv.1 Flourishing Vitality HP +6,720,
   // DEF +144; tabs Exquisite (SR / SSR) and Ancestral (MR)). Ours: stats at 1/40, essence points at 1/10. Placeholders.
@@ -99,10 +99,10 @@ const CompUp = {
     },
     mains: ['verdant', 'stone', 'keen', 'lucky'], extras: ['rampart', 'plate', 'phoenix'],
     skillMul: { SR: 1, SSR: 1.5, MR: 1 },
-    groups: [['Exquisite', ['SR', 'SSR']], ['Ancestral', ['MR']]],
+    groups: [['Everyday', ['SR', 'SSR']], ['Heirloom', ['MR']]],
     // Tier skills (user photos of the reference's Back Accessory: four passives open at look tier T20 / 30 / 40 / 50; the first two
     // are flat HP + DEF and ATK + ARP scaled by rarity, the last two are percents that differ by look kind). Own names; flat at 1/40.
-    tierAt: [20, 30, 40, 50], tierMul: { SR: 1, SSR: 1.25, MR: 3.4 },
+    tierAt: [18, 28, 38, 48], tierMul: { SR: 1, SSR: 1.25, MR: 3.4 },
     tierFlat: [{ health: 175, defense: 4 }, { attack: 9, penetration: 4 }],
     tierPct: { SR: [{ penetrationPercent: 5 }, { defensePercent: 6 }], SSR: [{ healthPercent: 2.5 }, { attackPercent: 3 }], MR: [{ healthPercent: 5 }, { attackPercent: 6 }] },
     tierNames: [['Lifespring'], ['Wildblade'], ['Breaker\'s Edge', 'Starforged Vigor'], ['Ironclad', 'Dawnlit Fury']]
@@ -164,7 +164,7 @@ const CompUp = {
     if (pts) v.bp[skin.id] = pts; else delete v.bp[skin.id];
     return (v.bt[skin.id] || 0) > t ? 1 : 0;
   },
-  backStats(s) {   // tiers and Special Skills of every owned back look (added like morphing, after the slot %)
+  backStats(s) {   // tiers and Special Skills of every owned back look (added like looks, after the slot %)
     const o = {}, add = x => { for (const [k, n] of Object.entries(x)) o[k] = +((o[k] || 0) + n).toFixed(2); };
     for (const x of this.ownedSkins(s, 'back')) { add(this.backTierStats(x, this.backTier(s, x.id))); add(this.backTierSkFx(s, x)); this.backSkills(x).forEach((key, i) => add(this.backSkillFx(x, key, this.backSkillLv(s, x.id, i)))); }
     return o;
@@ -189,13 +189,13 @@ const CompUp = {
   // +77 only +4%): ours at 1/40, offense ATK 10 / ELEM. ATK 40, defense HP 100 / ELEM. DEF 40 per tier x quality; enhance small.
   enhStep: .001,                               // +0.1% of the base stats per enhance level
   // Advance (user photos of the reference's Elf Gear window): a Red piece goes up one tier for Gear Ascension Gems
-  // (new tier = gems), up to her gear tier; smelting a Red piece gives 2 gems + every gem it took. Sublime: Spirit
+  // (new tier = gems), up to her gear tier; smelting a Red piece gives 2 gems + every gem it took. Kindle: Spirit
   // Firestones (level + 1), 5 levels, each +10% of the piece's stats and two percent stats; smelting gives them back.
   subMax: 5, subPct: .1, subOff: { penetrationPercent: .6, attackPercent: .2 }, subDef: { defensePercent: .6, healthPercent: .2 },
   gearStoneBack: 2,
   enhCost(e) { return 2 + 2 * Math.floor(e / 5); },  // Spirit Dust per level
   // Starlight Set (reference: [2] ELEM. ATK +1,826, DEF Bonus +1.8%, gear +17%; [4] ELEM. DEF +2,738, HP Bonus +1.35%, gear +25.5%).
-  setTiers: [{ n: 2, gear: 17, give: { elementalAttack: 46, defensePercent: .9 } }, { n: 4, gear: 25.5, give: { elementalDefense: 68, healthPercent: .68 } }],
+  setTiers: [{ n: 2, gear: 16, give: { elementalAttack: 46, defensePercent: .9 } }, { n: 4, gear: 27, give: { elementalDefense: 68, healthPercent: .68 } }],
   get sets() { return this.setTiers.map(x => [x.n, x.gear]); },
   setName: 'Starlight Set',
   bagMax: 400,
@@ -263,7 +263,7 @@ const CompUp = {
     const v = this.state(s), k = Math.min(n, WonderGear.bagCount(s, this.charmsOf(key)[i].id), this.limit(s, key, i) - this.used(s, key, i));
     WonderGear.bagTake(s, this.charmsOf(key)[i].id, k); (v.ch[key] ??= [0, 0, 0])[i] += k; return k;
   },
-  // ---- Morphing (appearances bought with gold or free; Star Rites ones are counted in Rites.bonus)
+  // ---- Looks (appearances bought with gold or free; Star Rites ones are counted in Rites.bonus)
   skins(s, key, list) {   // list: [{id, cost, rite}] (the UI passes companionChoices(key); bonus() builds its own)
     return list.filter(x => !x.rite && this.rarOf(x));
   },
@@ -323,7 +323,7 @@ const CompUp = {
   sublimeWhy(s, u) {
     const f = this.find(s, u); if (!f) return 'Gone'; const p = f.p;
     if (p.q < 2) return 'Only Red gear can be sublimed';
-    if ((p.s || 0) >= this.subMax) return 'Sublimed to the top';
+    if ((p.s || 0) >= this.subMax) return 'Kindled to the top';
     if (WonderGear.bagCount(s, 'compFire') < (p.s || 0) + 1) return 'Not enough Spirit Firestones';
     return '';
   },
@@ -429,9 +429,9 @@ const CompUp = {
   skillAt: [5, 20, 60, 120, 200], skillStep: 20, skillMax: 10,
   skills: {
     // Elf: one active strike open at once, then four passives that simply switch on (no levels), like the reference's elf page.
-    elf: [['Sparkstrike', {}], ['Lifebloom Blessing', { health: 125 }], ['Comet Might', { attack: 8 }], ['Stormspirit', { attackPercent: 10 }], ['Emberbody', { healthPercent: 10 }]],
+    elf: [['Sparkstrike', {}], ['Lifebloom Blessing', { health: 125 }], ['Comet Might', { attack: 8 }], ['Stormspirit', { attackPercent: 9 }], ['Emberbody', { healthPercent: 11 }]],
     // Mount: two healing passives, two stat passives and a last stand, all switched on by the Mount's level (no levelling).
-    mount: [['Hearthmane', {}], ['Verdant Stride', {}], ['Starwatch', { healthPercent: 4 }], ['Beastblood Aegis', { damageReduction: 4 }], ['Valiant Thorns', {}]],
+    mount: [['Hearthmane', {}], ['Verdant Stride', {}], ['Starwatch', { healthPercent: 4.5 }], ['Beastblood Aegis', { damageReduction: 3.5 }], ['Valiant Thorns', {}]],
     // Cloak: three stat passives, one percent passive and a proc (Riptide Cloak), opened by the Cloak's level.
     cloak: [['Tidewoven Might', { attack: 12 }], ['Cloudsong Veil', { health: 1250 }], ['Mistveil Ward', { elementalDefensePercent: 1.5 }], ['Starwhirl', { elementalAttackPercent: 2.5 }], ['Riptide Cloak', {}]],
     back: [['Pack Charm', { healthPercent: .2 }], ['Bramble Strap', { defensePercent: .3 }], ['Lucky Buckle', { accuracy: 3 }], ["Hunter's Quiver", { attackPercent: .2 }], ['Spirit Satchel', { penetrationPercent: .3, healthPercent: .2 }]],
@@ -440,19 +440,19 @@ const CompUp = {
     tail: [['Swish', { dodge: 30 }], ['Ember Tip', { attackPercent: 2 }], ['Fluff Guard', { healthPercent: 2 }], ['Tail Whip', {}], ['Crown Tail', { attackPercent: 2, defensePercent: 2 }]]
   },
   // Fixed skills (the Elf's): opened once by the companion level, never levelled. skillAtBy / skillText per slot.
-  skillAtBy: { elf: [1, 21, 41, 61, 91], mount: [1, 21, 41, 61, 91], cloak: [50, 91, 191, 291, 391], footprint: [1, 91, 191, 291, 391], tail: [1, 91, 191, 291, 391] },
-  skillText: { cloak: ['Passive: flat ATK.', 'Passive: flat HP.', 'Passive: ELEM. DEF Bonus % (multiplies the hero\'s ELEM. DEF).', 'Passive: ELEM. ATK Bonus % (multiplies the hero\'s ELEM. ATK).', 'Passive: when a blow lands, 10% chance to take 50% less damage for 3 s (cooldown 60 s).'],
+  skillAtBy: { elf: [1, 18, 36, 55, 80], mount: [1, 20, 38, 58, 85], cloak: [45, 85, 170, 260, 350], footprint: [1, 80, 165, 255, 345], tail: [1, 75, 160, 250, 340] },
+  skillText: { cloak: ['Passive: flat ATK.', 'Passive: flat HP.', 'Passive: ELEM. DEF Bonus % (multiplies the hero\'s ELEM. DEF).', 'Passive: ELEM. ATK Bonus % (multiplies the hero\'s ELEM. ATK).', 'Passive: when a blow lands, 12% chance to take 45% less damage for 3 s (cooldown 55 s).'],
     tail: ['Passive: flat Dodge.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: when a blow lands, 12% chance to stagger the enemy for 1.5 s (cooldown 30 s).', 'Passive: base ATK % and DEF % (multiply the hero\'s ATK and DEF).'],
-    footprint: ['Passive: flat ELEM. ATK.', 'Passive: flat ELEM. DEF.', 'Passive: when she attacks, 10% chance of +10% Crit Rate for 5 s (cooldown 60 s).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: base ATK % (multiplies the hero\'s ATK).'],
-    mount: ['Passive: every 10 s in a fight the hero recovers 5% of her max HP.', 'Passive: every 10 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 4% less damage.', 'Passive: while her HP is under 20%, a quarter of the damage she takes strikes the enemy back.'],
+    footprint: ['Passive: flat ELEM. ATK.', 'Passive: flat ELEM. DEF.', 'Passive: when she attacks, 12% chance of +9% Crit Rate for 6 s (cooldown 55 s).', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: base ATK % (multiplies the hero\'s ATK).'],
+    mount: ['Passive: every 9 s in a fight the hero recovers 4.5% of her max HP.', 'Passive: every 9 s in a fight the hero recovers HP equal to the Mount\'s level x 2.', 'Passive: base HP % (multiplies the hero\'s HP).', 'Passive: the hero takes 3.5% less damage.', 'Passive: while her HP is under 25%, a fifth of the damage she takes strikes the enemy back.'],
     elf: ['Active: every second the Elf hits one enemy for 100% of its own ATK.', 'Passive: flat HP.', 'Passive: flat ATK.', 'Passive: base ATK % (multiplies the hero\'s ATK).', 'Passive: base HP % (multiplies the hero\'s HP).'] },
   sparkPace: 1, sparkShare: 1,   // Sparkstrike: seconds between strikes, share of the Elf's ATK
-  mountEvery: 10, mountHealShare: .05, mountRegenPerLv: 2,   // Mount heals: seconds between ticks, share of max HP, HP per Mount level
-  thornsBelow: .2, thornsShare: .25,                          // Valiant Thorns: HP share under which blows are returned, share returned
+  mountEvery: 9, mountHealShare: .045, mountRegenPerLv: 2,   // Mount heals: seconds between ticks, share of max HP, HP per Mount level
+  thornsBelow: .25, thornsShare: .2,                          // Valiant Thorns: HP share under which blows are returned, share returned
   mountOn(s, i) { return !!this.skillLv(this.comp(s, 'mount').level, i, 'mount'); },
   mountHeal(s, maxhp) { return Math.round((this.mountOn(s, 0) ? maxhp * this.mountHealShare : 0) + (this.mountOn(s, 1) ? this.comp(s, 'mount').level * this.mountRegenPerLv : 0)); },
-  tideChance: .1, tideCut: .5, tideSecs: 3, tideCd: 60,        // Riptide Cloak: chance per blow, damage cut, seconds, cooldown
-  furyChance: .1, furyCrit: 10, furySecs: 5, furyCd: 60,        // Fury Trail: chance per attack, Crit Rate added, seconds, cooldown
+  tideChance: .12, tideCut: .45, tideSecs: 3, tideCd: 55,        // Riptide Cloak: chance per blow, damage cut, seconds, cooldown
+  furyChance: .12, furyCrit: 9, furySecs: 6, furyCd: 55,        // Fury Trail: chance per attack, Crit Rate added, seconds, cooldown
   whipChance: .12, whipStun: 1.5, whipCd: 30,                    // Tail Whip: chance per blow taken, seconds the enemy is staggered, cooldown
   procOn(s, key, i) { return !!this.skillLv(this.comp(s, key).level, i, key); },
   sparkAtk(s) { return this.slot(s, 'elf').stats.attack || 0; },
@@ -467,9 +467,9 @@ const CompUp = {
   // are called by a future payment (and ?debug=1). Prism packs work now.
   priv: { eur: 3.19, days: 7, daily: [{ compGearStone: 3, compDust: 20 }, { compFire: 1, compDust: 20 }, { charmSun: 1, compStone: 2 }, { compGearStone: 5 }, { compFire: 1, compStone: 3 }, { charmSun: 2, compDust: 40 }, { compGearStone: 8, compFire: 2 }] },
   packs: [
-    { id: 'red1', name: 'Red Companion Gear Pack', prisms: 88, was: 176, red: 1 },
+    { id: 'red1', name: 'Red Companion Gear Pack', prisms: 95, was: 190, red: 1 },
     { id: 'gem1', name: 'Gear Ascension Gem Pack', eur: 3.19, was: 6.39, give: { compGearStone: 30, compFire: 3 } },
-    { id: 'red2', name: 'Red Companion Gear Pack II', prisms: 188, was: 376, red: 2 },
+    { id: 'red2', name: 'Red Companion Gear Pack II', prisms: 180, was: 360, red: 2 },
     { id: 'gem2', name: 'Gear Ascension Gem Pack II', eur: 6.59, was: 13.19, give: { compGearStone: 70, compFire: 6 } }
   ],
   day(now) { return Math.floor(now / 864e5); },
@@ -503,7 +503,7 @@ const CompUp = {
   // Dismantle: Red pieces in the bag; everything spent comes back (gems, firestones, enhancement dust) plus the base value.
   dismantleList(s, key) { return this.state(s).bag.filter(p => p.k === key && p.q === 2); },
   // ---- Stats
-  slot(s, key) {   // this slot's own stats: level / tier growth + charms, times its slot %; plus gear and morphing
+  slot(s, key) {   // this slot's own stats: level / tier growth + charms, times its slot %; plus gear and looks
     const t = WonderGear.companionTypes[key], c = this.comp(s, key), pts = WonderScale.grow(WonderGear.companionPoints(c)), o = {};
     const add = (k, n) => { if (n) o[k] = (o[k] || 0) + n; };
     for (const [k, n] of Object.entries(t.growth)) add(k, n * pts);
@@ -540,13 +540,13 @@ const CompUp = {
     return keys.some(k => (k === 'back' ? this.backDue(s) || this.backSkillDue(s) : !this.upgradeWhy(s, k) && rushHave(s, WonderGear.companionMat[k]) > 0 || !this.tierWhy(s, k) || this.charmsOf(k).some((_, i) => !this.charmWhy(s, k, i)))
       || this.gearDue(s, k) || this.lookDue(s, k));
   },
-  // Equip: a better spare piece, or Advance / Sublime / Enhance possible on a worn one
+  // Equip: a better spare piece, or Advance / Kindle / Enhance possible on a worn one
   gearDue(s, key) {
     if (!s.compup) return false; const w = this.worn(s, key);
     return w.some(p => p && (!this.advanceWhy(s, p.u) || !this.sublimeWhy(s, p.u) || !this.enhanceWhy(s, p.u))) || this.spareBetter(s, key);
   },
   spareBetter(s, key) { if (!s.compup) return false; const w = this.worn(s, key); return this.state(s).bag.some(p => p.k === key && (!w[p.i] || this.score(p) > this.score(w[p.i]))); },
-  // Morphing: a copy item of an MR look in the bag that can still light a star
+  // Looks: a copy item of an MR look in the bag that can still light a star
   lookDue(s, key) { return (WonderGear.companionSkins[key] || []).some(x => x.mr && x.item && WonderGear.bagCount(s, x.item) > 0 && (!(s.companionSkins || []).includes(key + ':' + x.id) || this.stars(s, key, x.id) < this.starMax)); },
   valid(v) {
     if (v === undefined) return true;
@@ -634,7 +634,7 @@ function cuUpgradeBody(key) {
       ${why ? whyGet(why, /gold/.test(why) ? 'gold' : mat, 'cu-why') : `<small class="cu-why">${gold ? fmt(100 * c.level) + ' gold (no essence)' : 'Each ' + esc(WonderGear.bagItemById[mat].name) + ' +' + CompUp.essPts + ' points'}</small>`}` };
 }
 // Back Accessory: the look's own tier (three essences) and its Special Skill.
-let cuBackGroup = 'Exquisite';
+let cuBackGroup = 'Everyday';
 function cuBackStrip(list, pick) {
   const G = CompUp.back.groups, grp = x => (G.find(g => g[1].includes(CompUp.rarOf(x))) || G[0])[0];
   const tabs = G.filter(g => list.some(x => g[1].includes(CompUp.rarOf(x)))).map(g => g[0]);
@@ -657,7 +657,7 @@ function cuBackTierBody(pick) {
   return { stats: cuRows(Object.fromEntries(keys.map(k => [k, now[k] || 0])), nx && Object.fromEntries(keys.map(k => [k, nx[k] || 0]))),
     action: `<div class="cu-sks cu-tsks">${tsk}</div><small>T${t} / T${C.back.max} · ${rar}</small><div class="cu-bar"><i style="width:${Math.min(100, pts / need * 100)}%"></i><span>${fmt(pts)}/${fmt(need)}</span></div>
       <div class="cu-act cu-bess">${ess}</div><span class="cu-btns"><button class="spirit-gold" onclick="cuBackUp()" ${why ? 'disabled' : ''}>Tier up</button></span>
-      ${own && why ? whyGet(why, C.back.ess[0][0], 'cu-why') : `<small class="cu-why">${own ? C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Morphing'}</small>`}` };
+      ${own && why ? whyGet(why, C.back.ess[0][0], 'cu-why') : `<small class="cu-why">${own ? C.back.ess.map(([id, v]) => '+' + v).join(' / ') + ' points' : 'Activate it in Looks'}</small>`}` };
 }
 function cuBackTierCard(id, i) {
   const C = CompUp, skin = (WonderGear.companionSkins.back || []).find(x => x.id === id); if (!skin) return;
@@ -745,7 +745,7 @@ function cuMorphBody(key, pick) {
   }
   return { stats, action, rar };
 }
-// The wear / buy button of the old Looks page, kept inside Morphing.
+// The wear / buy button of the old Looks page, kept inside Looks.
 function companionUseButton(key, pick) {
   const owned = companionOwns(key, pick.id), inUse = companionWorn(key) === pick.id;
   if (inUse) return `<button onclick="companionAction('remove')">${key === 'mount' ? 'Dismount' : 'Take off'}</button>`;
@@ -776,7 +776,7 @@ function cuEquipView(key) {
   const set = CompUp.setCount(S, key), sp = CompUp.setPct(S, key);
   const cells = bag.map(p => { const better = !w[p.i] || CompUp.score(p) > CompUp.score(w[p.i]); return `<button class="cu-cell" onclick="cuPiece(${p.u})">${denPlain}${cuTile(p, better ? '<i class="cu-up">▲</i>' : '')}</button>`; });
   const empty = Math.max(0, 18 - bag.length);
-  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/4${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Sublime', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Sublime' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
+  return `<div class="cu-eq"><div class="cu-col">${[0, 1, 2].map(slot).join('')}</div><div class="cu-mid">${companionStage(key, companionPicked(key))}<p class="cu-set">${CompUp.setName} ${set}/4${sp ? ' · gear +' + sp + '%' : ''}</p><div class="cu-ops">${['Advance', 'Kindle', 'Enhance'].map(t => `<button onclick="cuGearPop('${t}')">${denPlain}${bagIcon(t === 'Advance' ? 'compGearStone' : t === 'Kindle' ? 'compFire' : 'compDust')}<span>${t}</span>${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div><div class="cu-col">${[3, 4, 5].map(slot).join('')}</div></div>
     <div class="cu-bag"><p class="cu-baghead">${esc(WonderGear.companionTypes[key].name)} gear bag <b>${bag.length}</b></p>${bag.length ? `<div class="cu-grid">${moreTiles(cells, 'cu' + key)}${'<span class="cu-cell nil"></span>'.repeat(empty)}</div>` : cuBagEmpty(key)}
     <div class="cu-tools"><button class="spirit-gold" onclick="cuSmeltPop()">Smelt</button><button class="spirit-gold" onclick="cuFast()">Fast Equip</button><button class="spirit-gold" onclick="cuDisPop()">Dismantle</button><button class="spirit-gold" onclick="cuSynthPop()">Synthesize</button><span>${bagIcon('compDust')}<b>${fmt(WonderGear.bagCount(S, 'compDust'))}</b></span></div>
     ${bag.length ? `<small class="cu-note">Orange and Red gear comes from the ${esc(WonderGear.companionTypes[key].name)}'s Material Dungeon; three of a quality make one of the next.</small>` : ''}</div>`;
@@ -792,12 +792,12 @@ function cuPiece(u) {
   const lines = Object.entries(base).map(([k, n]) => `<p>${CU_LABEL[k]} +${cuNum(n)}${st[k] > n ? ` <span class="cu-g2">(Enhance +${cuNum(+(st[k] - n).toFixed(1))})</span>` : ''}</p>`).join('');
   const sets = CompUp.setTiers.map(x => `<div class="cu-setrow ${CompUp.setCount(S, key) >= x.n ? 'cu-g2' : 'cu-off'}"><b>[${x.n} Pieces]</b><span>${Object.entries(x.give).map(([k, v]) => `${(CU_LABEL[k] || k).replace(/ %$/, '')} +${/Percent/.test(k) ? v + '%' : cuNum(v)}`).concat(`${esc(WonderGear.companionTypes[key].name)} Gear +${x.gear}%`).join('<br>')}</span></div>`).join('');
   popup(`<div class="den-item cu-card cu-gear"><div class="den-item-head" style="--qc:${q.col}">${cuTile(p)}<div><strong>T${p.t} · ${esc(CompUp.pieces[key][p.i])}${p.e ? ' +' + p.e : ''}</strong><small>Gear Power ${fmt(wgCP(CompUp.pieceStats(p)))} · ${q.name} · Enhance ${p.e}/${q.cap}</small></div></div>
-    <h4>Base Stats</h4>${lines}${pf ? `<h4>Perfect Stat</h4>${Object.entries(pf).map(([k, n]) => `<p class="cu-pf">★ ${CU_LABEL[k].replace(/ %$/, '')} +${n}%</p>`).join('')}` : ''}
-    ${p.s ? `<h4>Spirit Accumulation Stat · Sublime ${p.s}/${CompUp.subMax}</h4>${Object.entries(CompUp.subStats(p)).map(([k, n]) => `<p class="cu-g2">${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}%</p>`).join('')}<p class="cu-g2">${esc(WonderGear.companionTypes[key].name)} Bonus +${Math.round(CompUp.subPct * p.s * 100)}%</p>` : ''}
+    <h4>Base Stats</h4>${lines}${pf ? `<h4>Star Line</h4>${Object.entries(pf).map(([k, n]) => `<p class="cu-pf">★ ${CU_LABEL[k].replace(/ %$/, '')} +${n}%</p>`).join('')}` : ''}
+    ${p.s ? `<h4>Spirit Accumulation Stat · Kindle ${p.s}/${CompUp.subMax}</h4>${Object.entries(CompUp.subStats(p)).map(([k, n]) => `<p class="cu-g2">${(CU_LABEL[k] || k).replace(/ %$/, '')} +${n}%</p>`).join('')}<p class="cu-g2">${esc(WonderGear.companionTypes[key].name)} Bonus +${Math.round(CompUp.subPct * p.s * 100)}%</p>` : ''}
     ${p.q === 2 ? `<h4>Red · ${CompUp.setName} (${CompUp.setCount(S, key)}/4)</h4>${sets}` : ''}
     <p class="cu-foot">${esc(WonderGear.companionTypes[key].name)} <b>${p.t} Tier ${esc(CompUp.pieces[key][p.i])}</b></p>
     <div class="den-item-buy">${f.worn ? `<button onclick="cuUnequip('${key}',${p.i})">${denPlain}Unequip</button>` : `<button class="spirit-gold" onclick="cuEquip(${u})">${denPlain}${w ? 'Replace' : 'Equip'}</button>`}
-    <button class="spirit-gold" onclick="cuEnh(${u},1)" ${ewhy ? 'disabled' : ''}>${denPlain}Enhance · ${bagIcon('compDust')}${CompUp.enhCost(p.e)}</button><button onclick="cuEnh(${u},10)" ${ewhy ? 'disabled' : ''}>${denPlain}×10</button>${p.q === 2 ? `<button onclick="cuGearPop('Advance',${u})">${denPlain}Advance</button><button onclick="cuGearPop('Sublime',${u})">${denPlain}Sublime</button>` : ''}${f.worn ? '' : `<button onclick="cuSmeltOne(${u})">${denPlain}Smelt +${CompUp.smeltValue(p)}</button>`}</div>${ewhy && ewhy !== 'Max enhance' ? `<p class="cu-red">${ewhy}</p>` : ''}</div>`);
+    <button class="spirit-gold" onclick="cuEnh(${u},1)" ${ewhy ? 'disabled' : ''}>${denPlain}Enhance · ${bagIcon('compDust')}${CompUp.enhCost(p.e)}</button><button onclick="cuEnh(${u},10)" ${ewhy ? 'disabled' : ''}>${denPlain}×10</button>${p.q === 2 ? `<button onclick="cuGearPop('Advance',${u})">${denPlain}Advance</button><button onclick="cuGearPop('Kindle',${u})">${denPlain}Kindle</button>` : ''}${f.worn ? '' : `<button onclick="cuSmeltOne(${u})">${denPlain}Smelt +${CompUp.smeltValue(p)}</button>`}</div>${ewhy && ewhy !== 'Max enhance' ? `<p class="cu-red">${ewhy}</p>` : ''}</div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop');
 }
 function cuEquip(u) { if (CompUp.equip(S, u)) save(); document.querySelector('#modal')?.close?.(); cityCompanion(); }
@@ -864,9 +864,9 @@ function cuSyGo() {
 }
 function cuSynth(id) { const p = CompUp.synth(S, id); if (!p) return; save(); cityCompanion(); }
 
-// ---- Gear window (user photos of the reference's "Elf Gear": Advance / Sublime / Enhance around the worn pieces)
+// ---- Gear window (user photos of the reference's "Elf Gear": Advance / Kindle / Enhance around the worn pieces)
 let cuGearTab = 'Advance', cuGearU = 0;
-function cuOpDue(key, t) { return CompUp.worn(S, key).some(p => p && !(t === 'Advance' ? CompUp.advanceWhy(S, p.u) : t === 'Sublime' ? CompUp.sublimeWhy(S, p.u) : CompUp.enhanceWhy(S, p.u))); }
+function cuOpDue(key, t) { return CompUp.worn(S, key).some(p => p && !(t === 'Advance' ? CompUp.advanceWhy(S, p.u) : t === 'Kindle' ? CompUp.sublimeWhy(S, p.u) : CompUp.enhanceWhy(S, p.u))); }
 function cuGearPop(tab = cuGearTab, u) {
   const key = companionKey, w = CompUp.worn(S, key), names = CompUp.pieces[key], kname = WonderGear.companionTypes[key].name;
   cuGearTab = tab; if (u !== undefined) cuGearU = u;
@@ -880,11 +880,11 @@ function cuGearPop(tab = cuGearTab, u) {
     body = `<div class="cu-band">T${p.t} <b>➜</b> T${p.t + 1}</div><div class="cu-two">${cuRows({ ...now, ...pf }, { ...nxt, ...pf2 })}</div>
       <div class="cu-cost">${cuCostTile('compGearStone', p.t + 1)}</div><p class="cu-why2 ${why ? 'cu-red' : ''}">${why || 'Advance keeps enhancement and sublime'}</p>
       <div class="cu-gbtns"><button class="spirit-gold" onclick="cuAdvance()" ${why ? 'disabled' : ''}>${denPlain}Tier Up</button></div>`;
-  } else if (tab === 'Sublime') {
+  } else if (tab === 'Kindle') {
     const why = CompUp.sublimeWhy(S, p.u), lv = p.s || 0, now = CompUp.subStats(p, lv), nx = lv < CompUp.subMax ? CompUp.subStats(p, lv + 1) : null;
     const rows = Object.keys(CompUp.offense[p.i] ? CompUp.subOff : CompUp.subDef).map(k => `<div><b>${CU_LABEL[k]}</b><span>${now[k] || 0}%</span><em>${nx ? '↑ ' + +((nx[k] - (now[k] || 0)).toFixed(2)) + '%' : ''}</em></div>`).join('')
       + `<div><b>${esc(kname)} Gear</b><span>${Math.round(CompUp.subPct * lv * 100)}%</span><em>${nx ? '↑ ' + Math.round(CompUp.subPct * 100) + '%' : ''}</em></div>`;
-    body = `<div class="cu-band">Sublime <b>${lv}</b> / ${CompUp.subMax}</div><div class="cu-two">${rows}</div>
+    body = `<div class="cu-band">Kindle <b>${lv}</b> / ${CompUp.subMax}</div><div class="cu-two">${rows}</div>
       <div class="cu-cost">${lv < CompUp.subMax ? cuCostTile('compFire', lv + 1) : ''}</div><p class="cu-why2 ${why ? 'cu-red' : ''}">${why || 'Spirit Firestones come back when the piece is smelted'}</p>
       <div class="cu-gbtns"><button class="spirit-gold" onclick="cuSublime()" ${why ? 'disabled' : ''}>${denPlain}Spiritualize</button></div>`;
   } else {
@@ -894,13 +894,13 @@ function cuGearPop(tab = cuGearTab, u) {
       <div class="cu-gbtns"><button onclick="document.querySelector('#modal')?.close?.();cuSmeltPop()">${denPlain}Smelt</button><button class="spirit-gold" onclick="cuGearEnh(1)" ${why ? 'disabled' : ''}>${denPlain}Enhance</button><button onclick="cuGearEnh(1e6)" ${why ? 'disabled' : ''}>${denPlain}Auto</button></div>`;
   }
   popup(`<div class="cu-gw"><h2>${esc(kname)} Gear</h2><div class="cu-ring">${[0, 1, 2, 3, 4, 5].map(ring).join('')}<span class="cu-core">${p ? cuTile(p) : ''}</span></div>${body}
-    <button class="cu-q" onclick="toast('${tab === 'Advance' ? '1. Red gear tiers up with Gear Ascension Gems (the new tier in gems), up to your gear tier. 2. Smelting or dismantling a tiered piece gives every gem back.' : tab === 'Sublime' ? '1. Spirit Firestones raise the premium stats of Red gear. 2. The more Sublime levels, the greater the bonus (+10% gear and two percent stats a level, up to 5).' : '1. Enhancing uses Spirit Dust, success 100%. 2. When you change gear, the enhance level moves to the new piece without loss. Smelt spare gear for dust.'}')">${denPlain}?</button>
-    <div class="cu-gtabs">${['Advance', 'Sublime', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div>`);
+    <button class="cu-q" onclick="toast('${tab === 'Advance' ? '1. Red gear tiers up with Gear Ascension Gems (the new tier in gems), up to your gear tier. 2. Smelting or dismantling a tiered piece gives every gem back.' : tab === 'Kindle' ? '1. Spirit Firestones raise the premium stats of Red gear. 2. The more Kindle levels, the greater the bonus (+10% gear and two percent stats a level, up to 5).' : '1. Enhancing uses Spirit Dust, success 100%. 2. When you change gear, the enhance level moves to the new piece without loss. Smelt spare gear for dust.'}')">${denPlain}?</button>
+    <div class="cu-gtabs">${['Advance', 'Kindle', 'Enhance'].map(t => `<button aria-pressed="${t === tab}" onclick="cuGearPop('${t}')">${denPlain}${t}${cuOpDue(key, t) ? '<i class="cu-dot"></i>' : ''}</button>`).join('')}<button class="cu-offer-btn" onclick="cuOffers()">${denPlain}<i class="cu-offer-ico" style="--cp:url('${artPath('compup-priv')}')"></i><span>Offers</span>${CompUp.offersDue(S) ? '<i class="cu-dot"></i>' : ''}</button></div></div>`);
   document.querySelector('#modal')?.classList.add('bw-pop', 'cu-pop', 'cu-gpop');
 }
 function cuCostTile(id, need) { const have = WonderGear.bagCount(S, id); return `<button class="cu-ctile" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${fmt(need)}</b></button>`; }
 function cuAdvance() { if (CompUp.advance(S, cuGearU)) { save(); toast('Tier up · T' + CompUp.find(S, cuGearU).p.t); cityCompanion(); } cuGearPop('Advance'); }
-function cuSublime() { if (CompUp.sublime(S, cuGearU)) { save(); toast('Sublime ' + CompUp.find(S, cuGearU).p.s); cityCompanion(); } cuGearPop('Sublime'); }
+function cuSublime() { if (CompUp.sublime(S, cuGearU)) { save(); toast('Kindle ' + CompUp.find(S, cuGearU).p.s); cityCompanion(); } cuGearPop('Kindle'); }
 function cuGearEnh(n) { const k = CompUp.enhance(S, cuGearU, n); if (k) { save(); toast('+' + k + ' · Lv.' + CompUp.find(S, cuGearU).p.e); cityCompanion(); } cuGearPop('Enhance'); }
 
 // ---- Offers: Companion Privilege (7 daily claims + Orange gear guaranteed) and Companion Gear Packs (lifetime 1 each)

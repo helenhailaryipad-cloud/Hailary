@@ -317,9 +317,9 @@ function bagSpareGo(id){const r=Spares.dismantle(S,id);if(!r)return;save();$('#m
 // ---- Where to get it (2026-12-25): every item card names the places that really give the item, read from their own drop and
 // shop lists, and a tap goes there. `whyGet` = the short reason under a grey upgrade button with a "Get more" beside it.
 // items whose only door is a room, not a drop list
-const ITEM_FROM=[[/^chest1$/,'Guardian Hunt',"go('dungeons')"],[/^sdJade$/,'Star Rites',"go('rites')"],[/^mirShard$/,'Twin Mirage',"go('mirage')"],[/^(mindEssence|mindFlame|mindPrism)$/,'Mind',"mindOpen('cityBag')"],[/^svShard$/,'Skyship Voyage',"skyshipOpen('cityBag')"],[/^gl(Shard|Ess)/,'Elder Glyphs',"glyphsOpen('cityBag')"],
+const ITEM_FROM=[[/^chest1$/,'Guardian Hunt',"go('dungeons')"],[/^sdJade$/,'Star Rites',"go('rites')"],[/^mirShard$/,'Twin Mirage',"go('mirage')"],[/^(mindEssence|mindFlame|mindPrism)$/,'Dreamlight',"mindOpen('cityBag')"],[/^svShard$/,'Skyship Voyage',"skyshipOpen('cityBag')"],[/^gl(Shard|Ess)/,'Elder Glyphs',"glyphsOpen('cityBag')"],
  [/^wonderCard$/,'Wonder Album',"go('album')"],[/^museCard/,'SVIP',"go('patron')"],[/^helpBadge$/,'Ally Help',"allyHelpOpen()"],[/^titanCard$/,'Forgotten Realm',"titanOpen('realm','cityBag')"],[/^dragonPearl$/,'Star Rites',"go('rites')"],
- [/^(huntKey|supremeKey|keyPack)$/,'Ranking Rush',"go('rankRush')"],[/^expPot/,'General Store',"go('shop');storeGo('mats')"],[/^superTicket$/,'Daily Must-Do',"go('mustdo')"],[/^td(Ticket|Recruit|Reshuffle|Insight|Rally)$/,'Castle Defense',"go('defense')"]];
+ [/^(huntKey|supremeKey|keyPack)$/,'Sky Cup',"go('rankRush')"],[/^expPot/,'General Store',"go('shop');storeGo('mats')"],[/^superTicket$/,'Day Plan',"go('mustdo')"],[/^td(Ticket|Recruit|Reshuffle|Insight|Rally)$/,'Castle Defense',"go('defense')"]];
 function itemSources(id){
  const out=[],lv=level(),add=(name,act,at=0)=>{if(!out.some(x=>x[0]===name))out.push([name,act,at])},t=f=>{try{f()}catch{}},has=v=>JSON.stringify(v||'').includes('"'+id+'"');
  t(()=>{for(const d of MatDun.list){const k=[0,1,2,3].find(k=>MatDun.drops(d.id,k).some(r=>r[0]===id));if(k!==undefined)add(d.name,"skinDunGo('"+d.id+"')",MatDun.unlocked(d.id,k,lv,S)?0:d.open[k])}});
@@ -348,7 +348,7 @@ function bagOpen(key){
  const r=WonderGear,id=key.slice(2),gold=(label,action)=>'<button class="den-gold" onclick="'+action+'">'+denPlain+label+'</button>';
  if(key[0]==='i'){const i=r.bagItemById[id],n=r.bagCount(S,id);if(!i)return;if(!n)return bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,0,i.text,'',getRow(id));// none left: the card still says what it is and where it comes from (2026-12-15: a tap on an empty material tile did nothing)
  const many=Math.min(n,bagUseMany);
-  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,bagSpareBtn(id)+(i.gem?gold('Embed',"$('#modal').close();gemsOpen()")+gold('Synthesize',"$('#modal').close();gmKind='"+i.gem+"';forgeGo('Gem','Synthesize')"):i.keypick?gold('Treasure Keys ×'+n,"huntPackTake('huntKey')")+gold('Supreme Keys ×'+n,"huntPackTake('supremeKey')"):i.hunt?gold('Hunt Hall',"$('#modal').close();huntHallOpen('"+i.hunt+"','cityBag')"):i.td?gold('Castle Defense',"$('#modal').close();go('defense')"):i.help?gold('Exchange',"$('#modal').close();allyHelpOpen('shop')"):i.sweep?gold('Auto Sweep',"$('#modal').close();mustTab='sweep';go('mustdo')"):i.comp?gold('Companion',"$('#modal').close();companionKeyNext='"+i.comp+"';go('cityCompanion')"):i.aroom?gold('Aegis',"$('#modal').close();aegisRoomOpen(/^ag(Glacier|Rose|Sunlion|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.asc&&typeof ASCENT!=='undefined'?gold(ASCENT.get(i.asc).name,"$('#modal').close();"+i.asc+"RoomOpen('"+(/Look/.test(i.kind)?'morph':'up')+"','cityBag')"):i.sship?gold('Skyship',"$('#modal').close();skyshipOpen('cityBag')"):i.rbw?gold('Rainbow Bridge',"$('#modal').close();rainbowOpen('cityBag')"):i.moonb?gold('Moonbloom',"$('#modal').close();moonbloomOpen('cityBag')"):i.catl?gold('Celestial Atlas',"$('#modal').close();atlasOpen('cityBag')"):i.zph?gold('Zephyr Choir',"$('#modal').close();zephyrOpen('cityBag')"):i.frm?gold('Starform',"$('#modal').close();starRoomOpen('cityBag')"):i.vin?gold('Wonder Bloom',"$('#modal').close();vineRoomOpen('cityBag')"):i.loom?gold('Starlit Loom',"$('#modal').close();loomOpen('cityBag')"):i.msk?gold('Starmask',"$('#modal').close();starmaskOpen('cityBag')"):i.rad?gold('Radiance',"$('#modal').close();radRoomOpen(/^rx(Lotus|Azure|Aurora|Ember|Moonveil|Seraph|Eclipse)$/.test('"+id+"')?'morph':'up','cityBag')"):i.aura?gold('Pet Aura',"$('#modal').close();auraRoomOpen(/^pa(Starglint|Rosebloom|Chrono|Sunflare|Astral|Tide|Phoenix|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.droom?gold('Spirit Dragon',"$('#modal').close();dragonRoomOpen(/^sd(Amethyst|Dawn|Jade|Night)$/.test('"+id+"')?'morph':'up','cityBag')"):i.hroom?gold('Hallowed Weapon',"$('#modal').close();holyRoomOpen(/^hw(Verdant|Lily|Magma|Void|Cinder)$/.test('"+id+"')?'morph':'up','cityBag')"):i.sroom?gold('Soulforge',"$('#modal').close();soulRoomOpen(/^sf[A-Z]/.test('"+id+"')&&'"+id+"'!=='sfEssence'?'morph':'up','cityBag')"):i.wroom?gold('Wings',"$('#modal').close();wingRoomOpen(/^ws/.test('"+id+"')?'morph':'up','cityBag')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.rite?gold('Resonance',"$('#modal').close();riteResonanceGo()"):i.adv?gold('Advance',"$('#modal').close();advanceOpen('bag')"):i.glyph?gold('Elder Glyphs',"$('#modal').close();glyphsOpen('bag')"):i.mind?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Mind',"$('#modal').close();mindOpen('bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='dreamStone'?gold('Gear Crafting',"$('#modal').close();go('cityCraft')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):'')),getRow(id))}
+  bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,bagSpareBtn(id)+(i.gem?gold('Embed',"$('#modal').close();gemsOpen()")+gold('Synthesize',"$('#modal').close();gmKind='"+i.gem+"';forgeGo('Gem','Synthesize')"):i.keypick?gold('Treasure Keys ×'+n,"huntPackTake('huntKey')")+gold('Royal Keys ×'+n,"huntPackTake('supremeKey')"):i.hunt?gold('Hunt Hall',"$('#modal').close();huntHallOpen('"+i.hunt+"','cityBag')"):i.td?gold('Castle Defense',"$('#modal').close();go('defense')"):i.help?gold('Exchange',"$('#modal').close();allyHelpOpen('shop')"):i.sweep?gold('Auto Sweep',"$('#modal').close();mustTab='sweep';go('mustdo')"):i.comp?gold('Companion',"$('#modal').close();companionKeyNext='"+i.comp+"';go('cityCompanion')"):i.aroom?gold('Aegis',"$('#modal').close();aegisRoomOpen(/^ag(Glacier|Rose|Sunlion|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.asc&&typeof ASCENT!=='undefined'?gold(ASCENT.get(i.asc).name,"$('#modal').close();"+i.asc+"RoomOpen('"+(/Look/.test(i.kind)?'morph':'up')+"','cityBag')"):i.sship?gold('Skyship',"$('#modal').close();skyshipOpen('cityBag')"):i.rbw?gold('Rainbow Bridge',"$('#modal').close();rainbowOpen('cityBag')"):i.moonb?gold('Moonbloom',"$('#modal').close();moonbloomOpen('cityBag')"):i.catl?gold('Celestial Atlas',"$('#modal').close();atlasOpen('cityBag')"):i.zph?gold('Zephyr Choir',"$('#modal').close();zephyrOpen('cityBag')"):i.frm?gold('Starform',"$('#modal').close();starRoomOpen('cityBag')"):i.vin?gold('Wonder Bloom',"$('#modal').close();vineRoomOpen('cityBag')"):i.loom?gold('Starlit Loom',"$('#modal').close();loomOpen('cityBag')"):i.msk?gold('Starmask',"$('#modal').close();starmaskOpen('cityBag')"):i.rad?gold('Sunring',"$('#modal').close();radRoomOpen(/^rx(Lotus|Azure|Aurora|Ember|Moonveil|Seraph|Eclipse)$/.test('"+id+"')?'morph':'up','cityBag')"):i.aura?gold('Pawlight',"$('#modal').close();auraRoomOpen(/^pa(Starglint|Rosebloom|Chrono|Sunflare|Astral|Tide|Phoenix|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.droom?gold('Spirit Dragon',"$('#modal').close();dragonRoomOpen(/^sd(Amethyst|Dawn|Jade|Night)$/.test('"+id+"')?'morph':'up','cityBag')"):i.hroom?gold('Hallowed Weapon',"$('#modal').close();holyRoomOpen(/^hw(Verdant|Lily|Magma|Void|Cinder)$/.test('"+id+"')?'morph':'up','cityBag')"):i.sroom?gold('Starforge',"$('#modal').close();soulRoomOpen(/^sf[A-Z]/.test('"+id+"')&&'"+id+"'!=='sfEssence'?'morph':'up','cityBag')"):i.wroom?gold('Wings',"$('#modal').close();wingRoomOpen(/^ws/.test('"+id+"')?'morph':'up','cityBag')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.rite?gold('Resonance',"$('#modal').close();riteResonanceGo()"):i.adv?gold('Advance',"$('#modal').close();advanceOpen('bag')"):i.glyph?gold('Elder Glyphs',"$('#modal').close();glyphsOpen('bag')"):i.mind?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Dreamlight',"$('#modal').close();mindOpen('bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='dreamStone'?gold('Gear Crafting',"$('#modal').close();go('cityCraft')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):'')),getRow(id))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
  else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
@@ -369,7 +369,7 @@ function bagGain(g){
  if(g.kind==='item'){const i=r.bagItemById[g.id];return cell(bagIcon(g.id),g.n,i.name,bagHue(i.rarity))}
  if(g.kind==='gear'){const t=r.catalog[g.template];return cell(gearArt(t),0,'T'+t.tier+' '+t.name,t.color)}
  if(g.kind==='titan'){const Q=Titans.quals[g.q];return cell('<i class="ti-ico bag-ico" style="background-image:url(\''+artPath('titan-pieces')+'\');background-position:'+(g.k/7*100)+'% '+(g.q/11*100)+'%"></i>',g.sm||0,g.sm?'Smelted → Rune Essence':Q.name+' '+Titans.kinds[g.k].name+' Rune',bagHue(g.q>=4?'r':g.q>=3?'o':g.q>=2?'p':'b'))}
- if(g.kind==='mind'){const Q=Mind.quals[g.q];return cell(mindIcon({s:g.s}).replace('mi-ico','mi-ico bag-ico'),g.sm||0,g.sm?'Bag full → Mind Essence':Q.name+' '+Mind.slots[g.s].name+' T'+g.t,bagHue(g.q?'r':'o'))}
+ if(g.kind==='mind'){const Q=Mind.quals[g.q];return cell(mindIcon({s:g.s}).replace('mi-ico','mi-ico bag-ico'),g.sm||0,g.sm?'Bag full → Dreamlight Essence':Q.name+' '+Mind.slots[g.s].name+' T'+g.t,bagHue(g.q?'r':'o'))}
  if(g.kind==='relic'){const x=Relics.get(g.id);return cell('<img class="bag-ico bag-art" src="'+artPath('relic-'+g.id)+'" alt="">',g.dust||0,x.name+(g.dust?' ★5 → dust':g.fresh?' (new)':' ★'+g.star),bagHue(x.rar==='ur'?'r':x.rar==='ssr'?'o':'p'))}
  if(g.kind==='album'&&typeof Album!=='undefined'){const c=Album.card(g.id);return c?cell('<img class="bag-ico bag-art al-bagcard" src="'+artPath(c.art)+'" alt="">',0,c.name+(g.fresh?' (new card)':' (+1 copy)'),bagHue('r')):''}
  if(g.kind==='pet'){const p=r.familiars.find(p=>p.id===g.id);return cell('<img src="'+petPicture(p)+'" alt="">',0,p.name+(g.spare?' (copy)':''),bagHue('o'))}
@@ -521,7 +521,7 @@ function craftPreview(slot){
  const gemKey=t.offense?'ATK / ARP':'HP / DEF',pieces=r.slots.find(x=>x.id===slot)?.name||slot;
  popup(`<div class="gc-card" style="--q:${q.color}"><div class="gc-head"><span class="loom-face q-${q.id}" style="--rarity:${q.color}">${gearArt(t)}<b>T${t.tier}</b>${starPips(q.stars)}</span><div><h2>${esc(t.name.replace(/\s+\d+\s+/,' '))}</h2><p>Gear Power: <b>${fmt(gearCP(d))}</b></p><p>Gear Level <b>${Math.max(1,r.requiredLevel(t.tier))}</b></p><p class="gc-q">${q.name}</p></div></div>
  <h3>Base Stats</h3><div class="gc-rows">${rows(base)}</div>
- ${Object.keys(d.perfect).length?`<h3>Perfect Stat</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
+ ${Object.keys(d.perfect).length?`<h3>Star Line</h3><div class="gc-rows gc-perf">${rows(d.perfect,true)}</div>`:''}
  <h3>Gem Stat</h3><div class="gc-rows gc-gem"><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p><p>◇ <span>Empty socket (${gemKey})</span></p></div>
  <p class="gc-note">Made from ${from.name} pieces (Gear Power ${fmt(gearCP(before))}). It keeps the highest enhancement and gems of the pieces you put in.</p>
  <div class="gc-foot"><span>${esc(heroNm())}</span><b>T${t.tier} ${pieces}</b></div></div>`);
@@ -1696,11 +1696,11 @@ function cityPet(){
 
 let companionKey='elf',companionKeyNext='',companionMode='Upgrade',companionPick={};
 const companionForms=['Classic','Moonlight','Sunfire'];
-function companionModes(key){return key==='back'?['Tier-up','Morphing','Equip']:['Upgrade','Tier-up','Morphing','Equip']}
+function companionModes(key){return key==='back'?['Tier-up','Looks','Equip']:['Upgrade','Tier-up','Looks','Equip']}
 function companionTab(key,mode){
  if(!WonderGear.companionTypes[key])return;
  companionKey=key;
- if(mode==='Looks')mode='Morphing';
+ if(mode==='Looks')mode='Looks';
  companionMode=companionModes(key).includes(mode)?mode:companionModes(key)[0];
  cityCompanion();
 }
@@ -1769,14 +1769,14 @@ function cityCompanionEffects(keys=['elf','footprint']){
  }).join('');
 }
 // Companion room (second pass 2026-12-05, user photos of the reference's Elf room): Upgrade (essence bar + charms),
-// Tier-up (Spirit Tierstones, slot stats %), Morphing (appearances by rarity with stars; wear / buy here too), Equip
+// Tier-up (Spirit Tierstones, slot stats %), Looks (appearances by rarity with stars; wear / buy here too), Equip
 // (six gear pieces). Rules in compup.js.
 function cityCompanion(){
  const r=WonderGear,key=companionKey,t=r.companionTypes[key],v=r.companionState(S,key);
- if(companionMode==='Looks')companionMode='Morphing';
+ if(companionMode==='Looks')companionMode='Looks';
  const list=companionChoices(key),pick0=companionPicked(key);
  const nav=Object.entries(r.companionTypes).map(([k,x])=>'<button aria-pressed="'+(k===key)+'" onclick="companionTab(\''+k+'\',companionMode)"><img src="'+companionIcon(k,k==='mount'?chosenMount().id:r.companionSkin(S,k).id)+'" alt=""><span>'+x.name+'</span>'+(CompUp.due(S,k)?'<i class="cu-dot"></i>':'')+((k==='cloak'||k==='mount')&&typeof rrTabTag==='function'?rrTabTag(k):'')+'</button>').join('');
- const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)&&rushHave(S,WonderGear.companionMat[key])>0||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&(key==='back'?CompUp.backDue(S)||CompUp.backSkillDue(S):!CompUp.tierWhy(S,key))||m==='Equip'&&CompUp.gearDue(S,key)||m==='Morphing'&&CompUp.lookDue(S,key)?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
+ const modes='<div class="comp-modes">'+companionModes(key).map(m=>'<button aria-pressed="'+(m===companionMode)+'" onclick="companionTab(\''+key+'\',\''+m+'\')">'+m+(m==='Upgrade'&&CompUp.due(S,key)&&(!CompUp.upgradeWhy(S,key)&&rushHave(S,WonderGear.companionMat[key])>0||CompUp.charmsOf(key).some((_,i)=>!CompUp.charmWhy(S,key,i)))||m==='Tier-up'&&(key==='back'?CompUp.backDue(S)||CompUp.backSkillDue(S):!CompUp.tierWhy(S,key))||m==='Equip'&&CompUp.gearDue(S,key)||m==='Looks'&&CompUp.lookDue(S,key)?'<i class="cu-dot"></i>':'')+'</button>').join('')+'</div>';
  const top='<div class="comp-top"><strong>'+t.name+'</strong>'+[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([i,n])=>'<span>'+uiIcon(i)+fmt(n)+'</span>').join('')+'</div>';
  const foot=modes+'<div class="comp-nav"><button class="comp-back" data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</div>';
  const previous=document.querySelector?.('.comp-cards'),scroll=previous?.dataset?.key===key?previous.scrollLeft:0;
@@ -1788,7 +1788,7 @@ function cityCompanion(){
  if(key==='back'&&companionMode!=='Equip'){
   const b=cuBackStrip(list,pick);pick=b.pick;strip=b.strip;
   body=companionMode==='Tier-up'?cuBackTierBody(pick):cuMorphBody(key,pick);
- }else if(companionMode==='Morphing'){
+ }else if(companionMode==='Looks'){
   const rars=['SR','SSR','UR','MR'].filter(x=>list.some(y=>cuRarOf(key,y)===x));
   if(!rars.includes(cuRar))cuRar=cuRarOf(key,pick)||rars[0];
   if(cuRarOf(key,pick)!==cuRar){pick=list.find(y=>cuRarOf(key,y)===cuRar)||pick;companionPick[key]=pick.id;}
@@ -1798,7 +1798,7 @@ function cityCompanion(){
   strip='<div class="cu-rars">'+rars.map(x=>'<button aria-pressed="'+(x===cuRar)+'" onclick="cuRar=\''+x+'\';companionPick[companionKey]=null;cityCompanion()">'+x+'</button>').join('')+'</div><div class="comp-cards" data-key="'+key+'">'+cards+'</div>';
   const m=cuMorphBody(key,pick);body={stats:m.stats,action:m.action};
  }else body=companionMode==='Tier-up'?cuTierBody(key):cuUpgradeBody(key);
- if(companionMode!=='Morphing'&&key!=='back')strip=body.strip||'';
+ if(companionMode!=='Looks'&&key!=='back')strip=body.strip||'';
  const fm=CompUp.formsOf(key).length&&companionMode==='Tier-up'?cuFormView(key,v.tier):null;
  const title=fm?fm.title:key==='back'?'T'+CompUp.backTier(S,pick.id)+' '+esc(pick.name):companionMode==='Upgrade'?'Lv.'+v.level+' '+esc(pick.name):companionMode==='Tier-up'?'T'+v.tier+' '+esc(pick.name):esc(pick.name);
  const cp=Object.entries(CompUp.slot(S,key).stats).reduce((a,[k,n])=>a+n*({attack:5,health:1/3,defense:4,penetration:3,elementalAttack:3,elementalDefense:3,accuracy:12,dodge:18}[k]||0),0);
@@ -1817,10 +1817,10 @@ function fmtCompanion(n){return Number(n.toFixed(1)).toLocaleString('en-US')}
 
 const skinPages=[
  {name:'Wings',title:'Sunset Wings',grow:['Wings room',"wingRoomOpen('up','home')"],icon:'w3',art:['w3','w0','w2'],stats:['health','defense','dodge','critResistance']},
- {name:'Soulforge',title:'Abyssal Arrow',grow:['Soulforge room',"soulRoomOpen('up','home')"],icon:'hud-skin',art:['arrow'],stats:['attack','penetration','accuracy','dodge']},
+ {name:'Starforge',title:'Abyssal Arrow',grow:['Starforge room',"soulRoomOpen('up','home')"],icon:'hud-skin',art:['arrow'],stats:['attack','penetration','accuracy','dodge']},
  {name:'Holy Weapon',title:'Verdant Bow',grow:['Fashion · Bow',"skinToFashion('Weapons')"],icon:'gear-bow-t1',art:['gear-bow-t1','gear-bow-t3','gear-bow-t7'],stats:['attack','penetration','accuracy','crit','critResistance']},
- {name:'Pet Aura',title:'Moonlight Aura',grow:['Pets · Feeding',"go('cityPet')"],icon:'hud-pet',art:['aura'],stats:['attack','health','penetration','defense','accuracy']},
- {name:'Radiance',title:'Starlight',grow:['Radiance room',"radRoomOpen('up','home')"],icon:'hud-dream',art:['radiance'],stats:['health','defense','dodge','critResistance']},
+ {name:'Pawlight',title:'Moonlight Aura',grow:['Pets · Feeding',"go('cityPet')"],icon:'hud-pet',art:['aura'],stats:['attack','health','penetration','defense','accuracy']},
+ {name:'Sunring',title:'Starlight',grow:['Sunring room',"radRoomOpen('up','home')"],icon:'hud-dream',art:['radiance'],stats:['health','defense','dodge','critResistance']},
  {name:'Shield',title:'Antique Shield',grow:['Aegis room',"aegisRoomOpen('up','home')"],icon:'hud-reinforce',art:['shield'],stats:['attack','health','penetration','defense','shieldHealth']},
  {name:'Spectral Dragon',title:'Frostglass',grow:['Pets · Evolution',"petOpen('Evolve')"],icon:'familiar-15',art:['familiar-15','familiar-24','familiar-35'],stats:['attack','health','penetration','defense','elementalDefense']}
 ];
@@ -1847,11 +1847,11 @@ function openSkinAppearance(){skinToFashion(skinTab===0?'Wings':'Weapons')}
 // the stats it gives now, where its materials drop, and opens the room.
 const SKIN_ROOMS=[
  {name:'Wings',room:'Wings room',R:()=>WingRoom,key:'WingRoom',k:'wings',unl:'wings',open:"wingRoomOpen('up','home')",art:()=>typeof wgWorn==='function'?wgWorn():'fashion-wing-37',what:'Wings on your back',text:'One level for all your wings. Feed Wing Plumes and feathers, collect rare wings for stars.',raise:'HP · DEF · Dodge · Crit RES',from:'Skyplume Spire, guardians'},
- {name:'Soulforge',room:'Soulforge room',R:()=>SoulRoom,key:'SoulRoom',k:'soul',unl:'soul',open:"soulRoomOpen('up','home')",art:()=>'soulforge-'+SoulRoom.look(S),what:'A floating relic at your side',text:'Raise its level with Soulforge Essence and lost souls; rare relics add stars.',raise:'ATK · ARP · Accuracy · Dodge',from:'Soulforge Hall, Star Rites'},
+ {name:'Starforge',room:'Starforge room',R:()=>SoulRoom,key:'SoulRoom',k:'soul',unl:'soul',open:"soulRoomOpen('up','home')",art:()=>'soulforge-'+SoulRoom.look(S),what:'A floating relic at your side',text:'Raise its level with Starforge Essence and lost souls; rare relics add stars.',raise:'ATK · ARP · Accuracy · Dodge',from:'Starforge Hall, Star Rites'},
  {name:'Hallowed Weapon',room:'Hallowed Weapon room',R:()=>HolyRoom,key:'HolyRoom',k:'holy',unl:'holy',open:"holyRoomOpen('up','home')",art:()=>'holyweapon-'+HolyRoom.look(S),what:'Your holy weapon',text:'A second, sacred bow that grows with Hallowed Essence and emblems.',raise:'ATK · ARP · Accuracy · Crit Rate',from:'Hallowed Grove, Star Rites'},
- {name:'Pet Aura',room:'Pet Aura room',R:()=>AuraRoom,key:'AuraRoom',k:'aura',unl:'aura',open:"auraRoomOpen('up','home')",art:()=>'petaura-'+AuraRoom.look(S),what:'A glowing circle under your pets',text:'Aura Essence and ring spirits raise it; the chosen aura shines under your three pets.',raise:'ATK · HP · Accuracy · Crit Rate',from:'Aura Sanctum, Star Rites'},
- {name:'Radiance',room:'Radiance room',R:()=>RadRoom,key:'RadRoom',k:'radiance',unl:'rad',open:"radRoomOpen('up','home')",art:()=>'radiance-'+RadRoom.look(S),what:'A light under your feet',text:'Luminous Essence and star inscriptions raise it; the chosen radiance shines under you.',raise:'HP · DEF · Dodge · Crit RES',from:'Radiant Spire, Star Rites'},
- {name:'Aegis',room:'Aegis room',R:()=>AegisRoom,key:'AegisRoom',k:'aegis',unl:'aegis',open:"aegisRoomOpen('up','home')",art:()=>'aegis-'+AegisRoom.look(S),what:'Your shield',text:'Shield HP takes the hits first in every fight. Aegis Essence and elixirs raise it.',raise:'Shield HP · ATK · HP · ARP · DEF',from:'Aegis Bastion, daily Ranking Rush'},
+ {name:'Pawlight',room:'Pawlight room',R:()=>AuraRoom,key:'AuraRoom',k:'aura',unl:'aura',open:"auraRoomOpen('up','home')",art:()=>'petaura-'+AuraRoom.look(S),what:'A glowing circle under your pets',text:'Pawlight Essence and ring spirits raise it; the chosen aura shines under your three pets.',raise:'ATK · HP · Accuracy · Crit Rate',from:'Aura Sanctum, Star Rites'},
+ {name:'Sunring',room:'Sunring room',R:()=>RadRoom,key:'RadRoom',k:'radiance',unl:'rad',open:"radRoomOpen('up','home')",art:()=>'radiance-'+RadRoom.look(S),what:'A light under your feet',text:'Luminous Essence and star inscriptions raise it; the chosen sunring shines under you.',raise:'HP · DEF · Dodge · Crit RES',from:'Radiant Spire, Star Rites'},
+ {name:'Aegis',room:'Aegis room',R:()=>AegisRoom,key:'AegisRoom',k:'aegis',unl:'aegis',open:"aegisRoomOpen('up','home')",art:()=>'aegis-'+AegisRoom.look(S),what:'Your shield',text:'Shield HP takes the hits first in every fight. Aegis Essence and elixirs raise it.',raise:'Shield HP · ATK · HP · ARP · DEF',from:'Aegis Bastion, daily Sky Cup'},
  {name:'Spirit Dragon',room:'Spirit Dragon room',R:()=>DragonRoom,key:'DragonRoom',k:'dragon',unl:'dragon',open:"dragonRoomOpen('up','home')",art:()=>'sdragon-'+DragonRoom.look(S),what:'A spirit dragon beside you',text:'Dragon Ascension Stones and crystals raise its tiers; rare dragons add stars.',raise:'ATK · HP · ARP · DEF · Element DEF',from:"Dragon's Lair, Dragon Hoard"}
 ];
 function skinTry(f,d){try{return f()}catch(e){return d}}
@@ -1944,8 +1944,8 @@ const dailyCards=[
  ['EXP Forest','scene-exp','EXP',2,10,'expLobby'],['Dusk Hall','battle-dungeon','Material',2,10]
 ];
 const timedCards=[
- ['Elements','scene-exp','Material',1,5,'20:00'],['Dark Hunt','battle-dungeon','Material',10,0,'21:00'],
- ['Max Combo','scene-castle','EXP',1,10,'21:00'],['LostRealm','scene-realm','Material',2,10,'20:45'],
+ ['Elemental Shoals','scene-exp','Material',1,5,'20:00'],['Dark Hunt','battle-dungeon','Material',10,0,'21:00'],
+ ['Burrow Blitz','scene-castle','EXP',1,10,'21:00'],['Forgotten Realm','scene-realm','Material',2,10,'20:45'],
  ['CloudWar','scene-dungeons','EXP',1,10,'19:30']
 ];
 let dailyPage=0;
@@ -1957,7 +1957,7 @@ function dailyCalendar(){
 function cityDaily(){
  const page=dailyPage,timed=page===1,exp=WonderProgress.daily(S),activity=Math.min(2,exp.completed||0)*5;
  let list='',foot='';
- const titles=['Daily Must-Do','Daily Must-Do','Resource Retrieval','Weekly Lucky Bag','Sweep'];
+ const titles=['Day Plan','Day Plan','Resource Retrieval','Weekly Lucky Bag','Sweep'];
  let banner='<h2>'+titles[page]+'</h2>';
  if(page<2){
   banner+='<button class="daily-calendar" onclick="dailyCalendar()">'+artImage('hud-daily','')+'Weekly Calendar</button><div class="daily-milestones"><b>'+activity+'<small>Activeness</small></b>'+[60,120,180,240,300].map(n=>'<span>'+artImage('hud-chest','Reward chest')+'<small>'+n+'</small></span>').join('')+'</div>';
@@ -1973,7 +1973,7 @@ function cityDaily(){
   foot='<span>Luxury Lucky Bag</span><button disabled>€15.99 · Preview</button>';
  }else{
   const sweep=page===4,names=sweep?['Mount Dungeon','Wings Dungeon','Elf Dungeon','Shield Dungeon','Cloak Dungeon']:['Dragon Dungeon','Brawl','Q&A Fun','EXP Forest','Dusk Hall'];
-  if(sweep)banner+='<small>Super Dungeon Tickets　0</small>';
+  if(sweep)banner+='<small>Grand Sweep Tickets　0</small>';
   list=names.map((name,i)=>'<article class="daily-resource"><header><b>'+name+(sweep?' (Hell)':'')+'</b><small>'+(sweep?'Challenge attempts　0/2':'Retrieval chances　0')+'</small></header><div>'+dailyTokens([['crystal','hud-gems','ui-prism'],['hud-pass','w0','w3'],['hud-pet','crystal'],['hud-reinforce','hud-gems'],['gear-armor-t3','hud-pass']][i])+'<button disabled>'+(sweep?'Sweep unavailable':'Retrieve')+'</button></div></article>').join('');
   foot=sweep?'<label><input type="checkbox"> Auto-purchase</label><label><input type="checkbox" checked> Double Raid</label><button disabled>Auto Sweep</button>':'<label><input type="radio" name="retrieval" checked> Diamond · 100%</label><label><input type="radio" name="retrieval"> Gold · 90%</label><button disabled>Retrieve</button>';
  }
@@ -1981,8 +1981,8 @@ function cityDaily(){
 }
 
 const playSections=['Material','Challenge','Team Dungeon','Arena','Sky Contest'];
-const playMaterials=['Mount Dungeon','Wings','Soulforge','Elf Dungeon'];
-const mountTiers=[['Hard',300],['Elite',330],['Nightmare',360],['Hell',380]];
+const playMaterials=['Mount Dungeon','Wings','Starforge','Elf Dungeon'];
+const mountTiers=[['Meadow',300],['Clouds',330],['Storm',360],['Starlight',380]];
 let playSection=0,playMaterial=0,playTier=3;
 // Gameplay -> Challenge: the chapter map and the mini games (it held one lone Mini Games button)
 function challengeCards(){
@@ -2026,7 +2026,7 @@ function cityBounty(){
  $('#main').innerHTML='<section class="companion-room spirit-room bounty-room"><div class="satchel-top"><strong>Bounty</strong>'+wallet+'</div><header class="bounty-banner"><h2>'+title+'</h2>'+artImage(journal?'hud-chest':bountyPage===1?'hud-shop':'hud-pet','')+'</header>'+(journal?'<div class="bounty-track"><b>0<small>Adventure EXP</small></b><section>'+track+'</section></div>':'<div></div>')+'<div class="bounty-list">'+(journal&&bountyRank===0?cards:empty)+'</div><div class="companion-modes">'+(journal?ranks:'')+'</div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go(\'home\')">‹</button>'+nav+'</nav></section>';
 }
 
-const huntModes=['World Boss','Personal Boss','Eternal Abyss','X-server'];
+const huntModes=['Sky Guardians','Lone Guardians','Moonless Deep','X-server'];
 let huntMode=0,huntFloor=1,huntSlot=0;
 // Boss Stats from the hall opens as a light card (CSS "Hunting hall, light look"); modal() clears the class.
 function huntPopLight(){$('#modal').classList.add('hunt-pop','den-pop')}
@@ -2218,8 +2218,8 @@ const cloudPortalSlots=[
  ['Guard',24,14,7],['Guard',24,48,8],['Guard',76,14,9],['Guard',76,48,10],
  ['Guard',34,69,8],['Guard',66,69,7]
 ];
-const cloudEnemyScore={Guard:10,Elite:20,Boss:30};// territory points
-const cloudCarnageCost={Guard:30,Elite:60,Boss:90};// Carnage Points a defeat spends from the daily 1200 (user)
+const cloudEnemyScore={Guard:12,Elite:24,Boss:36};// territory points
+const cloudCarnageCost={Guard:33,Elite:66,Boss:99};// Carnage Points a defeat spends from the daily budget (user)
 const cloudEnemyHealth={Guard:2,Elite:3,Boss:4};
 function cloudScore(index){
  const damage=S.cloudWarHits?.[index]||[];
@@ -2242,7 +2242,7 @@ function cloudFactionScores(index){
  return scores;
 }
 function cloudOwner(index){
- const now=cloudFactionScores(index).findIndex(points=>points>=80);if(now>=0)return now;
+ const now=cloudFactionScores(index).findIndex(points=>points>=WonderGear.cloudRules.openAt);if(now>=0)return now;
  const held=S.cloud?.held?.[index];return Number.isInteger(held)?held:-1;
 }
 // ---- Rounds, Carnage Points and the Cloud War windows (rules: WonderGear.cloud*) ------------------------------------
@@ -2300,7 +2300,7 @@ function cloudMapCheck(now=Date.now()){
 }
 function cloudRoundCheck(){
  cloudMapCheck();
- const owners={};for(let i=0;i<WonderGear.cloudRules.territories;i++){const f=cloudFactionScores(i).findIndex(p=>p>=80);if(f>=0)owners[i]=f}
+ const owners={};for(let i=0;i<WonderGear.cloudRules.territories;i++){const f=cloudFactionScores(i).findIndex(p=>p>=WonderGear.cloudRules.openAt);if(f>=0)owners[i]=f}
  if(!WonderGear.cloudNewRound(S,owners))return false;
  delete S.cloudWarHits;S.cloudPatrol={hits:{},last:Date.now()};save();return true;
 }
@@ -2315,11 +2315,11 @@ function cloudOwnClaim(i){
 }
 // Light tool icons (atlas comp-cloud-tools 5 x 1: shop, faction, points, rank, guide).
 const cloudToolIcon=n=>'<i class="cloud-ti" style="background-image:url(\''+artPath('comp-cloud-tools')+'\');background-position:'+n*25+'% 0"></i>';
-// Carnage Points are a daily budget (user: "at the reset there are 1200 and they are spent as bosses fall"): the save
+// Carnage Points are a daily budget (user: "at the reset there is a budget and it is spent as bosses fall"): the save
 // keeps what was spent today (`S.cloud.carnage`); the map shows what is left. A defeat spends 10 / 20 / 30 and pays
 // its drops only while points are left.
 const cloudCarnageLeft=()=>{const v=WonderGear.cloudState(S);return Math.max(0,WonderGear.cloudRules.carnageCap-v.carnage)+v.extra};
-// Carnage Flask card (user: weekly stock in the shop, 80 flasks of 10 prisms, +50 each); the "+" on the map opens it.
+// Carnage Flask card (user: weekly stock in the shop, `flaskWeek` flasks); the "+" on the map opens it.
 // QA 2026-12-03: a Buy the player cannot afford is disabled and the card says why and where prisms come from (no toast).
 function cloudFlaskShow(){const r=WonderGear.cloudRules,v=WonderGear.cloudState(S),left=r.flaskWeek-v.fw.n,have=S.scales||0,can1=have>=r.flaskPrice,can10=have>=10*r.flaskPrice;
  const why=left<1?'<p class="cf-why">Weekly limit reached. New flasks on Monday 00:00 UTC.</p>':!can1?'<p class="cf-why">Not enough prisms (you have '+fmt(have)+'). Prisms come from the Boss Roulette, daily quests, Blessings and the Prism Bazaar.</p>':'';
@@ -2346,7 +2346,7 @@ function cloudShopShow(){
 function cloudBuy(id){const r=WonderGear;if(!r.buyCloud(S,id)){const w=r.cloudShop.find(x=>x.id===id);toast(w&&r.wareLeft(S,'cloud',w)<1?'Sold out this week.':'Not enough Cloud Tokens.');return}save();cloudShopShow();toast(r.bagItemById[id].name+' sent to the bag')}
 function cloudStatusShow(){
  const rows=cloudActive().map((f,i)=>{let held=0,pts=0;for(let t=0;t<WonderGear.cloudRules.territories;t++){if(cloudOwner(t)===i)held++;pts+=cloudFactionScores(t)[i]||0}return {f,i,held,pts}}).sort((a,b)=>b.held-a.held||b.pts-a.pts);
- popup('<h2>Faction Battle Status</h2><p>Defenders return in <b>'+cloudClock()+'</b> (the next Cloud War window). A territory goes to the first faction with 80 points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');
+ popup('<h2>Faction Battle Status</h2><p>Defenders return in <b>'+cloudClock()+'</b> (the next Cloud War window). A territory goes to the first faction with '+WonderGear.cloudRules.openAt+' points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');
 }
 // Together: what her faction brought today (AI adventurers, labelled; their part grows through the day) and the shared gifts.
 const cloudAllies=['Vesper','Thane','Aeris','Wren','Orin','Juno'];
@@ -2408,8 +2408,8 @@ function cloudPatrolText(faction,slot){
 function cloudCapturePanel(index){
  const faction=Math.floor(index/6),scores=cloudFactionScores(index),owner=cloudOwner(index);
  const target=index<24?cloudBotTarget(faction):null;
- const points=scores.map((n,i)=>n?cloudFactions[i][0]+' '+n+'/80':'').filter(Boolean).join(' · ');
- return '<p>'+(owner<0?'Unowned':cloudFactions[owner][0]+' controls this territory')+' · '+(points||'0/80 territory points')+'</p>'+
+ const points=scores.map((n,i)=>n?cloudFactions[i][0]+' '+n+'/'+WonderGear.cloudRules.openAt:'').filter(Boolean).join(' · ');
+ return '<p>'+(owner<0?'Unowned':cloudFactions[owner][0]+' controls this territory')+' · '+(points||'0/'+WonderGear.cloudRules.openAt+' territory points')+'</p>'+
   (target?.index===index?'<p>'+cloudPatrolText(faction,target.slot)+'</p>':'');
 }
 function startCloudPatrol(){
@@ -2667,9 +2667,9 @@ function cloudPortalPreview(place,index){
  const rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===sector||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss',joining=pick>=0&&cloudEcho(index,pick);
  return `<section class="cloud-portal-preview cloud-city"><h2>${place.name}</h2><p class="city-owner">Ownership: <b style="color:${owner>=0?cloudFactions[owner][3]:'#fff'}">${owner>=0?cloudFactions[owner][0]:'None'}</b> · ${place.rank==='Capital'?'Holy City':place.rank}</p>
-  ${index>=24?(mine?'<p class="cloud-foreign open">A sanctum of light: 80 points take it for '+cloudFactions[cloudMine][0]+'. It pays the richest ownership reward.</p>':'<p class="cloud-foreign">A sanctum of light. Hold your Holy City ('+cloudSectorNames[cloudMine][0]+') to open it.</p>'):home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: 80 points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
+  ${index>=24?(mine?'<p class="cloud-foreign open">A sanctum of light: '+WonderGear.cloudRules.openAt+' points take it for '+cloudFactions[cloudMine][0]+'. It pays the richest ownership reward.</p>':'<p class="cloud-foreign">A sanctum of light. Hold your Holy City ('+cloudSectorNames[cloudMine][0]+') to open it.</p>'):home?'':mine?'<p class="cloud-foreign open">A city of '+place.owner+'. A road from your cities reaches it: '+WonderGear.cloudRules.openAt+' points take it for '+cloudFactions[cloudMine][0]+'.</p>':'<p class="cloud-foreign">A city of '+place.owner+'. Hold a city joined to it by a road to open it.</p>'}
   <div class="portal-defenders" data-terrain="${place.rank}">${defenders}</div>
-  <div class="city-points"><b>Current points:</b>${rows.map(([f,i,n],k)=>`<span style="color:${f[3]}">${k+1}. ${f[0]}: ${n}</span>`).join('')}<small>80 points open the city</small></div>
+  <div class="city-points"><b>Current points:</b>${rows.map(([f,i,n],k)=>`<span style="color:${f[3]}">${k+1}. ${f[0]}: ${n}</span>`).join('')}<small>${WonderGear.cloudRules.openAt} points open the city</small></div>
   <div class="city-kill"><h3>Killing Rewards${pick>=0?' · '+cloudBossName(pick):''}</h3>${joining?'<p class="city-join">Already won here by others. Join in: half the fight, your own full reward.</p>':''}<p>${joining?'':`Territory <b>+${cloudEnemyScore[role]}</b> · `}Carnage <b>−${cloudCarnageCost[role]}</b> (${cloudCarnageLeft()} left) · ${cloudRewardLine(role)} · Possible rewards:</p><div class="bag-gains">${cloudLootView(role)}</div></div>
   <div class="den-actions">${cloudChestReady(index)?`<button class="den-gold city-own" onclick="cloudOwnClaim(${index})">${denPlain}Ownership Reward</button>`:''}${WonderGear.cloudWin().open?`<button class="den-gold city-go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}${joining?'Join in':'Go'}</button>`:`<button class="den-gold city-go" disabled>${denPlain}Opens at ${cloudLocal(WonderGear.cloudWin().next)}</button>`}</div></section>`;
 }
@@ -2685,12 +2685,12 @@ function cloudBrief(){
  if($('#modal').open)$('#modal').close();
  howPop(m.name,[[howPic('cloud-def-guard1'),'Come by the clock','Four windows a day; any one is enough.'],
   [howPic('cloud-def-boss'),'Rewards a day',cap.Boss+' golden bosses, '+cap.Elite+' elites, '+cap.Guard+' guards.'],
-  [howPic(m.art,'cover'),'Take cities','80 points open a city; gold roads lead on.'],
+  [howPic(m.art,'cover'),'Take cities',WonderGear.cloudRules.openAt+' points open a city; gold roads lead on.'],
   [howPic('cloud-def-elite1'),'Nobody takes your boss','Beaten by others? Join in for your own reward.']],
   'New war every Monday (00:00 UTC)'+(next!==m?' · next: '+next.name:'')+'.',WonderGear.cloudWindows.map(([h,mm])=>{const d=Math.floor(Date.now()/864e5)*864e5;return [cloudLocal(d+h*36e5),'to '+cloudLocal(d+h*36e5+mm*6e4)]}));
 }
 function cloudFourBoard(nodes){
- // A road inside one faction's sector lights up once BOTH of its cities are open (80 points each) for that faction;
+ // A road inside one faction's sector lights up once BOTH of its cities are open (`openAt` points each) for that faction;
  // until then it is a faint line. Roads into another faction's sector are dashed: those cities are not ours to open.
  const route=(a,b)=>{
   const start=nodes[a],end=nodes[b];
@@ -2792,12 +2792,12 @@ function cityCloudWar(){
 }
 
 let eliteTab=0,eliteHero='reina',supremePick=null;
-// ---- Fashion Elite Sale and Supreme Set (rules: WonderGear.supreme*) ------------------------------------------------
+// ---- Crown Boutique and Crown Set (rules: WonderGear.supreme*) ------------------------------------------------
 const supSet=id=>WonderGear.supremeById[id];
 // A piece's picture: dress / hair / bow cards come from the wardrobe art; bubble and frame are drawn in CSS.
 // Painted avatar frames (comp-avatar-frames, 4 x 2 atlas in the order of supremeSets), drawn over Reina's avatar.
 function frameArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--avf'))return;root.style.setProperty('--avf','url("'+artPath('comp-avatar-frames')+'")')}
-// Atlas order: the seven Supreme Set frames, then WonderGear.avatarFrames; 4 columns x FRAME_ROWS rows.
+// Atlas order: the seven Crown Set frames, then WonderGear.avatarFrames; 4 columns x FRAME_ROWS rows.
 const FRAME_ROWS=12;
 function frameArt(setId,face=true,cls=''){frameArtVars();const g=WonderGear;let n=g.supremeSets.findIndex(x=>x.id===setId);if(n<0)n=g.supremeSets.length+g.avatarFrames.findIndex(x=>x.id===setId);
  return '<span class="sup-frame pf '+cls+'">'+(face?'<img src="assets/generated/reina-avatar.webp" alt="">':'')+'<i class="pf-ring" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)/(FRAME_ROWS-1)*100+'%"></i></span>'}
@@ -2805,7 +2805,7 @@ function frameArt(setId,face=true,cls=''){frameArtVars();const g=WonderGear;let 
 function bubbleAt(id){const g=WonderGear;let n=g.supremeSets.findIndex(x=>x.id===id);if(n<0)n=g.supremeSets.length+g.chatBubbles.findIndex(x=>x.id===id);return n<0?'':(n%4)/3*100+'% '+Math.floor(n/4)/(FRAME_ROWS-1)*100+'%'}
 function bubbleVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--avb'))return;root.style.setProperty('--avb','url("'+artPath('comp-chat-bubbles')+'")')}
 function bubbleArt(id,text=''){bubbleVars();return '<span class="pb" style="background-position:'+bubbleAt(id)+'"><i>'+text+'</i></span>'}
-// Supreme Sets for the painted classes (2026-11-30, user: "draw them their own sets"): each set is one painted look of the
+// Crown Sets for the painted classes (2026-11-30, user: "draw them their own sets"): each set is one painted look of the
 // class (`sup<set>` in its looks list, heroes.js; art in the chat asset store). Figures, head close-ups and the weapon
 // piece show that look; Wear set puts it on.
 function supPainted(){return typeof heroPainted==='function'&&heroPainted()}
@@ -2843,10 +2843,10 @@ function supWornSet(){try{const r=WonderGear,h=supPainted();
 function homeSupAura(){const set=supWornSet();if(!set||currentMount())return '';
  return `<i class="city-supaura" style="--sh:${set.hue};--sh2:${set.hue2}" aria-hidden="true"><i></i>${Array.from({length:10},(_,i)=>`<u style="--i:${i}"></u>`).join('')}</i>`}
 // Home showcase of the set on sale (replaces the old Fashion Sale promo icon): the set's figure with wings, its name, the power
-// the full set would add, the price and the time left. Opens the Elite Sale.
+// the full set would add, the price and the time left. Opens the Crown Boutique.
 function homeElite(){try{const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,ms=sale.end-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
  const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id);
- return `<button class="city-elite" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="eliteTab=0;go('eliteSale')" aria-label="Fashion Elite Sale: ${esc(supSetName(set))}">${denPlain}<i class="ce-glow"></i><img class="ce-fig" src="${supLookPath(set,set.bow,set.wings,'')}" alt=""><span class="ce-text"><small>ELITE SALE</small><b>${esc(supSetName(set))}</b>${cp?`<em class="ce-cp">⚔ +${fmt(cp)}</em>`:`<em class="ce-cp done">Full set ✓</em>`}<i class="ce-price">€${R.eur.toFixed(2)} <s>€${R.oldEur.toFixed(2)}</s></i><i class="ce-time">${n}/${r.supremePieceIds.length} · ${d?d+'d ':''}${h}h left</i></span></button>`}catch{return ''}}
+ return `<button class="city-elite" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="eliteTab=0;go('eliteSale')" aria-label="Crown Boutique: ${esc(supSetName(set))}">${denPlain}<i class="ce-glow"></i><img class="ce-fig" src="${supLookPath(set,set.bow,set.wings,'')}" alt=""><span class="ce-text"><small>ELITE SALE</small><b>${esc(supSetName(set))}</b>${cp?`<em class="ce-cp">⚔ +${fmt(cp)}</em>`:`<em class="ce-cp done">Full set ✓</em>`}<i class="ce-price">€${R.eur.toFixed(2)} <s>€${R.oldEur.toFixed(2)}</s></i><i class="ce-time">${n}/${r.supremePieceIds.length} · ${d?d+'d ':''}${h}h left</i></span></button>`}catch{return ''}}
 function supremeStatLines(stats){return Object.entries(stats).map(([k,n])=>'<li>'+(WonderGear.percentKeys.has(k)?'★ Fashion '+(WonderGear.labels[k]||k).replace(' Bonus','')+' +'+n+'%':(WonderGear.labels[k]||k)+' +'+fmt(n))+'</li>').join('')}
 let supremeSel=null;
 function supTap(setId,piece){if(screen==='citySupreme'){supremeSel=supremeSel===piece?null:piece;supremePick=setId;citySupreme()}else supremeInfo(setId,piece)}
@@ -2859,16 +2859,16 @@ function supremeInfo(setId,piece){
  <div class="sup-info-body"><p>${own?'Activated · '+own+(own>1?' copies':' copy'):'Use to activate Fashion Materials'} <b>${supSetName(set)} (${p.name})</b><br>Activated CP: <i>+${fmt(supremeCp(setId,piece))}</i></p>
  <h3>◆ Activation Stats</h3><ul>${supremeStatLines(r.supremePieceStats(setId,piece,stars))}</ul>
  <h3>◆ ${supSetName(set)} (${r.supremeCount(S,setId)}/${r.supremePieceIds.length})</h3><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>
- <p class="sup-where">${onSale?'On sale now in the Fashion Elite Sale: a real-money pack (€10.99 = this piece + 680 prisms), as many as you like (spare copies add tiers).':'Comes back in a later Fashion Elite Sale.'}</p></div></div>`);
+ <p class="sup-where">${onSale?'On sale now in the Crown Boutique: a real-money pack (€10.99 = this piece + 680 prisms), as many as you like (spare copies add tiers).':'Comes back in a later Crown Boutique.'}</p></div></div>`);
 }
-// Elite Sale packs are real-money top-ups (EUR 10.99 = the piece + 680 prisms). Payment is NOT connected: the price opens
+// Crown Boutique packs are real-money top-ups (EUR 10.99 = the piece + 680 prisms). Payment is NOT connected: the price opens
 // an info card; with ?debug=1 a test button pays the pack (elitePay) and counts it like any top-up (fest, SVIP, Grace).
 const eliteEuro=n=>'€'+n.toFixed(2);
 function eliteAsk(piece){
  const r=WonderGear,R=r.supremeRules,set=r.supremeSale().set,p=r.supremePieces.find(x=>x.id===piece);if(!p)return;
  const dbg=typeof wowTestPay==='function'&&wowTestPay();
  popup(`<div class="tp-pop el-ask"><h2>${p.pack} · ${supSetName(set)}</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${set.hue}">${supPieceArt(set,piece)}<b>×1</b><small>${p.name} (UR)</small></span><span class="bag-gain" style="--rarity:#c9a2ff">${uiIcon('prism')}<b>+${R.prisms}</b><small>Prisms</small></span></div>
-  <p>The same ${R.prisms} prisms as a plain ${eliteEuro(R.eur)} top-up, with an exclusive Supreme Set piece as the bonus. Every further copy raises that piece one tier. Only during this set's Elite Sale.</p>
+  <p>The same ${R.prisms} prisms as a plain ${eliteEuro(R.eur)} top-up, with an exclusive Crown Set piece as the bonus. Every further copy raises that piece one tier. Only during this set's Crown Boutique.</p>
   ${typeof Grace!=='undefined'?`<p class="tp-grace-line"><img src="${artPath('grace-seal')}" alt="">Thank-you gift: ${esc(Grace.promise(R.eur))} for Starlight Grace</p>`:''}
   <p class="tp-small">Price ${eliteEuro(R.eur)} (was ${eliteEuro(R.oldEur)}). Counts for the Top-up Fest and SVIP. Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>
   ${dbg?`<button class="tp-buy" onclick="elitePay('${piece}')">${denPlain}Test purchase</button>`:''}</div>`);
@@ -2894,10 +2894,10 @@ function eliteStore(){
   <p class="el-old">Original price: <s>${eliteEuro(R.oldEur)}</s> <i class="el-off">-66%</i></p><button class="den-gold el-buy" ${out?'disabled':''} onclick="eliteAsk('${p.id}')">${denPlain}${out?'Sold out':eliteEuro(R.eur)}</button></div></div>`};
  $('#main').innerHTML=`<section class="elite-sale el-t${eliteTab}">
   <div class="el-top">${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
-  <h1 class="el-title">Fashion Elite Sale</h1><p class="el-time">${supSetName(set)} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
+  <h1 class="el-title">Crown Boutique</h1><p class="el-time">${supSetName(set)} · Remaining Time for Direct Purchase: <b>${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m</b></p>
   <div class="el-cols n${packs.length}">${packs.map(card).join('')}</div>
   ${(()=>{const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id),pw=stats().power;return `<button class="el-full" onclick="supremePick='${set.id}';go('citySupreme')" style="--sh:${set.hue}">${denPlain}<span class="el-fn">Full set ${n}/${r.supremePieceIds.length}</span><span class="el-fpow">⚔ ${fmt(pw)}${cp?` <i>→</i> <b>${fmt(pw+cp)}</b>`:' ✓'}</span><span class="el-fgift">Wear all six: <b>${esc(set.title)}</b> title and the ${esc(supSetName(set))} aura</span></button>`})()}
-  <div class="satchel-nav well-nav el-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${['Outfit Pack','Weapon Pack','Chat Bubble Pack'].map((t,i)=>`<button ${i===eliteTab?'aria-current="page"':''} onclick="eliteTab=${i};eliteStore()">${denPlain}${t.replace('Chat ','')}</button>`).join('')}<button onclick="supremePick='${set.id}';go('citySupreme')">${denPlain}Supreme Set</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('eliteSale')">${denPlain}Wings</button>`:''}</div></section>`;
+  <div class="satchel-nav well-nav el-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${['Outfit Pack','Weapon Pack','Chat Bubble Pack'].map((t,i)=>`<button ${i===eliteTab?'aria-current="page"':''} onclick="eliteTab=${i};eliteStore()">${denPlain}${t.replace('Chat ','')}</button>`).join('')}<button onclick="supremePick='${set.id}';go('citySupreme')">${denPlain}Crown Set</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('eliteSale')">${denPlain}Wings</button>`:''}</div></section>`;
 }
 function supremeWearSet(setId){
  const r=WonderGear,set=supSet(setId),has=p=>r.supremeCopies(S,setId,p)>0;let worn=0;
@@ -2911,7 +2911,7 @@ function supremeWearSet(setId){
  if(!worn){toast('Get a piece of this set first.');return}
  save();citySupreme();toast(set.name+': '+worn+' piece'+(worn>1?'s':'')+' worn.');
 }
-// Supreme Set pop-ups: light cards (popup + bw-pop sup-pop).
+// Crown Set pop-ups: light cards (popup + bw-pop sup-pop).
 function supPop(html){popup(html);$('#modal').classList.add('bw-pop','sup-pop')}
 function supremeStarsPop(setId){const r=WonderGear,set=supSet(setId),st=r.supremeStars(S,setId);
  supPop(`<h2>Activate Stat · ${supSetName(set)}</h2><p>The first copy of a piece activates it. Every further copy you buy raises that piece one tier (T1 to T${r.supremeRules.pieceStars}); each tier adds the piece's full stats once more, so 4 copies (T3) give 4 times the stats. Tap a piece in the set room to see the next tier.</p><p class="sup-stars">${'★'.repeat(st)}<span>${'★'.repeat(r.supremeRules.maxStars-st)}</span></p><div class="gld-board">${r.supremePieces.map(p=>`<div><b>${r.supremeCopies(S,setId,p.id)}</b><span>${p.name}</span><em>${r.supremeCopies(S,setId,p.id)>1?'+'+(r.supremeCopies(S,setId,p.id)-1)+'★':''}</em></div>`).join('')}</div>`)}
@@ -2926,9 +2926,9 @@ function supremePiecePanel(set,p,st){
  const act=!own?'Activate':max?'Max tier':'Tier-up';
  return `<div class="sup-stats piece"><div class="sup-rows">${rows}</div><div class="sup-pside">${supTile(set,p.id,`<em>${own}</em>`)}<button class="den-gold" ${max?'disabled':''} onclick="supremeGet('${set.id}','${p.id}')">${denPlain}${act}</button><button class="sup-more" onclick="supremeInfo('${set.id}','${p.id}')">${denPlain}Details</button></div></div>`;
 }
-// Activate / Star-up = buy one more copy of this piece in the Elite Sale (only the set on sale can be bought).
+// Activate / Star-up = buy one more copy of this piece in the Crown Boutique (only the set on sale can be bought).
 function supremeGet(setId,piece){
- const r=WonderGear;if(r.supremeSale().set.id!==setId){toast(supSet(setId).name+' comes back in a later Fashion Elite Sale.');return}
+ const r=WonderGear;if(r.supremeSale().set.id!==setId){toast(supSet(setId).name+' comes back in a later Crown Boutique.');return}
  eliteAsk(piece);
 }
 function citySupreme(){
@@ -2940,7 +2940,7 @@ function citySupreme(){
  const cp=r.supremePieceIds.reduce((a,p)=>a+(r.supremeCopies(S,set.id,p)?supremeCp(set.id,p):0),0);
  const rows=['defense','penetration','health','attack'].map(k=>`<div><span>${r.labels[k]==='Armor Piercing'?'ARP':r.labels[k]}</span><b>${fmt(total[k]||0)}</b></div>`).join('')+Object.entries(total).filter(([k])=>r.percentKeys.has(k)).map(([k,x])=>`<div><span>Fashion ${(r.labels[k]||k).replace(' Bonus','')}</span><b>${x}%</b></div>`).join('');
  $('#main').innerHTML=`<section class="sup-room" style="--hue:${set.hue};--hue2:${set.hue2}">
-  <div class="sup-top"><strong>Supreme Set</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
+  <div class="sup-top"><strong>Crown Set</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
   ${sel?`<h1>${supSetName(set)} (${sel.name})${selStars?' · T'+selStars:''}</h1><p class="sup-stars">${'★'.repeat(selStars)}<span>${'★'.repeat(r.supremeRules.pieceStars-selStars)}</span></p>`:`<h1>${supSetName(set)}</h1><p class="sup-stars">${'★'.repeat(stars)}<span>${'★'.repeat(r.supremeRules.maxStars-stars)}</span></p>`}
   <div class="sup-stage"><div class="sup-side">${['outfit','hair','bubble'].map(p=>supTile(set,p)).join('')}</div>
    <div class="sup-center ${sel?'piece p-'+sel.id:''}">${sel?(sel.id==='hair'?`<span class="sup-head big${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:sel.id==='weapon'?`<img class="sup-bigbow" src="${supWeaponPath(set)}" alt="">`:sel.id==='bubble'||sel.id==='frame'?`<div class="sup-bigdeco">${supPieceArt(set,sel.id,true)}</div>`:`<img src="${supLookPath(set,0,sel.id==='wings'?set.wings:'','')}" alt="">`):`<img class="${n?'':'shade'}" src="${supLookPath(set,set.bow,set.wings,'')}" alt="${supSetName(set)}">`}<span class="sup-ribbon">${set.title}</span><b class="sup-cp">⚔ ${fmt(sel?supremeCp(set.id,sel.id):cp)}</b></div>
@@ -2948,7 +2948,7 @@ function citySupreme(){
    <button class="sup-round l" onclick="supremeFullPop('${set.id}')">${denPlain}✦<small>Full Set Preview</small></button><button class="sup-round r" onclick="supremeStarsPop('${set.id}')">${denPlain}✧<small>Activate Stat</small></button></div>
   ${sel?supremePiecePanel(set,sel,selStars):`<div class="sup-stats"><div class="sup-rows">${rows}</div><button class="den-gold sup-wear" onclick="supremeWearSet('${set.id}')">${denPlain}Wear set</button></div>`}
   <div class="sup-sets">${r.supremeSets.map(x=>`<button class="${x.id===set.id?'on':''} ${r.supremeCount(S,x.id)?'':'none'}" style="--hue:${x.hue}" onclick="supremePick='${x.id}';supremeSel=null;citySupreme()">${denPlain}<img src="${supPainted()?supHeadPath(x):artPath('fit-icon-'+x.dress)}" alt=""><b>${supSetName(x)}</b><small>${r.supremeCount(S,x.id)}/${r.supremePieceIds.length}${x.id===sale.set.id?' · on sale':''}</small></button>`).join('')}</div>
-  <div class="satchel-nav well-nav sup-nav"><button data-back aria-label="Back to Fashion" onclick="go('fashion')">‹</button><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="go('eliteSale')">${denPlain}Elite Sale</button><button aria-current="page">${denPlain}Supreme Set</button></div></section>`;
+  <div class="satchel-nav well-nav sup-nav"><button data-back aria-label="Back to Fashion" onclick="go('fashion')">‹</button><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="go('eliteSale')">${denPlain}Crown Boutique</button><button aria-current="page">${denPlain}Crown Set</button></div></section>`;
  // The set strip keeps its place, and the chosen set stays in view (user: tapping Sweetheart / Ice Queen jumped the strip back to the start).
  {const strip=document.querySelector('.sup-sets');if(typeof strip?.querySelector==='function'){if(keepSets!=null)strip.scrollLeft=keepSets;const on=strip.querySelector('button.on');if(on){const l=on.offsetLeft-strip.offsetLeft,r=l+on.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,l-(strip.clientWidth-on.offsetWidth)/2)}}}
 }

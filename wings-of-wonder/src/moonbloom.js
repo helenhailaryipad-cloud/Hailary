@@ -6,11 +6,11 @@
 // stats; further blooms raise its stars (up to 10, each star adds the kind's stats again; later stars need more blooms).
 // Owning all three kinds of a colour = a percent set bonus; all twelve = All Stats and the Moon Vase Keeper ribbon.
 // Its own Material Dungeon Moonlit Grove (`MatDun.list` id `moonbloom`) pays the seeds and Moon Dew; Prism seeds come only from
-// the hard floors and from Star Rites (Celestial Bloom's rare tier). Level road Lv. 550. All numbers are placeholders.
+// the hard floors and from Star Rites (Celestial Bloom's rare tier). Level road `moonbloom`. All numbers are placeholders.
 // Optional save `S.moonbloom {b:[bed|null x6], v:{flowerId: blooms}, n}` with bed {s seed 0-3, f flower 0-11, at ms, d ms cut by dew}.
 const Moonbloom = {
   OPEN_LV: 550,
-  BED_LV: [0, 0, 0, 600, 650, 700],          // hero level that opens each bed (the first three open with the room)
+  BED_LV: [0, 0, 0, 585, 635, 690],          // hero level that opens each bed (the first three open with the room)
   HOUR: 3600e3,
   DEW_CUT: .3, DEW_MIN: 10 * 60e3,           // Moon Dew: 30% of the time left, at least 10 minutes
   STAR_MAX: 10, STAR_NEED: [1, 2, 2, 3, 3, 4, 4, 5, 6, 7],   // blooms for star 1 ... 10 (38 blooms of a kind = 10 stars)
@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = Moonbloom;
 if (typeof window !== 'undefined') window.Moonbloom = Moonbloom;
 // bag items, the Material Dungeon and the Celestial Bloom rare prize (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Moonbloom.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, moonb: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'moonbloom')) MatDun.list.push({ id: 'moonbloom', mat: 'mbSilver', name: 'Moonlit Grove', short: 'Moonlit Grove', what: 'Moonbloom', open: [550, 590, 640, 705], mats: [1, 1, 1, 1], art: 'moonbloom-grove', btn: ['Moonbloom', "moonbloomOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'moonbloom')) MatDun.list.push({ id: 'moonbloom', mat: 'mbSilver', name: 'Moonlit Grove', short: 'Moonlit Grove', what: 'Moonbloom', open: [545, 585, 640, 705], mats: [1, 1, 1, 1], art: 'moonbloom-grove', btn: ['Moonbloom', "moonbloomOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Moonbloom.dungeonPay(s, diff, mul, rng), hall: () => Moonbloom.hall });
 if (typeof Rites !== 'undefined' && Rites.rareBy?.bloom && !Rites.rareBy.bloom.includes('mbPrism')) { Rites.rareBy.bloom.push('mbPrism'); Rites.values.mbPrism = 400; }
 

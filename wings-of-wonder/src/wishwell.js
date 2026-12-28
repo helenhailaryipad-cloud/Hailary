@@ -1,7 +1,6 @@
-// Wishwell (user sent photos of the reference's "Adventure Goals" behind its Snowland icon: pulls in today's gacha turn
+// Wishwell (pulls in today's gacha turn
 // into tickets for the NEXT one). Own name, art and wording. It sits on top of Star Rites (src/rites.js):
-// - Goals (user photo of the reference's Adventure Goals): pulls in the running rite earn tickets of the NEXT rite at
-//   15 / 30 / 60 / 135 / 240 pulls (400 / 740 / 1,240 / 1,240 / 1,240 = 4,860; user: "and 240 too"), claimed by hand (Claim, or tap the well for all).
+// - Goals (`goals`): pulls in the running rite earn tickets of the NEXT rite, claimed by hand (Claim, or tap the well for all).
 //   Goals reached but not claimed when the rite ends can still be claimed from the well during the next rite (they then
 //   pay tickets of the rite that is running, which was the "next" one). There is no percentage carry-over (user: they
 //   are not returns, they are tickets for the next gacha). Rites keeps the finished event's pulls in `S.rites.prev`.
@@ -9,8 +8,9 @@
 // Rules are pure (node scripts/test-wishwell.mjs); the screen is below WISHWELL_UI. All numbers are placeholders.
 const Wishwell = {
   coinPerPull: 1,
-  // from 60 pulls (user 2026-12-27: who gets there pays); the sum 4,860 is what it was, 15 / 30 are only known to old saves
-  goals: [{ at: 60, n: 1200 }, { at: 100, n: 1180 }, { at: 135, n: 1240 }, { at: 240, n: 1240 }],
+  // from 65 pulls (user 2026-12-27: who gets there pays; under 5,000 tickets in all)
+  goals: [{ at: 65, n: 1100 }, { at: 110, n: 1200 }, { at: 160, n: 1250 }, { at: 235, n: 1250 }],
+  was: { 60: 65, 100: 110, 135: 160, 240: 235 },   // goals claimed before 2026-12-28 count as the new ones
   tasks: [
     { id: 'free', name: 'Make today\'s free pull', goal: 1, coins: 10, kind: 'free' },
     { id: 'p1', name: 'Pull once today', goal: 1, coins: 10, kind: 'pulls' },
@@ -41,6 +41,7 @@ const Wishwell = {
     if (fresh) { v.coins += fresh * this.coinPerPull; v.dayPulls += fresh; }
     v.seen = { period: r.ev.period, pulls: r.ev.pulls };
     if (v.bp !== r.ev.period) { v.bp = r.ev.period; v.buys = {}; }
+    for (const x of [v.g, v.pg]) if (x) x.got = [...new Set(x.got.map(at => this.was[at] || at))];
     // Goal claims: `g` for the running rite, `pg` for the one before. Goals the old rules paid automatically (they are
     // in the rite's `got`) count as claimed.
     if (!v.g || v.g.p !== r.ev.period) {
@@ -96,7 +97,7 @@ const Wishwell = {
   valid(v) {
     if (v === undefined) return true;
     const int = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
-    const gl = g => g === undefined || g === null || !!g && typeof g === 'object' && Number.isSafeInteger(g.p) && Array.isArray(g.got) && g.got.length <= 8 && g.got.every(at => at === 15 || at === 30 || this.goals.some(m => m.at === at));
+    const gl = g => g === undefined || g === null || !!g && typeof g === 'object' && Number.isSafeInteger(g.p) && Array.isArray(g.got) && g.got.length <= 8 && g.got.every(at => at === 15 || at === 30 || !!this.was[at] || this.goals.some(m => m.at === at));
     return !!v && typeof v === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(v.day) && int(v.dayPulls) && Array.isArray(v.done) && v.done.every(id => this.tasks.some(t => t.id === id))
       && int(v.coins) && !!v.seen && Number.isSafeInteger(v.seen.period) && int(v.seen.pulls) && (v.claimed === undefined || Number.isSafeInteger(v.claimed)) && Number.isSafeInteger(v.bp) && gl(v.g) && gl(v.pg)
       && !!v.buys && typeof v.buys === 'object' && Object.entries(v.buys).every(([k, n]) => this.wares.some(w => w.id === k) && int(n));

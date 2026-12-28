@@ -7,10 +7,10 @@
 // - Awaken: +1 level for Awakening Crystals; the cap follows the tier of the piece worn (tier + 2, at most 20).
 const Forge = {
   sets: [
-    { id: 'aurora', name: 'Aurora', tier: 5, scale: 1, stones: [['setAurora', 4]] },
-    { id: 'star', name: 'Star', tier: 8, scale: 2.5, stones: [['setAurora', 4], ['setStar', 3]] },
-    { id: 'moon', name: 'Moon', tier: 13, scale: 5, stones: [['setMoon', 3]] },
-    { id: 'sun', name: 'Sun', tier: 17, scale: 9, stones: [['setMoon', 3], ['setSun', 2]] }
+    { id: 'aurora', name: 'Aurora', tier: 4, scale: 1, stones: [['setAurora', 4]] },
+    { id: 'star', name: 'Star', tier: 7, scale: 2.5, stones: [['setAurora', 4], ['setStar', 3]] },
+    { id: 'moon', name: 'Moon', tier: 12, scale: 5, stones: [['setMoon', 3]] },
+    { id: 'sun', name: 'Sun', tier: 16, scale: 9, stones: [['setMoon', 3], ['setSun', 2]] }
   ],
   minOrder: 2,
   setBonus: {

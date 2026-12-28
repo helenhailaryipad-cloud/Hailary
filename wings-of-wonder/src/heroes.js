@@ -340,7 +340,7 @@ const PALADIN_LOOKS = [
   { id: 'storm', name: 'Thunder Templar', rar: 'SSR', gold: 2400, sword: 'Skybreaker', col: '#a0c4ff' },
   { id: 'celestial', name: 'Celestial Aegis', rar: 'SSR', gold: 2400, sword: 'Starfall Maul', col: '#ffb8a0' }
 ];
-// Supreme Set looks (2026-11-30, user: "draw them their own sets"): one painted look per Supreme Set and class (outfit,
+// Crown Set looks (2026-11-30, user: "draw them their own sets"): one painted look per Crown Set and class (outfit,
 // hairstyle and weapon in the set's theme), owned with that set's Outfit, Hair or Weapon piece and never sold for gold.
 // The art lives in the chat artifact's asset store (STORE in build-chat-preview.py).
 const SUP_SETS = ['ember', 'frost', 'jade', 'star', 'mermaid', 'icequeen', 'love', 'skydragon'];
@@ -379,8 +379,8 @@ function saberFashion() {
   } else {
     const pick = heroLooks().find(l => l.id === saberPick) || cur, owned = saberOwns(pick.id), worn = pick.id === cur.id;
     fig = `<img class="sw-fig" src="${artPath(heroArt('look', pick.id))}" alt="">`;
-    const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : pick.pact ? `<button class="sw-btn" onclick="pactOpen('pact','fashion')">${denPlain}✦ Friendship</button>` : pick.season ? `<button class="sw-btn" onclick="seasonOpen('fashion')">${denPlain}✦ Holiday Shop</button>` : pick.sup ? `<button class="sw-btn" onclick="go('citySupreme')">${denPlain}✦ Supreme Set</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
-    info = `<b>${esc(pick.name)}</b><small>${pick.season ? 'SR · Holiday Shop costume · ' + esc(pick.sword) : pick.pact ? 'SR · Friendship outfit · ' + esc(pick.sword) : pick.sup ? 'UR · Supreme Set · ' + esc(pick.sword) : pick.rar + ' · Outfit, hairstyle and ' + esc(pick.sword)}</small>${act}`;
+    const act = worn ? `<button class="sw-btn" disabled>${denPlain}Wearing</button>` : owned ? `<button class="sw-btn" onclick="saberWear('${pick.id}')">${denPlain}Wear</button>` : pick.pact ? `<button class="sw-btn" onclick="pactOpen('pact','fashion')">${denPlain}✦ Friendship</button>` : pick.season ? `<button class="sw-btn" onclick="seasonOpen('fashion')">${denPlain}✦ Holiday Shop</button>` : pick.sup ? `<button class="sw-btn" onclick="go('citySupreme')">${denPlain}✦ Crown Set</button>` : `<button class="sw-btn" onclick="saberBuy('${pick.id}')">${denPlain}${uiIcon('gold')} ${fmt(pick.gold)} · Buy</button>`;
+    info = `<b>${esc(pick.name)}</b><small>${pick.season ? 'SR · Holiday Shop costume · ' + esc(pick.sword) : pick.pact ? 'SR · Friendship outfit · ' + esc(pick.sword) : pick.sup ? 'UR · Crown Set · ' + esc(pick.sword) : pick.rar + ' · Outfit, hairstyle and ' + esc(pick.sword)}</small>${act}`;
     cards = heroLooks().map(l => `<button class="sw-card r-${l.rar.toLowerCase()} ${l.id === pick.id ? 'on' : ''}" onclick="saberPick='${l.id}';saberFashion()">${denPlain}<span class="sw-face"><img src="${artPath(heroArt('face', l.id))}" alt=""></span><b>${esc(l.name)}</b><em>${l.rar}</em>${saberOwns(l.id) ? (l.id === cur.id ? '<i class="sw-tick">✓</i>' : '') : '<i class="sw-lock">🔒</i>'}</button>`).join('');
   }
   const grid = document.querySelector('.sw-grid'), keep = grid && saberTab === grid.dataset?.tab ? grid.scrollTop || 0 : 0;

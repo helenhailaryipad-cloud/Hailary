@@ -22,17 +22,17 @@ const rw=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'le
 const rc=R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});assert.equal(rc.tier,2);for(let i=0;i<R.copiesFor(R.wingTiers);i++)R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});
 const d0=g.rites.dust;R.give(g,g.rites,{kind:'wings',id:'fashion-wing-28',name:'x',rarity:'legend',copy:true});assert.equal(g.rites.dust-d0,R.dust.wings);
 // No automatic next-rite tickets here (they are Wishwell goals); Moonwell returns its own tickets at 80 ... 585 (reference MagicRite).
-assert.ok(!g.rites.t.ember);assert.ok(g.rites.ev.got.includes(80)&&g.rites.ev.got.includes(585)&&!g.rites.ev.got.includes(120));assert.ok(R.orbCount(g)>=1);
-{const mw={scales:0};R.state(mw,T0);mw.rites.t.moon=80*50;for(let i=0;i<8;i++)R.pull(mw,10,never,T0);assert.equal(mw.rites.t.moon,800);}
-// Starfall Vault: three choices at 360 / 720 / 800.
+assert.ok(!g.rites.t.ember);assert.ok(g.rites.ev.got.includes(90)&&g.rites.ev.got.includes(610)&&!g.rites.ev.got.includes(110));assert.ok(R.orbCount(g)>=1);
+{const mw={scales:0};R.state(mw,T0);mw.rites.t.moon=90*50;for(let i=0;i<9;i++)R.pull(mw,10,never,T0);assert.equal(mw.rites.t.moon,900);}
+// Starfall Vault: three choices at 340 / 690 / 830.
 const st={scales:0};const T2=R.anchor+2*R.eventDays*day+1000;R.state(st,T2);assert.equal(R.rite(st.rites.ev.period).id,'star');st.rites.t.star=1e6;
-for(let i=0;i<36;i++)R.pull(st,10,never,T2);assert.equal(R.picksOpen(st),1);assert.equal(R.choose(st,'wings','fashion-wing-31'),null);assert.ok(R.choose(st,'aura','moon'));assert.equal(R.picksOpen(st),0);assert.equal(R.choose(st,'orb','sun'),null);
+for(let i=0;i<34;i++)R.pull(st,10,never,T2);assert.equal(R.picksOpen(st),1);assert.equal(R.choose(st,'wings','fashion-wing-31'),null);assert.ok(R.choose(st,'aura','moon'));assert.equal(R.picksOpen(st),0);assert.equal(R.choose(st,'orb','sun'),null);
 assert.ok(!(st.reinaFashion?.wingSkins||[]).includes('fashion-wing-31'));
 // Celestial Bloom: Total Draw tickets, Jackpot Levels (tickets back, odds up), 50 free pulls at Lv. 6 used before tickets.
 const b={scales:0};const T3=R.anchor+3*R.eventDays*day+1000;R.state(b,T3);b.rites.t.bloom=1e6;R.pull(b,10,never,T3);for(let i=0;i<5;i++)R.pull(b,10,never,T3);assert.equal(b.scales,0);
 assert.equal(R.jackLevel(b.rites,R.rite(b.rites.ev.period)),3);
-for(let i=0;i<18;i++)R.pull(b,10,never,T3);R.pull(b,1,never,T3);assert.equal(b.rites.ev.pulls,241);assert.equal(b.rites.ev.fp,50);assert.equal(R.jackLevel(b.rites,R.rite(b.rites.ev.period)),6);
-{const t0=b.rites.t.bloom;R.pull(b,10,never,T3);assert.equal(b.rites.t.bloom,t0);assert.equal(b.rites.ev.fp,40);assert.ok(R.valid(b.rites));assert.ok(!R.valid({...b.rites,ev:{...b.rites.ev,fp:-1}}));}
+for(let i=0;i<19;i++)R.pull(b,10,never,T3);for(let i=0;i<5;i++)R.pull(b,1,never,T3);assert.equal(b.rites.ev.pulls,255);assert.equal(b.rites.ev.fp,45);assert.equal(R.jackLevel(b.rites,R.rite(b.rites.ev.period)),6);
+{const t0=b.rites.t.bloom;R.pull(b,10,never,T3);assert.equal(b.rites.t.bloom,t0);assert.equal(b.rites.ev.fp,35);assert.ok(R.valid(b.rites));assert.ok(!R.valid({...b.rites,ev:{...b.rites.ev,fp:-1}}));}
 // A new rite resets the counter, keeps tickets and collections.
 const keep=g.rites.t.ember,orbs=R.orbCount(g);R.state(g,R.ends(0)+1);assert.equal(g.rites.ev.pulls,0);assert.equal(g.rites.t.ember,keep);assert.equal(R.orbCount(g),orbs);
 // Shop: packs once per rite, 1:1 exchange, Dust Shop.
@@ -45,7 +45,7 @@ for(const [id] of R.orbs)R.give(a,a.rites,{kind:'orb',id,name:'',rarity:'epic'})
 assert.equal(bo.damageBonus,5);assert.equal(bo.attackPercent,Math.round((R.auraStats.attackPercent*R.starMul(R.auraTiers)+4)*100)/100);assert.ok(bo.attack>0&&bo.health>0);
 // Validation.
 for(const x of [g,st,b,p,a])assert.ok(R.valid(x.rites),'valid');
-assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:R.copiesFor(R.auraTiers)+1}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:15}}));
+assert.ok(!R.valid({...a.rites,aura:'star'}));assert.ok(!R.valid({...a.rites,t:{nope:5}}));assert.ok(!R.valid({...a.rites,auras:{ember:R.copiesFor(R.auraTiers)+1}}));assert.ok(!R.valid({...a.rites,ev:{...a.rites.ev,luck:16}}));
 // Rough rates over many pulls match the table.
 const m={scales:0};R.state(m,T0);m.rites.t.moon=1e8;const cnt={};for(let i=0;i<4000;i++)for(const r of R.pull(m,10,rng,T0).results)cnt[r.rarity]=(cnt[r.rarity]||0)+1;
 assert.ok(cnt.rare/40000>.12&&cnt.rare/40000<.18,'rare rate '+cnt.rare/40000);
@@ -63,10 +63,10 @@ console.log('PASS Rites vouchers');
  const kinds=new Set();let pearls=0;for(let i=0;i<180;i++)for(const r of R.pull(d,10,rng,T1).results){kinds.add(r.kind);if(r.id==='dragonPearl')pearls++}
  assert.ok(!kinds.has('ultra'),'no ultra in Dragon Hoard');assert.ok((d.reinaFashion?.wingSkins||[]).includes('fashion-wing-45')&&R.wingTier(d,'fashion-wing-45')>=1&&d.rites.ev.grand,'SP wings at 1800');assert.ok(!d.owned.includes('d54'),'pet is not the grand prize');assert.equal(R.grandOf(R.rite(d.rites.ev.period)).kind,'wings');assert.equal(R.grandRar(R.rite(d.rites.ev.period)),'SP');assert.ok(R.skinsOf(R.rite(d.rites.ev.period)).some(k=>k.id==='hoarddrake'),'elf is a Hoard Skin');assert.ok(pearls>0);
  assert.equal(d.rites.sc,1800*R.scalesPerPull);assert.equal(d.rites.ev.got.length,0);assert.equal(R.claimable(d).length,8);assert.equal(d.bag.dragonPearl,pearls);
- const tb=d.rites.t.ember;assert.equal(R.claimStep(d,120,rng,T1).length,1);assert.equal(d.rites.t.ember,tb+750);assert.equal(R.claimStep(d,120,rng,T1).length,0);assert.equal(R.claimStep(d,null,rng,T1).length,7);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);assert.equal(R.claimable(d).length,0);
+ const tb=d.rites.t.ember;assert.equal(R.claimStep(d,110,rng,T1).length,1);assert.equal(d.rites.t.ember,tb+700);assert.equal(R.claimStep(d,110,rng,T1).length,0);assert.equal(R.claimStep(d,null,rng,T1).length,7);assert.equal(d.rites.ev.got.length,8);assert.equal(d.bag.dragonPearl,pearls+1);assert.equal(R.claimable(d).length,0);
  const t0=d.rites.t.ember;R.state(d,T1);assert.ok(t0>0);
  // Exchange: limits per rite; the pet again = 50 shards
- const sc=d.rites.sc;assert.ok(R.scaleBuy(d,1,T1));assert.ok(R.scaleBuy(d,1,T1));assert.equal(R.scaleBuy(d,1,T1),null);assert.equal(d.rites.sc,sc-4000);
+ const sc=d.rites.sc;assert.ok(R.scaleBuy(d,1,T1));assert.ok(R.scaleBuy(d,1,T1));assert.equal(R.scaleBuy(d,1,T1),null);assert.equal(d.rites.sc,sc-4400);
  d.rites.sc+=30000;const pr=R.scaleBuy(d,0,T1);assert.equal(pr.kind,'pet');assert.ok(d.owned.includes('d54')&&pr.isNew,'exchange gives the Hoardflame Dragon pet');
  // Resonance: seven lit pearls + a chosen blessing
  d.bag.dragonPearl=9;assert.equal(R.resonate(d,rng,T1),null);assert.equal(R.resLight(d),1);assert.equal(R.resLight(d,true),6);assert.equal(d.rites.dl,7);assert.equal(d.bag.dragonPearl,2);

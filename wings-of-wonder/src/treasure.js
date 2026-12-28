@@ -5,13 +5,13 @@
 // sends her back or loses the next roll, the Wandering Merchant sells three deals. Every pass of the Harbor is a lap;
 // laps open lap rewards (1 / 3 / 5 / 10 / 20) and rank her against 40 simulated AI explorers. The event lasts 7 UTC
 // days from `anchor` and repeats; when a new one starts the old ranking pays by mail ("Harbor Master").
-// Dice: `freeDaily` free a UTC day, `questMax` a day from Wayfarer Quests claims, Daily Must-Do chests (`mustDice`), dice
+// Dice: `freeDaily` free a UTC day, `questMax` a day from Wayfarer Quests claims, Day Plan chests (`mustDice`), dice
 // tiles, the merchant, or `buyPrice` prisms each (`buyMax` a day). Bought / earned dice stay across events.
 // Optional save `S.treasure` (`Treasure.valid`). Rules first (pure), UI below TREASURE_UI. All numbers are placeholders.
 const Treasure = {
   eventDays: 7, anchor: Date.UTC(2026, 10, 30),
   freeDaily: 3, buyPrice: 20, buyMax: 10, questMax: 3, diceMax: 999,
-  mustDice: { 1: 1, 4: 1 },               // Daily Must-Do chest index (120 / 300 Activeness) -> dice
+  mustDice: { 1: 1, 4: 1 },               // Day Plan chest index (120 / 300 Activeness) -> dice
   // the board, tile 0 = the Harbor (start); a pass is a lap
   board: ['start', 'gold', 'item', 'pearl', 'dig', 'gold', 'storm', 'dice', 'item', 'gold', 'shop', 'prism', 'gold', 'storm', 'dig',
     'item', 'pearl', 'gold', 'dice', 'storm', 'shop', 'gold', 'item', 'dig', 'prism', 'gold', 'storm', 'pearl', 'item', 'dice'],
@@ -97,7 +97,7 @@ const Treasure = {
   freeLeft(v, now = Date.now()) { return v.fday === this.day(now) ? Math.max(0, this.freeDaily - v.fused) : this.freeDaily; },
   diceLeft(v, now = Date.now()) { return this.freeLeft(v, now) + v.dice; },
   boughtToday(v, now = Date.now()) { return v.bday === this.day(now) ? v.bn : 0; },
-  // dice from other systems: 'quest' (one per Wayfarer claim, `questMax` a day), 'must' (Must-Do chest k = `arg`)
+  // dice from other systems: 'quest' (one per Wayfarer claim, `questMax` a day), 'must' (Day Plan chest k = `arg`)
   earn(s, src, now = Date.now(), arg) {
     const v = this.state(s, now), d = this.day(now);
     if (src === 'quest') {
@@ -429,7 +429,7 @@ function thBuyPop() {
   const v = treasureState(), had = Treasure.boughtToday(v), room = Treasure.buyMax - had;
   const btn = n => `<button class="th-buy" ${room >= n ? '' : 'disabled'} onclick="thBuy(${n})">${denPlain}×${n} · ${thPrism()}${n * Treasure.buyPrice}</button>`;
   thPop(`<div class="th-pop"><div class="th-ph">${thIcon('dice', 'big')}<div><h2>Compass Dice</h2><small>${Treasure.freeLeft(v)} free today · ${v.dice} stored</small></div></div>
-    <p>${Treasure.freeDaily} free dice every day (00:00 UTC). More from Wayfarer Quests claims (up to ${Treasure.questMax} a day), the Daily Must-Do chests at 120 and 300, dice tiles and the merchant.</p>
+    <p>${Treasure.freeDaily} free dice every day (00:00 UTC). More from Wayfarer Quests claims (up to ${Treasure.questMax} a day), the Day Plan chests at 120 and 300, dice tiles and the merchant.</p>
     <div class="th-buys">${btn(1)}${btn(5)}</div><p class="th-hint">Bought today: ${had}/${Treasure.buyMax}</p>
     <button class="th-ok" onclick="$('#modal').close()">${denPlain}Close</button></div>`);
 }
@@ -464,6 +464,6 @@ function thRules() {
     [thIcon('dice', 'big'), 'Roll the die', `${Treasure.freeDaily} free dice a day. Move round the isle.`],
     [thIcon('start', 'big'), 'Make laps', 'Each lap opens rewards and ranks you.'],
     [thIcon('dig') + thIcon('storm') + thIcon('shop'), 'Watch the tiles', 'Dig chests, dodge squalls, shop deals.']],
-    `More dice: quests, Daily Must-Do chests or ${Treasure.buyPrice} prisms.`);
+    `More dice: quests, Day Plan chests or ${Treasure.buyPrice} prisms.`);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (typeof screen !== 'undefined' && screen === 'treasure' && !thBusy) { thLayout(); thPlace(S.treasure?.pos || 0, false); } });

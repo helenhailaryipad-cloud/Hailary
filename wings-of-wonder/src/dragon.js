@@ -1,14 +1,14 @@
 'use strict';
 // Spirit Dragon room (2026-12-07, 15 user photos of the reference's Spectral Dragon page: "T3 4-Star" title, Dragon Upgrade Stone
-// +300 Blessing Points, per step ATK / HP / ARP / DEF / ELEM. DEF and a Dragon Bonus %, three crystals with usage limits (Virid ARP,
+// +300 Glow Points, per step ATK / HP / ARP / DEF / ELEM. DEF and a Dragon Bonus %, three crystals with usage limits (Virid ARP,
 // Ocean DEF, Lotus ARP + DEF + Dragon Stats 2%), five skills (the first a passive damage reduction opening at a tier / star), Hide,
-// Transform; Morphing UR Purple Flame (ATK / HP / ARP / DEF + Dragon Bonus 10% a star), UR Radiant (ATK / HP / ELEM. ATK / ELEM. DEF
+// Transform; Looks UR Purple Flame (ATK / HP / ARP / DEF + Dragon Bonus 10% a star), UR Radiant (ATK / HP / ELEM. ATK / ELEM. DEF
 // + Dragon Bonus 10%), SP Emerald (huge flat stats + ATK% 7.5 + HP Bonus 7.5, Dragon Scale Exchange 30,000 scales, limit 1) and a
 // second SP: "the last dragon can be obtained in the gacha"). Built like the Hallowed Weapon / Aegis rooms; own names, art, numbers.
 // - Upgrade: steps 0-1000, ten steps = a tier, a step lights a star ("T3 4-star"); Dragon Ascension Stone +300 points, `need(lv)`.
 //   Crystals Virid (ARP), Tidal (DEF), Lotus (ARP + DEF + Dragon Stats +2%), limits by tier. Dragon Bonus % = every tier + Lotus +
 //   UR stars + Companion Privilege: multiplies the room's growth (level + crystals).
-// - Morphing UR Amethyst Blaze, Dawnlight (Dragon's Lair dungeon, guardians); SP Jadecrown (Dragon Hoard's Dragon Scale Exchange),
+// - Looks UR Amethyst Blaze, Dawnlight (Dragon's Lair dungeon, guardians); SP Jadecrown (Dragon Hoard's Dragon Scale Exchange),
 //   Nightfire (Star Rites Dragon Hoard band `relic`). Mistwing Dragon is the free basic look. Transform = the dragon shown.
 // Optional save `S.sdragon {lv, pts, f{crystal: used}, ms{lookId: stars}, look}` (`DragonRoom.valid`). UI below DRAGON_UI.
 // All numbers are placeholders.
@@ -16,7 +16,7 @@ const DragonRoom = {
   maxLv: 1000, ess: 'sdStone', essPts: 300,
   tier(lv) { return Math.floor(lv / 10) + 1; },
   star(lv) { return lv % 10; },
-  need(lv) { return 900 + 100 * this.tier(lv); },
+  need(lv) { return 920 + 105 * this.tier(lv); },
   perLv: { attack: 15, health: 300, penetration: 6, defense: 6, elementalDefense: 3 },   // x3 since 2026-12-15 (opens at Lv. 1000: 365-day sim gave 1.7% of power)
   tierPct: .5,   // Dragon Bonus % per tier reached above T1
   souls: [
@@ -25,11 +25,11 @@ const DragonRoom = {
     { id: 'sdOcean', name: 'Tidal Crystal', give: { defense: 9 }, cap: lv => 60 * DragonRoom.tier(lv) }],
   skills: [
     { id: 'scale', name: 'Dragonscale Ward', at: 4, fx: { damageReduction: .3 }, text: 'Passive: spirit scales soften every blow she takes.' },
-    { id: 'claw', name: 'Mistclaw Rend', at: 50, fx: { attackPercent: .5 }, text: 'The dragon rakes the foe with claws of cold light.' },
-    { id: 'breath', name: 'Spirit Breath', at: 150, fx: { elementalAttackPercent: 1 }, text: 'A gust of blue spirit fire sweeps the field.' },
-    { id: 'roar', name: 'Golden Roar', at: 300, fx: { damageBonus: .5 }, text: 'A roar of gold shakes the foes\' guard loose.' },
-    { id: 'eye', name: 'Stormeye Vortex', at: 500, fx: { critDamage: 3 }, text: 'The dragon\'s eye opens a storm that tears through armour.' }],
-  skillStep: 50, skillMax: 10, privPct: 7,
+    { id: 'claw', name: 'Mistclaw Rend', at: 45, fx: { attackPercent: .5 }, text: 'The dragon rakes the foe with claws of cold light.' },
+    { id: 'breath', name: 'Spirit Breath', at: 135, fx: { elementalAttackPercent: 1 }, text: 'A gust of blue spirit fire sweeps the field.' },
+    { id: 'roar', name: 'Golden Roar', at: 275, fx: { damageBonus: .5 }, text: 'A roar of gold shakes the foes\' guard loose.' },
+    { id: 'eye', name: 'Stormeye Vortex', at: 460, fx: { critDamage: 3 }, text: 'The dragon\'s eye opens a storm that tears through armour.' }],
+  skillStep: 45, skillMax: 10, privPct: 7,
   basic: { id: 'mist', name: 'Mistwing Dragon' },
   looks: [
     // reference UR Purple Flame ATK 4,800 HP 48,000 ARP / DEF 2,400 + Dragon Bonus 10% a star; Radiant half of it with ELEM lines
@@ -138,7 +138,7 @@ if (typeof module !== 'undefined') module.exports = DragonRoom;
 
 // ---------------------------------------------------------------------------------------------------- DRAGON_UI
 // Screen `dragonRoom`: the Hallowed Weapon room's look (wg-* / sf-*), title "T3 4-star <dragon>" / "N-star <dragon>", the dragon big,
-// Transform, Dragon Bonus / Privilege; Upgrade (skills, crystals, stats ▲, Blessing bar, stone); Morphing (UR / SP).
+// Transform, Dragon Bonus / Privilege; Upgrade (skills, crystals, stats ▲, Blessing bar, stone); Looks (UR / SP).
 let sdTab = 'up', sdRar = 'UR', sdSel = '', sdFrom = 'home';
 const SD_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', dragonPct: 'Dragon Bonus' };
 function sdStat(k) { return SD_STAT[k] || (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || k; }
@@ -161,7 +161,7 @@ function showDragonRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sdWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${DragonRoom.privOn(S) ? 'on' : ''}" onclick="${DragonRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${DragonRoom.privPct}%</b><em>${DragonRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = sdTab === 'morph' ? sdMorphPanel() : sdUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room sd-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${sdTab === 'up' ? 'on' : ''}" onclick="sdTab='up';showDragonRoom()">${denPlain}Upgrade${DragonRoom.level(S) < DragonRoom.maxLv && DragonRoom.have(S, DragonRoom.ess) || DragonRoom.souls.some(f => !DragonRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sdTab === 'morph' ? 'on' : ''}" onclick="sdTab='morph';showDragonRoom()">${denPlain}Morphing${DragonRoom.looks.some(x => !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('dragon')}</section>`;
+   <div class="wg-tabs"><button class="${sdTab === 'up' ? 'on' : ''}" onclick="sdTab='up';showDragonRoom()">${denPlain}Upgrade${DragonRoom.level(S) < DragonRoom.maxLv && DragonRoom.have(S, DragonRoom.ess) || DragonRoom.souls.some(f => !DragonRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sdTab === 'morph' ? 'on' : ''}" onclick="sdTab='morph';showDragonRoom()">${denPlain}Looks${DragonRoom.looks.some(x => !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('dragon')}</section>`;
 }
 function sdUpPanel(lv, v) {
   const now = DragonRoom.growth(S, lv), next = lv < DragonRoom.maxLv ? DragonRoom.growth(S, lv + 1) : null, need = DragonRoom.need(lv), pts = v.pts || 0;
@@ -174,7 +174,7 @@ function sdUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}<li class="wg-pc"><span>Dragon Bonus</span><b>+${+p0.toFixed(2)}%</b>${p1 > p0 ? `<em>▲ ${+(p1 - p0).toFixed(2)}%</em>` : ''}</li></ul>
     <div class="wg-lv"><p><b>${sdTS(lv)}</b><span>${lv >= DragonRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= DragonRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${DragonRoom.ess}')">${denPlain}${bagIcon(DragonRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, DragonRoom.ess) : `<p class="wg-why ok">Each Dragon Ascension Stone: +${DragonRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, DragonRoom.ess) : `<p class="wg-why ok">Each Dragon Ascension Stone: +${DragonRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function sdMorphPanel() {
   const tabs = `<div class="wg-rar">${['UR', 'SP'].map(r => `<button class="${sdRar === r ? 'on' : ''}" onclick="sdRar='${r}';sdSel='';showDragonRoom()">${denPlain}${r}${DragonRoom.looks.some(x => x.rar === r && !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -190,7 +190,7 @@ function sdMorphPanel() {
      ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Dragon Scale Exchange ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function sdGet(id) { const hoard = typeof Rites !== 'undefined' && Rites.rite(Rites.period()).extra === 'dragon'; go('rites'); if (id === 'jade' && hoard && typeof riteScaleShop === 'function') riteScaleShop(); else if (!hoard) toast('Dragon Hoard is not running now: see Rotation for when it returns'); }
-function sdUpgrade() { const lv0 = DragonRoom.level(S), n = DragonRoom.upgrade(S); if (!n) return toast(DragonRoom.upgradeWhy(S) || 'Nothing to do'); save(); showDragonRoom(); toast(DragonRoom.level(S) > lv0 ? 'Spirit Dragon ' + sdTS(DragonRoom.level(S)) + '!' : '+' + n * DragonRoom.essPts + ' Blessing Points'); }
+function sdUpgrade() { const lv0 = DragonRoom.level(S), n = DragonRoom.upgrade(S); if (!n) return toast(DragonRoom.upgradeWhy(S) || 'Nothing to do'); save(); showDragonRoom(); toast(DragonRoom.level(S) > lv0 ? 'Spirit Dragon ' + sdTS(DragonRoom.level(S)) + '!' : '+' + n * DragonRoom.essPts + ' Glow Points'); }
 function sdAscend(id) {
   const st0 = DragonRoom.stars(S, id); if (!DragonRoom.ascend(S, id)) return toast(DragonRoom.ascWhy(S, id));
   save(); showDragonRoom(); const m = DragonRoom.getLook(id);

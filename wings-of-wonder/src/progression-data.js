@@ -128,5 +128,5 @@ const cpScale=(f,P)=>Math.pow(Math.max(0,P)/CP_C,1/CP_G)/Math.max(1e-9,cpRaw(f))
 return {mul,T,at,power,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd,cp,cpRaw,cpParts,cpScale,CP_C,CP_G,CP_RHO,CP_KAPPA,HPK,hpK,armour};
 })();
 
-// How many of a material may be used now: 0 while she saves it for its Ranking Rush day (`RankRush.held`), else what the bag holds.
+// How many of a material may be used now: 0 while she saves it for its Sky Cup day (`RankRush.held`), else what the bag holds.
 globalThis.rushHave = (s, id) => typeof RankRush !== 'undefined' && RankRush.held(s, id) ? 0 : globalThis.WonderGear.bagCount(s, id);

@@ -1,7 +1,7 @@
 'use strict';
 // Celestial Atlas (2026-12-18, our own daily system in the airy Wings style): a painted night-sky dome seen from a little garden
 // observatory in the clouds. Six constellations of our own (Dawn Swan, Sky Lantern, Winged Hart, Moon Lily, Sky Harp, Star Fox)
-// open at Lv. 650 / 700 / 750 / 800 / 850 / 900. Each is 7-9 stars joined by lines; its first star is free and needs no line,
+// open at their own hero levels (`lv`). Each is 7-9 stars joined by lines; its first star is free and needs no line,
 // every other star can be lit only when a line joins it to a lit star, so the player chooses the route. Lighting costs Starglow
 // Dust (bag item `caDust`, Starwatch Observatory), the price rises with every star lit in the whole atlas. A lit star gives the
 // constellation's small flat stat (bright stars twice). A whole constellation awakens its spirit (the painted figure fades in over
@@ -19,22 +19,22 @@ const Atlas = {
   ALL_SET: { finalPercent: 1.5 },            // all six spirits awake
   // x / y in % of the constellation box (a square over the sky); big = a bright star (twice the stats); links = lines
   cons: [
-    { id: 'swan', name: 'Dawn Swan', lv: 650, col: '#ffcfa8', per: { attack: 900 }, spirit: { attackPercent: 1.5 }, theme: 'ATK',
+    { id: 'swan', name: 'Dawn Swan', lv: 665, col: '#ffcfa8', per: { attack: 900 }, spirit: { attackPercent: 1.5 }, theme: 'ATK',
       text: 'A swan of first light that spreads its wings over the garden at dawn.',
       stars: [[55, 56], [61, 40], [74, 29, 1], [30, 36], [14, 12, 1], [82, 44], [94, 22], [20, 82]], links: [[0, 1], [1, 2], [0, 3], [3, 4], [0, 5], [5, 6], [0, 7]] },
-    { id: 'lantern', name: 'Sky Lantern', lv: 700, col: '#ffd98a', per: { health: 14000 }, spirit: { healthPercent: 2 }, theme: 'HP',
+    { id: 'lantern', name: 'Sky Lantern', lv: 710, col: '#ffd98a', per: { health: 14000 }, spirit: { healthPercent: 2 }, theme: 'HP',
       text: 'The lantern that lights the way home for every traveller of the clouds.',
       stars: [[50, 55], [49, 34], [49, 18], [49, 6, 1], [31, 55], [11, 46, 1], [69, 55], [90, 40], [46, 93]], links: [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [0, 6], [6, 7], [0, 8]] },
-    { id: 'hart', name: 'Winged Hart', lv: 750, col: '#b8f0d8', per: { penetration: 1100 }, spirit: { penetrationPercent: 2.5 }, theme: 'ARP',
+    { id: 'hart', name: 'Winged Hart', lv: 755, col: '#b8f0d8', per: { penetration: 1100 }, spirit: { penetrationPercent: 2.5 }, theme: 'ARP',
       text: 'A stag with feathered wings that leaps from one star to the next.',
       stars: [[55, 40], [80, 25, 1], [72, 8], [30, 25], [10, 13, 1], [47, 58], [77, 68], [30, 62], [18, 88]], links: [[0, 1], [1, 2], [0, 3], [3, 4], [0, 5], [5, 6], [5, 7], [7, 8]] },
-    { id: 'lily', name: 'Moon Lily', lv: 800, col: '#c8dcff', per: { defense: 1000, elementalDefense: 500 }, spirit: { defensePercent: 2.5 }, theme: 'DEF',
+    { id: 'lily', name: 'Moon Lily', lv: 805, col: '#c8dcff', per: { defense: 1000, elementalDefense: 500 }, spirit: { defensePercent: 2.5 }, theme: 'DEF',
       text: 'A lily that cradles the crescent moon and turns every blow to soft light.',
       stars: [[45, 93], [46, 72], [25, 74], [47, 52], [76, 45, 1], [27, 39], [50, 22, 1], [48, 7], [23, 29]], links: [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5], [3, 6], [6, 7], [6, 8]] },
-    { id: 'harp', name: 'Sky Harp', lv: 850, col: '#e2c8ff', per: { elementalAttack: 900, attack: 450 }, spirit: { elementalAttackPercent: 4, crit: .8 }, theme: 'ELEM ATK',
+    { id: 'harp', name: 'Sky Harp', lv: 860, col: '#e2c8ff', per: { elementalAttack: 900, attack: 450 }, spirit: { elementalAttackPercent: 4, crit: .8 }, theme: 'ELEM ATK',
       text: 'The harp whose strings are rays of starlight; the wind plays it all night.',
       stars: [[49, 92], [30, 75], [27, 55], [19, 32, 1], [35, 5], [55, 27], [80, 12, 1], [71, 52], [64, 76]], links: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [6, 7], [7, 8], [8, 0]] },
-    { id: 'fox', name: 'Star Fox', lv: 900, col: '#ffc8d8', per: { attack: 600, health: 9000 }, spirit: { attackPercent: 1, healthPercent: 1, damageBonus: .8 }, theme: 'ATK + HP',
+    { id: 'fox', name: 'Star Fox', lv: 915, col: '#ffc8d8', per: { attack: 600, health: 9000 }, spirit: { attackPercent: 1, healthPercent: 1, damageBonus: .8 }, theme: 'ATK + HP',
       text: 'A three-tailed fox who sits at the edge of the sky and counts the stars.',
       stars: [[60, 42], [60, 22], [52, 7, 1], [66, 63], [90, 60, 1], [62, 75], [34, 82], [12, 48], [35, 16]], links: [[0, 1], [1, 2], [0, 3], [3, 4], [3, 5], [5, 6], [6, 7], [7, 8]] }],
   items: {
@@ -163,7 +163,7 @@ if (typeof module !== 'undefined') module.exports = Atlas;
 if (typeof window !== 'undefined') window.Atlas = Atlas;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Atlas.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, catl: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'atlas')) MatDun.list.push({ id: 'atlas', mat: 'caDust', name: 'Starwatch Observatory', short: 'Starwatch', what: 'Celestial Atlas', open: [650, 690, 745, 810], mats: [6, 10, 16, 24], art: 'atlas-observatory', btn: ['Celestial Atlas', "atlasOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'atlas')) MatDun.list.push({ id: 'atlas', mat: 'caDust', name: 'Starwatch Observatory', short: 'Starwatch', what: 'Celestial Atlas', open: [665, 705, 760, 825], mats: [6, 10, 16, 24], art: 'atlas-observatory', btn: ['Celestial Atlas', "atlasOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Atlas.dungeonPay(s, diff, mul, rng), hall: () => Atlas.hall,
   show: diff => { const p = Math.round(Atlas.hall.caLens[0][diff] * 100); return typeof bagIcon === 'function' ? `<span class="md-loot" title="Starglass Lens: ${p}% a run">${bagIcon('caLens')}<b>${p}%</b></span>` : ''; } });
 if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.atlas = 'atlas';

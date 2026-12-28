@@ -96,7 +96,7 @@ function simDaily(now, mode) {
   if (!light && Unlocks.open(S, 'cloud')) simTry('cloudhunt', () => { const pw = simPower(); CloudHunt.roll(S, pw, now);
     for (let h = 8; h < 24 && CloudHunt.left(CloudHunt.state(S, now)) > 0; h++) { const t = dayStart + h * 36e5 + 30 * 6e4; for (const b of CloudHunt.onMap(S, t)) if (CloudHunt.left(CloudHunt.state(S, t)) > 0 && CloudHunt.need(b, CloudHunt.state(S, t).base) <= pw) CloudHunt.hunt(S, b.id, pw, t, simRand); } });
   if (S.guild) simTry('guildbeast', () => { const G = WonderGear, t = dayStart + 22 * 36e5; G.guildReserve && G.guildReserve(S, t); let k = 0; while (k++ < 3 && G.guildHit(S, simRand, t)); G.guildBossClaim(S, simRand, t); for (const w of G.guildShop) { let j = 0; while (j++ < 10 && G.guildBuy(S, w.id, t)); } });
-  // daily lists: Wayfarer Quests (all three tabs) and Daily Must-Do chests
+  // daily lists: Wayfarer Quests (all three tabs) and Day Plan chests
   simTry('trail', () => { for (const t of (light ? ['s'] : ['s', 'g', 'd'])) Trail.claimAll(S, t, now); });
   simTry('mustdo', () => { for (let k = 0; k < (light ? 2 : MustDo.track.length); k++) MustDo.claim(S, k, simLv(), now); });
   // open every chest in the bag (Bag Sort)

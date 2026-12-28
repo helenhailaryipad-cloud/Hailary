@@ -2,9 +2,9 @@
 // Next task (2026-12-18). User: "the one game I stayed with because it is clear what to do: come in, do the dailies, close it;
 // if a game is messy a normal player just closes it. Progress must be clear, that is the main system." Like the reference's quest
 // line above its chat, one line on the home screen always names the ONE next thing to do and a tap goes there. It walks the day's
-// route (Daily Must-Do rows in a fixed order), then rewards waiting, then an upgrade that can be done now, then "all done".
+// route (Day Plan rows in a fixed order), then rewards waiting, then an upgrade that can be done now, then "all done".
 const NextTask = {
-  // the day's route: Daily Must-Do row ids in the order a player would do them
+  // the day's route: Day Plan row ids in the order a player would do them
   order: ['dungeon', 'exp', 'md-*', 'challenge', 'realms', 'wheel', 'arena', 'carnage', 'cloudhunt', 'contest', 'tomb', 'guildsign',
     'allyhelp', 'mirage', 'summon', 'pull', 'guildwar', 'siege', 'flower', 'arcade'],
   verb: { dungeon: 'Defeat guardians', exp: 'Run the EXP Forest', challenge: 'Clear Challenge stages', realms: 'Raid Resource Realms', wheel: 'Spin the Boss Roulette',
@@ -91,7 +91,7 @@ function nextTaskNow() {
     let power = null;
     if (typeof hallEntries === 'function') { const e = hallEntries().filter(x => x.due && !(typeof hallLocked === 'function' && hallLocked(x)))[0]; if (e) power = e; }
     return NextTask.pick(S, level(), Date.now(), { gear: gearStep(), claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
-  } catch (e) { return { kind: 'done', text: 'Daily Must-Do', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
+  } catch (e) { return { kind: 'done', text: 'Day Plan', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
 }
 function homeNextTask() {
   const t = nextTaskNow(), cnt = t.of ? `<em>${t.n}/${t.of}</em>` : '';

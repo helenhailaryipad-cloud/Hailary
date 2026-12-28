@@ -1,5 +1,5 @@
 'use strict';
-// Prism Bazaar: the top-up store (2026-11-27, user photos of the reference's Top-up / Daily Pack / MegaPack tabs).
+// Prism Bazaar: the top-up store (2026-11-27, user photos of the reference's Top-up / Daily Pack / Grand Bundle tabs).
 // Own names and art. Real money buys PRISMS only (premium); every prism pack also gifts Moon Pearls, the middle
 // currency (x`pearlsPerPrism`, like the reference's blue diamonds). Moon Pearls are also earned in play (Wayfarer
 // tasks, dungeon guardians) and spent on the last realm's entries and on rite tickets (`pearlTicket` pearls a ticket).
@@ -178,10 +178,10 @@ Object.assign(Topup, {
   }
 });
 
-// Top-up Fest, second part (user photos 2026-11-27): MegaPack (any top-up during the festival), Fortune (days with at
-// least `fortuneEur`), Double Fortune (days with at least 6.59 / 15.99, a reward per day + a final row), and three
-// rebates: Top-up Meow (cumulative thresholds give paws; a paw draws a random share of a prism pool, the last draw
-// empties it), Lucky Kitten (each single top-up of at least `kittenEur` gives a paw, smaller pool) and Lucky Roulette
+// Top-up Fest, second part (user photos 2026-11-27): Grand Bundle (any top-up during the festival), Fortune (days with at
+// least `fortuneEur`), Twin Luck (days with at least 6.59 / 15.99, a reward per day + a final row), and three
+// rebates: Prism Cat (cumulative thresholds give paws; a paw draws a random share of a prism pool, the last draw
+// empties it), Lucky Kitten (each single top-up of at least `kittenEur` gives a paw, smaller pool) and Lucky Wheel
 // (a single top-up of a tier gives a spin; the spin multiplies that tier's prisms as a rebate). Placeholders.
 Object.assign(Topup, {
   mega: { give: { pearls: 1300, items: { chest2: 5, setAurora: 10, awakenCore: 5 } }, frame: true },
@@ -192,10 +192,10 @@ Object.assign(Topup, {
     { eur: 15.99, day: { pearls: 8000, items: { setStar: 2, awakenCore: 10 } }, end: { items: { gearbox: 3, setMoon: 4, setSun: 1 } } }],
   doubleDays: 6,
   meowSteps: [3.18, 5.49, 10.99, 20.99, 31.99, 47.99, 54.99, 69.99, 78.99, 104.99, 130.99, 173.09, 209.99, 255.99, 299.99, 345.99, 399.99],
-  meowPool: 9683, kittenPool: 3888, kittenEur: 1.09, kittenMax: 9,
+  meowPool: 9500, kittenPool: 3750, kittenEur: 1.09, kittenMax: 9,
   // Lucky Kitten (user photos 2026-12-06 of the reference's Fortune Cat): each step = a SINGLE top-up of at least that much, once
   kittenSteps: [1.09, 5.49, 10.99, 20.99, 31.99, 54.99, 104.99, 209.99, 345.99],
-  // Lucky Roulette (user 2026-12-06: "the best is EUR 10.99 for 680 prisms, it gives double; all the others less"): the odds
+  // Lucky Wheel (user 2026-12-06: "the best is EUR 10.99 for 680 prisms, it gives double; all the others less"): the odds
   // depend on the tier. The `best` tier lands 1.8-2.1x (mostly 2x), every other tier 1.1-1.7x (mostly 1.3x). Rebate rounds up.
   wheel: [1.1, 1.3, 1.5, 1.7, 1.8, 1.9, 2, 2.1], wheelOdds: [20, 60, 14, 6, 0, 0, 0, 0], wheelOddsBest: [0, 0, 0, 0, 10, 15, 70, 5],
   wheelTiers: [{ eur: 1.09, n: 1 }, { eur: 5.49, n: 3 }, { eur: 10.99, n: 3, best: true }, { eur: 20.99, n: 3 }, { eur: 31.99, n: 1 }, { eur: 54.99, n: 1 }, { eur: 104.99, n: 1 }],
@@ -309,7 +309,7 @@ function showTopup() {
     else if (['s', 'm', 'd'].includes(festTab)) { const items = festTab === 'm' ? Topup.festMulti : Topup.festDaily, have = festTab === 'm' ? f.m : f.dc, got = festTab === 'm' ? f.mg : f.dg;
       list = items.map((r, i) => row(`${festTab === 'm' ? 'Top up during the festival' : 'Top up today'} <b class="${have >= Math.round(r.eur * 100) ? 'ok' : 'low'}">${eu(have)}</b>/${euro(r.eur)}`, r.give, cl(festTab, i, have >= Math.round(r.eur * 100), got.includes(i)))).join(''); }
     if (['mega', 'fortune', 'double', 'meow', 'kitten', 'wheel'].includes(festTab)) { list = festMore(f); }
-    body = `<div class="tp-fsub">${[['s', 'Single Top-up'], ['m', 'Multi-Day'], ['d', 'Daily Top-up'], ['mega', 'MegaPack'], ['fortune', 'Fortune'], ['double', 'Double Fortune'], ['meow', 'Top-up Meow'], ['kitten', 'Lucky Kitten'], ['wheel', 'Lucky Roulette']].map(([k, n]) => `<button class="${k === festTab ? 'on' : ''}" onclick="festTab='${k}';showTopup()">${denPlain}${n}</button>`).join('')}</div>
+    body = `<div class="tp-fsub">${[['s', 'Single Top-up'], ['m', 'Multi-Day'], ['d', 'Daily Top-up'], ['mega', 'Grand Bundle'], ['fortune', 'Fortune'], ['double', 'Twin Luck'], ['meow', 'Prism Cat'], ['kitten', 'Lucky Kitten'], ['wheel', 'Lucky Wheel']].map(([k, n]) => `<button class="${k === festTab ? 'on' : ''}" onclick="festTab='${k}';showTopup()">${denPlain}${n}</button>`).join('')}</div>
      <p class="tp-note">Rewards on top of every prism pack · ${festTab === 'd' ? 'resets' : 'ends'} in <b>${tpClock(ends)}</b>. Real-money payments are not connected yet, so progress stays at ${euro(0)} for now.</p><div class="tp-flist">${list}</div>`;
   }
   if (topupTab === 'prisms' && typeof Grace !== 'undefined') body += `<button class="tp-grace" onclick="graceOpen('topup')">${denPlain}<img src="${artPath('grace-seal')}" alt=""><span><b>Every top-up brings Grace Sigils</b><small>A thank-you for each purchase: raise the seven emblems of Starlight Grace</small></span>${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}<em>›</em></button>`;
@@ -387,20 +387,20 @@ function stonePackAsk(week) { const P = Topup.stonePack; popup(`<div class="tp-p
 function stonePackPay(week) { const got = Topup.stoneGrant(S, week); if (!got) return; if (typeof cuPaid === 'function') cuPaid(Topup.stonePack.eur); save(); wallet(); showTopup(); }
 function topupSwap(n) { if (!Topup.pearlSwap(S, n)) { toast('Not enough Moon Pearls'); return; } save(); wallet(); showTopup(); toast('+' + n + ' rite tickets'); }
 
-// Top-up Fest second part: MegaPack, Fortune, Double Fortune, Top-up Meow, Lucky Kitten, Lucky Roulette (light cards)
+// Top-up Fest second part: Grand Bundle, Fortune, Twin Luck, Prism Cat, Lucky Kitten, Lucky Wheel (light cards)
 function festMore(f) {
   const T = Topup; T.festFill(f);
   const btn = (ok, done, act, label = 'Claim') => done ? `<button class="tp-fclaim done" disabled>${denPlain}Claimed</button>` : ok ? `<button class="tp-fclaim on" onclick="${act}">${denPlain}${label}</button>` : `<button class="tp-fclaim" onclick="topupTab='prisms';showTopup()">${denPlain}Top-up</button>`;
   const row = (head, give, b, extra = '') => `<div class="tp-frow"><p class="tp-fhead">${head}</p><div class="tp-fbody"><div class="tp-ctiles">${tpTiles(give)}${extra}</div><div class="tp-fact">${b}</div></div></div>`;
   const frame = n => `<span class="tp-tile tp-fx">✦<b>${n}</b></span>`;
-  if (festTab === 'mega') return `<div class="tp-mega"><h3>MegaPack</h3><p>Top up any amount during the festival to claim an exclusive avatar frame and a chest of forge materials.</p><div class="tp-ctiles">${frame('Frame')}${tpTiles(T.mega.give)}</div>${btn(f.a, f.mg1, 'festGo(()=>Topup.megaClaim(S))')}</div>`;
+  if (festTab === 'mega') return `<div class="tp-mega"><h3>Grand Bundle</h3><p>Top up any amount during the festival to claim an exclusive avatar frame and a chest of forge materials.</p><div class="tp-ctiles">${frame('Frame')}${tpTiles(T.mega.give)}</div>${btn(f.a, f.mg1, 'festGo(()=>Topup.megaClaim(S))')}</div>`;
   if (festTab === 'fortune') { const days = T.daysAt(f, T.fortuneEur); return T.fortune.map((r, i) => row(`Top up at least ${euro(T.fortuneEur)} on <b class="${days >= r.days ? 'ok' : 'low'}">${days}</b>/${r.days} days`, r.give, btn(days >= r.days, f.fg.includes(i), `festGo(()=>Topup.fortuneClaim(S,${i}))`), r.cache ? frame('Frame') + frame('Bubble') : '')).join(''); }
   if (festTab === 'double') return T.double.map((t, k) => { const days = T.daysAt(f, t.eur), today = f.dm[T.festDay()] || 0;
     return `<div class="tp-dbl tp-dbl${k}"><div class="tp-dhead"><b>${euro(t.eur)}</b><span>Topped up ${euro(today / 100)}/${euro(t.eur)} today · ${days}/${T.doubleDays} days</span></div>
      <div class="tp-ddays">${Array.from({ length: T.doubleDays }, (_, d) => `<button class="tp-dday ${f.wg[k].includes(d) ? 'got' : days > d ? 'ok' : ''}" onclick="festGo(()=>Topup.doubleClaim(S,${k},${d}))" ${days > d && !f.wg[k].includes(d) ? '' : 'disabled'}>${denPlain}<span class="tp-ctiles">${tpTiles(t.day)}</span><small>${d + 1} Day${f.wg[k].includes(d) ? ' ✓' : ''}</small></button>`).join('')}</div>
      <div class="tp-dend"><div class="tp-ctiles">${tpTiles(t.end)}</div>${btn(days >= T.doubleDays, f.we[k], `festGo(()=>Topup.doubleClaim(S,${k},'end'))`)}</div></div>`; }).join('');
   if (festTab === 'meow' || festTab === 'kitten') { const meow = festTab === 'meow', pool = meow ? f.mpool : f.kpool, have = meow ? f.mp - f.mu : f.kp - f.ku, max = meow ? T.meowSteps.length : T.kittenMax, used = meow ? f.mu : f.ku;
-    return `<div class="tp-cat tp-cat-${festTab}"><h3>${meow ? 'Top-up Meow' : 'Lucky Kitten'}</h3>
+    return `<div class="tp-cat tp-cat-${festTab}"><h3>${meow ? 'Prism Cat' : 'Lucky Kitten'}</h3>
      <div class="tp-catstage"><img class="tp-catart" src="${artPath('topup-cat-' + festTab)}" alt=""><p class="tp-catsay">${meow ? 'A Lucky Paw each time your <b>festival top-up total</b> reaches the next amount!' : 'A Lucky Paw each time a <b>single top-up</b> reaches the next amount!'}</p></div>
      <div class="tp-catbox"><p class="tp-catlbl">Prisms left in the pool</p><div class="tp-catnum">${String(pool).padStart(4, '0').split('').map(d => `<b>${d}</b>`).join('')}</div></div>
      <div class="tp-catleft"><span><b>${max - used}</b> draws left to empty the pool</span><button onclick="festChances('${festTab}')">${denPlain}Obtain Chances</button></div>
@@ -417,11 +417,11 @@ function festPaw(kind) { const n = Topup.pawDraw(S, kind); if (n) { save(); toas
 function festSpin(t) {
   const r = Topup.wheelSpin(S, t); if (!r) return; save();
   const w = festSkip() ? null : document.getElementById('tpWheel'); if (w) { w.style.transition = 'transform 2.4s cubic-bezier(.15,.8,.2,1)'; w.style.transform = `rotate(${1440 - (r.index * 45 + 22.5)}deg)`; }
-  setTimeout(() => { showTopup(); resultShow({ title: 'Lucky Roulette', kicker: r.mult + '× rebate', win: true, body: `<div class="bag-gains">${tpTiles({ prisms: r.got })}</div><p class="wr-note">Top-up of ${fmt(r.base)} prisms × ${r.mult} = ${fmt(r.got)} prisms.</p>`, buttons: [['Confirm', 'gold', '']] }); }, w ? 2600 : 50);
+  setTimeout(() => { showTopup(); resultShow({ title: 'Lucky Wheel', kicker: r.mult + '× rebate', win: true, body: `<div class="bag-gains">${tpTiles({ prisms: r.got })}</div><p class="wr-note">Top-up of ${fmt(r.base)} prisms × ${r.mult} = ${fmt(r.got)} prisms.</p>`, buttons: [['Confirm', 'gold', '']] }); }, w ? 2600 : 50);
 }
 function festWheelRules() {
   const best = Topup.wheelTiers.find(t => t.best);
-  howPop('Lucky Roulette', [
+  howPop('Lucky Wheel', [
     [howPic('topup-pile-3'), 'Top up a tier', 'Each top-up of a listed tier: one spin.'],
     [howPic('topup-pile-6'), 'Win a rebate', 'Its prisms come back × the spin.'],
     [uiIcon('star'), `${euro(best.eur)} is best`, 'Up to 2.1×; other tiers up to 1.7×.']],
@@ -429,7 +429,7 @@ function festWheelRules() {
 }
 function festSkip() { try { return localStorage.getItem('wow-fest-skip') === '1'; } catch { return false; } }
 function festSkipSet(on) { try { localStorage.setItem('wow-fest-skip', on ? '1' : '0'); } catch { } }
-// Obtain Chances: every step of the cat's ladder with progress (Top-up Meow = festival total, Lucky Kitten = best single top-up)
+// Obtain Chances: every step of the cat's ladder with progress (Prism Cat = festival total, Lucky Kitten = best single top-up)
 function festChances(kind) {
   const f = Topup.festFill(Topup.festState(S)), meow = kind === 'meow', steps = meow ? Topup.meowSteps : Topup.kittenSteps, have = meow ? f.m || 0 : f.ks || 0;
   popup(`<div class="tp-chances"><h2>Obtain Lottery Chances</h2>${steps.map(x => { const ok = have >= Math.round(x * 100);
@@ -447,7 +447,7 @@ function festNews(tab = festNewsTab) {
 }
 
 // Welcome windows (2026-12-18, user photos of the reference's login: "after choosing the hero and entering, these three windows always
-// pop up": offline Training EXP, the MegaPack rebate caches, the Daily Pack). Ours: every time she enters the game from hero select
+// pop up": offline Training EXP, the Grand Bundle rebate caches, the Daily Pack). Ours: every time she enters the game from hero select
 // (`heroStart` -> `loginPopsStart`), up to three light cards one after another on the home screen, each closed with the cross:
 // 1) Idle Training: the Challenge idle loot gathered while away (shown from 10 min), Claim takes it at once;
 // 2) Triple Treat: the three rebate caches of the week (hidden when all bought); 3) Weekly Packs: the five packs with a bulk price for

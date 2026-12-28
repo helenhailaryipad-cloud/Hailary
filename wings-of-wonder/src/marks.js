@@ -415,7 +415,7 @@ function markPlace(b, kind) {
 const markTry = f => { try { return f(); } catch { return false; } };
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
-  // the essence is saved for its Ranking Rush day: the room's Upgrade button stays quiet too
+  // the essence is saved for its Sky Cup day: the room's Upgrade button stays quiet too
   const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
   const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {

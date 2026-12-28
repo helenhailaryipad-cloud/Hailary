@@ -4,7 +4,7 @@
 //   part adds its own flat stats (WonderScale.grow, like the rooms). At Lv. 50 / 100 / 150 a part first needs Cloud Silk
 //   (`svSilk`, 3 / 6 / 9) to break through.
 // - Ship rank = floor(LOWEST part level / 25): ATK / HP / DEF Bonus for the hero, voyage loot +5% a rank, and farther islands open.
-// - Voyages: 2 berths (a third at hero Lv. 450). The crew sails to one of twelve sky islands on the real clock (2 / 4 / 8 h);
+// - Voyages: 2 berths (a third at `BERTH_LV`). The crew sails to one of twelve sky islands on the real clock (2 / 4 / 8 h);
 //   each island brings its own loot (timber, silk, Compass Shards, gold, Moon Pearls). A returned voyage is collected with one
 //   tap. Compass Shards (`svShard`) are a Tailwind: each takes up to an hour off a voyage at sea.
 // - Sky Chart: the FIRST return from an island charts it for good (a lasting stat each); all four islands of a region (Breezeway
@@ -13,7 +13,7 @@
 // Optional save `S.skyship {lv[5], b[5], v[3]: {i, at, d}|null, c (chart bitmask), n}` (`Skyship.valid`). UI below SKYSHIP_UI.
 // All numbers are placeholders.
 const Skyship = {
-  OPEN_LV: 350, BERTH_LV: [0, 0, 450], HOUR: 3600e3,
+  OPEN_LV: 345, BERTH_LV: [0, 0, 430], HOUR: 3600e3,
   maxLv: 200, rankStep: 25, gates: [50, 100, 150], gateCost: [3, 6, 9],
   needStep: 6,
   need(lv) { return 5 + Math.floor(lv / this.needStep); },
@@ -182,7 +182,7 @@ if (typeof module !== 'undefined') module.exports = Skyship;
 if (typeof window !== 'undefined') window.Skyship = Skyship;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Skyship.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, sship: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'skyship')) MatDun.list.push({ id: 'skyship', mat: 'svTimber', name: 'Cloudreach Shipyard', short: 'Shipyard', what: 'Skyship', open: [350, 390, 445, 510], mats: [4, 6, 9, 12], art: 'skyship-harbor', btn: ['Skyship', "skyshipOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'skyship')) MatDun.list.push({ id: 'skyship', mat: 'svTimber', name: 'Cloudreach Shipyard', short: 'Shipyard', what: 'Skyship', open: [345, 385, 440, 505], mats: [4, 6, 9, 12], art: 'skyship-harbor', btn: ['Skyship', "skyshipOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Skyship.dungeonPay(s, diff, mul, rng), hall: () => Skyship.hall,
   show: diff => { const x = Math.round(Skyship.hall.svSilk[0][diff] * 100); return `<span class="md-loot" title="Cloud Silk: ${x}% a run">${typeof bagIcon === 'function' ? bagIcon('svSilk') : ''}<b>${x}%</b></span>`; } });
 

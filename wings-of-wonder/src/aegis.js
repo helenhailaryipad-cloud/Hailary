@@ -1,23 +1,23 @@
 'use strict';
 // Aegis room (2026-12-06, user photos of the reference's Shield page, no text: "T91 1-star Antique Shield", Shield HP bar, three
 // elixirs Yang (Shield HP +2,000) / Taiji (Shield HP +2,000, DEF +48, Shield HP +2%) / Yin (DEF +48) with limits 1,600 at T91,
-// a step ATK 107 / HP 4,350 / ARP 97 / DEF 97 / Shield HP 350, Shield Essence +10 Blessing Points, progress 700/920, a Skill
-// button and a "Ranking Rush" badge "Current Ranking 10 · No.2: use 392 more Shield Essence"). Built from the Hallowed Weapon room,
+// a step ATK 107 / HP 4,350 / ARP 97 / DEF 97 / Shield HP 350, Shield Essence +10 Glow Points, progress 700/920, a Skill
+// button and a "Sky Cup" badge "Current Ranking 10 · No.2: use 392 more Shield Essence"). Built from the Hallowed Weapon room,
 // own names, art and numbers (flat ~1/40). Shield HP is the real dungeon barrier (gear-ui stat help).
 // - Upgrade: steps 0-1000; ten steps = one tier, a step lights a star ("T12 4-star"). Aegis Essence +10 points, `need(lv)` 101 +
 //   9 x tier (T91: 920 like the photo). Elixirs Sunward (Shield HP), Moonward (DEF), Twilight (both + Shield HP Bonus .1%), each up
 //   to 18 x tier. Five skills (Skill button) at T2 / T6 / T16 / T30 / T51. Companion Privilege +7%.
-// - Ranking Rush (first build weekly, now daily, see below) against 20 AI aegis keepers (seeded, they grow through the day);
+// - Sky Cup (first build weekly, now daily, see below) against 20 AI aegis keepers (seeded, they grow through the day);
 //   the badge names her place and how much more passes the next one; the place is mailed once when the day turns (`roll`).
-// - Morphing (second look, 2026-12-06, user photos of the reference's UR Lionheart / Ghost / Tribe and MR Blackwall: ATK, HP, ARP,
+// - Looks (second look, 2026-12-06, user photos of the reference's UR Lionheart / Ghost / Tribe and MR Blackwall: ATK, HP, ARP,
 //   DEF, Shield HP + "★ HP Conversion" and "★ Shield HP %"; 10-star Lionheart = 10 x everything, Ghost at 15 shows moons): every
 //   star adds ALL its stats again, 20 stars (11-20 drawn as little wings (user 2026-12-16; were moons)). HP Conversion = that % of her HP joins her Shield HP, Shield HP
 //   Bonus multiplies the whole Shield HP (stats() in gear-data.js). SSR Glacier Ward, Rosethorn Bulwark (guardians, Aegis Bastion);
-//   UR Sunlion Aegis, Abyssal Carapace, Wildhorn Totem (Star Rites, and No.1 of the daily Ranking Rush: the day's UR shield); MR
+//   UR Sunlion Aegis, Abyssal Carapace, Wildhorn Totem (Star Rites, and No.1 of the daily Sky Cup: the day's UR shield); MR
 //   Arcforged Bastion, Seraphwing Aegis, Dragonflame Rampart (Star Rites only). Hornwood Aegis is free.
 // - Shield Skills (Skill button, photos of the reference's Shield Skills): twelve skills in four ranks (Basic 2, Intermediate 3,
 //   Advanced 5, Supreme 2), Lv. 0-10, each level 1 + floor(lv / 3) Barrier Tomes of its rank (`agTome1..4`; Star Rites, Rush).
-// - Ranking Rush: now the weekly-calendar event of rankrush.js (Shield is its Sunday theme); the badge reads it. The room's own
+// - Sky Cup: now the weekly-calendar event of rankrush.js (Shield is its Sunday theme); the badge reads it. The room's own
 //   daily rush of v449 (`rd`) only settles what it already counted (`roll`).
 // - Third look (2026-12-07, 13 user photos of upgrading T91 9-star -> T95 2-star: "see how much power one level gives and how
 //   much material"): stars run 1-10 inside a tier like the reference (T91 9-star = level 909, T92 1-star = 911), `need(lv)` =
@@ -33,37 +33,37 @@ const AegisRoom = {
   maxLv: 1000, ess: 'agEssence', essPts: 10,
   tier(lv) { return lv ? Math.floor((lv - 1) / 10) + 1 : 1; },
   star(lv) { return lv ? (lv - 1) % 10 + 1 : 0; },
-  need(lv) { return 19 + lv; },
+  need(lv) { return 19 + lv + Math.floor(lv / 45); },
   needOld(lv) { return 101 + 9 * (Math.floor(lv / 10) + 1); },   // before 2026-12-07: saves may hold up to this many points
   // a level gives perLv + perLvStep x level (reference T95-T98 at 1/40: ATK 111 -> 114, HP +4 a level, Shield HP 350 flat;
   // the sums match its totals: Lv.948 ATK 60,904, HP 2.50M, ARP 51,429, Shield HP 331,800)
   perLv: { attack: .42, health: 18.65, penetration: .17, defense: .17, shieldHealth: 8.75 },
   perLvStep: { attack: .0025, health: .1, penetration: .0025, defense: .0025 },
   lvSum(k, lv) { return (this.perLv[k] || 0) * lv + (this.perLvStep[k] || 0) * lv * (lv + 1) / 2; },
-  // a Breakthrough Stone can be bought where it is needed (reference: 24 stones for 72,000 of the blue currency)
-  breakPearls: 3000,
+  // a Breakthrough Stone can be bought where it is needed 
+  breakPearls: 2600,
   buyBreak(s, n) { n = Math.floor(n); if (!(n >= 1)) return false; const c = n * this.breakPearls; if ((s.pearls || 0) < c) return false; s.pearls -= c;
     if (globalThis.WonderGear?.bagAdd) globalThis.WonderGear.bagAdd(s, this.breakItem, n); else { s.bag = s.bag || {}; s.bag[this.breakItem] = (s.bag[this.breakItem] || 0) + n; } return true; },
-  // Breakthrough every 4 tiers (40 levels), tier / 4 stones, stats per breakthrough
-  breakEvery: 40, breakItem: 'agBreak', breakGive: { health: 120, defense: 1.5, elementalDefense: 1.5, shieldHealth: 140 },
+  // Breakthrough every `breakEvery` levels, `breakNeed` stones, stats per breakthrough
+  breakEvery: 30, breakItem: 'agBreak', breakGive: { health: 92, defense: 1.2, elementalDefense: 1.2, shieldHealth: 108 },
   breaks(s, lv = this.level(s)) { const b = this.data(s).bt; return Math.max(Number.isInteger(b) ? b : 0, lv ? Math.floor((lv - 1) / this.breakEvery) : 0); },
   gate(s, lv = this.level(s)) { return lv > 0 && lv < this.maxLv && lv % this.breakEvery === 0 && this.breaks(s, lv) < lv / this.breakEvery; },
-  breakNeed(lv) { return lv / this.breakEvery; },
-  breakWhy(s) { const lv = this.level(s); if (!this.gate(s, lv)) return 'No breakthrough needed now.'; const n = this.breakNeed(lv); if (this.have(s, this.breakItem) < n) return 'Need ' + n + ' Barrier Breakthrough Stones: Aegis Bastion, the Ranking Rush, or buy them for Moon Pearls.'; return ''; },
+  breakNeed(lv) { return 2 + Math.floor(lv / this.breakEvery / 2); },
+  breakWhy(s) { const lv = this.level(s); if (!this.gate(s, lv)) return 'No breakthrough needed now.'; const n = this.breakNeed(lv); if (this.have(s, this.breakItem) < n) return 'Need ' + n + ' Barrier Breakthrough Stones: Aegis Bastion, the Sky Cup, or buy them for Moon Pearls.'; return ''; },
   breakthrough(s) { if (this.breakWhy(s)) return false; const lv = this.level(s), v = this.state(s); this.take(s, this.breakItem, this.breakNeed(lv)); v.bt = lv / this.breakEvery; this.settle(v); return true; },
   // spend banked points (after a breakthrough, or points an old save carried under the old cost)
   settle(v) { while (v.lv < this.maxLv && v.pts >= this.need(v.lv) && !this.gate({ aegis: v }, v.lv)) { v.pts -= this.need(v.lv); v.lv++; } if (v.lv >= this.maxLv) v.pts = 0; },
   souls: [
-    { id: 'agSun', name: 'Sunward Elixir', give: { shieldHealth: 50 }, cap: lv => 18 * (Math.floor(lv / 10) + 1) },
-    { id: 'agDual', name: 'Twilight Elixir', give: { shieldHealth: 50, defense: 1.2 }, shieldPct: .1, cap: lv => 18 * (Math.floor(lv / 10) + 1) },
-    { id: 'agMoon', name: 'Moonward Elixir', give: { defense: 1.2 }, cap: lv => 18 * (Math.floor(lv / 10) + 1) }],
+    { id: 'agSun', name: 'Sunward Elixir', give: { shieldHealth: 50 }, cap: lv => 20 * (Math.floor(lv / 10) + 1) },
+    { id: 'agDual', name: 'Twilight Elixir', give: { shieldHealth: 50, defense: 1.2 }, shieldPct: .1, cap: lv => 20 * (Math.floor(lv / 10) + 1) },
+    { id: 'agMoon', name: 'Moonward Elixir', give: { defense: 1.2 }, cap: lv => 20 * (Math.floor(lv / 10) + 1) }],
   skills: [
-    { id: 'dome', name: 'Azure Dome', at: 10, fx: { shieldHealth: 200 }, text: 'A dome of light rises the moment a fight begins.' },
-    { id: 'mirror', name: 'Mirror Ward', at: 50, fx: { damageReduction: .3 }, text: 'The shield turns part of every blow aside.' },
-    { id: 'mend', name: 'Verdant Mending', at: 150, fx: { healthPercent: .5 }, text: 'Green light seeps from the shield and closes wounds.' },
-    { id: 'thorns', name: 'Thorned Bulwark', at: 290, fx: { defensePercent: .8 }, text: 'Spikes of silver answer every strike.' },
-    { id: 'citadel', name: 'Radiant Citadel', at: 500, fx: { health: 1500, defense: 30 }, text: 'A wall of light stands between her and the foe.' }],
-  skillStep: 50, skillMax: 10, privPct: 7,
+    { id: 'dome', name: 'Azure Dome', at: 8, fx: { shieldHealth: 200 }, text: 'A dome of light rises the moment a fight begins.' },
+    { id: 'mirror', name: 'Mirror Ward', at: 45, fx: { damageReduction: .3 }, text: 'The shield turns part of every blow aside.' },
+    { id: 'mend', name: 'Verdant Mending', at: 135, fx: { healthPercent: .5 }, text: 'Green light seeps from the shield and closes wounds.' },
+    { id: 'thorns', name: 'Thorned Bulwark', at: 265, fx: { defensePercent: .8 }, text: 'Spikes of silver answer every strike.' },
+    { id: 'citadel', name: 'Radiant Citadel', at: 460, fx: { health: 1500, defense: 30 }, text: 'A wall of light stands between her and the foe.' }],
+  skillStep: 45, skillMax: 10, privPct: 7,
   basic: { id: 'oak', name: 'Hornwood Aegis' },
   looks: [
     // reference / 40 (Lionheart ATK 2,400 HP 24,000 ARP / DEF 1,200 Shield HP 20,000 ★ .6% / 10%); percentages kept as they are
@@ -78,10 +78,10 @@ const AegisRoom = {
   rars: ['SSR', 'UR', 'MR'], starMax: 20, starStep: 1,
   step() { return this.starStep; },
   ascNeed: { SSR: [1, 1, 2, 2, 3, 4, 6, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], UR: Array(20).fill(1), MR: [...Array(10).fill(1), ...Array(10).fill(2)] },
-  from: { SSR: 'dungeon guardians and Aegis Bastion', UR: 'Star Rites, or No.1 of the daily Ranking Rush', MR: 'Star Rites only' },
+  from: { SSR: 'dungeon guardians and Aegis Bastion', UR: 'Star Rites, or No.1 of the daily Sky Cup', MR: 'Star Rites only' },
   // Shield Skills: rank = tome kind; fx per level
   bskillMax: 10,
-  bsRanks: [['Basic Skills', 'agTome1'], ['Intermediate Skills', 'agTome2'], ['Advanced Skills', 'agTome3'], ['Supreme Skills', 'agTome4']],
+  bsRanks: [['First Arts', 'agTome1'], ['Skilled Arts', 'agTome2'], ['Master Skills', 'agTome3'], ['Grand Skills', 'agTome4']],
   bskills: [
     { id: 'clear', name: 'Clearward', r: 0, fx: { shieldHealth: 50 } },
     { id: 'shell', name: 'Spirit Shell', r: 0, fx: { health: 250 } },
@@ -96,7 +96,7 @@ const AegisRoom = {
     { id: 'bless', name: 'Blessed Bulwark', r: 3, fx: { shieldHealthPercent: 2 } },
     { id: 'warden', name: "Warden's Body", r: 3, fx: { attackPercent: .5, healthPercent: .5 } }],
   hall: { agSun: [2, 3, 4, 6], agMoon: [2, 3, 4, 6], agBreak: [[.3, .45, .65, .9]], agGlacier: [[.06, .09, .13, .18]], agRose: [[.03, .05, .08, .12]] },
-  // Ranking Rush (daily)
+  // Sky Cup (daily)
   week0: Date.UTC(2026, 10, 30), weekMs: 7 * 864e5, dayMs: 864e5, rushAi: 20,
   rushNames: ['Brannoc', 'Ysolde', 'Tamsin', 'Halvard', 'Corisande', 'Edric', 'Mireille', 'Oswin', 'Lysander', 'Fenna', 'Gideon', 'Rowena', 'Thibault', 'Elowen', 'Caspian', 'Isolde', 'Aldric', 'Seraphine', 'Bastian', 'Linnea'],
   rushPay: [[1, { agTome1: 2, agDual: 5, agEssence: 600, agBreak: 6 }], [3, { agTome1: 1, agDual: 3, agEssence: 400, agBreak: 4 }], [10, { agDual: 1, agEssence: 200, agBreak: 2 }], [21, { agEssence: 100, agBreak: 1 }]],
@@ -118,7 +118,7 @@ const AegisRoom = {
   bsLv(s, id) { return this.data(s).bk?.[id] || 0; },
   bsCost(lv) { return 1 + Math.floor(lv / 3); },
   bsTome(k) { return this.bsRanks[k.r][1]; },
-  bsWhy(s, id) { const k = this.bskill(id); if (!k) return 'Unknown skill.'; const lv = this.bsLv(s, id); if (lv >= this.bskillMax) return 'Highest level.'; const n = this.bsCost(lv); if (this.have(s, this.bsTome(k)) < n) return 'Need ' + n + ' × ' + (globalThis.WonderGear?.bagItemById?.[this.bsTome(k)]?.name || 'tome') + ': Star Rites or the Ranking Rush.'; return ''; },
+  bsWhy(s, id) { const k = this.bskill(id); if (!k) return 'Unknown skill.'; const lv = this.bsLv(s, id); if (lv >= this.bskillMax) return 'Highest level.'; const n = this.bsCost(lv); if (this.have(s, this.bsTome(k)) < n) return 'Need ' + n + ' × ' + (globalThis.WonderGear?.bagItemById?.[this.bsTome(k)]?.name || 'tome') + ': Star Rites or the Sky Cup.'; return ''; },
   bsUp(s, id) { if (this.bsWhy(s, id)) return false; const lv = this.bsLv(s, id), v = this.state(s); this.take(s, this.bsTome(this.bskill(id)), this.bsCost(lv)); v.bk ??= {}; v.bk[id] = lv + 1; return true; },
   bsStats(s) { const out = {}; for (const k of this.bskills) { const n = this.bsLv(s, k.id); if (n) for (const [key, x] of Object.entries(k.fx)) out[key] = Math.round(((out[key] || 0) + x * n) * 100) / 100; } return out; },
   need2(id, st) { const m = this.getLook(id); return st < this.starMax ? this.ascNeed[m.rar][st] : 0; },
@@ -146,7 +146,7 @@ const AegisRoom = {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
     while (v.lv === lv0 && v.lv < this.maxLv && this.have(s, this.ess) > 0) {
-      this.take(s, this.ess, 1); spent++; v.pts += this.essPts;   // the Ranking Rush counts it through bagTake (rankrush.js)
+      this.take(s, this.ess, 1); spent++; v.pts += this.essPts;   // the Sky Cup counts it through bagTake (rankrush.js)
       this.settle(v);
     }
     if (v.lv >= this.maxLv) v.pts = 0;
@@ -198,7 +198,7 @@ const AegisRoom = {
     if (v.bk !== undefined && (!v.bk || typeof v.bk !== 'object' || !Object.entries(v.bk).every(([k, n]) => this.bskill(k) && int(n) && n <= this.bskillMax))) return false;
     return true;
   },
-  // ---- Ranking Rush (Aegis Essence used this UTC day)
+  // ---- Sky Cup (Aegis Essence used this UTC day)
   week(now) { return Math.max(0, Math.floor((now - this.week0) / this.weekMs)); },
   day(now) { return Math.max(0, Math.floor((now - this.week0) / this.dayMs)); },
   rushOf(s, now = Date.now()) { const r = this.data(s).rd; return r && r.d === this.day(now) ? r.n : 0; },
@@ -221,16 +221,16 @@ const AegisRoom = {
     const f = this.rushNames.map((_, i) => this.aiTotal(r.d, i)).filter(n => n >= r.n);
     const rank = r.n ? f.length + 1 : 0; this.state(s).rdp = r.d;
     const items = rank ? this.rushReward(rank, r.d) : null;
-    if (items && globalThis.WonderGear?.mailGift) globalThis.WonderGear.mailGift(s, { title: 'Ranking Rush: No.' + rank, from: 'Aegis Warden', text: 'The day\'s Ranking Rush is over: you used ' + r.n + ' Aegis Essence and finished No.' + rank + ' among the aegis keepers.', items });
+    if (items && globalThis.WonderGear?.mailGift) globalThis.WonderGear.mailGift(s, { title: 'Sky Cup: No.' + rank, from: 'Aegis Warden', text: 'The day\'s Sky Cup is over: you used ' + r.n + ' Aegis Essence and finished No.' + rank + ' among the aegis keepers.', items });
     return { rank, n: r.n, items };
   },
 };
 if (typeof module !== 'undefined') module.exports = AegisRoom;
 
 // ---------------------------------------------------------------------------------------------------- AEGIS_UI
-// Screen `aegisRoom`: the rooms' look (wg-* / sf-*), title "T12 4-star <shield>" / "N-star <shield>", the shield big, Ranking Rush
-// badge, Skill button, Transform, Privilege Bonus; Upgrade (Shield HP bar, elixirs, stats ▲, progress bar, essence); Morphing (SSR /
-// UR). Joined to Wings / Soulforge / Hallowed Weapon by `sfSwitch`.
+// Screen `aegisRoom`: the rooms' look (wg-* / sf-*), title "T12 4-star <shield>" / "N-star <shield>", the shield big, Sky Cup
+// badge, Skill button, Transform, Privilege Bonus; Upgrade (Shield HP bar, elixirs, stats ▲, progress bar, essence); Looks (SSR /
+// UR). Joined to Wings / Starforge / Hallowed Weapon by `sfSwitch`.
 let agTab = 'up', agRar = 'SSR', agSel = '', agFrom = 'home';
 function aegisRoomOpen(tab, from) { if (tab) agTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'aegisRoom') agFrom = roomFromOf(here) || from || here || 'home'; go('aegisRoom'); }
 function aegisBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(agFrom) ? agFrom : 'home'); }
@@ -250,7 +250,7 @@ function showAegisRoom() {
     <button class="ag-skill" onclick="agSkills()">${denPlain}${agBsIcon(0)}<span>Skill</span>${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? '<i class="wg-dot"></i>' : ''}</button><div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="agWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AegisRoom.privOn(S) ? 'on' : ''}" onclick="${AegisRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AegisRoom.privPct}%</b><em>${AegisRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = agTab === 'morph' ? agMorphPanel() : agUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room ag-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && rushHave(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Morphing${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
+   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && rushHave(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Looks${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
 }
 // next level's stats without the breakthrough that the gate still asks for (the row shows what one level gives)
 function agNextLv(lv) { const n = AegisRoom.growth(S, lv + 1); if (AegisRoom.gate(S, lv)) { const m = 1 + AegisRoom.pct(S) / 100; for (const [k, x] of Object.entries(AegisRoom.breakGive)) if (n[k] != null) n[k] -= x * m * (k === 'shieldHealth' ? 1 + AegisRoom.shieldPct(S) / 100 : 1); } return n; }
@@ -272,7 +272,7 @@ function agMorphPanel() {
   const m = AegisRoom.getLook(agSel), st = AegisRoom.stars(S, m.id), have = AegisRoom.have(S, m.item), need = AegisRoom.need2(m.id, st);
   const now = AegisRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AegisRoom.starMax;
   const list = AegisRoom.looks.filter(x => x.rar === agRar);
-  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Rush' : 'Star Rites'}</small>${!AegisRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Sky Cup' : 'Star Rites'}</small>${!AegisRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, now[k] + m.stats[k])}</em>` : ''}</li>`).join('');
   const why = AegisRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
@@ -284,7 +284,7 @@ function agMorphPanel() {
 function agUpgrade() {
   const lv0 = AegisRoom.level(S), p0 = WonderGear.stats(S).power, g0 = AegisRoom.growth(S), n = AegisRoom.upgrade(S);
   if (!n) return toast(AegisRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAegisRoom();
-  if (AegisRoom.level(S) > lv0) agGain(g0, p0); else toast('+' + n * AegisRoom.essPts + ' Blessing Points · ' + n + ' Aegis Essence');
+  if (AegisRoom.level(S) > lv0) agGain(g0, p0); else toast('+' + n * AegisRoom.essPts + ' Glow Points · ' + n + ' Aegis Essence');
 }
 // the stats gained float up beside the shield, and the power gained over the CP line (reference: "+Shield HP 25497, +DEF 597 ... +101140")
 function agGain(g0, p0) {
@@ -357,15 +357,15 @@ function agSkills(id) {
   $('#modal').classList.add('bw-pop'); const nb = $('#modal .ag-bslist'); if (nb) nb.scrollTop = top;
 }
 function agBsUp(id) { if (!AegisRoom.bsUp(S, id)) return toast(AegisRoom.bsWhy(S, id)); save(); agSkills(id); showAegisRoom(); toast(AegisRoom.bskill(id).name + ' Lv.' + AegisRoom.bsLv(S, id)); }
-// Ranking Rush badge and card
+// Sky Cup badge and card
 function agRush() {
   const r = AegisRoom.rushRank(S), me = { name: heroNm(), n: r.n, me: true };
   const list = [...r.field.map(x => ({ ...x }))]; list.splice(r.rank - 1, 0, me);
   const rows = list.slice(0, 21).map((x, i) => `<li class="${x.me ? 'me' : ''}"><i>${i + 1}</i><span>${x.name}${x.me ? '' : ' <small>AI</small>'}</span><b>${fmt(x.n)}</b></li>`).join('');
   const d = AegisRoom.day(Date.now()), pay = AegisRoom.rushPay.map(([top], k) => { const from = k ? AegisRoom.rushPay[k - 1][0] + 1 : 1; return `<p class="wg-small">No.${from}${top > from ? '-' + top : ''}: ${Object.entries(AegisRoom.rushReward(from, d)).map(([id, n]) => WonderGear.bagItemById[id].name + ' ×' + n).join(', ')}</p>`; }).join('');
   const left = AegisRoom.week0 + (d + 1) * AegisRoom.dayMs - Date.now();
-  popup(`<div class="wg-pop"><div class="wg-ph r-r">${bagIcon(AegisRoom.ess)}<div><b>Ranking Rush</b><small>Aegis Essence used today · ends in ${Math.floor(left / 36e5)}h ${Math.floor(left % 36e5 / 6e4)}m</small></div></div>
+  popup(`<div class="wg-pop"><div class="wg-ph r-r">${bagIcon(AegisRoom.ess)}<div><b>Sky Cup</b><small>Aegis Essence used today · ends in ${Math.floor(left / 36e5)}h ${Math.floor(left % 36e5 / 6e4)}m</small></div></div>
    <ol class="ag-rlist">${rows}</ol><p><b>Daily rewards (by mail at 00:00 UTC)</b></p>${pay}</div>`);
   $('#modal').classList.add('bw-pop');
 }
-function aegisRushState() { if (typeof AegisRoom === 'undefined' || !S) return; const r = AegisRoom.roll(S); if (r && r.items) { save(); toast('Ranking Rush: No.' + r.rank + ' · rewards in the mail'); } }
+function aegisRushState() { if (typeof AegisRoom === 'undefined' || !S) return; const r = AegisRoom.roll(S); if (r && r.items) { save(); toast('Sky Cup: No.' + r.rank + ' · rewards in the mail'); } }

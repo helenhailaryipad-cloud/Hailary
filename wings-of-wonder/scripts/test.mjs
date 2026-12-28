@@ -335,7 +335,7 @@ const snapshot=JSON.parse(JSON.stringify(S));if(!valid(snapshot)||snapshot.adven
 {const T=JSON.parse(JSON.stringify(S)),y=WonderProgress.day(Date.now()-864e5);T.adventure.pending=2;T.adventure.wheelDay=y;T.adventure.wheelGot=[0];T.adventure.bossDay={day:y,n:3};if(A.wheelToday(T).pending!==4)throw Error('Earned spins (2 unspun + 2 unclaimed milestones) must carry over');const U=JSON.parse(JSON.stringify(S));U.adventure.pending=0;U.adventure.wheelDay=y;U.adventure.wheelGot=[0,1];U.adventure.bossDay={day:y,n:2};if(A.wheelToday(U).pending!==0||A.bossKills(U)!==0)throw Error('Milestones not reached must not carry over')}const beforeWheel=S.gold;const plainW=A.wheel.map((r,i)=>i).filter(i=>!A.wheel[i].prisms&&!(S.adventure.wheelOpen||[]).includes(i)),goldAt=(plainW.findIndex(i=>A.wheel[i].gold===700)+.5)/plainW.length;const prize=A.spin(S,()=>goldAt);if(prize.gold!==700||S.gold!==beforeWheel+700||S.adventure.pending!==1)throw Error('Wheel prize mismatch');
 {const F=JSON.parse(JSON.stringify(S));F.adventure.pending=40;F.adventure.wheelOpen=[];const f0=F.scales||0;delete F.patron;for(let i=0;i<20;i++)A.spin(F,Math.random);if((F.scales||0)!==f0||F.adventure.wheelOpen.length!==9||A.spinPool(F).length)throw Error('No SVIP, no prisms, also with carried spins');F.patron={xp:Patron.svipSteps[3]};if(!A.spin(F,Math.random).prisms||A.spin(F,Math.random)!==null)throw Error('SVIP 4 opens one 88');
  const FREE={must:MustDo.track,timed:MustDo.timedTrack,bags:MustDo.bags,trail:Trail.track,bless:[Blessings.levelGifts,Blessings.milestones,Blessings.days],chal:[Challenge.objectives,Challenge.tasks,Challenge.passRow(3).free],race:[LevelRace.miles,LevelRace.ranks],trea:[Treasure.laps,Treasure.grand,Treasure.digGive,Treasure.tileGive('prism',1)],tut:Tutorial.gift,yard:[Yard.heartGift,Yard.buildGift(2)],castle:GuildYard.gift(3),mentor:[Mentor.gradGift,Mentor.bigGift],mus:Museum.miles,trip:Caravan.end(50),fair:Holiday.goals,album:[Album.miles,Album.setGift('gl')],def:DefLobby.ptsTiers,path:Unlocks.pay({lv:50},2),jack:Object.values(Rites.extras)};for(const k in FREE){if(FREE[k]===undefined)throw Error('Free table missing '+k);if(/"prisms"/.test(JSON.stringify(FREE[k])))throw Error('Free prisms in '+k)}}
-{const T=JSON.parse(JSON.stringify(S));T.patron={xp:Patron.svipSteps[5]};T.adventure.pending=40;T.adventure.wheelOpen=[];const p0=T.scales||0,seen=new Set();for(let i=0;i<12;i++){const r=A.spin(T,Math.random);if(!r||seen.has(r.index))throw Error('Wheel repeated a field');seen.add(r.index)}if(seen.size!==12||[...seen].slice(0,9).some(i=>A.wheel[i].prisms))throw Error('Prism fields come last');if(T.scales!==p0+264||A.spin(T)!==null||T.adventure.pending!==28||!A.valid(T.adventure))throw Error('Full wheel = three 88-prism fields');if(A.valid({...T.adventure,wheelOpen:[1,1]})||A.valid({...T.adventure,wheelGot:[99]}))throw Error('Bad wheel board accepted');T.adventure.wheelDay='2000-01-01';A.wheelToday(T);if(T.adventure.wheelOpen.length||T.adventure.wheelGot.length)throw Error('Wheel daily reset')}
+{const T=JSON.parse(JSON.stringify(S));T.patron={xp:Patron.svipSteps[5]};T.adventure.pending=40;T.adventure.wheelOpen=[];const p0=T.scales||0,seen=new Set();for(let i=0;i<12;i++){const r=A.spin(T,Math.random);if(!r||seen.has(r.index))throw Error('Wheel repeated a field');seen.add(r.index)}if(seen.size!==12||[...seen].slice(0,9).some(i=>A.wheel[i].prisms))throw Error('Prism fields come last');if(T.scales!==p0+270||A.spin(T)!==null||T.adventure.pending!==28||!A.valid(T.adventure))throw Error('Full wheel = three prism fields');if(A.valid({...T.adventure,wheelOpen:[1,1]})||A.valid({...T.adventure,wheelGot:[99]}))throw Error('Bad wheel board accepted');T.adventure.wheelDay='2000-01-01';A.wheelToday(T);if(T.adventure.wheelOpen.length||T.adventure.wheelGot.length)throw Error('Wheel daily reset')}
 {const T=JSON.parse(JSON.stringify(S));T.adventure.wheelGot=[];T.adventure.bossDay={day:WonderProgress.day(),n:30};delete T.patron;if(A.stepClaim(T,9)||!A.stepClaim(T,8))throw Error('Wheel step 20 needs SVIP 4');T.patron={xp:Patron.svipSteps[4]};if(!A.stepClaim(T,9)||!A.stepClaim(T,10)||A.stepClaim(T,11))throw Error('SVIP 5 opens steps 20 and 25, not 30')}
 A.spin(S,()=>.99);const once=JSON.stringify(S);if(A.spin(S)!==null||JSON.stringify(S)!==once)throw Error('Wheel double award');
 S.dungeonWins=6;if(A.contract(S)!==900||A.contract(S)!==900||A.contract(S)!==0)throw Error('Repeat contract overpaid');
@@ -364,7 +364,7 @@ for(const lvl of [1,850,1500]){const hero=defaults();hero.xp=WonderProgress.xpAt
  hero.xp=WonderProgress.xpAt(50);r.state(hero).materials.stone=99999;const orange=Array.from({length:3},(_,i)=>r.addDrop(hero,3,['boots','armor','bracers'][i],2));orange[1].enhance=6;orange[2].gems=2;
  const ids=orange.map(e=>e.uid),ring=r.addDrop(hero,3,'spiritluck',2).uid,purple=r.addDrop(hero,3,'bow',1).uid,low=r.addDrop(hero,1,'bow',2).uid,before=JSON.stringify(hero);
  for(const bad of [[...ids.slice(1),ring],[...ids.slice(1),purple],[...ids.slice(1),low],[...ids.slice(1),ids[1]],[...ids,ids[0]],[],[hero.equipment.equipped.bow]])if(r.craftGear(hero,'bow',3,3,bad).ok||JSON.stringify(hero)!==before)throw Error('Invalid craft spent pieces '+bad);
- if(r.craftGear(hero,'bow',3,2,ids).ok||r.craftGear(hero,'nope',3,3,ids).ok||r.craftChance(3,5)!==1||r.craftChance(3,2)!==0||r.craftChance(3,3)!==1||r.craftChance(3,3,13)!==.6||r.craftChance(3,4,8)!==1||r.craftChance(3,3,4)!==1||r.craftChance(3,3,5)!==.75||r.craftRecipe(3,20).need!==5||r.craftRecipe(3,21).need!==6||r.craftChance(3,2,13)!==0||r.craftRecipe(3,13).places!==6||r.craftChance(4,2)!==0||r.craftChance(4,3)!==1||r.craftRecipe(4,18).need!==5||r.craftRecipe(4,18).min!==5||r.craftChance(4,4,18)!==0||r.craftRecipe(4,4).need!==3||r.craftRecipe(5,18).need!==2||r.perform(hero,ids[0],'star').ok)throw Error('Recipe rules');
+ if(r.craftGear(hero,'bow',3,2,ids).ok||r.craftGear(hero,'nope',3,3,ids).ok||r.craftChance(3,5)!==1||r.craftChance(3,2)!==0||r.craftChance(3,3)!==1||r.craftChance(3,3,13)!==.6||r.craftChance(3,4,8)!==1||r.craftChance(3,3,5)!==1||r.craftChance(3,3,6)!==.75||r.craftRecipe(3,18).need!==5||r.craftRecipe(3,19).need!==6||r.craftChance(3,2,13)!==0||r.craftRecipe(3,13).places!==6||r.craftChance(4,2)!==0||r.craftChance(4,3)!==1||r.craftRecipe(4,18).need!==5||r.craftRecipe(4,18).min!==5||r.craftChance(4,4,18)!==0||r.craftRecipe(4,4).need!==3||r.craftRecipe(5,18).need!==2||r.perform(hero,ids[0],'star').ok)throw Error('Recipe rules');
  {const H=defaults();H.equipment=r.state(H);const s0=H.equipment.materials.synthesis;H.dungeonWins=14;r.bossLoot(H,'mistwood',()=>.5);const s1=r.state(H).materials.synthesis;H.dungeonWins=15;const l=r.bossLoot(H,'mistwood',()=>.5);if(s1!==s0||r.state(H).materials.synthesis!==s0+1||l.synthesis!==1)throw Error('Synthesis Stone every 15th guardian')}
  {const H=defaults(),q=r.craftRoutesOf(7);if(q.map(x=>x.label).join()!=='Red 3-Star,Dark Gold gear,Pink Gear,Tier-up'||r.craftRecipe(7,16,2).need!==1||r.craftRecipe(7,16,2).from!==6||!r.craftRecipe(7,16,3).up||r.craftRoutesOf(9).map(x=>x.label).join()!=='5-Star Relic,Rainbow'||r.craftRecipe(9,19,0).from!==7||r.craftRoutesOf(8).length!==1)throw Error('Craft routes');
   const core=r.addDrop(H,14,'boots',7),reds=[0,1,2].map(()=>r.addDrop(H,16,'boots',4).uid),eq=r.state(H);eq.materials.gem=99;eq.materials.essence=99;eq.materials.stone=999;H.equipment=eq;
@@ -380,7 +380,7 @@ for(const lvl of [1,850,1500]){const hero=defaults();hero.xp=WonderProgress.xpAt
  if(!fail.ok||fail.success||fail.chance!==.6||hero.equipment.items.length!==count-3)throw Error('Failed craft');
  const lucky=[0,1,2].map(()=>r.addDrop(hero,13,'boots',2).uid),win=r.craftGear(hero,'boots',13,3,lucky,()=>.1);if(!win.success||win.entry.template!=='boots-t13')throw Error('Lucky craft');
  // Higher steps need exact counts and materials; pieces from before the ladder keep their stars and their bonus.
- if(r.craftRecipe(5,5)||!r.craftRecipe(5,6)||r.craftRecipe(6,5)||!r.craftRecipe(4,3)||r.craftTierFrom(5)!==6||r.craftTierFrom(4)!==3||r.craftTierFrom(6)!==11||r.craftRecipe(6,10)||!r.craftRecipe(6,11)||r.craftTierFrom(7)!==7||r.craftRecipe(7,6)||r.craftRoutesOf(7,7).map(x=>x.label).join()!=='Red 3-Star,Dark Gold gear,Tier-up'||r.craftRecipe(7,7,2)||!r.craftRecipe(7,7,3)?.up||r.craftRoutesOf(7,11).length!==4||r.craftTierFrom(8)!==13||r.craftRecipe(8,12)||!r.craftRecipe(8,13))throw Error('Dark Gold T6, Pink T11, Relic T7 without the Pink route below T11');
+ if(r.craftRecipe(5,4)||!r.craftRecipe(5,5)||r.craftRecipe(6,5)||!r.craftRecipe(4,3)||r.craftTierFrom(5)!==5||r.craftTierFrom(4)!==3||r.craftTierFrom(6)!==10||r.craftRecipe(6,9)||!r.craftRecipe(6,10)||r.craftTierFrom(7)!==8||r.craftRecipe(7,7)||r.craftRoutesOf(7,8).map(x=>x.label).join()!=='Red 3-Star,Dark Gold gear,Tier-up'||r.craftRecipe(7,8,2)||!r.craftRecipe(7,8,3)?.up||r.craftRoutesOf(7,11).length!==4||r.craftTierFrom(8)!==14||r.craftRecipe(8,13)||!r.craftRecipe(8,14))throw Error('Dark Gold T5, Pink T10, Relic T8 without the Pink route below T10');
  const reds=Array.from({length:4},()=>{const e=r.addDrop(hero,6,'armor',2);e.rank=3;return e.uid});
  if(r.craftGear(hero,'armor',6,4,reds.slice(0,2)).ok)throw Error('3-Star Red needs three');const red3=r.craftGear(hero,'armor',6,4,reds).entry;if(red3.stars!==3||red3.rank!==4)throw Error('3-Star Red');
  const pair=[red3.uid,(()=>{const e=r.addDrop(hero,6,'crown',2);e.rank=4;e.stars=3;return e.uid})()];hero.equipment.materials.essence=19;
@@ -397,12 +397,12 @@ for(const lvl of [1,850,1500]){const hero=defaults();hero.xp=WonderProgress.xpAt
  S=lucky2;dungeonLoot();if(document.querySelector('#modalBody').innerHTML.includes('2-Star Red')||!document.querySelector('#modalBody').innerHTML.includes('10.5% a piece'))throw Error('Rare drop windows');
  const relic=r.addDrop(auto,1,'bow',7);if(r.devourable(auto).some(e=>e.uid===relic.uid)||r.devourGear(auto,[relic.uid]).ok)throw Error('Relic must not be devoured');}
 {const T=Topup,s=defaults(),now=Date.UTC(2026,10,28,12);T.festRecord(s,5.49,now);T.festRecord(s,5.49,now);T.festRecord(s,30,now);const f=T.festState(s,now);if(f.sn[1]!==2||f.sn[2]!==1||f.m!==4098||f.dc!==4098||!T.festDue(s,now))throw Error('Fest records');const pearls=s.pearls||0;if(!T.festClaim(s,'s',1,now)||T.festClaim(s,'s',0,now)||(s.pearls||0)<=pearls||!T.festClaim(s,'m',0,now)||T.festClaim(s,'m',0,now)||T.festClaim(s,'m',2,now)||!T.festClaim(s,'d',4,now))throw Error('Fest claims');T.festState(s,now+864e5);if(s.fest.dc!==0||s.fest.m!==4098||!T.festValid(s.fest)||!valid(JSON.parse(JSON.stringify(s))))throw Error('Fest daily reset')}
-{const T=Topup,s=defaults(),d0=Date.UTC(2026,10,27,12);s.scales=0;for(let d=0;d<6;d++)T.festRecord(s,16,d0+d*864e5,1280);const f=T.festFill(T.festState(s,d0+5*864e5));if(T.daysAt(f,1.09)!==6||!T.megaClaim(s,d0)||T.megaClaim(s,d0)||!T.fortuneClaim(s,4,d0)||!T.doubleClaim(s,1,5,d0)||!T.doubleClaim(s,0,'end',d0)||T.doubleClaim(s,0,'end',d0))throw Error('MegaPack / Fortune / Double');let got=0;for(let i=0;i<20;i++)got+=T.pawDraw(s,'kitten',()=>.5,d0);if(f.ku!==3||f.ks!==1600||f.kpool+got!==T.kittenPool)throw Error('Lucky Kitten pool: steps by best single top-up');const sp=T.wheelSpin(s,2,()=>.5,d0),s2=defaults();T.festRecord(s2,5.49,d0,300);const s1=T.wheelSpin(s2,1,()=>.5,d0);if(!sp||sp.mult!==2||sp.got!==1360||T.wheelSpin(s,1,()=>.5,d0)||!s1||s1.mult!==1.3||s1.got!==390||T.wheelSpin(s,3,()=>0,d0))throw Error('Lucky Roulette: the EUR 10.99 tier doubles, others about 1.3x');if(!T.festValid(s.fest)||!valid(JSON.parse(JSON.stringify(s))))throw Error('Fest save')}
+{const T=Topup,s=defaults(),d0=Date.UTC(2026,10,27,12);s.scales=0;for(let d=0;d<6;d++)T.festRecord(s,16,d0+d*864e5,1280);const f=T.festFill(T.festState(s,d0+5*864e5));if(T.daysAt(f,1.09)!==6||!T.megaClaim(s,d0)||T.megaClaim(s,d0)||!T.fortuneClaim(s,4,d0)||!T.doubleClaim(s,1,5,d0)||!T.doubleClaim(s,0,'end',d0)||T.doubleClaim(s,0,'end',d0))throw Error('Grand Bundle / Fortune / Double');let got=0;for(let i=0;i<20;i++)got+=T.pawDraw(s,'kitten',()=>.5,d0);if(f.ku!==3||f.ks!==1600||f.kpool+got!==T.kittenPool)throw Error('Lucky Kitten pool: steps by best single top-up');const sp=T.wheelSpin(s,2,()=>.5,d0),s2=defaults();T.festRecord(s2,5.49,d0,300);const s1=T.wheelSpin(s2,1,()=>.5,d0);if(!sp||sp.mult!==2||sp.got!==1360||T.wheelSpin(s,1,()=>.5,d0)||!s1||s1.mult!==1.3||s1.got!==390||T.wheelSpin(s,3,()=>0,d0))throw Error('Lucky Wheel: the EUR 10.99 tier doubles, others about 1.3x');if(!T.festValid(s.fest)||!valid(JSON.parse(JSON.stringify(s))))throw Error('Fest save')}
 {const T=Topup,s=defaults(),now=Date.UTC(2026,10,27,12);for(let i=0;i<17;i++)T.festRecord(s,400,now);let got=0;for(let i=0;i<17;i++)got+=T.pawDraw(s,'meow',Math.random,now);if(T.festState(s,now).mpool!==0||got!==T.meowPool)throw Error('Meow pool empties on the last draw')}
-{const P=Patron,A=WonderAdventure,s=defaults();if(P.level(s)||P.perk(s,'chests')!==1||A.energyCap(s)!==A.energyBase(s)||A.energyBase(s)!==75)throw Error('SVIP 0');Topup.grant(s,'p5',()=>0,Date.UTC(2026,10,28,12));if(P.xp(s)!==4799||P.level(s)!==3||P.perk(s,'checkin')!==2||P.perk(s,'chests')!==3||A.energyCap(s)!==Math.round(75*1.06))throw Error('SVIP from top-up');s.scales=5000;if(P.buyPack(s,4)||!P.buyPack(s,3)||P.buyPack(s,3)||!P.dailyClaim(s)||P.dailyClaim(s)||!P.shopBuy(s,'ps3')||P.shopBuy(s,'ps4'))throw Error('SVIP pack / daily / shop');s.exploreCleared=20;if(P.vipLevel(s)!==3||!P.vipClaim(s,3)||P.vipClaim(s,4)||WonderGear.stats(s).defense<=WonderGear.stats({...s,exploreCleared:0}).defense)throw Error('VIP titles');if(!P.valid(s.patron)||!valid(JSON.parse(JSON.stringify(s))))throw Error('Patron save');const d=defaults(),eq=WonderGear.state(d);for(let i=0;i<3;i++)WonderGear.addDrop(d,1,'bow',1);d.patron={xp:300,vip:[],packs:[]};const ids=eq.items.filter(e=>!e.starter&&!WonderGear.equipped(eq,e.uid)).map(e=>e.uid).slice(0,3),plain=ids.reduce((n,id)=>n+WonderGear.devourWorth(eq.items.find(e=>e.uid===id)),0);if(WonderGear.devourGear(d,ids).gained!==Math.round(plain*1.05))throw Error('Devour bonus')}
+{const P=Patron,A=WonderAdventure,s=defaults();if(P.level(s)||P.perk(s,'chests')!==1||A.energyCap(s)!==A.energyBase(s)||A.energyBase(s)!==96)throw Error('SVIP 0');Topup.grant(s,'p5',()=>0,Date.UTC(2026,10,28,12));if(P.xp(s)!==4799||P.level(s)!==3||P.perk(s,'checkin')!==2||P.perk(s,'chests')!==3||A.energyCap(s)!==Math.round(96*1.06))throw Error('SVIP from top-up');s.scales=5000;if(P.buyPack(s,4)||!P.buyPack(s,3)||P.buyPack(s,3)||!P.dailyClaim(s)||P.dailyClaim(s)||!P.shopBuy(s,'ps3')||P.shopBuy(s,'ps4'))throw Error('SVIP pack / daily / shop');s.exploreCleared=20;if(P.vipLevel(s)!==3||!P.vipClaim(s,3)||P.vipClaim(s,4)||WonderGear.stats(s).defense<=WonderGear.stats({...s,exploreCleared:0}).defense)throw Error('VIP titles');if(!P.valid(s.patron)||!valid(JSON.parse(JSON.stringify(s))))throw Error('Patron save');const d=defaults(),eq=WonderGear.state(d);for(let i=0;i<3;i++)WonderGear.addDrop(d,1,'bow',1);d.patron={xp:300,vip:[],packs:[]};const ids=eq.items.filter(e=>!e.starter&&!WonderGear.equipped(eq,e.uid)).map(e=>e.uid).slice(0,3),plain=ids.reduce((n,id)=>n+WonderGear.devourWorth(eq.items.find(e=>e.uid===id)),0);if(WonderGear.devourGear(d,ids).gained!==Math.round(plain*1.05))throw Error('Devour bonus')}
 {const F=Forge,r=WonderGear,s=defaults();r.state(s);const e=r.addDrop(s,6,'bow',2);r.state(s).equipped.bow=e.uid;if(F.setWhy(s,'bow',0)!=='Not enough set stones')throw Error('Forge needs stones');r.bagAdd(s,'setAurora',8);if(!F.forge(s,'bow',0)||F.level(s,'bow')!==1||r.bagCount(s,'setAurora')!==4||F.forge(s,'bow',0))throw Error('Aurora forge');if(F.setWhy(s,'bow',2).indexOf('Star')<0)throw Error('Chain: Star before Moon');const low=r.addDrop(s,6,'boots',1);r.state(s).equipped.boots=low.uid;if(F.fits(s,'boots',0))throw Error('Purple cannot hold a set');r.bagAdd(s,'awakenCore',200);const atk=r.stats(s).attack;if(!F.awaken(s,'bow')||F.awakened(s,'bow')!==1||r.stats(s).attack<=atk)throw Error('Awaken adds stats');for(let i=0;i<10;i++)F.awaken(s,'bow');if(F.awakened(s,'bow')!==F.awakenCap(6))throw Error('Awaken cap by tier');if(!F.valid(s.forge)||F.valid({set:{bow:9}})||!valid(JSON.parse(JSON.stringify(s))))throw Error('Forge save');if(r.useBagItem(s,'setAurora').ok)throw Error('Set stones are not used from the bag')}
-{const A=WonderAdventure;if([1,3,4,5,6,7,8,9,18].map(A.bossEnergy).join()!=='3,3,6,10,12,16,18,20,20')throw Error('Energy by tier');const s=defaults();A.tryoutMark(s,1);if(!A.tryoutDone(s,1)||A.tryoutDone(s,2)||!A.valid(s.adventure))throw Error('Try-out once a day');s.scales=1000;s.pearls=100000;const before=A.energyLeft(s);if(!A.sweepTake(s,6)||A.energyLeft(s)!==before-6||s.scales!==1000||s.pearls!==100000||A.sweepLeft(s)!==1)throw Error('First sweep is free');if(A.sweepPrice(s).pearls!==2000||!A.sweepTake(s,3)||s.pearls!==98000||A.sweepLeft(s)!==0||A.sweepTake(s,3))throw Error('Second sweep 2000 pearls, then none');if(!A.sweepMore(s)||A.sweepPrice(s).pearls!==4000||!A.sweepTake(s,3)||s.pearls!==94000||!A.valid(s.adventure))throw Error('Extra sweep on the ladder');A.sweepVipGrant(s);if(s.scales!==1680||A.sweepLimit(s)!==10||A.sweepPrice(s).prisms!==10||A.sweepPrice(s).pearls||!A.sweepTake(s,3)||s.scales!==1670||!A.valid(s.adventure))throw Error('Sweep Privilege')}
-{const s=defaults(),a=WonderAdventure;s.xp=WonderProgress.xpAt(450);if(a.energyCap(s)!==300)throw Error('Energy cap at T10');for(let i=0;i<15;i++)if(!a.spendStamina(s,0))throw Error('Missing daily entry');if(a.spendStamina(s,0)||!a.spendStamina(s,86400000))throw Error('Energy reset');for(let i=0;i<14;i++)a.spendStamina(s,86400000);s.scales=1000;if(a.spendStamina(s,86400000)||a.buyEnergy(s,2)!==20||s.scales!==880||a.energyLeft(s,86400000)!==20||!a.spendStamina(s,86400000)||s.adventure.energyExtra!==0||a.spendStamina(s,86400000))throw Error('Bought energy');s.scales=10;if(a.buyEnergy(s,1))throw Error('Energy without prisms');if(!a.valid(s.adventure)||a.valid({...s.adventure,energyExtra:-1}))throw Error('Energy save');for(let tier=1;tier<=WonderGear.maxTier;tier++){if(DUNGEONS.filter(d=>d.tier===tier).length!==5)throw Error('Boss count');}if(visibleDungeons().length>7)throw Error('Future bosses exposed');}
+{const A=WonderAdventure;if([1,3,4,5,6,7,8,9,18].map(A.bossEnergy).join()!=='4,4,7,12,15,19,21,24,24')throw Error('Energy by tier');const s=defaults();A.tryoutMark(s,1);if(!A.tryoutDone(s,1)||A.tryoutDone(s,2)||!A.valid(s.adventure))throw Error('Try-out once a day');s.scales=1000;s.pearls=100000;const before=A.energyLeft(s);if(!A.sweepTake(s,6)||A.energyLeft(s)!==before-6||s.scales!==1000||s.pearls!==100000||A.sweepLeft(s)!==1)throw Error('First sweep is free');if(A.sweepPrice(s).pearls!==1800||!A.sweepTake(s,3)||s.pearls!==98200||A.sweepLeft(s)!==0||A.sweepTake(s,3))throw Error('Second sweep 1800 pearls, then none');if(!A.sweepMore(s)||A.sweepPrice(s).pearls!==3600||!A.sweepTake(s,3)||s.pearls!==94600||!A.valid(s.adventure))throw Error('Extra sweep on the ladder');A.sweepVipGrant(s);if(s.scales!==1680||A.sweepLimit(s)!==9||A.sweepPrice(s).prisms!==12||A.sweepPrice(s).pearls||!A.sweepTake(s,3)||s.scales!==1668||!A.valid(s.adventure))throw Error('Sweep Privilege')}
+{const s=defaults(),a=WonderAdventure;s.xp=WonderProgress.xpAt(450);if(a.energyCap(s)!==360)throw Error('Energy cap at T10');for(let i=0;i<15;i++)if(!a.spendStamina(s,0))throw Error('Missing daily entry');if(a.spendStamina(s,0)||!a.spendStamina(s,86400000))throw Error('Energy reset');for(let i=0;i<14;i++)a.spendStamina(s,86400000);s.scales=1000;if(a.spendStamina(s,86400000)||a.buyEnergy(s,2)!==24||s.scales!==870||a.energyLeft(s,86400000)!==24||!a.spendStamina(s,86400000)||s.adventure.energyExtra!==0||a.spendStamina(s,86400000))throw Error('Bought energy');s.scales=10;if(a.buyEnergy(s,1))throw Error('Energy without prisms');if(!a.valid(s.adventure)||a.valid({...s.adventure,energyExtra:-1}))throw Error('Energy save');for(let tier=1;tier<=WonderGear.maxTier;tier++){if(DUNGEONS.filter(d=>d.tier===tier).length!==5)throw Error('Boss count');}if(visibleDungeons().length>7)throw Error('Future bosses exposed');}
 const fullSample=defaults(),rules=globalThis.WonderGear,fullEq=rules.fresh(fullSample);fullSample.equipment=fullEq;fullEq.items=fullEq.items.filter(e=>Object.values(fullEq.equipped).includes(e.uid));while(fullEq.items.length<rules.gearMax)fullEq.items.push({uid:fullEq.nextId++,template:'bow-t1',enhance:0,stars:rules.gearRanks[3].stars,rank:3,gems:0});const oldCrystal=fullEq.materials.stone,oldCount=fullEq.items.length,converted=rules.bossLoot(fullSample,'sunspire',()=>.99);if(!converted.converted||converted.entry||fullEq.items.length!==oldCount||fullEq.materials.stone!==oldCrystal+rules.bossLootTables.sunspire.stone+rules.bossDropCount||converted.stone!==rules.bossLootTables.sunspire.stone+rules.bossDropCount||!valid(fullSample))throw Error('Full bag boss conversion');
 stopGame();S=defaults();launchBattle('dungeon','mistwood');game.stage=2;game.cleared=2;battleEnemy();const countBeforeBoss=rules.state(S).items.length;game.enemy.hp=1;battleDamage(99999);if(S.equipment.items.length-countBeforeBoss<rules.bossDropCount)throw Error('Boss equipment missing');const paidBoss=JSON.stringify(S);endBattle(true);if(JSON.stringify(S)!==paidBoss)throw Error('Boss loot duplicate claim');
 `,context);
@@ -840,7 +840,7 @@ vm.runInContext(`{
  S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e15,110,t);M.rng=Math.random;
  if(!r||!r.win||r.mat!=='wingPlume'||!r.extra||r.extra.id!=='wingQuill')throw Error('Skyplume Spire pays plumes and quills');
  if(M.raid(S,'wing',1,1e15,60,t))throw Error('Clouds open later');
- if(!MustDo.list(S,110).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Must-Do card for Skyplume Spire');
+ if(!MustDo.list(S,110).some(x=>x.id==='md-wing'&&!x.lock))throw Error('Day Plan card for Skyplume Spire');
  if(!W.due(S)||!homePowers().some(([n,,dot])=>n==='Wing Ascension'&&dot))throw Error('Power Up row with a dot');
  go('fashion');changeFashionTab('Wings');wingPreview='fashion-wing-3';reinaAtelier();if(!$('#main').innerHTML.includes('wu-asc'))throw Error('Fashion Wings panel has Ascend');
  wingUpPop('fashion-wing-3');if(!$('#modalBody').innerHTML.includes('Wing Ascension'))throw Error('Wing Ascension pop-up');$('#modal').close();
@@ -866,16 +866,16 @@ vm.runInContext(`{
  if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmoth||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
  if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmoth')||!WonderGear.bossRare.some(x=>x.id==='wsPolar'))throw Error('Guardians drop dungeon wings');
  if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
- wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('wg-room'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Morphing lists the dungeon wings');
+ wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('wg-room'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Looks lists the dungeon wings');
  wingFeather('featherHawk');$('#modal').close();wingSkill(0);$('#modal').close();wingRar='MR';showWingRoom();wingRar='UR';wingTab='up';
 }`,context);
 console.log('PASS: Wings room: one wings level for plumes, feathers with limits, skills, dungeon wings activated and ascended by copies.');
 vm.runInContext(`{
  const F=SoulRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
- if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dawn'||!valid(S))throw Error('Fresh save: no Soulforge data, basic look, valid');
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dawn'||!valid(S))throw Error('Fresh save: no Starforge data, basic look, valid');
  if(F.upgrade(S)||!F.upgradeWhy(S))throw Error('No essence, no upgrade');
  const a0=stats().attack;g.bagAdd(S,'sfEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
- if(stats().attack<=a0)throw Error('Soulforge level adds ATK through stats()');
+ if(stats().attack<=a0)throw Error('Starforge level adds ATK through stats()');
  g.bagAdd(S,'soulKnight',10);g.bagAdd(S,'soulKnight',10);if(F.useSoul(S,'soulKnight',20)!==12)throw Error('Soul limit 12 a level');
  g.bagAdd(S,'sfEssence',5000);for(let i=0;i<60;i++)F.upgrade(S);if(!F.skillStats(F.level(S)).critDamage)throw Error('Skills open with the level');
  if(F.ascend(S,'key'))throw Error('No copy, no activation');
@@ -883,22 +883,22 @@ vm.runInContext(`{
  if(F.bonus(S).health<600)throw Error('Activation gives the full stats');
  if(!F.ascend(S,'key')||F.stars(S,'key')!==2||F.lookStats('key',2).health!==720)throw Error('Each star +20%');
  if(F.wear(S,'orrery')||!F.wear(S,'dawn')||F.look(S)!=='dawn')throw Error('Transform only to activated looks');
- if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Soulforge save valid');
- for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{soulKnight:99},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'orrery'},[]])if(F.valid(bad))throw Error('bad Soulforge save accepted '+JSON.stringify(bad));
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Starforge save valid');
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{soulKnight:99},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'orrery'},[]])if(F.valid(bad))throw Error('bad Starforge save accepted '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(511);M.rng=()=>0;const r=M.raid(S,'soul',0,1e15,510,t);M.rng=Math.random;
- if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Soulforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
+ if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Starforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sfKey'))throw Error('Guardians drop SSR relics');
- for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Soulforge relics');
+ for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Starforge relics');
  if(F.lookStats('runewheel',3).health!==3360||Math.abs(F.lookStats('runewheel',3).penetration-62)>.01)throw Error('MR stars like the reference');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('relic copy item '+m.item);
  if(F.looks.filter(m=>m.rar==='UR').length!==3||F.looks.filter(m=>m.rar==='MR').length!==7)throw Error('3 UR, 7 MR');
  {const mr=F.looks.filter(m=>m.rar==='MR');for(let i=1;i<mr.length;i++)if(mr[i].stats.health<=mr[i-1].stats.health)throw Error('MR rise with their number')}
- if(!homePowers().some(([n])=>n==='Soulforge'))throw Error('Power Up row Soulforge');
- soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('sf-room'))throw Error('Soulforge room opens');
+ if(!homePowers().some(([n])=>n==='Starforge'))throw Error('Power Up row Starforge');
+ soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('sf-room'))throw Error('Starforge room opens');
  sfTab='morph';for(const r of ['SSR','UR','MR']){sfRar=r;sfSel='';showSoulRoom();}if(!$('#main').innerHTML.includes('Celestial Orrery'))throw Error('MR tab');
  sfSoul('soulKnight');$('#modal').close();sfSkill(1);$('#modal').close();sfTab='up';sfRar='SSR';
 }`,context);
-console.log('PASS: Soulforge room: one level for essence, souls with limits, skills, relic looks activated (+20% a star), Hall and Star Rites sources.');
+console.log('PASS: Starforge room: one level for essence, souls with limits, skills, relic looks activated (+20% a star), Hall and Star Rites sources.');
 vm.runInContext(`{
  const F=HolyRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='grove'||!valid(S))throw Error('Fresh save: no Hallowed Bow data, basic look, valid');
@@ -924,7 +924,7 @@ console.log('PASS: Hallowed Bow room: one level for essence, emblems with limits
 vm.runInContext(`{
  const F=DragonRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,7,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='mist'||!valid(S))throw Error('Fresh save: no Spirit Dragon data, basic look, valid');
- const a0=stats().attack;g.bagAdd(S,'sdStone',10);if(F.upgrade(S)!==4||F.level(S)!==1||F.data(S).pts!==200)throw Error('Stone +300 points to the next step');
+ const a0=stats().attack;g.bagAdd(S,'sdStone',10);if(F.upgrade(S)!==4||F.level(S)!==1||F.data(S).pts!==175)throw Error('Stone +300 points to the next step');
  if(stats().attack<=a0||stats().elementalDefense===undefined)throw Error('Spirit Dragon adds ATK / ELEM. DEF through stats()');
  S.sdragon.lv=43;S.sdragon.pts=0;if(sdTS(43)!=='T5 3-star'||F.tier(43)!==5)throw Error('Tier / star display');
  if(F.pct(S)!==2)throw Error('Dragon Bonus 0.5% a tier above T1');
@@ -939,7 +939,7 @@ vm.runInContext(`{
  S.xp=WonderProgress.xpAt(1011);M.rng=()=>0;const r=M.raid(S,'dragon',0,1e15,1010,t);M.rng=Math.random;
  if(!r||r.mat!=='sdStone'||!r.more||!r.more.sdVirid||!r.more.sdAmethyst)throw Error("Dragon's Lair pays stones, crystals and UR copies "+JSON.stringify(r));
  if(!g.bossRare.some(x=>x.id==='sdDawn'))throw Error('Guardians drop UR dragons');
- const j=Rites.scaleShop.find(w=>w.id==='sdJade');if(!j||j.price!==30000||j.limit!==1)throw Error('Jadecrown in the Dragon Scale Exchange, 30,000, one a rite');
+ const j=Rites.scaleShop.find(w=>w.id==='sdJade');if(!j||j.price!==32000||j.limit!==1)throw Error('Jadecrown in the Dragon Scale Exchange, one a rite');
  if(!Rites.relicBy.ember.some(([id])=>id==='sdNight'))throw Error('Nightfire in the Dragon Hoard draws');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('dragon copy item '+m.item);
  if(!homePowers().some(([n])=>n==='Spirit Dragon'))throw Error('Power Up row Spirit Dragon');
@@ -952,56 +952,56 @@ vm.runInContext(`{
 console.log('PASS: Spirit Dragon room: tiers and stars for stones, crystals with limits, Dragon Bonus %, skills, UR / SP dragons (Lair, Scale Exchange, Dragon Hoard).');
 vm.runInContext(`{
  const F=AuraRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,7,12);S=defaults();
- if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dew'||!valid(S)||petAuraHome()!=='')throw Error('Fresh save: no Pet Aura data, basic look, valid, nothing on home');
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dew'||!valid(S)||petAuraHome()!=='')throw Error('Fresh save: no Pawlight data, basic look, valid, nothing on home');
  const a0=stats().attack;g.bagAdd(S,'paEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
- if(stats().attack<=a0)throw Error('Pet Aura adds ATK through stats()');
- S.paura.lv=985;S.paura.pts=0;if(F.need(985)!==1004)throw Error('Lv.985 needs 1,004 like the photo');
+ if(stats().attack<=a0)throw Error('Pawlight adds ATK through stats()');
+ S.paura.lv=985;S.paura.pts=0;if(F.need(985)!==1025)throw Error('Lv.985 needs our 1,025');
  g.bagAdd(S,'paOcean',20);if(F.useSoul(S,'paOcean',20)!==20)throw Error('Ocean spirits');
- g.bagAdd(S,'paHoly',200);if(F.useSoul(S,'paHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Aura Bonus +2% each');
- S.paura.lv=5;S.paura.f={};g.bagAdd(S,'paStarglint',5);if(!F.ascend(S,'starglint')||F.look(S)!=='starglint'||F.pct(S)!==5||F.bonus(S).auraPct!==undefined)throw Error('SSR aura activates, Aura Bonus +5%');
+ g.bagAdd(S,'paHoly',200);if(F.useSoul(S,'paHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Pawlight Bonus +2% each');
+ S.paura.lv=5;S.paura.f={};g.bagAdd(S,'paStarglint',5);if(!F.ascend(S,'starglint')||F.look(S)!=='starglint'||F.pct(S)!==5||F.bonus(S).auraPct!==undefined)throw Error('SSR aura activates, Pawlight Bonus +5%');
  for(let i=0;i<3;i++)F.ascend(S,'starglint');if(F.stars(S,'starglint')!==4||F.lookStats('starglint',6).attack!==180||F.lookStats('starglint',6).auraPct!==30)throw Error('Every star the full stats again (6-star = 6 x)');
  if(F.need2('starglint',3)!==2||F.need2('starglint',6)!==4||F.need2('chrono',0)!==1||F.need2('chrono',1)!==1||F.need2('chrono',2)!==2||F.looks.some(m=>m.rar==='UR'&&JSON.stringify(m.stats)!==JSON.stringify(F.looks[2].stats)))throw Error('Copies per star like the photos, URs alike');
  if(F.lookStats('chrono',2).attackPercent!==6)throw Error('UR ATK% +3 a star');
- if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Pet Aura save valid');
- for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{paHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'chrono'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Pet Aura save accepted '+JSON.stringify(bad));
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Pawlight save valid');
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{paHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'chrono'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Pawlight save accepted '+JSON.stringify(bad));
  if(!petAuraHome().includes('petaura-starglint'))throw Error('Shown aura under the home pets');
  S.paura.hide=true;if(petAuraHome()!==''||!valid(S))throw Error('Hide');S.paura.hide=false;
  S.xp=WonderProgress.xpAt(311);M.rng=()=>0;const r=M.raid(S,'aura',0,1e15,310,t);M.rng=Math.random;
  if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglint)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('aura copy item / UR in Star Rites '+m.item);
- if(!homePowers().some(([n])=>n==='Pet Aura'))throw Error('Power Up row Pet Aura');
- auraRoomOpen('up','home');if(!$('#main').innerHTML.includes('pa-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Pet Aura room opens');
+ if(!homePowers().some(([n])=>n==='Pawlight'))throw Error('Power Up row Pawlight');
+ auraRoomOpen('up','home');if(!$('#main').innerHTML.includes('pa-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Pawlight room opens');
  paTab='morph';for(const r of ['SSR','UR']){paRar=r;paSel='';showAuraRoom();}if(!$('#main').innerHTML.includes('Abyss Wyrm'))throw Error('UR tab');
  paSoul('paOcean');$('#modal').close();paSkill(0);$('#modal').close();paTab='up';paRar='SSR';
 }`,context);
-console.log('PASS: Pet Aura room: one level for essence, ring spirits with limits, Aura Bonus %, skills, SSR / UR auras (Sanctum, Star Rites), shown under the home pets unless hidden.');
+console.log('PASS: Pawlight room: one level for essence, ring spirits with limits, Pawlight Bonus %, skills, SSR / UR auras (Sanctum, Star Rites), shown under the home pets unless hidden.');
 vm.runInContext(`{
  const F=RadRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,7,12);S=defaults();
- if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dawn'||!valid(S)||radianceHome()!=='')throw Error('Fresh save: no Radiance data, basic look, valid, nothing on home');
+ if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='dawn'||!valid(S)||radianceHome()!=='')throw Error('Fresh save: no Sunring data, basic look, valid, nothing on home');
  const h0=stats().health;g.bagAdd(S,'rxEssence',10);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next level (19 + lv)');
- if(stats().health<=h0)throw Error('Radiance adds HP through stats()');
- if(F.need(1069)!==1088)throw Error('Lv.1069 needs 1,088 like the photo');
+ if(stats().health<=h0)throw Error('Sunring adds HP through stats()');
+ if(F.need(900)!==939)throw Error('Lv.900 needs our 939');
  S.radiance.lv=985;S.radiance.pts=0;g.bagAdd(S,'rxFallen',20);if(F.useSoul(S,'rxFallen',20)!==20)throw Error('Fallen Star inscriptions');
- g.bagAdd(S,'rxHoly',200);if(F.useSoul(S,'rxHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Radiance Bonus +2% each');
- S.radiance.lv=5;S.radiance.f={};g.bagAdd(S,'rxAzure',6);if(!F.ascend(S,'azure')||F.look(S)!=='azure'||F.pct(S)!==5||F.bonus(S).radPct!==undefined)throw Error('SSR radiance activates, Radiance Bonus +5%');
- for(let i=0;i<5;i++)F.ascend(S,'azure');if(F.stars(S,'azure')!==6||F.pct(S)!==30||F.lookStats('azure',6).attack!==180)throw Error('6-star Azure = 6 x, Radiance Bonus 30% (one copy a star)');
+ g.bagAdd(S,'rxHoly',200);if(F.useSoul(S,'rxHoly',200)!==99||F.pct(S)!==198)throw Error('Holy limit lv/10, Sunring Bonus +2% each');
+ S.radiance.lv=5;S.radiance.f={};g.bagAdd(S,'rxAzure',6);if(!F.ascend(S,'azure')||F.look(S)!=='azure'||F.pct(S)!==5||F.bonus(S).radPct!==undefined)throw Error('SSR radiance activates, Sunring Bonus +5%');
+ for(let i=0;i<5;i++)F.ascend(S,'azure');if(F.stars(S,'azure')!==6||F.pct(S)!==30||F.lookStats('azure',6).attack!==180)throw Error('6-star Azure = 6 x, Sunring Bonus 30% (one copy a star)');
  if(F.need2('azure',6)!==1||F.need2('aurora',2)!==1||F.need2('seraph',15)!==1||F.starMax!==20)throw Error('One copy a star, 20 stars');
  if(F.lookStats('aurora',11).attack!==1320||F.lookStats('aurora',11).radPct!==110||F.lookStats('ember',10).health!==6000||F.lookStats('seraph',1).attackPercent!==4.5)throw Error('UR / MR stats like the photos (11-star = 11 x)');
- if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Radiance save valid');
- for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{rxHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'seraph'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Radiance save accepted '+JSON.stringify(bad));
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Sunring save valid');
+ for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{rxHoly:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'seraph'},{lv:1,pts:0,f:{},ms:{},hide:1}])if(F.valid(bad))throw Error('bad Sunring save accepted '+JSON.stringify(bad));
  if(!radianceHome().includes('radiance-azure'))throw Error('Shown radiance under the hero');
  home();if(!$('#main').innerHTML.includes('rx-home'))throw Error('Home hero stands on her radiance');
  S.radiance.hide=true;if(radianceHome()!==''||!valid(S))throw Error('Hide');S.radiance.hide=false;
  S.xp=WonderProgress.xpAt(611);M.rng=()=>0;const r=M.raid(S,'rad',0,1e15,610,t);M.rng=Math.random;
  if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotus)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('radiance copy item / UR-MR in Star Rites '+m.item);
- if(!homePowers().some(([n])=>n==='Radiance'))throw Error('Power Up row Radiance');
- radRoomOpen('up','home');if(!$('#main').innerHTML.includes('rx-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Radiance room opens');
- holyRoomOpen('up');if(!$('#main').innerHTML.includes("radRoomOpen('up')"))throw Error('Room switch has Radiance');
+ if(!homePowers().some(([n])=>n==='Sunring'))throw Error('Power Up row Sunring');
+ radRoomOpen('up','home');if(!$('#main').innerHTML.includes('rx-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Sunring room opens');
+ holyRoomOpen('up');if(!$('#main').innerHTML.includes("radRoomOpen('up')"))throw Error('Room switch has Sunring');
  rxTab='morph';for(const r of ['SSR','UR','MR']){rxRar=r;rxSel='';radRoomOpen();}if(!$('#main').innerHTML.includes('Seraph Halo'))throw Error('MR tab');
  rxSoul('rxFallen');$('#modal').close();rxSkill(0);$('#modal').close();g.bagAdd(S,'rxLotus',1);bagOpen('i:rxLotus');if(!$('#modalBody').innerHTML.includes('radRoomOpen'))throw Error('Bag card opens the room');$('#modal').close();rxTab='up';rxRar='SSR';
 }`,context);
-console.log('PASS: Radiance room: one level, inscriptions with limits, Radiance Bonus %, skills, SSR (one copy a star) / UR / MR looks, the hero on her radiance at home.');
+console.log('PASS: Sunring room: one level, inscriptions with limits, Sunring Bonus %, skills, SSR (one copy a star) / UR / MR looks, the hero on her radiance at home.');
 vm.runInContext(`{
  const F=RadRoom,g=WonderGear;S=defaults();S.radiance={lv:5,pts:0,f:{},ms:{lotus:19}};g.bagAdd(S,'rxLotus',4);
  if(Spares.spare(S,'rxLotus')!==3||Spares.worth('rxLotus',3)!==60)throw Error('Spares: copies past the last star, SSR 200 points a copy');
@@ -1016,7 +1016,7 @@ console.log('PASS: Spare room look copies dismantle into the room essence (bag c
 vm.runInContext(`{
  const F=StarForm,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||!valid(S)||S.starform!==undefined)throw Error('Fresh save: no Starform data, valid');
- if(F.need(170)!==5702||F.cap(F.crystal('frmVein'),170)!==200||F.cap(F.crystal('frmSun'),170)!==100||F.nextCapLv(170)!==192)throw Error('Reference numbers: need 5702 at Lv.170, limits 200 / 100, next limit at Lv.192');
+ if(F.need(170)!==5806||F.cap(F.crystal('frmVein'),170)!==200||F.cap(F.crystal('frmSun'),170)!==100||F.nextCapLv(170)!==176)throw Error('Our numbers: need, limits, next limit');
  for(const id of ['frmDawn','frmMoon','frmStar','frmVein','frmEmber','frmSun'])if(!g.bagItemById[id])throw Error('Starform bag item '+id);
  if(!M.list.some(d=>d.id==='starform'&&d.mat==='frmDawn'))throw Error('Genesis Spire dungeon');
  g.bagAdd(S,'frmStar',1);const h0=stats().health;if(F.drink(S,'frmStar')!==3000||F.level(S)!==13||h0===undefined||stats().health<=h0)throw Error('Starfall Draught: +3000 points, levels, HP grows');
@@ -1024,7 +1024,7 @@ vm.runInContext(`{
  S.starform.lv=170;S.starform.pts=0;g.bagAdd(S,'frmDawn',60);const r=F.improve(S,false);if(!r.lv||F.level(S)!==171||g.bagCount(S,'frmDawn')!==60-r.n)throw Error('Improve: smallest draughts until the level rises');
  g.bagAdd(S,'frmVein',300);if(F.useCrystal(S,'frmVein',300)!==F.cap(F.crystal('frmVein'),171)||F.crystalWhy(S,'frmVein')==='')throw Error('Crystal limit');
  g.bagAdd(S,'frmSun',3);F.useCrystal(S,'frmSun',3);if(F.pct(S)!==6)throw Error('Starform Bonus +2% per Sunheart');
- S.starform.lv=500;if(F.skillLv(500,F.skills[4])!==1||F.skillLv(198,F.skills[1])!==0||F.skillLv(199,F.skills[1])!==1)throw Error('Fixed skills open at Lv. 99 / 199 / 299 / 399 / 499');
+ S.starform.lv=500;if(F.skillLv(500,F.skills[4])!==1||F.skillLv(179,F.skills[1])!==0||F.skillLv(180,F.skills[1])!==1)throw Error('Fixed skills open at their levels');
  if(JSON.stringify(F.skillStats(499))!==JSON.stringify({health:12500,elementalDefense:750,healthPercent:1,elementalDefensePercent:.4,attackPercent:.8,elementalAttackPercent:.3}))throw Error('Skill stats like the photos');
  S.starform.f.frmVein=9999;if(valid(S))throw Error('Over the limit is invalid');S.starform.f.frmVein=1;
  starRoomOpen('home');if(!$('#main').innerHTML.includes('fm-room')||!$('#main').innerHTML.includes('Auto Enhance'))throw Error('Starform room opens');
@@ -1035,15 +1035,15 @@ vm.runInContext(`{
  const M=Moonbloom,g=WonderGear,D=MatDun;S=defaults();
  if(Object.keys(M.bonus(S)).length||M.due(S)||!valid(S)||S.moonbloom!==undefined)throw Error('Fresh save: no Moonbloom data, valid');
  for(const id of ['mbSilver','mbAzure','mbGolden','mbPrism','mbDew'])if(!g.bagItemById[id])throw Error('Moonbloom bag item '+id);
- const dun=D.get('moonbloom');if(!dun||dun.mat!=='mbSilver'||dun.open[0]!==550)throw Error('Moonlit Grove dungeon');
+ const dun=D.get('moonbloom');if(!dun||dun.mat!=='mbSilver'||dun.open[0]!==Unlocks.get('moonbloom').lv)throw Error('Moonlit Grove dungeon');
  if(!Rites.rareBy.bloom.includes('mbPrism')||!Rites.values.mbPrism||Rites.rareBy.moon.includes('mbPrism'))throw Error('Prism seeds: Celestial Bloom rare prize only');
- if(!Unlocks.get('moonbloom')||Unlocks.get('moonbloom').lv!==550)throw Error('Level road Lv. 550');
- if(M.beds(550)!==3||M.beds(600)!==4||M.beds(699)!==5||M.beds(700)!==6)throw Error('Beds open with the hero level');
+ if(!Unlocks.get('moonbloom')||Unlocks.get('moonbloom').lv!==545)throw Error('Level road Moonbloom');
+ if(M.beds(550)!==3||M.beds(585)!==4||M.beds(689)!==5||M.beds(690)!==6)throw Error('Beds open with the hero level');
  if(M.maxBlooms()!==38||M.starsOf(1)!==0||M.starsOf(2)!==1||M.starsOf(3)!==1||M.starsOf(4)!==2||M.starsOf(9)!==4||M.starsOf(37)!==9||M.starsOf(38)!==10||M.starsOf(99)!==10)throw Error('Star ladder');
  const t0=Date.UTC(2026,11,18,10),z=()=>0;S.xp=WonderProgress.xpAt(560);
  if(M.plant(S,0,0,t0,560,z))throw Error('No seed, no planting');
  g.bagAdd(S,'mbSilver',5);g.bagAdd(S,'mbDew',3);
- if(!M.plantWhy(S,3,0,560).includes('600')||M.plant(S,3,0,t0,560,z))throw Error('Bed 4 opens at Lv. 600');
+ if(!M.plantWhy(S,3,0,560).includes('585')||M.plant(S,3,0,t0,560,z))throw Error('Bed 4 opens at Lv. 585');
  if(!M.plant(S,0,0,t0,560,z)||g.bagCount(S,'mbSilver')!==4||!valid(S)||M.bed(S,0).f!==0)throw Error('Plant a Silver seed');
  if(M.left(M.bed(S,0),t0+3600e3)!==3600e3||M.stage(M.bed(S,0),t0+20*60e3)!=='sprout'||M.stage(M.bed(S,0),t0+3600e3)!=='bud'||M.stage(M.bed(S,0),t0+2*3600e3)!=='ripe')throw Error('Grows on the clock: sprout, bud, ripe');
  if(M.harvest(S,0,t0+3600e3,z)||M.ripe(S,t0+3600e3))throw Error('Not ripe yet');
@@ -1078,7 +1078,7 @@ vm.runInContext(`{
  const Z=Zephyr,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(Z.bonus(S)).length||Z.harmony(S)!==0||!valid(S)||S.zephyr!==undefined)throw Error('Zephyr: fresh save has no data and stays valid');
  for(const id of ['zphEssence','zphCrystal'])if(!g.bagItemById[id]||!g.bagItemById[id].zph)throw Error('Zephyr bag item '+id);
- const d=M.get('zephyr');if(!d||d.mat!=='zphEssence'||d.open.join()!=='450,490,540,605')throw Error('Gale Ridge dungeon opens Lv. 450 / 490 / 540 / 605');
+ const d=M.get('zephyr');if(!d||d.mat!=='zphEssence'||d.open[0]!==Unlocks.get('zephyr').lv)throw Error('Gale Ridge dungeon opens with its room');
  if(Z.need(0)!==3||Z.need(49)!==10)throw Error('Essence need');
  g.bagAdd(S,'zphEssence',3);const a0=stats().attack;if(Z.step(S,0)!=='level'||Z.level(S,0)!==1||g.bagCount(S,'zphEssence')!==0||!(stats().attack>a0))throw Error('Feed: one level, ATK grows');
  if(Z.stepWhy(S,0)==='')throw Error('No essence: blocked');if(!valid(S))throw Error('Save with Zephyr is valid');
@@ -1098,7 +1098,7 @@ vm.runInContext(`{
  if(!html.includes('zc-room')||!html.includes('Harmony')||!html.includes('Level up all evenly')||!html.includes('Gale Ridge'))throw Error('Zephyr room opens');
  zephyrStep();if(Zephyr.level(S,Zephyr.weakest(S))>1)throw Error('Feed in the room');zephyrEven();zephyrSong(0,0);$('#modal').close();zephyrHarmony();$('#modal').close();zephyrRules();$('#modal').close();
  bagOpen('i:zphEssence');if(!$('#modalBody').innerHTML.includes('zephyrOpen'))throw Error('Bag card opens the Zephyr room');$('#modal').close();
- if(!Unlocks.list.some(u=>u.id==='zephyr'&&u.lv===450))throw Error('Level road Lv. 450');if(!hallEntries().some(e=>e.name==='Zephyr Choir'))throw Error('Upgrade Hall card');
+ if(!Unlocks.list.some(u=>u.id==='zephyr'&&u.lv===440))throw Error('Level road Zephyr');if(!hallEntries().some(e=>e.name==='Zephyr Choir'))throw Error('Upgrade Hall card');
  if(!Guide.sections.some(x=>x.cards.some(c=>c.name==='Zephyr Choir')))throw Error('Guide card');
 }`,context);
 console.log('PASS: Zephyr Choir: five spirits, breakthroughs, harmony tiers, songs, Gale Ridge with storm weekends, room, Level road, hall, guide.');
@@ -1120,7 +1120,7 @@ console.log('PASS: Lumenvine room: own system in the Parasite slot (level, necta
 vm.runInContext(`{
  const L=Loom,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(L.bonus(S)).length||!valid(S)||S.loom!==undefined||L.due(S))throw Error('Fresh save: no Loom data, valid, no dot');
- if(!M.list.some(d=>d.id==='loom'&&d.mat==='slSpool'&&d.open[0]===750)||Unlocks.get('loom').lv!==750)throw Error('Weaver\\'s Spire dungeon and Level road Lv. 750');
+ if(!M.list.some(d=>d.id==='loom'&&d.mat==='slSpool'&&d.open[0]===Unlocks.get('loom').lv))throw Error('Weaver\\'s Spire dungeon opens with its room');
  if(!g.bagItemById.slSpool||!g.bagItemById.slTg5||!g.bagItemById.slThread)throw Error('Spool and thread display items');
  L.state(S);S.loom.b={g2:4,s1:3};
  if(!L.place(S,0,'g2')||L.count(S,'g2')!==3||L.cells(S)[0]!=='g2')throw Error('Place a thread');
@@ -1155,7 +1155,7 @@ vm.runInContext(`{
  for(const m of K.all)if(!g.bagItemById[m.id])throw Error('mask item '+m.id);
  for(const gr of K.grades)if(!g.bagItemById[gr.stone])throw Error('stone '+gr.stone);
  if(!M.list.some(d=>d.id==='starmask'&&d.mat==='mkStone1'))throw Error('Masquerade Hall dungeon');
- const a=K.act(K.mask('mk11')),b=K.act(K.mask('mk12')),c=K.act(K.mask('mk14'));if(a.health!==10500||b.attack!==578||c.attack!==683||a.attack!==undefined)throw Error('Activation stats x1 / x1.1 / x1.3 of the base, HP type and ATK type');
+ const a=K.act(K.mask('mk11')),b=K.act(K.mask('mk12')),c=K.act(K.mask('mk14'));if(a.health!==10300||b.attack!==583||c.attack!==696||a.attack!==undefined)throw Error('Activation stats x step of the base, HP type and ATK type');
  g.bagAdd(S,'mk11',1);if(K.tierWhy(S,'mk11'))throw Error('One copy activates');if(!K.tierUp(S,'mk11')||K.tier(S,'mk11')!==0||g.bagCount(S,'mk11')!==0)throw Error('Activate takes the copy, T0');
  if(K.copiesNeed(S,'mk11')!==1)throw Error('T0 -> T1 needs one copy');g.bagAdd(S,'mk11',3);if(K.tierUp(S,'mk11')!==true||K.copiesNeed(S,'mk11')!==2)throw Error('Tier-up T1');
  K.state(S).m.mk11.t=2;if(!K.tierWhy(S,'mk11'))throw Error('T2 -> T3 needs three copies');
@@ -1179,7 +1179,7 @@ vm.runInContext(`{
  const b0=K.bonus(S);if(!(b0.attack>0))throw Error('Cultivation level stats count');
  K.cultState(S).l=59;K.cultUp(S,()=>.9);if(K.slotSide(S,1)!==2)throw Error('Slot 2 Light');K.cultState(S).l=99;K.cultUp(S,()=>.9);if(K.slotSide(S,2)!==2||!valid(S))throw Error('Slot 3');
  const dv=K.divinity(S);if(!dv||dv.id!=='order')throw Error('One Dark + two Light = Order, got '+(dv&&dv.id));
- const b1=K.bonus(S);if(!(b1.attackPercent===3.5)||!(b1.penetrationPercent===3.5)||!(b1.accuracy===1.8)||!(b1.crit===1.6))throw Error('Slot and Divinity stats: '+JSON.stringify(b1));
+ const b1=K.bonus(S);if(!(b1.attackPercent===3.6)||!(b1.penetrationPercent===3.6)||!(b1.accuracy===1.9)||!(b1.crit===1.5))throw Error('Slot and Divinity stats: '+JSON.stringify(b1));
  if(K.cultWhy(S)!=='Highest cultivation level reached.')throw Error('Max level 100');
  g.bagAdd(S,'mkFlip',2);if(!K.flipRoll(S,()=>.9)||!K.cultData(S).pv||g.bagCount(S,'mkFlip')!==1)throw Error('Reversion rolls a preview, 1 crystal');if(!valid(S))throw Error('valid with preview');
  K.flipApply(S);if(K.slotSide(S,0)!==2||K.divinity(S).id!=='holy')throw Error('Apply: all Light = Holy');
@@ -1198,40 +1198,40 @@ console.log('PASS: Starmask room: 16 masks in four grades, activation by copies 
 vm.runInContext(`{
  const F=AegisRoom,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,6,12);S=defaults();
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='oak'||!valid(S))throw Error('Fresh save: no Aegis data, basic look, valid');
- if(F.need(909)!==928||F.tier(909)!==91||F.star(909)!==9||F.tier(910)!==91||F.star(910)!==10||F.tier(911)!==92||F.star(911)!==1||F.need(920)!==939||F.need(941)!==960)throw Error('Tiers, stars 1-10 and cost like the photos (T91 9-star 928, T95 1-star 960)');
+ if(F.need(909)!==948||F.tier(909)!==91||F.star(909)!==9||F.tier(910)!==91||F.star(910)!==10||F.tier(911)!==92||F.star(911)!==1||F.need(920)!==959)throw Error('Tiers, stars 1-10 and our cost');
  const h0=stats().shieldHealth||0;g.bagAdd(S,'agEssence',11);if(F.upgrade(S)!==2||F.level(S)!==1)throw Error('Essence to the next step');
  if((stats().shieldHealth||0)<=h0)throw Error('Aegis adds Shield HP through stats()');
  {const RR=RankRush,tt=Date.UTC(2026,11,6,12);if(RR.theme(tt).id!=='shield')throw Error('Sunday = Shield Ranking');}
- g.bagAdd(S,'agDual',40);if(F.useSoul(S,'agDual',40)!==18||F.shieldPct(S)!==1.8)throw Error('Elixir limit 18 a tier, Shield HP Bonus');
+ g.bagAdd(S,'agDual',40);if(F.useSoul(S,'agDual',40)!==20||F.shieldPct(S)!==2)throw Error('Elixir limit 20 a tier, Shield HP Bonus');
  g.bagAdd(S,'agGlacier',3);if(!F.ascend(S,'glacier')||!F.ascend(S,'glacier')||F.lookStats('glacier',2).health!==600)throw Error('Shield stars: all stats again');
  {const h1=stats();S.aegis.ms.sunlion=10;const h2=stats();if(F.lookStats('sunlion',10).attack!==600||F.lookStats('sunlion',10).shieldConv!==6)throw Error('10-star Lionheart = 10 x');if(!(h2.shieldHealth>h1.shieldHealth+5000*(1)))throw Error('HP Conversion and Shield HP Bonus raise Shield HP');delete S.aegis.ms.sunlion;}
  g.bagAdd(S,'agTome1',5);if(!F.bsUp(S,'clear')||F.bsLv(S,'clear')!==1||F.bsStats(S).shieldHealth!==50||F.bsUp(S,'bless'))throw Error('Shield Skills by Barrier Tomes of their rank');
  if(F.valid({lv:1,pts:0,f:{},ms:{},bk:{clear:11}})||F.valid({lv:1,pts:0,f:{},ms:{},bk:{nope:1}}))throw Error('bad skill levels accepted');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Aegis save valid');
  for(const bad of [{lv:1,pts:0,f:{},ms:{},rk:{w:-1,n:1}},{lv:1,pts:0,f:{agSun:99},ms:{}},{lv:1,pts:0,f:{},ms:{},look:'abyss'}])if(F.valid(bad))throw Error('bad Aegis save accepted '+JSON.stringify(bad));
- const r=F.rushRank(S,t);if(!(r.rank>=1&&r.rank<=21)||!r.field.length)throw Error('Ranking Rush rank');
+ const r=F.rushRank(S,t);if(!(r.rank>=1&&r.rank<=21)||!r.field.length)throw Error('Sky Cup rank');
  const d=F.day(t);S.aegis.rd={d,n:5000};const due=F.roll(S,t+F.dayMs);
  if(!due||due.rank!==1||!due.items[F.rushShield(d)]||F.roll(S,t+F.dayMs))throw Error('Day turns: place paid once, No.1 gets the UR shield of the day');
  S.aegis.rk={w:1,n:9};if(!valid(JSON.parse(JSON.stringify(S))))throw Error('old weekly rush fields still valid');
- S.xp=WonderProgress.xpAt(811);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e15,810,t);M.rng=Math.random;
+ S.xp=WonderProgress.xpAt(817);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e15,816,t);M.rng=Math.random;
  if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacier)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
- aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Ranking Rush'))throw Error('Aegis room opens');
- {const keep=JSON.stringify(S.aegis);S.aegis.lv=920;S.aegis.pts=0;S.aegis.bt=22;
-  if(!F.gate(S)||F.breakNeed(920)!==23||F.upgradeWhy(S)!=='Breakthrough needed first.')throw Error('T92 10-star: breakthrough for 23 stones');
+ aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Sky Cup'))throw Error('Aegis room opens');
+ {const keep=JSON.stringify(S.aegis);S.aegis.lv=930;S.aegis.pts=0;S.aegis.bt=30;
+  if(!F.gate(S)||F.breakNeed(930)!==17||F.upgradeWhy(S)!=='Breakthrough needed first.')throw Error('T93 10-star: breakthrough for 17 stones');
   g.bagAdd(S,'agEssence',200);if(F.upgrade(S))throw Error('No level past the barrier');showAegisRoom();if(!$('#main').innerHTML.includes('Go to Breakthrough'))throw Error('Go to Breakthrough button');
   agBreakPop();if(!$('#modalBody').innerHTML.includes('Breakthrough Stats'))throw Error('Breakthrough window');$('#modal').close();
-  const hp0=F.growth(S).health;g.bagAdd(S,'agBreak',23);const p0=stats().power;if(!F.breakthrough(S)||F.breaks(S)!==23||F.gate(S)||!(F.growth(S).health>hp0)||!(stats().power>p0))throw Error('Breakthrough: stats, gate open');
-  if(F.upgrade(S)<1||F.level(S)!==921)throw Error('Upgrade goes on after the breakthrough');agUpgrade();
-  S.aegis={lv:950,pts:0,f:{},ms:{}};if(F.gate(S)||F.breaks(S)!==23)throw Error('Old saves past gates count them');
+  const hp0=F.growth(S).health;g.bagAdd(S,'agBreak',17);const p0=stats().power;if(!F.breakthrough(S)||F.breaks(S)!==31||F.gate(S)||!(F.growth(S).health>hp0)||!(stats().power>p0))throw Error('Breakthrough: stats, gate open');
+  if(F.upgrade(S)<1||F.level(S)!==931)throw Error('Upgrade goes on after the breakthrough');agUpgrade();
+  S.aegis={lv:950,pts:0,f:{},ms:{}};if(F.gate(S)||F.breaks(S)!==31)throw Error('Old saves past gates count them');
   if(!F.valid({lv:5,pts:100,f:{},ms:{}}))throw Error('old save points under the old cost stay valid');S.aegis={lv:5,pts:100,f:{},ms:{}};F.state(S);if(F.level(S)<6)throw Error('Old points are spent');
   {const r=k=>Math.round(F.lvSum(k,948)*40);if(Math.abs(r('attack')-60904)>200||Math.abs(r('health')-2502814)>8000||Math.abs(r('penetration')-51429)>200||r('shieldHealth')!==331800)throw Error('Aegis level sums follow the reference '+[r('attack'),r('health'),r('penetration'),r('shieldHealth')]);
-   const st0=F.have(S,'agBreak');S.pearls=10000;if(!F.buyBreak(S,3)||S.pearls!==1000||F.have(S,'agBreak')!==st0+3||F.buyBreak(S,1))throw Error('Breakthrough stones for Moon Pearls');agStoneCard(2);if(!$('#modalBody').innerHTML.includes('Moon Pearls'))throw Error('stone card');$('#modal').close();}
+   const st0=F.have(S,'agBreak');S.pearls=9000;if(!F.buyBreak(S,3)||S.pearls!==1200||F.have(S,'agBreak')!==st0+3||F.buyBreak(S,1))throw Error('Breakthrough stones for Moon Pearls');agStoneCard(2);if(!$('#modalBody').innerHTML.includes('Moon Pearls'))throw Error('stone card');$('#modal').close();}
   S.aegis=JSON.parse(keep);if(!g.bagItemById.agBreak||!F.hall.agBreak)throw Error('Breakthrough stones exist and drop');}
- agSkills();if(!$('#modalBody').innerHTML.includes('Supreme Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
+ agSkills();if(!$('#modalBody').innerHTML.includes('Grand Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
 }`,context);
-console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, daily Ranking Rush paid once, 20-star shields with HP Conversion, Shield Skills by tomes, Bastion and Star Rites.');
+console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, daily Sky Cup paid once, 20-star shields with HP Conversion, Shield Skills by tomes, Bastion and Star Rites.');
 vm.runInContext(`{
  const R=RankRush,g=WonderGear,mon=Date.UTC(2026,11,7,9),sun=Date.UTC(2026,11,6,9);S=defaults();
  if(R.theme(mon).id!=='cloak'||R.theme(sun).id!=='shield'||new Set(R.themes.map(t=>t.id)).size!==7)throw Error('seven themes, one a weekday');
@@ -1243,14 +1243,14 @@ vm.runInContext(`{
  if(R.bracket(R.theme(sun),1,170)!==1||R.bracket(R.theme(sun),2,90)!==3||R.bracket(R.theme(sun),5,10)!==-1)throw Error('bracket needs place and minimum');
  if(!R.reward(R.theme(sun),0).agSunlion||!R.reward(R.theme(sun),3).agAbyss)throw Error('UR shield in every bracket');
  S.rrush.tk.dungeon=3;if(!R.taskReady(S,2,mon)||!R.claim(S,2,mon)||R.claim(S,2,mon))throw Error('task claimed once');
- S.pearls=10000;const k=R.theme(mon).item;const c0=g.bagCount(S,k);if(!R.buy(S,4,mon)||g.bagCount(S,k)!==c0+10||S.pearls!==10000-R.packPrice(R.theme(mon),4))throw Error('Diamond Pack for pearls');
+ S.pearls=10000;const k=R.theme(mon).item;const c0=g.bagCount(S,k);if(!R.buy(S,4,mon)||g.bagCount(S,k)!==c0+10||S.pearls!==10000-R.packPrice(R.theme(mon),4))throw Error('Pearl Pack for pearls');
  for(let i=0;i<9;i++)R.buy(S,4,mon);if(R.packLeft(S,4,mon)!==0)throw Error('pack limit');
  for(const bad of [{d:1,n:-1,tk:{},got:[],pk:{}},{d:1,n:1,tk:{nope:1},got:[],pk:{}},{d:1,n:1,tk:{},got:[99],pk:{}}])if(R.valid(bad))throw Error('bad rush save '+JSON.stringify(bad));
  S.rrush=undefined;rankRushOpen('rank','home');if(!$('#main').innerHTML.includes('rr-room'))throw Error('rush room');rrRanking();$('#modal').close();rrCalendar();$('#modal').close();rrStrategy();$('#modal').close();
  rrTab='pack';showRankRush();rrTab='task';showRankRush();rrTab='rank';clearInterval(rrTimer);
  if(!rankRushHome().includes('No.1'))throw Error('home card');
 }`,context);
-console.log('PASS: Ranking Rush: a theme a weekday, material used anywhere counts, brackets need place and minimum, settled once, tasks, Diamond Pack with SVIP limits.');
+console.log('PASS: Sky Cup: a theme a weekday, material used anywhere counts, brackets need place and minimum, settled once, tasks, Pearl Pack with SVIP limits.');
 vm.runInContext(`{
  const R=Relics,g=WonderGear;S=defaults();
  if(R.list.length!==12||new Set(R.list.map(r=>r.id)).size!==12||!['sr','ssr','ur'].every(k=>R.list.some(r=>r.rar===k))||R.list.some(r=>Object.keys(r.stats).length!==2))throw Error('Twelve relics, three rarities, two stats each');
@@ -1306,7 +1306,7 @@ vm.runInContext(`{
  if(T.restoreWhy(S,'tortoise')||T.restore(S,'tortoise')<1||JSON.stringify(v.g.tortoise)!==lay)throw Error('Restore puts the summon layout back');
  if(T.restoreWhy(S,'eagle')!=='Restore works for summoned titans only.')throw Error('Restore only for summoned');
  // summon slots: level + Titan Summon Cards
- if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. 700')<0||T.unlockWhy(S,700)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs Lv. 700 and cards');
+ if(T.slots(S)!==1||T.unlockWhy(S,10).indexOf('hero Lv. '+T.slotLv[1])<0||T.unlockWhy(S,700)!=='Needs 3 Titan Summon Cards.')throw Error('Slot 2 needs its level and cards');
  g.bagAdd(S,'titanCard',3);if(!T.unlock(S,700)||T.slots(S)!==2||g.bagCount(S,'titanCard')!==0)throw Error('Unlock slot 2 with 3 cards');
  const n=T.clear(S,'tortoise');if(!n||T.isOn(S,'tortoise')||T.placed(S,'tortoise').length)throw Error('Quick Unequip cancels and takes off');
  // enhance with Rune Essence, cap per tier, tier-up keeps the level
@@ -1323,21 +1323,21 @@ vm.runInContext(`{
  // synthesize: 3 Orange -> Red (any kinds), Pink needs Rose Shards, 100%
  for(let k=0;k<3;k++)T.add(S,k,3,1,()=>.5);const ins=T.synthInputs(S,4,1).slice(0,3).map(p=>p.i);
  const red=T.synthesize(S,4,1,2,ins,()=>.5);if(!red||red.q!==4||red.k!==2||ins.some(id=>T.piece(S,id)))throw Error('Three Orange make a Red');
- if(T.synth(5).shard!==50||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
+ if(T.synth(5).shard!==40||T.synth(7).n!==2)throw Error('Pink takes shards, Moonlit steps two of the step below');
  // Moonlit I (reference photos): 1 Pink of the result's kind + 2 Red of any kind + 50 Rose Shards
  {const sp=T.synth(6);if(sp.core!==5||sp.from!==4||sp.n!==2)throw Error('Moonlit I recipe');if(T.synth(8).core!==7||T.synth(8).from!==4||T.synth(11).from!==4||T.synth(10).core!==9||T.synth(9).from!==4||T.synth(9).core!==8)throw Error('Moonlit and Sunlit steps take two Red');
  v.rs=100;const r1=T.add(S,0,4,1,()=>.5),r2=T.add(S,4,4,1,()=>.5),pk=T.add(S,3,5,1,()=>.5),pk2=T.add(S,1,5,1,()=>.5);
  if(T.synthCount(S,6,1)!==1)throw Error('Moonlit count');
  if(T.synthWhy(S,6,1,[r1.i,r2.i],2))throw Error('Any Pink makes any kind');
- const m=T.synthesize(S,6,1,2,[r1.i,r2.i],()=>.5,pk2.i);if(!m||m.q!==6||m.k!==2||!T.piece(S,pk.i)||T.piece(S,pk2.i)||T.piece(S,r1.i)||v.rs!==50)throw Error('Moonlit I takes the chosen Pink and two Red');
- const pfm=T.perfectOf({k:0,q:9,t:1,l:1,x:0}).map(l=>l.v).join();if(pfm!=='1.02,1.15,0.58'||T.perfectOf({k:2,q:7,t:1,l:1,x:0})[0].v!==1.79)throw Error('Moon / Sun Perfect Stat steps');}
+ const m=T.synthesize(S,6,1,2,[r1.i,r2.i],()=>.5,pk2.i);if(!m||m.q!==6||m.k!==2||!T.piece(S,pk.i)||T.piece(S,pk2.i)||T.piece(S,r1.i)||v.rs!==60)throw Error('Moonlit I takes the chosen Pink and two Red');
+ const pfm=T.perfectOf({k:0,q:9,t:1,l:1,x:0}).map(l=>l.v).join();if(pfm!=='1.06,1.19,0.6'||T.perfectOf({k:2,q:7,t:1,l:1,x:0})[0].v!==1.84)throw Error('Moon / Sun Star Line steps');}
  // Tomb Searching: five chambers, compasses (free first), torches / prisms jump to the Grand Hall, Open all, exploration gates
  const t=Date.UTC(2026,11,2,10),c=T.tc(S);if(c.a!==0||c.h!==-1||T.keys(S)!==5||T.torches(S)!==1||T.compasses(S,t)!==7)throw Error('Fresh tomb: Mossy Wing lit, 5 compasses + 2 free, 1 torch');
- const r1=T.open(S,()=>.2,t);if(!r1||r1.got.length!==1||r1.got[0].q!==0||r1.exp!==10||T.keys(S)!==5||T.freeLeft(S,t)!==1||c.a!==0||c.h!==0||v.tx!==10)throw Error('A free chest in the Mossy Wing, the light stays');
+ const r1=T.open(S,()=>.2,t);if(!r1||r1.got.length!==1||r1.got[0].q!==0||r1.exp!==12||T.keys(S)!==5||T.freeLeft(S,t)!==1||c.a!==0||c.h!==0||v.tx!==12)throw Error('A free chest in the Mossy Wing, the light stays');
  if(!T.jump(S)||T.torches(S)!==0||c.a!==2||!T.jumpWhy(S))throw Error('A torch lights the Grand Hall');
  const r2=T.open(S,()=>.1,t);if(!r2||r2.got.length!==2||r2.got.some(p=>p.q!==2)||c.a!==1||c.h!==2||T.freeLeft(S,t)!==0)throw Error('Grand Hall: two Purple stones, the light moves back');
  S.scales=100;if(!T.jump(S)||S.scales!==80||c.a!==2)throw Error('Prisms light the Grand Hall when no torch is left');
- const all=T.openAll(S,true,()=>.5,t);if(all.runs!==5||T.keys(S)!==0||all.exp!==200||all.lv1!==2||T.tombLv(S).lv!==2||T.openAll(S,true,()=>.5,t).runs)throw Error('Open all spends every compass, one result');
+ const all=T.openAll(S,true,()=>.5,t);if(all.runs!==5||T.keys(S)!==0||all.exp!==225||all.lv1!==2||T.tombLv(S).lv!==2||T.openAll(S,true,()=>.5,t).runs)throw Error('Open all spends every compass, one result');
  if(T.tombTop(S,4)!==2||T.tombCap(5)!==4||T.awakenLv(0)!==1||T.awakenLv(24)!==9)throw Error('Exploration level caps quality and gates titans');
  {const m=T.meets;T.meets=()=>true;const w=T.summonWhy(S,'dragon',999);T.meets=m;if(w.indexOf('Exploration Lv. 9')<0)throw Error('Late titans need Exploration levels')}
  {const r=T.route(-1,4),q=T.route(4,0);if(r[0][0]!==T.tombEntry.x||r[r.length-1][0]!==T.chambers[4].x||q[q.length-1][1]!==T.chambers[0].y||r.length<8)throw Error('Walkway routes')}
@@ -1346,7 +1346,7 @@ vm.runInContext(`{
  v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Dust Shop');
  if(!T.shopBuy(S,'torch',()=>.5,t)||T.torches(S)!==1||!T.shopBuy(S,'key',()=>.5,t)||T.keys(S)!==1)throw Error('Dust Shop sells torches and compasses');
  // Forgotten Realm windows: Tue / Thu / Sat 20:45-21:25 UTC, 2 entries, a card chance
- const tue=Date.UTC(2026,11,1,20,50),wed=Date.UTC(2026,11,2,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,1,21,30)).open)throw Error('Realm windows');
+ const tue=Date.UTC(2026,11,2,20,41),wed=Date.UTC(2026,11,3,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,2,21,20)).open)throw Error('Realm windows');
  const gd=S.guild;delete S.guild;if(T.challenge(S,'f1',1e5,()=>.1,tue)||T.realmLeft(S,tue))throw Error('Forgotten Realm needs a guild');if(gd)S.guild=gd;else g.guildJoin(S,g.guildList[0].id);
  const ch=T.challenge(S,'f1',1e5,()=>.1,tue);if(!ch||!ch.got.length||ch.card!==1||g.bagCount(S,'titanCard')!==1||ch.key!==1||T.realmLeft(S,tue)!==1)throw Error('A challenge pays stones, essence and maybe a card / compass');
  T.challenge(S,'w1',1e5,()=>.9,tue);if(T.challenge(S,'w1',1e5,()=>.9,tue)||T.realmLeft(S,tue))throw Error('Two entries a window');
@@ -1412,22 +1412,22 @@ vm.runInContext(`{
  const r=T.roll(S,now,()=>0);if(r.err||S.treasure.pos!==1||!valid(JSON.parse(JSON.stringify(S))))throw Error('A roll keeps the save valid');
  T.roll(S,now,()=>0);T.roll(S,now,()=>0);if(cityDue('treasure'))throw Error('No "!" once the free dice are used');
  const d0=S.treasure.dice;MustDo.state(S);const pts=MustDo.points;MustDo.points=()=>999;const g=MustDo.claim(S,1,level());MustDo.points=pts;
- if(!g||g.dice!==1||S.treasure.dice!==d0+1||MustDo.track[1][1].dice)throw Error('Must-Do 120 chest gives a Compass Die');
+ if(!g||g.dice!==1||S.treasure.dice!==d0+1||MustDo.track[1][1].dice)throw Error('Day Plan 120 chest gives a Compass Die');
  const X=JSON.parse(JSON.stringify(S));X.treasure.pos=31;if(valid(X))throw Error('valid() checks treasure');
  S.treasure.laps=3;S.treasure.lapAt=now;const p=S.treasure.period;S.treasure.period=p-1;const m0=WonderGear.socialState(S).mail.length;treasureState();
  if(S.treasure.period!==p||S.treasure.laps!==0||WonderGear.socialState(S).mail.length!==m0+1||S.treasure.due)throw Error('A finished hunt mails its ranking reward once');
  thLapsPop();thRankPop();thRules();thBuyPop();
 }`,context);
-console.log('PASS: Treasure Hunt: home icon, room, rolls, Must-Do dice, validation and the mailed ranking.');
+console.log('PASS: Treasure Hunt: home icon, room, rolls, Day Plan dice, validation and the mailed ranking.');
 vm.runInContext(`{
  const G=Grace,g=WonderGear,now=Date.UTC(2026,11,2,12);S=defaults();
  if(!valid(S)||G.due(S)||G.total(S))throw Error('A fresh save is valid, no sigils, no levels');
  const s0=g.stats(S);const out=Topup.grant(S,'p7',()=>0,now);
- if(!out||!out.grace||out.grace.a!==4||out.grace.g!==1||G.have(S,'a')!==4||!G.due(S))throw Error('A EUR 104.99 top-up pays 4 outer + 1 Radiance sigil');
+ if(!out||!out.grace||out.grace.a!==4||out.grace.g!==1||G.have(S,'a')!==4||!G.due(S))throw Error('A EUR 104.99 top-up pays 4 outer + 1 Sunring sigil');
  const o1=Topup.grant(S,'p1',()=>.99,now);if(!o1.grace||o1.grace.f!==1)throw Error('A EUR 1.09 top-up pays one outer sigil');
  if(!G.up(S,'a')||!G.up(S,'f')||G.level(S,'a')!==1)throw Error('Enhance with own sigils');
  const s1=g.stats(S);if(!(s1.health>s0.health)||!(s1.penetration>s0.penetration))throw Error('Grace adds HP and ARP to stats()');
- if(G.can(S,'g'))throw Error('Radiance waits for every outer emblem');
+ if(G.can(S,'g'))throw Error('Sunring waits for every outer emblem');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save with grace stays valid');
  const X=JSON.parse(JSON.stringify(S));X.grace.lv.a=21;if(valid(X))throw Error('valid() checks grace levels');
  const Y=JSON.parse(JSON.stringify(S));Y.grace.it={z:1};if(valid(Y))throw Error('valid() checks grace sigils');
@@ -1440,7 +1440,7 @@ vm.runInContext(`{
  const gs=G.total(S)+Object.values(S.grace.it).reduce((a,n)=>a+n,0),r=Rites.cashGrant(S,0,now);if(!r||!Object.keys(r.grace).length||Object.values(S.grace.it).reduce((a,n)=>a+n,0)+G.total(S)<=gs)throw Error('Secret Shop pack thanks too');
  go('home');
 }`,context);
-console.log('PASS: Starlight Grace: top-ups pay sigils by price, emblems raise stats(), Radiance gate, Bag tile and tooltip, room, Power Up row, Prism Bazaar line, validation.');
+console.log('PASS: Starlight Grace: top-ups pay sigils by price, emblems raise stats(), Sunring gate, Bag tile and tooltip, room, Power Up row, Prism Bazaar line, validation.');
 vm.runInContext(`{
  const L=Ladder;S=defaults();const t=Date.UTC(2026,10,28,12);L.roll(S,5000,t);const v=S.arena;
  if(v.base!==5000||v.pts!==1000||v.att!==5||L.rankOf(1000)<1000)throw Error('Arena starts at 1000 points with 5 challenges');
@@ -1660,7 +1660,7 @@ vm.runInContext(`{
  if(!G.valid(S.gather)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Gathering save valid');
  for(const b of ['x',[],{...S.gather,secs:1801},{...S.gather,day:'x'},{...S.gather,xp:-1},{...S.gather,cheers:1.5},{...S.gather,last:'1'}])if(G.valid(b)||valid({...JSON.parse(JSON.stringify(S)),gather:b}))throw Error('Bad gathering save refused '+JSON.stringify(b));
  G.state(S,t+day);if(S.gather.secs||S.gather.xp||S.gather.cheers)throw Error('New day starts at 0');
- const w=MustDo.timed.find(w=>w.id==='gather');if(!w||w.from!==20||w.to!==20.5||!(w.mul>1)||!w.keys.includes('gather'))throw Error('Must-Do Time Limited window');
+ const w=MustDo.timed.find(w=>w.id==='gather');if(!w||w.from!==20||w.to!==20.5||!(w.mul>1)||!w.keys.includes('gather'))throw Error('Day Plan Time Limited window');
  if(!Trail.kinds.some(k=>k[0]==='gather')||!Trail.kinds.some(k=>k[0]==='allyhelp'))throw Error('Wayfarer kinds');
  // the room
  const RN=Date.now;try{
@@ -1704,7 +1704,7 @@ vm.runInContext(`{
  for(const b of ['x',{...g,day:'x'},{...g,done:[1,1]},{...g,done:[A.requests]},{...g,req:Array(A.requests+1).fill(['nyra','x'])},{...g,total:-1},{...g,shop:{day:g.shop.day,b:{nope:1}}},{...g,shop:{day:g.shop.day,b:{matMount:99}}}])
   if(A.valid(b)||valid({...JSON.parse(JSON.stringify(S)),allyhelp:b}))throw Error('Bad Ally Help save refused '+JSON.stringify(b).slice(0,80));
  const D=defaults();delete D.allyhelp;if(!valid(D)||!A.valid(undefined))throw Error('Old save without Ally Help');
- if(!MustDo.rows.some(x=>x[0]==='allyhelp'))throw Error('Must-Do row');
+ if(!MustDo.rows.some(x=>x[0]==='allyhelp'))throw Error('Day Plan row');
  // the room
  const RS=resultShow;let shown=null;resultShow=o=>{shown=o};try{
   S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("allyTab='shop'")||!h.includes("allyTab='mentor'"))throw Error('Help Board');
@@ -1768,17 +1768,17 @@ vm.runInContext(`{
 }`,context);
 vm.runInContext(`{
  const M=MustDo,D=MatDun;S=defaults();const t=Date.UTC(2026,10,28,12);
- trailTick('arena');trailTick('arena');trailTick('dungeon',3);if(M.count(S,'arena')!==2||M.count(S,'dungeon')!==3)throw Error('Must-Do counts through trailTick');
- const L=M.list(S,90);if(!L.some(r=>r.id==='md-mount')||L.find(r=>r.id==='arena').pts!==8)throw Error('Must-Do rows and activity');
+ trailTick('arena');trailTick('arena');trailTick('dungeon',3);if(M.count(S,'arena')!==2||M.count(S,'dungeon')!==3)throw Error('Day Plan counts through trailTick');
+ const L=M.list(S,90);if(!L.some(r=>r.id==='md-mount')||L.find(r=>r.id==='arena').pts!==8)throw Error('Day Plan rows and activity');
  if(M.claim(S,0,90))throw Error('Chest needs 60 Activeness');M.tick(S,'dungeon',20);M.tick(S,'carnage',600);
  if(M.points(S,90)<60||!M.due(S,90)||!M.claim(S,0,90)||M.claim(S,0,90))throw Error('Chest 60 once');
- if(!valid(S))throw Error('Must-Do save valid');S.mustdo.got=[9];if(valid(S))throw Error('Bad chest refused');
+ if(!valid(S))throw Error('Day Plan save valid');S.mustdo.got=[9];if(valid(S))throw Error('Bad chest refused');
  S=defaults();if(D.maxBuy(S)!==0)throw Error('Free players buy no attempts');S.patron={xp:Patron.svipSteps[3]};
  const v=D.state(S,t);v.stars.mount=[3,3,0,0];v.stars.elf=[3,0,0,0];S.scales=100;S.pearls=1000;
  const p=D.plan(S,50,t,{buy:true,double:true});if(p.runs!==6||p.prisms!==60||p.pearls!==1000)throw Error('Sweep plan: 2 dungeons x (2 + 1 bought), 2 doubles');
  const all=D.autoSweep(S,50,t,{buy:true,double:true});if(all.length!==6||S.scales!==40||S.pearls!==0||D.left(S,'mount',t)!==0)throw Error('Auto Sweep buys and doubles');
  if(WonderGear.bagCount(S,'matMount')!==D.loot(1).mat*8)throw Error('Mount: Clouds x 8 (two doubles x3 + one sweep x2)');
- S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Daily Must-Do'))throw Error('Daily Must-Do screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
+ S=defaults();go('mustdo');if(!$('#main').innerHTML.includes('Day Plan'))throw Error('Day Plan screen');mustTab='sweep';showMustDo();if(!$('#main').innerHTML.includes('Auto-purchase'))throw Error('Auto Sweep page');mustTab='daily';
 }`,context);
 vm.runInContext(`{
  const Q=GuildQuests,W=WonderGear;S=defaults();
@@ -1865,7 +1865,7 @@ vm.runInContext(`{
  if(!html.includes('Time Limited')||!html.includes('data-tl="duel"')||!html.includes('mustTimedClaim(3)')||!html.includes('UTC'))throw Error('Time Limited tab');
  mustTimedStop();mustTab='daily';if(!valid(S))throw Error('Save valid after the Time Limited tab');
 }`,context);
-console.log('PASS: Daily Must-Do Time Limited: windows by UTC hour, multiplier hooks (honor, realm gold, harvest), joining while live, track claims, reset and validation.');
+console.log('PASS: Day Plan Time Limited: windows by UTC hour, multiplier hooks (honor, realm gold, harvest), joining while live, track claims, reset and validation.');
 vm.runInContext(`{
  const cmc=cloudCount;cloudCount=4;// the roads below are the four-faction war (the size changes every Monday)
  S=defaults();const v=WonderGear.cloudState(S);v.held={0:0,1:0,2:0,3:0,4:0,5:0};S.cloud=v;
@@ -1960,7 +1960,7 @@ await vm.runInContext(`(async()=>{
  S.hero={cls:'assassin'};if(!valid(S)||!reinaWorldLookPath().includes('rogue-look-shade')||heroWord('burst')!=='Shadowstrike'||heroPainted().bolt!=='dagger')throw Error('Assassin shows his own look');
  S.hero={cls:'summoner'};if(!valid(S)||!reinaWorldLookPath().includes('summ-look-grove')||heroWord('burst')!=='Spirit Call'||heroPainted().bolt!=='spirit')throw Error('Summoner shows her own look');
  S.hero={cls:'paladin'};if(!valid(S)||!reinaWorldLookPath().includes('pal-look-dawn')||heroWord('burst')!=='Sunsmite'||heroPainted().bolt!=='hammer'||!PALADIN_FIGHT_AT.dawn||!RIDE_AT.pal.dawn||!RIDE_AT.mounts['lotus-koi'])throw Error('Paladin shows his own look');
- // Supreme Set looks of the painted classes: seven per class, each with fight frames and a rider, owned with a set piece.
+ // Crown Set looks of the painted classes: seven per class, each with fight frames and a rider, owned with a set piece.
  for(const [cls,art] of [['saber','male'],['caster','mage'],['assassin','rogue'],['summoner','summ'],['paladin','pal']]){
   S.hero={cls};const L=heroLooks().filter(l=>l.sup);if(L.length!==8)throw Error('Eight Supreme looks for '+cls);
   for(const l of L)if(!heroPainted().fightAt()[l.id]||!heroPainted().fight()[l.id]||!RIDE_AT[art][l.id])throw Error('Supreme look art '+cls+' '+l.id);
@@ -1975,7 +1975,7 @@ await vm.runInContext(`(async()=>{
  await heroSwitch(0);localStorage.getItem=heroLS.g;localStorage.setItem=heroLS.s;
 })()`,context);
 console.log('PASS: heroes: up to three characters, each its own save, switch keeps progress, title and select screens.');
-console.log('PASS: Daily Must-Do: counts, activity, chests; Auto Sweep plan with purchases and Double Raid; SVIP purchase limit.');
+console.log('PASS: Day Plan: counts, activity, chests; Auto Sweep plan with purchases and Double Raid; SVIP purchase limit.');
 console.log('PASS: Sky Arena: points ranking, rivals, attempts restore, 22:00 settlement, Honor Shop, likes, old saves.');
 console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');
 console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
@@ -2075,9 +2075,9 @@ vm.runInContext(`
  const hatched=use.gains.find(g=>g.kind==='pet');if(!hatched||hatched.spare||!S.owned.includes(hatched.id))throw Error('Pet Egg');
  r.bagAdd(S,'petegg',1);use=r.useBagItem(S,'petegg',1,()=>.9);if(!use.gains[0].spare||r.petSpares(S,hatched.id)!==1)throw Error('Second egg must give a copy');
  // The Sundrop only works when stamina was spent today.
- r.bagAdd(S,'stam',1);if(!r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1||S.adventure.energyExtra!==20||!valid(S))throw Error('Sundrop at full energy is kept as extra');S.adventure.energyExtra=0;{const s=defaults(),A=WonderAdventure,t=Date.parse('2027-01-05T10:00:00Z'),n0=r.bagCount(s,'stam');s.xp=WonderProgress.xpAt(700);const cap=A.energyCap(s);if(cap!==300)throw Error('Secret Shop test: 300 energy');
-s.scales=100;{const at=[];for(let k=0;k<400;k++){const q=JSON.parse(JSON.stringify(s));let n=0;while(A.spendStamina(q,t,20)){n++;if(A.dealRoll(q,Math.random,t,20))break}if(!q.adventure.deal)throw Error('Secret Shop comes every day');at.push(n)}if(Math.min(...at)<10||Math.max(...at)!==15||at.filter(n=>n===15).length<100)throw Error('Secret Shop comes towards the end of the 15: '+at.slice(0,30))}
-s.scales=0;A.spendStamina(s,t,220);if(A.dealRoll(s,()=>0,t))throw Error('No Secret Shop without prisms');s.scales=100;if(A.dealRoll(s,()=>.5,t)||!A.dealRoll(s,()=>0,t)||A.dealRoll(s,()=>0,t+1e6)||A.dealLeft(s,t)!==300||A.dealLeft(s,t+301e3)||!valid(s))throw Error('Secret Shop: random, once a day, five minutes');if(A.buyDeal(s,t+400e3)||A.buyDeal(s,t+9e3)!==15||A.buyDeal(s,t+9e3)||s.scales!==65||r.bagCount(s,'stam')!==n0+15||!valid(s))throw Error('Secret Shop: 15 tonics for 35');if(A.dealRoll(s,()=>0,t+864e5))throw Error('Secret Shop: never at the first boss');A.spendStamina(s,t+864e5,300);if(!A.dealRoll(s,()=>.99,t+864e5))throw Error('Secret Shop: again next day, for sure at the end')}
+ r.bagAdd(S,'stam',1);if(!r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1||S.adventure.energyExtra!==24||!valid(S))throw Error('Sundrop at full energy is kept as extra');S.adventure.energyExtra=0;{const s=defaults(),A=WonderAdventure,t=Date.parse('2027-01-05T10:00:00Z'),n0=r.bagCount(s,'stam');s.xp=WonderProgress.xpAt(700);const cap=A.energyCap(s);if(cap!==360)throw Error('Secret Shop test: 360 energy');
+s.scales=100;{const at=[];for(let k=0;k<400;k++){const q=JSON.parse(JSON.stringify(s));let n=0;while(A.spendStamina(q,t,A.ENERGY_BOSS)){n++;if(A.dealRoll(q,Math.random,t,A.ENERGY_BOSS))break}if(!q.adventure.deal)throw Error('Secret Shop comes every day');at.push(n)}if(Math.min(...at)<10||Math.max(...at)!==15||at.filter(n=>n===15).length<100)throw Error('Secret Shop comes towards the end of the 15: '+at.slice(0,30))}
+s.scales=0;A.spendStamina(s,t,264);if(A.dealRoll(s,()=>0,t))throw Error('No Secret Shop without prisms');s.scales=100;if(A.dealRoll(s,()=>.5,t)||!A.dealRoll(s,()=>0,t)||A.dealRoll(s,()=>0,t+1e6)||A.dealLeft(s,t)!==300||A.dealLeft(s,t+301e3)||!valid(s))throw Error('Secret Shop: random, once a day, five minutes');if(A.buyDeal(s,t+400e3)||A.buyDeal(s,t+9e3)!==15||A.buyDeal(s,t+9e3)||s.scales!==65||r.bagCount(s,'stam')!==n0+15||!valid(s))throw Error('Secret Shop: 15 tonics for 35');if(A.dealRoll(s,()=>0,t+864e5))throw Error('Secret Shop: never at the first boss');A.spendStamina(s,t+864e5,360);if(!A.dealRoll(s,()=>.99,t+864e5))throw Error('Secret Shop: again next day, for sure at the end')}
  WonderAdventure.spendStamina(S);if(!r.useBagItem(S,'stam').ok||WonderAdventure.dailyDungeon(S).spent!==0)throw Error('Sundrop');
  // Warehouse: whole stacks and materials move there and back; stored things cannot be used.
  r.bagAdd(S,'wish',3);const crystals=r.state(S).materials.stone;
@@ -2244,7 +2244,7 @@ vm.runInContext(`
  for(let i=0;i<60&&g.totems[2].owner===2;i++)r.warStep(g,()=>.5);if(g.totems[2].owner!==0)throw Error('Totem capture');
  // Quests pay once into the bag; the ranking pays medals and items; two rewarded fights a day.
  S=defaults();if(!r.warStart(S,T0)||!r.warStart(S,T0)||r.warStart(S,T0)||r.contestState(S,T0).runs!==2||r.contestState(S,T0+day).runs!==0)throw Error('Daily fights');
- g=r.warNew(0,rng);r.warHero(g).points=160;const wishes=r.bagCount(S,'wish'),q=r.warQuestsDue(S,g,true);
+ g=r.warNew(0,rng);r.warHero(g).points=180;const wishes=r.bagCount(S,'wish'),q=r.warQuestsDue(S,g,true);
  if(q.length!==2||r.contestState(S).medals!==15||r.warQuestsDue(S,g,true).length)throw Error('Quests');
  r.warHero(g).points=400;r.warQuestsDue(S,g,false);if(r.contestState(S).medals!==15||r.bagCount(S,'wish')!==wishes)throw Error('Practice pays nothing');
  if(r.warSettle(S,g,true))throw Error('Settle before the end');
@@ -2273,8 +2273,8 @@ vm.runInContext(`
   if(valid({...K,cloud:{...K.cloud,rk:{Boss:6}}})||valid({...K,cloud:{...K.cloud,rk:{Dragon:1}}}))throw Error('Invalid reward counts accepted')}
  WOW_CLOUD_OPEN=true;
  // Carnage Points are capped per UTC day and pay the same number of Cloud Tokens.
- if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==810||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1200||r.cloudState(S,T0).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Carnage cap (tokens +50% in the Cloud Surge window, T0 is 21:10 UTC)');
- if(r.cloudState(S,T0+day).carnage!==0||r.cloudState(S,T0+day).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(810*MustDo.timedMul('tokens',T0)))throw Error('Daily reset keeps tokens');
+ if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==930||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1320||r.cloudState(S,T0).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(930*MustDo.timedMul('tokens',T0)))throw Error('Carnage cap (tokens +50% in the Cloud Surge window, T0 is 21:10 UTC)');
+ if(r.cloudState(S,T0+day).carnage!==0||r.cloudState(S,T0+day).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(930*MustDo.timedMul('tokens',T0)))throw Error('Daily reset keeps tokens');
  // Point Rewards: each step once a day, into the bag.
  const oak=r.bagCount(S,'chest1');if(!r.cloudClaim(S,0,T0)||r.cloudClaim(S,0,T0)||r.bagCount(S,'chest1')!==oak+1||r.cloudClaim(S,9,T0))throw Error('Point reward');
  const T=defaults();r.cloudGain(T,200,T0);if(r.cloudClaim(T,2,T0)||!r.cloudClaim(T,0,T0))throw Error('Reward before its points');
@@ -2285,7 +2285,7 @@ vm.runInContext(`
  const C=defaults();if(!r.cloudNewRound(C,{},T0)||r.cloudNewRound(C,{},T0+60000))throw Error('First round');
  if(!r.cloudNewRound(C,{3:2,7:0,99:1},T0+3*hour)||C.cloud.held[3]!==2||C.cloud.held[7]!==0||Object.keys(C.cloud.held).length!==3)throw Error('Held territories');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Cloud save');
- for(const bad of [{carnage:1201},{tokens:-1},{round:'x'},{claimed:[0,0]},{claimed:[7]},{held:{30:1}},{held:{3:4}}])if(valid({...S,cloud:{...S.cloud,...bad}}))throw Error('Invalid cloud accepted '+JSON.stringify(bad));
+ for(const bad of [{carnage:1321},{tokens:-1},{round:'x'},{claimed:[0,0]},{claimed:[7]},{held:{30:1}},{held:{3:4}}])if(valid({...S,cloud:{...S.cloud,...bad}}))throw Error('Invalid cloud accepted '+JSON.stringify(bad));
  // The map: round clock, Carnage Points, owners and bosses left on every territory, the tool bar and its windows.
  S=defaults();cloudCount=4;openScreen('cloudWar');let html=$('#main').innerHTML;
  if(!html.includes('Open · closes in')||!html.includes('Carnage Points')||!html.includes('>10</tspan>')||!html.includes('cloudShopShow()')||!html.includes('cloudPointsShow()'))throw Error('Cloud War map');
@@ -2314,7 +2314,7 @@ vm.runInContext(`
  S.cloud.round='2026-01-01T00';cloudRoundCheck();if(!cloudChestReady(0)||S.cloud.got.length)throw Error('A held city pays again next round');
  cloudTerritory(1);if(!$('#modalBody').innerHTML.includes('cloudOwnClaim(1)'))throw Error('Ownership Reward in the city window');
  cloudPointsShow();if(!$('#modalBody').innerHTML.includes('Point Rewards'))throw Error('Point Rewards window');
- r.cloudGain(S,160);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
+ r.cloudGain(S,170);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
  cloudShopShow();if(!$('#modalBody').innerHTML.includes("cloudBuy('wish')"))throw Error('Shop window');
  cloudStatusShow();if(!$('#modalBody').innerHTML.includes('Galewing (you)'))throw Error('Status window');
  cloudRankShow();if(!$('#modalBody').innerHTML.includes('Together')||!cloudTeamList(Date.UTC(2026,11,26,15)).some(x=>!x.me&&x.pts>0))throw Error('Rankings window');
@@ -2523,11 +2523,11 @@ vm.runInContext(`
  if((r.supremeBonus(S).attack||0)<R.setBonus.attack+15+30*4+20)throw Error('Set bonus');
  if(r.supremeWear(S,'bubble','star')||!r.supremeWear(S,'bubble','')||S.supreme.bubble)throw Error('Wear only owned bubbles');
  for(const bad of [{own:{'x:outfit':1}},{own:{[set.id+':nope']:1}},{bubble:'star'},{sale:{period:0,bought:{nope:1}}}])if(valid({...S,supreme:{...S.supreme,...bad}}))throw Error('Invalid supreme accepted '+JSON.stringify(bad));
- go('eliteSale');if(!$('#main').innerHTML.includes('Fashion Elite Sale'))throw Error('Elite Sale screen');
- go('citySupreme');if(!$('#main').innerHTML.includes('Wear set'))throw Error('Supreme Set screen');
+ go('eliteSale');if(!$('#main').innerHTML.includes('Crown Boutique'))throw Error('Crown Boutique screen');
+ go('citySupreme');if(!$('#main').innerHTML.includes('Wear set'))throw Error('Crown Set screen');
 }
 `,context);
-console.log('PASS: Supreme Sets: Elite Sale purchase for prisms, limits, stars, set bonus, bubble and frame, screens.');
+console.log('PASS: Crown Sets: Crown Boutique purchase for prisms, limits, stars, set bonus, bubble and frame, screens.');
 
 vm.runInContext(`
 {const r=WonderGear;S=defaults();S.gold=0;S.scales=0;
@@ -2682,7 +2682,7 @@ vm.runInContext(`
  if(r.supremePieceStats(set.id,'weapon',5).attack!==Math.round(r.supremeStats.weapon.attack*(1+5*R.starStep)*100)/100)throw Error('Star step');
 }
 `,context);
-console.log('PASS: Supreme piece tiers: first copy activates, each further copy adds the full stats again, up to T5.');
+console.log('PASS: Crown Set piece tiers: first copy activates, each further copy adds the full stats again, up to T5.');
 
 vm.runInContext(`
 {const ids=fittingDresses.map(([id])=>id),miss=ids.filter(id=>!SHOOT_META[id]);if(miss.length)throw Error('Shooting pose missing for '+miss.join(', '));
@@ -2768,7 +2768,7 @@ out.proc=[C.procOn(save,'cloak',4),C.tideCd,C.furyCrit].join();out.skTail=[1,90,
  assert.match(r.purWhy,/Only Red/);assert.ok(r.sub1&&r.sub2);assert.equal(r.subS,2);assert.equal(r.fire,0,'sublime 1 + 2 firestones');
  assert.equal(r.subSt,.4,'sublime 2 = ATK % +0.4');assert.equal(r.subValid,true);assert.equal(r.smGems,4,'smelt returns 2 + gems spent');assert.equal(r.smFire,3,'smelt returns firestones');
  assert.match(r.pv0,/not active/);assert.ok(r.pg&&!r.pg2);assert.ok(r.pc1&&r.pc3);assert.match(r.pc2,/Claimed/);assert.match(r.pc8,/over/);
- assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,12);assert.ok(r.offValid);assert.equal(r.sk,'1,0,1,10,40,0','skill levels');assert.equal(r.skMount,'10000|10000|11000|11100|11110|11110|11111','mount fixed skills');assert.equal(r.skCloak,'00000|10000|11000|11100|11110|11111','cloak fixed skills');assert.equal(r.skFoot,'10000|11000|11100|11111','footprint fixed skills');assert.equal(r.proc,'false,60,10','procs');assert.equal(r.skTail,'10000|10000|11000|11100|11110|11111','tail fixed skills');assert.equal(r.whip,'0.12,1.5,30,false','tail whip');assert.match(r.mountHeal,/^\d+,(true|false)$/,'mount heal');assert.equal(r.bt,'20/30/40/50|{"health":175,"defense":4}|{"healthPercent":2.5}|{"attackPercent":6}|Dawnlit Fury','back tier skills');assert.equal(r.btOn,'0,175,0,5,6','back tier skills switch on by tier');assert.ok(r.skAtk,'elf skills add flat ATK');assert.equal(r.skElf,'10000|10000|11000|11000|11100|11100|11110|11110|11111|11111','elf skills switch on at 1/21/41/61/91');assert.ok(r.sparkAtk,'Sparkstrike has ATK');assert.equal(r.skNext,'41,0','fixed skill next');
+ assert.equal(r.purple,1,'privilege: Orange or better');assert.equal(r.pk,'2');assert.match(r.pk2,/Sold out/);assert.match(r.pkEur,/not connected/);assert.equal(r.sc,5);assert.ok(r.offValid);assert.equal(r.sk,'1,0,1,10,40,0','skill levels');assert.equal(r.skMount,'10000|11000|11000|11100|11110|11111|11111','mount fixed skills');assert.equal(r.skCloak,'10000|10000|11000|11100|11110|11111','cloak fixed skills');assert.equal(r.skFoot,'10000|11000|11100|11111','footprint fixed skills');assert.equal(r.proc,'false,55,9','procs');assert.equal(r.skTail,'10000|11000|11000|11100|11110|11111','tail fixed skills');assert.equal(r.whip,'0.12,1.5,30,false','tail whip');assert.match(r.mountHeal,/^\d+,(true|false)$/,'mount heal');assert.equal(r.bt,'18/28/38/48|{"health":175,"defense":4}|{"healthPercent":2.5}|{"attackPercent":6}|Dawnlit Fury','back tier skills');assert.equal(r.btOn,'2,175,0,5,6','back tier skills switch on by tier');assert.ok(r.skAtk,'elf skills add flat ATK');assert.equal(r.skElf,'10000|11000|11000|11100|11100|11110|11110|11111|11111|11111','elf skills switch on at 1/18/36/55/80');assert.ok(r.sparkAtk,'Sparkstrike has ATK');assert.equal(r.skNext,'36,0','fixed skill next');
 }
 console.log('PASS: Companion growth: levels, charms, tierstones, morph stars, gear, advance, sublime, offers, skills, dungeon drops.');
 vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),mount:{...WonderGear.companionState(s,'mount'),level:50,tier:5}};s.bag={...s.bag,fruitWind:5,fruitDrake:2};
@@ -2784,7 +2784,7 @@ vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),cloak:{
  const sr=CompUp.morphStats('SR',1,'cloak'),ssr=CompUp.morphStats('SSR',2,'cloak');if(sr.elementalAttack!==9||ssr.attack!==124||ssr.pct!==20||sr.penetration)throw Error('cloak morph stats');
  if(CompUp.rarOf(WonderGear.companionSkins.cloak.find(x=>x.id==='phoenix'))!=='SSR')throw Error('phoenix cape is SSR');
  const p=CompUp.dungeonPay(s,'cloak',0,1,()=>.99);if(!p.items.capeRime||p.items.charmDust)throw Error('cloak dungeon pays mantlets');
- if(!valid(s))throw Error('save invalid with cloak feeds')}`,context);console.log('PASS Cloak feeds and morphing');
+ if(!valid(s))throw Error('save invalid with cloak feeds')}`,context);console.log('PASS Cloak feeds and looks');
 vm.runInContext(`{const s=defaults();s.bag={...s.bag,cloakDream:2};const mr=WonderGear.companionSkins.cloak.find(x=>x.id==='dreamweave');
  if(CompUp.rarOf(mr)!=='MR'||WonderGear.useCompanionSkin(s,'cloak','dreamweave'))throw Error('MR cloak is not sold for gold');
  const p0=CompUp.slot(s,'cloak').pct;if(!CompUp.useSkinItem(s,'cloak',mr)||!CompUp.useSkinItem(s,'cloak',mr)||CompUp.useSkinItem(s,'cloak',mr))throw Error('MR item activates then stars, needs an item');
@@ -2803,7 +2803,7 @@ vm.runInContext(`{const s=defaults();s.companions={...(s.companions||{}),footpri
  v.ev.pulls=240;const r=Rites.tierTake(s,'rare',fi,()=>0);if(!r||!(s.companionSkins||[]).includes('footprint:'+r.id)||!WonderGear.ownsCompanionSkin(s,'footprint',r.id))throw Error('footprint owned after the pick');
  if(!(Rites.bonus(s).healthPercent>=3))throw Error('UR footprint stats');
  const p=CompUp.dungeonPay(s,'footprint',0,1,()=>.99);if(!p.items.clawTide)throw Error('footprint dungeon pays clawmarks');
- if(!valid(s))throw Error('save invalid with footprints')}`,context);console.log('PASS Footprint feeds, morphing and UR traces');
+ if(!valid(s))throw Error('save invalid with footprints')}`,context);console.log('PASS Footprint feeds, looks and UR traces');
 vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
  const sk=WonderGear.companionSkins.back.find(x=>x.id==='satchel')||WonderGear.companionSkins.back[0];if(!WonderGear.ownsCompanionSkin(s,'back',sk.id))throw Error('free back look owned');
  const r=CompUp.rarOf(sk),need=CompUp.backNeed(r,0);if(CompUp.backUp(s,sk)!==1||WonderGear.bagCount(s,'backEssFine')!==1)throw Error('back tier-up spends Basic first');
@@ -2826,7 +2826,7 @@ vm.runInContext(`{const s=defaults();const ids=MatDun.drops('mount',3).map(r=>r[
  if(!MatDun.drops('wing',0).map(r=>r[0]).includes('featherHawk'))throw Error('wing drops');
  if(MatDun.superUse(s,200).length)throw Error('no ticket, no super sweep');const v=MatDun.state(s);v.stars={mount:[3,3,0,0]};WonderGear.bagAdd(s,'superTicket',1);
  const r=MatDun.superUse(s,200);if(r.length!==1||WonderGear.bagCount(s,'superTicket')!==0||MatDun.left(s,'mount')!==MatDun.free||r[0].n!==MatDun.lootOf('mount',1).mat*MatDun.superMul)throw Error('super sweep');
- if(!MustDo.track[4][1].items.superTicket)throw Error('daily ticket');if(!valid(s))throw Error('save invalid')}`,context);console.log('PASS Auto Sweep shows every drop, Super Dungeon Ticket sweeps all for free');
+ if(!MustDo.track[4][1].items.superTicket)throw Error('daily ticket');if(!valid(s))throw Error('save invalid')}`,context);console.log('PASS Auto Sweep shows every drop, Grand Sweep Ticket sweeps all for free');
 vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.themes[6];
  if(RankRush.reward(th,0).keyPack!==25||RankRush.reward(th,1).keyPack!==15||RankRush.reward(th,2).keyPack!==10||RankRush.reward(th,3).keyPack!==5)throw Error('rush key packs by place');
  WonderGear.bagAdd(s,'keyPack',3);if(HuntHall.openPack(s,'gold',3))throw Error('bad key');if(HuntHall.openPack(s,'supremeKey',3)!==3||WonderGear.bagCount(s,'supremeKey')!==3||WonderGear.bagCount(s,'keyPack'))throw Error('pack to keys');
@@ -2836,8 +2836,8 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
  if(r.out[0].kind!=='grand'||v.luck.gear!==0||s.equipment.items.length!==before+1||s.equipment.items.at(-1).rank!==HuntHall.grandOf('gear',WonderGear.unlockedTier(s))[1])throw Error('luck grants the grand piece');
  s.scales=0;if(HuntHall.draw(s,'gear',2))throw Error('no keys, no prisms');
  v.marks=100;if(!HuntHall.buy(s,0)||WonderGear.bagCount(s,'huntKey')!==1||v.marks!==70)throw Error('mark shop');
- if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');if(HuntHall.grandOf('supreme',12)[1]!==6||HuntHall.grandOf('supreme',13)[1]!==8||HuntHall.grandOf('gear',19)[1]!==7||HuntHall.grandOf('gear',5)[1]!==5)throw Error('grand by tier');
- huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('hh-room'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Supreme Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
+ if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');if(HuntHall.grandOf('supreme',12)[1]!==6||HuntHall.grandOf('supreme',14)[1]!==8||HuntHall.grandOf('gear',19)[1]!==7||HuntHall.grandOf('gear',5)[1]!==5)throw Error('grand by tier');
+ huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('hh-room'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Royal Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
 vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
 if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;
 if(G.gearBonusTotals(s).enhance!==40||G.gearBonusRow(s,'enhance')!==2)throw Error('enhance row 2');if(G.stats(s).attack-a0<60)throw Error('bonus in stats');
@@ -2858,7 +2858,7 @@ vm.runInContext(`{const s=defaults(),G=WonderGear;s.gold=1e7;s.pearls=10000;s.xp
 if(Mind.open(s)||Object.keys(Mind.bonus(s)).length)throw Error('closed below Lv. 900');s.bag={mindChest:2};
 if(!G.useBagItem(s,'mindChest',1,()=>.5).ok||Mind.data(s).bag.length!==1)throw Error('reliquary gives a piece even before');
 if(Mind.equip(s,Mind.data(s).bag[0].u))throw Error('equip refused before Lv. 900');
-s.xp=WonderProgress.xpAt(900);if(Mind.open(s))throw Error('needs Rank Advance R16');s.advance={r:16};if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=WonderProgress.xpAt(1000);if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=WonderProgress.xpAt(900);
+s.xp=WonderProgress.xpAt(900);if(Mind.open(s))throw Error('needs Rank Advance R17');s.advance={r:17};if(!Mind.open(s)||Mind.heroTier(s)!==1)throw Error('open at 900, T1');s.xp=WonderProgress.xpAt(1000);if(Mind.heroTier(s)!==3)throw Error('T3 at Lv. 1000');s.xp=WonderProgress.xpAt(900);
 const a0=G.stats(s).attack;const p=Mind.data(s).bag[0];if(!Mind.equip(s,p.u)||Mind.worn(s,p.s)!==p)throw Error('equip');
 if(!Object.keys(Mind.bonus(s)).length)throw Error('stats count');
 for(let k=0;k<9;k++)if(k!==p.s)Mind.data(s).bag.push(Mind.make(s,k,0,1));if(Mind.quick(s)!==8)throw Error('quick equip 8');
@@ -2874,7 +2874,7 @@ if(!Mind.buy(s,'c',Date.UTC(2026,11,7))||!Mind.buy(s,'c',Date.UTC(2026,11,7))||M
 if(!Mind.valid(s.mind)||!valid(s))throw Error('save validates');const bad=JSON.parse(JSON.stringify(s.mind));bad.eq[0]={u:99,s:3,q:0,t:1};if(Mind.valid(bad))throw Error('wrong slot rejected');
 if(G.stats(s).attack<=a0)throw Error('attack rose');
 S=s;mindOpen('home');showMind();if(!$('#main').innerHTML.includes('mi-slot'))throw Error('room');for(const t of ['enh','tmp','adv','syn','bag']){mindTab=t;showMind()}
-mindSetsPop();if(!$('#modalBody').innerHTML.includes('Dawnmind'))throw Error('sets pop');mindGetPop();if(!$('#modalBody').innerHTML.includes('Acquisition'))throw Error('get pop');mindStatsPop();mindCard(-1,4)}`,context);console.log('PASS Mind: opens at Lv. 900, nine slots, Quick Equip, Dawnmind / Reverie sets, Synthesize 3 -> Red, slot enhance stays, Advance by mind tier, market limits');
+mindSetsPop();if(!$('#modalBody').innerHTML.includes('Dawnmind'))throw Error('sets pop');mindGetPop();if(!$('#modalBody').innerHTML.includes('Acquisition'))throw Error('get pop');mindStatsPop();mindCard(-1,4)}`,context);console.log('PASS Mind: opens at Lv. 900, nine slots, Quick Equip, Dawnmind / Reverie sets, Synthesize 3 -> Red, slot enhance stays, Advance by dream tier, market limits');
 vm.runInContext(`{const s=defaults(),G=WonderGear,Y=Glyphs;s.gold=1e9;s.pearls=1e6;s.scales=1e5;s.xp=WonderProgress.xpAt(900);
 if(Y.open(s)||Object.keys(Y.bonus(s)).length)throw Error('glyphs closed below 950');s.xp=WonderProgress.xpAt(1000);if(!Y.open(s)||Y.tier(s)!==2)throw Error('open, T2 at 1000');
 const mon=Date.UTC(2026,11,14,9);if(Y.isle(mon)!=='dew'||Y.isle(Date.UTC(2026,11,20,9))!=='rift')throw Error('isle of the day');
@@ -2898,14 +2898,14 @@ if(A.markUp(s))throw Error('mark needs sigils');s.bag={advSigil:50};if(A.quick(s
 const lose=A.trial(s,100);if(lose.win||!(lose.pct>=1)||A.rank(s)!==0)throw Error('trial lost keeps rank');
 const win=A.trial(s,1e12);if(!win.win||A.rank(s)!==1||A.phase(s)!==1||A.peek(s).m!==0||G.bagCount(s,'chest3')!==1||!s.costumes.owned.includes('thmeadow')||s.costumes.equipped.reina!=='thmeadow')throw Error('rank up + rewards + gown');
 const st=G.stats(s),b=A.bonus(s);if(!(b.attack>0)||!A.valid(s.advance)||A.valid({r:29})||A.valid({c:16}))throw Error('bonus / valid');
-{const t={xp:WonderProgress.xpAt(501),heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R6');t.advance={r:6};if(!(Talents.earned(t)>90))throw Error('talents at R6');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==150||A.levels[15]!==900||A.bossCount(16)!==170)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
+{const t={xp:WonderProgress.xpAt(501),heroTalents:{}};if(Talents.earned(t)!==0)throw Error('talents need R7');t.advance={r:7};if(!(Talents.earned(t)>90))throw Error('talents at R7');t.advance={r:0};t.heroTalents={x:1};if(!(Talents.earned(t)>90))throw Error('talents kept')}if(A.petCap(s)!==2||G.petCapOf(s,'d0')!==22||A.skillMul(s)!==1.05||A.levels[0]!==90||A.levels[16]!==895||A.bossCount(16)!==147)throw Error('pet cap / skill / levels');if(A.dropMul(s,'wsPolar')!==1.05||A.dropMul(s,'gembox')!==1)throw Error('drop multiplier');
 if(!G.valid||!valid({...defaults(),advance:{r:2,c:3,m:4,best:9}})||valid({...defaults(),advance:{r:'x'}}))throw Error('save validation');
 S=s;showAdvance();if(!$('#main').innerHTML.includes('av-track'))throw Error('room');advStatsPop();advTitleCard(1);if(!advanceHome().includes('R2 · Phase 1/3'))throw Error('home bar')}`,context);console.log('PASS Rank Advance: three phases, marks with Ascent Sigils, trial, rank title, drop bonus, home bar');
 vm.runInContext(`{window.WOW_NO_GATE=false;const U=Unlocks,f={...defaults(),xp:0};delete f.unl;if(!U.why(f,'garden').includes('Lv. 10')||U.why(f,'home')||U.why(f,'dungeons'))throw Error('fresh save gated');
 U.st(f);if(f.unl.old.length||f.unl.seen.join()!=='fishing')throw Error('fresh grandfathers nothing');
 const o={...defaults(),xp:0,garden:{},relics:{own:{}}};delete o.unl;U.st(o);if(U.why(o,'garden')||U.why(o,'relics')||!U.why(o,'titans'))throw Error('used systems stay open');
 f.xp=WonderProgress.xpAt(13);if(U.why(f,'garden')||!U.why(f,'cityGuild')||!U.why(f,'cityCompanion'))throw Error('opens by level');const nw=U.fresh(f).map(u=>u.id).join();if(nw!=='garden,summon,wishwell')throw Error('fresh list '+nw);
-f.xp=WonderProgress.xpAt(501);if(!U.why(f,'citySkill').includes('R6 (Lv. 400)'))throw Error('rank gate');f.advance={r:6};if(U.why(f,'citySkill'))throw Error('R6 opens talents');
+f.xp=WonderProgress.xpAt(501);if(!U.why(f,'citySkill').includes('R7 (Lv. 380)'))throw Error('rank gate');f.advance={r:7};if(U.why(f,'citySkill'))throw Error('R7 opens talents');
 if(!U.valid(f.unl)||U.valid({old:['nope'],seen:[]})||!valid({...defaults(),unl:{old:[],seen:['garden']}})||valid({...defaults(),unl:{old:1}}))throw Error('unl validation');
 S=f;f.xp=0;go('garden');if(!$('#modalBody').innerHTML.includes('Opens at Lv. 10'))throw Error('lock card');unlockRoad();if(!$('#modalBody').innerHTML.includes('Level road'))throw Error('road');
 f.xp=WonderProgress.xpAt(13);screen='home';$('#modal').close();unlockNews();if(!$('#modalBody').innerHTML.includes('New system!')||!f.unl.seen.includes('garden'))throw Error('news');window.WOW_NO_GATE=true}`,context);console.log('PASS Level road: systems open by level / rank, lock card, road, New system!, used systems stay open');
@@ -2919,21 +2919,21 @@ const b=R.board(R.state(defaults(),t0),t0+5*864e5);if(b.length!==41||!b.some(x=>
 const g=defaults();g.xp=P.xpAt(40);S=g;screen='levelRace';showLevelRace();if(!$('#main').innerHTML.includes('Skyward Sprint')||!$('#main').innerHTML.includes('lr-claim'))throw Error('room');lrClaim(0);lrRanking();if(!$('#modalBody').innerHTML.includes('lr-rk you'))throw Error('ranking');lrRewards();lrRules();
 if(!cityIcon(['race','Sky Sprint','levelRace'],'left-').includes('Sky Sprint')||cityIcon(['race','Sky Sprint','levelRace'],'left-',old)===undefined)throw Error('promo')}`,context);console.log('PASS Skyward Sprint: race to Lv. 300, milestones once, finish first ranks No.1, rank reward once, no race past Lv. 300');
 vm.runInContext(`{const R=Realms,P=WonderProgress,t0=Date.UTC(2027,0,5,10),g=defaults();window.WOW_NO_GATE=false;g.xp=P.xpAt(120);
-if(!R.hallOpen(g,'solo')||!R.hallOpen(g,'deep')||R.hallOpen(g,'maze')||R.halls().map(r=>r.lv).join()!=='50,100,150,200,250,300,500,600,625,900,1000')throw Error('halls open by level');
+if(!R.hallOpen(g,'solo')||!R.hallOpen(g,'deep')||R.hallOpen(g,'maze')||R.halls().map(r=>r.lv).join()!=='52,105,145,210,245,315,515,610,630,905,1015')throw Error('halls open by level');
 if(!R.open(g,'deep',3)||R.open(g,'deep',4)||R.open(g,'maze',1))throw Error('tiers open by level');
 const n0=WonderGear.state(g).items.length,out=R.run(g,'deep',3,0,1,1,t0);if(!out||!out.win||out.kills.length!==3||out.strong.length!==1)throw Error('T3 bosses at Lv. 100 / 110 / 120 / 130');
 const got=WonderGear.state(g).items.slice(n0);if(got.length!==6||!got.every(x=>/^(necklace|amulet)-t3$/.test(x.template)))throw Error('necklace / amulet of the tier');
 const solo=R.run(g,'solo',3,1,1,1,t0);if(!solo.win||solo.kills.length!==1||R.respawn(g,'solo',3,1,t0)||R.left(g,'solo',t0)!==4)throw Error('personal boss');
 g.xp=P.xpAt(320);const b0=WonderGear.bagCount?WonderGear.bagCount(g,'titanSeal'):(g.bag?.titanSeal||0),rn=R.run(g,'rune',7,0,1,1,t0);if(!rn.win||((g.bag?.titanSeal)||0)<=b0)throw Error('rune caskets');
 const mz=R.run(g,'maze',6,0,1,1,t0);if(!mz.win||!mz.reward.items?.setAurora)throw Error('set stones by tier');
-for(const r of R.halls())for(const f of [1,10,31])for(const k of Object.keys(r.reward(f).items||{}))if(!WonderGear.bagItemById[k])throw Error('hall item '+k);g.xp=P.xpAt(1010);for(const id of ['pet','totem','mirage','isle','wyrm']){const o=R.run(g,id,20,0,1,1,t0);if(!o||!o.win)throw Error('hall '+id)}
+for(const r of R.halls())for(const f of [1,10,31])for(const k of Object.keys(r.reward(f).items||{}))if(!WonderGear.bagItemById[k])throw Error('hall item '+k);g.xp=P.xpAt(1020);for(const id of ['pet','totem','mirage','isle','wyrm']){const o=R.run(g,id,20,0,1,1,t0);if(!o||!o.win)throw Error('hall '+id)}
 if(!R.valid(g.realms)||R.valid({...g.realms,best:{deep:40}}))throw Error('gear hall valid');window.WOW_NO_GATE=true;
 S=g;rlPick('deep');screen='realms';showRealm('deep');const h=$('#main').innerHTML;if(!h.includes('T7')||!h.includes('Moonless Deep')||!h.includes('Recommended Level'))throw Error('hall view');realmStats('deep');realmRules()}`,context);console.log('PASS Gear halls: eleven halls open by level, tiers by level, Necklace / Amulet of the tier, personal boss, set stones, rune caskets');
 vm.runInContext(`{const P=WonderProgress;if(P.fmtBig(P.bigNeed(902))!=='354.9Q'||P.fmtBig(P.bigNeed(883))!=='242.6Q'||P.fmtBig(P.bigNeed(1))!=='1.07K')throw Error('shown scale');
 for(let L=2;L<1500;L++)if(!(P.bigNeed(L)>P.bigNeed(L-1)))throw Error('rises every level');const b=P.bar(P.xpAt(902)+Math.floor(P.need(902)/2));if(!(b.text.startsWith('177.')&&b.text.endsWith(' / 354.9Q'))||Math.round(b.pct)!==50)throw Error('bar '+b.text);
 const g=defaults();g.xp=P.xpAt(902);S=g;if(xpFmt(P.need(902))!=='354.9Q')throw Error('xpFmt')}`,context);console.log('PASS Shown EXP: steep reference-like scale (Lv. 883 242.6Q, Lv. 902 354.9Q), rises every level, bar and rewards in K / M / B / T / Q');
 vm.runInContext(`{const A=ASCENT,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,7,12);S=defaults();window.WOW_NO_GATE=true;
-if(A.order.length!==5||A.all().map(c=>c.lv).join()!=='1100,1200,1300,1400,1500')throw Error('five rooms every 100 levels');
+if(A.order.length!==5||A.all().map(c=>c.lv).join()!=='1085,1190,1290,1385,1480')throw Error('five rooms');
 if(Object.keys(A.bonus(S)).length||!valid(S))throw Error('fresh save: no Ascent bonus, valid');
 for(const c of A.all()){
  if(c.level(S)!==0||c.look(S)!==c.basic.id)throw Error('fresh '+c.id);
@@ -2995,7 +2995,7 @@ console.log('PASS: Server level: EXP slower far above it, faster behind it, ever
 vm.runInContext(`{const P=WonderProgress,t=Date.UTC(2026,11,14,12),r=defaults();r.xp=P.xpAt(200);P.server(r,t);
 if(P.potMul(r,t)!==1)throw Error('no potion');P.potUse(r,2,t);P.potUse(r,2,t);if(P.potMul(r,t+119*6e4)!==2||P.potMul(r,t+121*6e4)!==1)throw Error('same strength stacks');P.potUse(r,3,t);if(P.potMul(r,t+59*6e4)!==3||P.potMul(r,t+61*6e4)!==1)throw Error('another strength replaces '+JSON.stringify(r.xpPot));if(!P.validPot({a:1,b:0,at:0})||P.potMul({xpPot:{a:36e5,b:0,c:0,at:t}},t)!==3)throw Error('old format');
 if(!P.validPot(r.xpPot)||P.validPot({a:-1,b:0,at:0}))throw Error('validPot');
-const S0=S;S=defaults();S.scales=1000;if(!Store.potBuy(S,2).ok||S.scales!==112||WonderGear.bagCount(S,'expPot3')!==1)throw Error('buy x3');if(Store.potBuy(S,1).ok)throw Error('no prisms');if(!Store.potBuy(S,0).ok||S.scales!==24||WonderGear.bagCount(S,'expPot15')!==1)throw Error('buy x1.5 for prisms');
+const S0=S;S=defaults();S.scales=1000;if(!Store.potBuy(S,2).ok||S.scales!==210||WonderGear.bagCount(S,'expPot3')!==1)throw Error('buy x3');if(Store.potBuy(S,1).ok)throw Error('no prisms');if(!Store.potBuy(S,0).ok||S.scales!==130||WonderGear.bagCount(S,'expPot15')!==1)throw Error('buy x1.5 for prisms');
 const u=WonderGear.useBagItem(S,'expPot3',1);if(!u.ok||WonderProgress.potMul(S)!==3)throw Error('use potion');const x0=S.xp,g=WonderProgress.award(S,100);if(g!==100)throw Error('potions only in the EXP Forest '+g);if(!xpPotHome().includes('3x'))throw Error('home chip');if(!valid(S))throw Error('valid');
 storeTab='mats';showStore();if(!$('#main').innerHTML.includes('EXP Potions'))throw Error('store row');S=S0;}`,context);
 console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the General Store for prisms');
@@ -3009,9 +3009,9 @@ if(M.left(s,now+864e5)!==1)throw Error('daily reset');const t=defaults();t.mirag
 console.log('PASS: Twin Mirage: 1 free + one entry from each partner a day, any partner, matching picks double, Heart Sync stats');
 vm.runInContext(`{const s=defaults(),now=Date.UTC(2026,11,15,12),P=Pact,D=864e5;if(P.on(s)||s.pact)throw Error('read does not create the save field');
 if(P.riteWhy(s,0,'nyra',2,now)!=='Reach 3 hearts with your partner first')throw Error('hearts gate');s.pearls=200000;s.scales=5000;
-let r=P.rite(s,0,'nyra',3,now);if(!r.ok||!r.first||!P.on(s)||s.pearls!==100001||!P.owns(s,'pactlantern')||s.vow.lock!==300||s.pact.coin!==100)throw Error('lantern rite '+JSON.stringify(r));
+let r=P.rite(s,0,'nyra',3,now);if(!r.ok||!r.first||!P.on(s)||s.pearls!==115000||!P.owns(s,'pactlantern')||s.vow.lock!==300||s.pact.coin!==100)throw Error('lantern rite '+JSON.stringify(r));
 if(P.rite(s,0,'nyra',3,now).ok)throw Error('once per pact');if(P.rite(s,1,'kael',5,now).ok)throw Error('other partner refused');
-r=P.rite(s,1,'nyra',0,now);if(!r.ok||r.first||P.copies(s,'pactlantern')!==2||s.scales!==4001||s.vow.gifts.rose<10)throw Error('starlight rite: second copy');
+r=P.rite(s,1,'nyra',0,now);if(!r.ok||r.first||P.copies(s,'pactlantern')!==2||s.scales!==4050||s.vow.gifts.rose<10)throw Error('starlight rite: second copy');
 r=P.rite(s,2,'nyra',0,now);if(!r.ok||!P.owns(s,'pactmoon'))throw Error('grand rite');if(!valid(s))throw Error('save valid');
 const a=WonderGear.stats(defaults()).attack,b=WonderGear.stats(s).attack;if(!(b>a))throw Error('outfit stats');
 s.vow.lock=Vow.lockLevel(0).need;let x=0;while(Vow.lockLevel(s.vow.lock).lv<20&&x<1e3){s.vow.lock+=500;x++}if(P.stagesDone(s)!==2||P.unionStats(s).attackPercent!==.11)throw Error('stages '+JSON.stringify(P.unionStats(s)));
@@ -3048,9 +3048,9 @@ vm.runInContext(`{const M=MrPets,s=defaults();normalizeAdventure(s);const T=M.an
 const a0=WonderGear.petAttack(s,'d1');if(M.grant(s,'d64',2,T))throw Error('open the pet first');if(M.grant(s,'d64',1,T2))throw Error('sold out outside the window');const k=M.grant(s,'d64',1,T);if(!k||!s.owned.includes('d64')||s.petStars.d64!==5||M.ultimate(s,'d64')||M.allPct(s,'d64')!==3)throw Error('open: 5-star adult');
 if(WonderGear.petAttack(s,'d1')<=a0)throw Error('MR raises every pet ATK');M.grant(s,'d64',3,T);if(M.up(s,'d64'))throw Error('25 shards are not enough');M.grant(s,'d64',2,T);if(M.grant(s,'d64',2,T))throw Error('once a window');if(!M.up(s,'d64')||!M.ultimate(s,'d64')||M.shards(s,'d64')!==25)throw Error('50 shards = 6 stars');
 if(!M.up(s,'d64')||M.awaken(s,'d64')!==1||M.allPct(s,'d64')!==5.5)throw Error('awaken with 25');const T3=T+M.winEvery*864e5;if(!M.grant(s,'d64',2,T3))throw Error('shard packs return with the next offer');
-if(WonderGear.starFamiliar(s,'d64'))throw Error('no shard stars for MR');M.grant(s,'d65',1,T);s.dragon='d64';s.petPartners=['d65',null];if(!M.pairOn(s))throw Error('pair aura');const sh=M.shards(s,'d65');M.mustDrip(s);if(M.shards(s,'d65')!==sh+1)throw Error('Must-Do drip');if(!valid(s)||M.valid({b:{d64:[4]},aw:{}}))throw Error('MR save');
+if(WonderGear.starFamiliar(s,'d64'))throw Error('no shard stars for MR');M.grant(s,'d65',1,T);s.dragon='d64';s.petPartners=['d65',null];if(!M.pairOn(s))throw Error('pair aura');const sh=M.shards(s,'d65');M.mustDrip(s);if(M.shards(s,'d65')!==sh+1)throw Error('Day Plan drip');if(!valid(s)||M.valid({b:{d64:[4]},aw:{}}))throw Error('MR save');
 const pool=WonderGear.familiars.filter(p=>p.rarity==='Super Rare');if(pool.some(p=>p.id==='d64'))throw Error('never summoned')}`,context);
-console.log('PASS: Mythic pets: limited offer (open 31.99, 50 / 25 shards once a window), 6-star and Awakening with shards, Must-Do drip, every pet stronger, pair aura, never summoned');
+console.log('PASS: Mythic pets: limited offer (open 31.99, 50 / 25 shards once a window), 6-star and Awakening with shards, Day Plan drip, every pet stronger, pair aura, never summoned');
 vm.runInContext(`{const Z=Season,s=defaults();const X=Date.UTC(2026,11,20,12),J=Date.UTC(2027,0,3,12),O=Date.UTC(2027,4,10,12);
 if(Z.current(X)?.id!=='xmas'||Z.current(J)?.id!=='xmas'||Z.current(O))throw Error('christmas window crosses the new year');if(Z.start(Z.current(J),J)!==Date.UTC(2026,11,15))throw Error('start of the window in January');
 const p1=Z.weekly(Z.current(X),X),p2=Z.weekly(Z.current(X),X+7*864e5);if(!p1||!p2||p1.key===p2.key||p1.eur>=p1.full)throw Error('pack of the week changes and is cheaper');
@@ -3109,9 +3109,9 @@ vm.runInContext(`{const A=Atelier,D=864e5;
 console.log('PASS: Wing Atelier: a showpiece wing a week (never of a running rite), a pack opens it, every pack adds its base stats, up to 10, gacha copies add up; grand prize at 900 pulls');
 
 vm.runInContext(`{const r=WonderGear,H=defaults(),rb=r.gearRanks.findIndex(q=>q.id==='rainbow'),god=r.gearRanks.findIndex(q=>q.id==='god');
-if(r.craftRecipe(rb,13).items.dreamStone!==5||r.craftRecipe(rb,18).items.dreamStone!==59||r.craftRecipe(god,15,0).items.dreamStone!==35||r.craftRecipe(god,15,1).items.dreamStone!==13||Object.keys(r.craftRecipe(7,16).items).length)throw Error('Dreamland Stones per tier');
-r.addDrop(H,13,'bow',7);const id=r.state(H).items.at(-1).uid;const eq=r.state(H);for(const m of r.materialDefs)eq.materials[m.id]=99999;H.equipment=eq;
-if(r.craftGear(H,'bow',13,rb,[id],()=>0).ok)throw Error('Rainbow needs Dreamland Stones');r.bagAdd(H,'dreamStone',6);const c=r.craftGear(H,'bow',13,rb,[id],()=>0);if(!c.ok||!c.success||r.bagCount(H,'dreamStone')!==1)throw Error('Rainbow craft takes 5 stones');
+if(r.craftRecipe(rb,14).items.dreamStone!==6||r.craftRecipe(rb,18).items.dreamStone!==53||r.craftRecipe(god,15,0).items.dreamStone!==25||r.craftRecipe(god,15,1).items.dreamStone!==10||Object.keys(r.craftRecipe(7,16).items).length)throw Error('Dreamland Stones per tier');
+r.addDrop(H,14,"bow",7);const id=r.state(H).items.at(-1).uid;const eq=r.state(H);for(const m of r.materialDefs)eq.materials[m.id]=99999;H.equipment=eq;
+if(r.craftGear(H,'bow',14,rb,[id],()=>0).ok)throw Error('Rainbow needs Dreamland Stones');r.bagAdd(H,'dreamStone',6);const c=r.craftGear(H,'bow',14,rb,[id],()=>0);if(!c.ok||!c.success||r.bagCount(H,'dreamStone')!==0)throw Error('Rainbow craft takes 6 stones');
 if(!Topup.festDaily[6].give.items.dreamStone||Topup.festDaily[5].give.items.dreamStone)throw Error('Dreamland Stone from EUR 54.99 daily top-up');}`,context);
 console.log('PASS: Dreamland Stone: Rainbow / Divine Rainbow crafting needs it (T13 5, T18 59, Divine from Relic T15 35), one per Daily Top-up row from EUR 54.99');
 vm.runInContext(`{const R=Rites,H=HolyRoom;for(const r of R.list){const ids=R.weaponIds(r);if(!(R.oddsOf(r).weapon>0)||!ids.length||ids.some(id=>!H.getLook(id)||!WonderGear.bagItemById[id]))throw Error('weapon band '+r.id)}
@@ -3353,9 +3353,9 @@ vm.runInContext(`{
  const K=Skyship,g=WonderGear,D=MatDun;S=defaults();
  if(Object.keys(K.bonus(S)).length||K.due(S)||!valid(S)||S.skyship!==undefined)throw Error('Fresh save: no Skyship data, valid');
  for(const id of ['svTimber','svSilk','svShard'])if(!g.bagItemById[id])throw Error('Skyship bag item '+id);
- const dun=D.get('skyship');if(!dun||dun.mat!=='svTimber'||dun.open[0]!==350)throw Error('Cloudreach Shipyard dungeon');
- if(!Unlocks.get('skyship')||Unlocks.get('skyship').lv!==350)throw Error('Level road Lv. 350');
- if(K.berths(350)!==2||K.berths(449)!==2||K.berths(450)!==3)throw Error('Berths open with the hero level');
+ const dun=D.get('skyship');if(!dun||dun.mat!=='svTimber'||dun.open[0]!==Unlocks.get('skyship').lv)throw Error('Cloudreach Shipyard dungeon');
+ if(!Unlocks.get('skyship')||Unlocks.get('skyship').lv!==345)throw Error('Level road Skyship');
+ if(K.berths(350)!==2||K.berths(429)!==2||K.berths(430)!==3)throw Error('Berths open with the hero level');
  const t0=Date.UTC(2026,11,18,10),z=()=>0,o=()=>.99;S.xp=WonderProgress.xpAt(360);
  if(K.step(S,0))throw Error('No timber, no level');
  g.bagAdd(S,'svTimber',500);const a0=stats().attack;
@@ -3398,8 +3398,8 @@ vm.runInContext(`{
  const R=Rainbow,g=WonderGear,M=MatDun;S=defaults();
  if(Object.keys(R.bonus(S)).length||R.due(S)||!valid(S)||S.rainbow!==undefined)throw Error('Rainbow: fresh save has no data, valid, no dot');
  for(const id of ['rbwShard','rbwDew'])if(!g.bagItemById[id]||!g.bagItemById[id].rbw)throw Error('Rainbow bag item '+id);
- const d=M.get('rainbow');if(!d||d.mat!=='rbwShard'||d.open.join()!=='850,885,940,1005')throw Error('Prism Falls opens Lv. 850 / 885 / 940 / 1005');
- if(!Unlocks.get('rainbow')||Unlocks.get('rainbow').lv!==850)throw Error('Level road Lv. 850');
+ const d=M.get('rainbow');if(!d||d.mat!=='rbwShard'||d.open[0]!==Unlocks.get('rainbow').lv)throw Error('Prism Falls opens with its room');
+ if(!Unlocks.get('rainbow')||Unlocks.get('rainbow').lv!==870)throw Error('Level road Rainbow');
  const mon=Date.UTC(2026,11,21,10),tue=Date.UTC(2026,11,22,10),sun=Date.UTC(2026,11,20,10);if(R.bloomOf(mon)!==0||R.bloomOf(tue)!==1||R.bloomOf(sun)!==6)throw Error('Bloom: Monday Ruby ... Sunday Amethyst');
  const need0=R.trialPower(0);if(!(need0>0)||!(R.trialPower(6)>need0))throw Error('Light Trial power rises per arch');
  if(R.trial(S,need0-1)!==-1||R.lit(S)!==0)throw Error('Trial needs the power');if(R.trialWhy(S,1,1e18).indexOf('order')<0)throw Error('Arches light in order');
@@ -3432,24 +3432,24 @@ vm.runInContext(`{
  const A=Atlas,g=WonderGear,D=MatDun;S=defaults();
  if(Object.keys(A.bonus(S)).length||!valid(S)||S.atlas!==undefined||A.due(S))throw Error('Atlas: fresh save has no data, valid, no dot below Lv. 650');
  for(const id of ['caDust','caLens'])if(!g.bagItemById[id]||!g.bagItemById[id].catl)throw Error('Atlas bag item '+id);
- const dun=D.get('atlas');if(!dun||dun.mat!=='caDust'||dun.open.join()!=='650,690,745,810')throw Error('Starwatch Observatory opens Lv. 650 / 690 / 745 / 810');
- if(!Unlocks.get('atlas')||Unlocks.get('atlas').lv!==650)throw Error('Level road Lv. 650');
- if(A.cons.length!==6||A.cons.map(x=>x.lv).join()!=='650,700,750,800,850,900'||A.cons.some((x,c)=>x.stars.length<7||x.stars.length>9||!A.connected(c,(1<<x.stars.length)-1)))throw Error('Six joined constellations of 7-9 stars');
+ const dun=D.get('atlas');if(!dun||dun.mat!=='caDust'||dun.open[0]!==Unlocks.get('atlas').lv)throw Error('Starwatch Observatory opens with its room');
+ if(!Unlocks.get('atlas')||Unlocks.get('atlas').lv!==665)throw Error('Level road Atlas');
+ if(A.cons.length!==6||A.cons.map(x=>x.lv).join()!=='665,710,755,805,860,915'||A.cons.some((x,c)=>x.stars.length<7||x.stars.length>9||!A.connected(c,(1<<x.stars.length)-1)))throw Error('Six joined constellations of 7-9 stars');
  const t0=Date.UTC(2026,11,18,10);S.xp=WonderProgress.xpAt(660);
- if(!A.due(S,t0,660))throw Error('A free first star waits at Lv. 650');
- if(A.lightWhy(S,1,0,t0,660).indexOf('700')<0)throw Error('Sky Lantern opens at Lv. 700');
- if(A.lightWhy(S,0,1,t0,660).indexOf('line')<0)throw Error('Route rule: a star needs a line from a lit one');
- const r0=A.light(S,0,0,t0,660);if(!r0||r0.cost!==0||!A.lit(S,0,0)||!valid(S))throw Error('First star is free');
+ if(!A.due(S,t0,665))throw Error('A free first star waits at Lv. 650');
+ if(A.lightWhy(S,1,0,t0,665).indexOf('710')<0)throw Error('Sky Lantern opens at Lv. 710');
+ if(A.lightWhy(S,0,1,t0,665).indexOf('line')<0)throw Error('Route rule: a star needs a line from a lit one');
+ const r0=A.light(S,0,0,t0,665);if(!r0||r0.cost!==0||!A.lit(S,0,0)||!valid(S))throw Error('First star is free');
  const cm=A.comet(S,t0);if(!cm||cm[0]!==0||!A.near(0,0).includes(cm[1]))throw Error('A comet star next to a lit one');
  if(A.cost(S,0,cm[1],t0)!==0)throw Error('The comet star is free');
- const nc=A.near(0,0).find(i=>i!==cm[1]),p=A.price(S);if(p!==A.DUST_BASE+A.DUST_STEP*1||A.cost(S,0,nc,t0)!==p||A.light(S,0,nc,t0,660))throw Error('Price rises with stars lit; no dust, no star');
- const a0=stats().attack;if(!A.light(S,0,cm[1],t0,660)||A.comet(S,t0)||stats().attack<=a0)throw Error('Light the comet star: ATK grows, the comet is gone');
- if(A.state(S,t0+3600e3,660).cm[0]!==A.day(t0))throw Error('One comet a day');
- g.bagAdd(S,'caDust',5000);const r=A.light(S,0,nc,t0,660);if(!r||r.cost!==A.DUST_BASE+A.DUST_STEP*2)throw Error('Paid star');
- if(A.brightWhy(S,0,660).indexOf('awaken')<0||A.brighten(S,0,t0,660))throw Error('Brightness needs the spirit');
- let k=0,nx;while(k++<20&&(nx=A.next(S,t0,660))&&A.light(S,nx[0],nx[1],t0,660));
+ const nc=A.near(0,0).find(i=>i!==cm[1]),p=A.price(S);if(p!==A.DUST_BASE+A.DUST_STEP*1||A.cost(S,0,nc,t0)!==p||A.light(S,0,nc,t0,665))throw Error('Price rises with stars lit; no dust, no star');
+ const a0=stats().attack;if(!A.light(S,0,cm[1],t0,665)||A.comet(S,t0)||stats().attack<=a0)throw Error('Light the comet star: ATK grows, the comet is gone');
+ if(A.state(S,t0+3600e3,665).cm[0]!==A.day(t0))throw Error('One comet a day');
+ g.bagAdd(S,'caDust',5000);const r=A.light(S,0,nc,t0,665);if(!r||r.cost!==A.DUST_BASE+A.DUST_STEP*2)throw Error('Paid star');
+ if(A.brightWhy(S,0,665).indexOf('awaken')<0||A.brighten(S,0,t0,665))throw Error('Brightness needs the spirit');
+ let k=0,nx;while(k++<20&&(nx=A.next(S,t0,665))&&A.light(S,nx[0],nx[1],t0,665));
  if(!A.awake(S,0)||A.bonus(S).attackPercent!==1.5||A.awakeN(S)!==1)throw Error('Dawn Swan awake: ATK Bonus');
- g.bagAdd(S,'caLens',3);if(!A.brighten(S,0,t0,660)||!A.brighten(S,0,t0,660)||A.bright(S,0)!==2||g.bagCount(S,'caLens')!==0||A.brighten(S,0,t0,660))throw Error('Brightness 1, 2 for 1 + 2 lenses');
+ g.bagAdd(S,'caLens',3);if(!A.brighten(S,0,t0,665)||!A.brighten(S,0,t0,665)||A.bright(S,0)!==2||g.bagCount(S,'caLens')!==0||A.brighten(S,0,t0,665))throw Error('Brightness 1, 2 for 1 + 2 lenses');
  if(!(A.starStats(0,2,2).attack>2*A.cons[0].per.attack)||A.spiritStats(0,2).attackPercent!==+(1.5*(1+2*A.SPIRIT_GROW)).toFixed(2))throw Error('Brightness multiplies stars and spirit');
  S.atlas.l=[255,511,511,511,511,511];S.atlas.b=[2,0,0,0,0,0];if(!valid(S)||A.bonus(S).finalPercent!==A.ALL_SET.finalPercent)throw Error('All six spirits: All Stats');
  for(const bad of [{l:[2,0,0,0,0,0],b:[0,0,0,0,0,0]},{l:[3,0,0,0,0,0],b:[1,0,0,0,0,0]},{l:[256,0,0,0,0,0],b:[0,0,0,0,0,0]},{l:[0,0,0,0,0],b:[0,0,0,0,0]},{l:[0,0,0,0,0,0],b:[0,0,0,0,0,0],x:1}]){const o=S.atlas;S.atlas=bad;if(valid(S))throw Error('Invalid Atlas save accepted '+JSON.stringify(bad));S.atlas=o}
@@ -3458,7 +3458,7 @@ vm.runInContext(`{
  if(!D.drops('atlas',1).some(x=>x[0]==='caLens'))throw Error('Drop list shows the lens');
  S.atlas={l:[1,0,0,0,0,0],b:[0,0,0,0,0,0]};atlasOpen('home');let h=$('#main').innerHTML;if(!h.includes('cat-room')||!h.includes('Dawn Swan')||!h.includes('cat-star'))throw Error('Atlas room opens');
  catStarTap(0,1);if(!$('#modalBody').innerHTML.includes('Light'))throw Error('Star card');$('#modal').close();catRules();$('#modal').close();
- catTab='spirits';showAtlasRoom();if(!$('#main').innerHTML.includes('cat-spirits'))throw Error('Spirits tab');catTab='sky';catSel=5;showAtlasRoom();if(!$('#main').innerHTML.includes('900'))throw Error('Locked constellation tab');catSel=0;
+ catTab='spirits';showAtlasRoom();if(!$('#main').innerHTML.includes('cat-spirits'))throw Error('Spirits tab');catTab='sky';catSel=5;showAtlasRoom();if(!$('#main').innerHTML.includes('915'))throw Error('Locked constellation tab');catSel=0;
  bagOpen('i:caDust');if(!$('#modalBody').innerHTML.includes('atlasOpen'))throw Error('Bag card opens the room');$('#modal').close();
  if(!hallEntries().some(e=>e.name==='Celestial Atlas'))throw Error('Upgrade Hall card');
 }`,context);
@@ -3540,7 +3540,7 @@ vm.runInContext(`{
  const SC=Schedule,T=Date.UTC(2026,11,22,12,30);
  const rows=SC.today(T),cw=rows.filter(r=>r.name==='Cloud War'),ry=rows.filter(r=>r.name==='Sky Rally');
  if(cw.length!==4||ry.length!==3)throw Error('Cloud War x4 and Sky Rally x3 a day: '+cw.length+'/'+ry.length);
- if(!rows.some(r=>r.id==='realm'))throw Error('Forgotten Realm on a Tuesday');if(SC.today(Date.UTC(2026,11,21,12)).some(r=>r.id==='realm'))throw Error('no Forgotten Realm on Monday');
+ if(!SC.today(Date.UTC(2026,11,23,12)).some(r=>r.id==='realm'))throw Error('Forgotten Realm on its day');if(SC.today(Date.UTC(2026,11,21,12)).some(r=>r.id==='realm'))throw Error('no Forgotten Realm on Monday');
  for(let i=1;i<rows.length;i++)if(rows[i].from<rows[i-1].from)throw Error('in time order');
  const live=rows.find(r=>r.id==='tl-beast');if(SC.status(live,T).k!=='live')throw Error('12:30 is inside the Guild Beast Rally');
  if(SC.status(cw[0],T).k!=='done'||SC.status(cw[3],T).k!=='soon')throw Error('status done / soon');
@@ -3689,7 +3689,7 @@ console.log('PASS: Upright fields on a phone: the nest has the same room and hol
   // even one or two of a material are enough, when they are enough for a step; a third thing waiting in the same system hides nothing
   gone('petTreat');W.bagAdd(S,'matElf',2);if(kind("bagOpen('i:matElf')")!=='up'||kind("cityAction('cityCompanion','Companion')")!=='up')throw Error('Two Fairy Dew are marked');
   W.bagAdd(S,'compStone',1);if(kind("bagOpen('i:matElf')")!=='up')throw Error('Two materials of one system are both marked');
-  // Save for Rush: the marks stay quiet until the material's own day, everything else keeps its mark, on the day it is marked again
+  // Save for the Cup: the marks stay quiet until the material's own day, everything else keeps its mark, on the day it is marked again
   {const id='matElf',keepD=RankRush.daysTo,base=S.compup;gone('compStone');RankRush.keep(S,id,true);RankRush.daysTo=()=>3;
    if(rushHave(S,id)!==0||kind("bagOpen('i:matElf')")||kind("cityAction('cityCompanion','Companion')")||!RankRush.keepValid(S.rkeep)||RankRush.keepValid({nope:1}))throw Error('A saved material stays quiet');
    RankRush.daysTo=()=>0;if(rushHave(S,id)!==2||kind("bagOpen('i:matElf')")!=='up')throw Error('On its day it is marked');
@@ -3824,7 +3824,7 @@ vm.runInContext(`{ // Before a step that cannot be undone the game says what is 
   delete S.test;html='';tjSet('free',0);if(S.test||!html.includes('cannot exchange'))throw Error('The test mark names its 30 days');sureGo();if(S.test?.m!=='free')throw Error('Mark');
   html='';tjSet('paid',50);if(S.test.m!=='paid')throw Error('A marked hero changes freely');
   S.pact={p:Object.keys(vwFolk())[0],at:Date.now()-864e6,done:['lantern']};const rows=pcEndRows().map(r=>r[1]).join(' ');
-  if(!rows.includes('99,999')||!rows.includes('friendship chest')||!rows.includes('No waiting'))throw Error('Ending a friendship names the price');
+  if(!rows.includes('85,000')||!rows.includes('friendship chest')||!rows.includes('No waiting'))throw Error('Ending a friendship names the price');
   if(sureRows([['lose',''],null,['know','x']])!=='<dl><div class="sure-know"><dt>Good to know</dt><dd>x</dd></div></dl>')throw Error('Empty rows are left out');
  }finally{popup=oldPop;S=keep}
  console.log('PASS: Every step that cannot be undone says what is lost, kept and next before it.');
@@ -3836,12 +3836,12 @@ vm.runInContext(`{
  if(cloudNextTarget(idx)!==-1||!cloudEcho(idx,boss)||cloudNextPick(idx)<0)throw Error('A defender beaten by others can be joined');
  cloudPick={index:idx,slot:boss};cloudTerritory(idx);let h=$('#modalBody').innerHTML;if(!h.includes('portal-join')||!h.includes('Join in')||/cloudGo\\(3\\)" disabled/.test(h))throw Error('Join in the city window');
  const pts=cloudFactionScores(idx).join();cloudGo(idx);if(!game?.cloudRun?.echo||game.cloudRun.frac!==CLOUD_ECHO)throw Error('Joining starts at half health');
- game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==90||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
+ game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==99||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
  if(cloudEcho(idx,boss)||cloudDefeat(idx,boss,true)!==null||!valid(JSON.parse(JSON.stringify(S))))throw Error('Joined once a window');
  stopGame();game=null;go('cloudWar');cloudFightStop(false);
  // the shared goal of the faction
  const now=Date.now(),v=r.cloudState(S,now);v.carnage=100;S.cloud=v;if(r.cloudTeamClaim(S,0,9999,now))throw Error('Her own part is needed');
- v.carnage=160;S.cloud=v;if(r.cloudTeamClaim(S,2,4400,now)||!r.cloudTeamClaim(S,2,4500,now)||r.cloudTeamClaim(S,2,4500,now)||r.cloudState(S,now).tg.join()!=='2'||r.cloudState(S,now+864e5).tg)throw Error('Each gift once a day');
+ v.carnage=170;S.cloud=v;if(r.cloudTeamClaim(S,2,4900,now)||!r.cloudTeamClaim(S,2,4950,now)||r.cloudTeamClaim(S,2,4950,now)||r.cloudState(S,now).tg.join()!=='2'||r.cloudState(S,now+864e5).tg)throw Error('Each gift once a day');
  cloudRankShow();h=$('#modalBody').innerHTML;if(!h.includes('Together')||new Date().getUTCHours()>0&&!h.includes('AI')||/Rankings/.test(h))throw Error('Together window');
  // Guild Beast: the same reward whatever the others deal
  if(r.guildBossRank.length!==1||GuildWar.meritRanks||GuildWar.meritGoals.some((g,i,a)=>i&&g.at>=a[i-1].at))throw Error('One Beast reward, merit goals');

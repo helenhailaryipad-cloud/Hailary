@@ -1,31 +1,31 @@
 'use strict';
 // Hallowed Weapon room (2026-12-06, user photos of the reference's Holy Weapon page, no text: Lv.197 bow with ATK / ARP / Accuracy /
-// Crit / RSL / Crit Rate, Holy Weapon Essence +10 Blessing Points, Mithril / Holy Spirit / Phantom Crystal Emblems with usage
-// limits 2 x level and level, five skills (the fourth "Reach Lv.291"), Morphing SSR Exorcism / Miracle and UR Lava Crystal:
-// ATK / ARP / Crit / DMG Bonus, every star the flat stats again and +20% (UR +15%) of the DMG Bonus). Built like the Soulforge
+// Crit / RSL / Crit Rate, Holy Weapon Essence +10 Glow Points, Mithril / Holy Spirit / Phantom Crystal Emblems with usage
+// limits 2 x level and level, five skills (the fourth "Reach Lv.291"), Looks SSR Exorcism / Miracle and UR Lava Crystal:
+// ATK / ARP / Crit / DMG Bonus, every star the flat stats again and +20% (UR +15%) of the DMG Bonus). Built like the Starforge
 // room (soulforge.js), own names, art and numbers (flat ~1/40; the reference's Crit / RSL ratings are our Crit Rate / Crit RES %).
 // - Upgrade: ONE level 0-1000, Hallowed Essence +10 points. Emblems: Silverleaf (Crit), Moonveil (Crit RES), Seraph (both +
 //   Hallowed Stats +0.2%). Skills at Lv. 10 / 50 / 150 / 290 / 500. Companion Privilege +7%.
-// - Morphing: SSR Verdant Absolution, Frostlily Grace (guardians, Hallowed Grove); UR Magmaspire, Voidchain, Cinderbark (Star
+// - Looks: SSR Verdant Absolution, Frostlily Grace (guardians, Hallowed Grove); UR Magmaspire, Voidchain, Cinderbark (Star
 //   Rites band `relic`). Grovewarden Bow is the free basic look. Transform = the bow shown.
 // Optional save `S.holyw {lv, pts, f{emblemId: used}, ms{lookId: stars}, look}` (`HolyRoom.valid`). UI below HOLYWEAPON_UI.
 // All numbers are placeholders.
 const HolyRoom = {
   maxLv: 1000, ess: 'hwEssence', essPts: 10,
-  // need 19 + lv and ATK 32 / ARP 14 a level since 2026-12-13 (was 40 + 2 lv, 16 / 7): it gave ~1/7 of Radiance's power per day of farming
-  need(lv) { return 19 + lv; },
+  // need 19 + lv and ATK 32 / ARP 14 a level since 2026-12-13 (was 40 + 2 lv, 16 / 7): it gave ~1/7 of Sunring's power per day of farming
+  need(lv) { return 19 + lv + Math.floor(lv / 45); },
   perLv: { attack: 32, penetration: 14, accuracy: .01, crit: .01, critResistance: 0 },
   souls: [
     { id: 'hwSilver', name: 'Silverleaf Emblem', give: { crit: .02 }, cap: lv => 2 * lv },
     { id: 'hwSeraph', name: 'Seraph Emblem', give: { crit: .04, critResistance: .04 }, pct: .2, cap: lv => lv },
     { id: 'hwMoon', name: 'Moonveil Emblem', give: { critResistance: .02 }, cap: lv => 2 * lv }],
   skills: [
-    { id: 'volley', name: 'Hunter\'s Volley', at: 10, fx: { attackPercent: .5 }, text: 'A fan of golden arrows leaves the bow at once.' },
-    { id: 'thorn', name: 'Thornbind', at: 50, fx: { crit: .3 }, text: 'Thorny vines hold the foe still for a sure hit.' },
-    { id: 'frost', name: 'Moonfrost Arrow', at: 150, fx: { accuracy: .4 }, text: 'A frost-trailed arrow that never strays.' },
-    { id: 'rain', name: 'Seraph\'s Rain', at: 290, fx: { damageBonus: .5 }, text: 'Wings of light rain radiant arrows on the field.' },
-    { id: 'star', name: 'Judgement Star', at: 500, fx: { critDamage: 3 }, text: 'A blazing star bursts where the arrow strikes.' }],
-  skillStep: 50, skillMax: 10, privPct: 7,
+    { id: 'volley', name: 'Hunter\'s Volley', at: 8, fx: { attackPercent: .5 }, text: 'A fan of golden arrows leaves the bow at once.' },
+    { id: 'thorn', name: 'Thornbind', at: 45, fx: { crit: .3 }, text: 'Thorny vines hold the foe still for a sure hit.' },
+    { id: 'frost', name: 'Moonfrost Arrow', at: 135, fx: { accuracy: .4 }, text: 'A frost-trailed arrow that never strays.' },
+    { id: 'rain', name: 'Seraph\'s Rain', at: 265, fx: { damageBonus: .5 }, text: 'Wings of light rain radiant arrows on the field.' },
+    { id: 'star', name: 'Judgement Star', at: 460, fx: { critDamage: 3 }, text: 'A blazing star bursts where the arrow strikes.' }],
+  skillStep: 45, skillMax: 10, privPct: 7,
   basic: { id: 'grove', name: 'Grovewarden Bow', base: 'Grovewarden' },
   // The weapon takes the hero's class form (2026-12-16): `base` + the class's word; art holyweapon-<look>[-<class art>].
   kinds: { archer: 'Bow', saber: 'Greatsword', caster: 'Staff', assassin: 'Daggers', paladin: 'Warhammer', summoner: 'Grimoire' },
@@ -34,7 +34,7 @@ const HolyRoom = {
     // reference SSR Exorcism ATK / ARP 800, Crit 2,400, DMG 3.38%; Miracle 600 / 600 / 1,800 / 2.63%; UR Lava Crystal 800 / 800 / 800 / 2%
     { id: 'verdant', name: 'Verdant Absolution', item: 'hwVerdant', rar: 'SSR', stats: { attack: 20, penetration: 20, crit: .6, damageBonus: 1.13 } },
     { id: 'lily', name: 'Frostlily Grace', item: 'hwLily', rar: 'SSR', stats: { attack: 15, penetration: 15, crit: .45, damageBonus: .88 } },
-    // 2026-12-16 (user, photos of the reference's Holy Weapon Morphing: "they are skins, we can add different ones too"): two more SSR
+    // 2026-12-16 (user, photos of the reference's Holy Weapon Looks: "they are skins, we can add different ones too"): two more SSR
     // (guardians, Hallowed Grove) and a second UR in every rite
     { id: 'tide', name: 'Tidecall Bow', base: 'Tidecall', item: 'hwTide', rar: 'SSR', stats: { attack: 18, penetration: 18, crit: .54, damageBonus: 1 } },
     { id: 'sunpetal', name: 'Sunpetal Bow', base: 'Sunpetal', item: 'hwSunpetal', rar: 'SSR', stats: { attack: 16, penetration: 16, crit: .48, damageBonus: .9 } },
@@ -144,8 +144,8 @@ const HolyRoom = {
 if (typeof module !== 'undefined') module.exports = HolyRoom;
 
 // ---------------------------------------------------------------------------------------------------- HOLYWEAPON_UI
-// Screen `holyRoom`: the Soulforge room's look (wg-* / sf-*), title "Lv.N <bow>" / "N-star <bow>", the bow big, Transform, Privilege
-// Bonus; Upgrade (skills, emblems, stats ▲, Blessing bar, essence); Morphing (SSR / UR). The Wings | Soulforge | Hallowed Weapon switch
+// Screen `holyRoom`: the Starforge room's look (wg-* / sf-*), title "Lv.N <bow>" / "N-star <bow>", the bow big, Transform, Privilege
+// Bonus; Upgrade (skills, emblems, stats ▲, Blessing bar, essence); Looks (SSR / UR). The Wings | Starforge | Hallowed Weapon switch
 // (`sfSwitch`) joins the three rooms; `roomFromOf` keeps where the first one was opened from.
 let hwTab = 'up', hwRar = 'SSR', hwSel = '', hwFrom = 'home';
 function holyRoomOpen(tab, from) { if (tab) hwTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'holyRoom') hwFrom = roomFromOf(here) || from || here || 'home'; go('holyRoom'); }
@@ -165,7 +165,7 @@ function showHolyRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="hwWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${HolyRoom.privOn(S) ? 'on' : ''}" onclick="${HolyRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${HolyRoom.privPct}%</b><em>${HolyRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = hwTab === 'morph' ? hwMorphPanel() : hwUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room hw-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${hwTab === 'up' ? 'on' : ''}" onclick="hwTab='up';showHolyRoom()">${denPlain}Upgrade${HolyRoom.level(S) < HolyRoom.maxLv && rushHave(S, HolyRoom.ess) || HolyRoom.souls.some(f => !HolyRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${hwTab === 'morph' ? 'on' : ''}" onclick="hwTab='morph';showHolyRoom()">${denPlain}Morphing${HolyRoom.looks.some(x => !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('holy')}</section>`;
+   <div class="wg-tabs"><button class="${hwTab === 'up' ? 'on' : ''}" onclick="hwTab='up';showHolyRoom()">${denPlain}Upgrade${HolyRoom.level(S) < HolyRoom.maxLv && rushHave(S, HolyRoom.ess) || HolyRoom.souls.some(f => !HolyRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${hwTab === 'morph' ? 'on' : ''}" onclick="hwTab='morph';showHolyRoom()">${denPlain}Looks${HolyRoom.looks.some(x => !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('holy')}</section>`;
 }
 function hwUpPanel(lv, v) {
   const now = HolyRoom.growth(S, lv), next = lv < HolyRoom.maxLv ? HolyRoom.growth(S, lv + 1) : null, need = HolyRoom.need(lv), pts = v.pts || 0;
@@ -177,7 +177,7 @@ function hwUpPanel(lv, v) {
    <div class="wg-row2"><ul class="wg-stats">${rows}${HolyRoom.pct(S) ? `<li class="wg-pc"><span>Hallowed Stats</span><b>+${+HolyRoom.pct(S).toFixed(1)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= HolyRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= HolyRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${HolyRoom.ess}')">${denPlain}${bagIcon(HolyRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, HolyRoom.ess) : `<p class="wg-why ok">Each Hallowed Essence: +${HolyRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, HolyRoom.ess) : `<p class="wg-why ok">Each Hallowed Essence: +${HolyRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function hwMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${hwRar === r ? 'on' : ''}" onclick="hwRar='${r}';hwSel='';showHolyRoom()">${denPlain}${r}${HolyRoom.looks.some(x => x.rar === r && !HolyRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -193,7 +193,7 @@ function hwMorphPanel() {
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="hwAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
      ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds more of its stats' : 'Activates it for good: its full stats')}</p>`}</div></div></div>`;
 }
-function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); if (!n) return toast(HolyRoom.upgradeWhy(S) || 'Nothing to do'); save(); showHolyRoom(); toast(HolyRoom.level(S) > lv0 ? 'Hallowed Weapon Lv.' + HolyRoom.level(S) + '!' : '+' + n * HolyRoom.essPts + ' Blessing Points'); }
+function hwUpgrade() { const lv0 = HolyRoom.level(S), n = HolyRoom.upgrade(S); if (!n) return toast(HolyRoom.upgradeWhy(S) || 'Nothing to do'); save(); showHolyRoom(); toast(HolyRoom.level(S) > lv0 ? 'Hallowed Weapon Lv.' + HolyRoom.level(S) + '!' : '+' + n * HolyRoom.essPts + ' Glow Points'); }
 function hwAscend(id) {
   const st0 = HolyRoom.stars(S, id); if (!HolyRoom.ascend(S, id)) return toast(HolyRoom.ascWhy(S, id));
   save(); showHolyRoom(); const m = HolyRoom.getLook(id);

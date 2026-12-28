@@ -18350,8 +18350,8 @@ html body #stage #main button.city-adv::before,html body #stage #main button.cit
 #modal .ul-btn{min-height:40px;padding:6px 18px;border-radius:20px;border:1px solid #c9b07a;background:linear-gradient(#fffdf5,#f4e8cc);color:#5a3a0a;font:800 14px Arial,sans-serif;box-shadow:0 1px 3px #4a3a1a22}
 #modal .ul-btn.gold{background:linear-gradient(#ffe9a0,#f0c450);border-color:#c8962a}
 .ul-road ul{list-style:none;margin:.4em 0 0;padding:0;max-height:52dvh;overflow:auto;text-align:left}
-.ul-road li{display:grid;grid-template-columns:62px 1fr auto;gap:6px;align-items:center;padding:6px 8px;margin:3px 0;border-radius:10px;background:#fffaf0;border:1px solid #ecdcb8;font-size:.9em}
-.ul-road li b{color:#7a4a08}
+.ul-road li{display:grid;grid-template-columns:74px 1fr auto;gap:6px;align-items:center;padding:6px 8px;margin:3px 0;border-radius:10px;background:#fffaf0;border:1px solid #ecdcb8;font-size:.9em}
+.ul-road li b{color:#7a4a08;white-space:nowrap}
 .ul-road li em{font-style:normal;font-size:.85em;color:#8a6a4a}
 .ul-road li.ok{background:#eefae8;border-color:#b8deac}
 .ul-road li.ok em{color:#2a7a2a;font-weight:800}

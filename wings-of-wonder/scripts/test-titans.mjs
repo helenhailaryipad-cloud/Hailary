@@ -34,7 +34,7 @@ console.log('PASS: every titan mix fits its tablet with the largest stones of it
 // Forgotten Realm: boss lives, per-life settlement once, Lucky Prize weights, Retrieve Chest, guild, old saves
 {
   const fail = m => { console.error(m); process.exit(1); };
-  const tue = Date.UTC(2026, 11, 1, 20, 45), w = T.realmWin(tue + 6e4);
+  const tue = Date.UTC(2026, 11, 2, 20, 35), w = T.realmWin(tue + 6e4);
   if (!w.open || w.start !== tue) fail('window');
   // timeline: lives inside the window, each 9-16 min, the next 20 min after a fall; seeded and the same every call
   for (const b of T.bosses) {

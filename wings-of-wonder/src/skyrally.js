@@ -347,5 +347,5 @@ function drawRallyBoss(c, g) {
   c.save(); c.shadowColor = g.flash > 0 ? '#fff' : '#9ad8ff'; c.shadowBlur = g.flash > 0 ? 24 : 10; c.translate(520, 290); c.scale(1 + Math.sin(t * 1.6) * .015, 1 + Math.sin(t * 1.6 + .5) * .012); c.translate(-520, -290);
   const ok = drawArtSprite(c, 'rally-boss', 520, 330 + Math.sin(t * 1.2) * 8, 420, 290); c.restore(); return ok;
 }
-// Home icon line and the Must-Do count
+// Home icon line and the Day Plan count
 function rallyHomeTime() { const R = SkyRally, now = Date.now(), a = R.live(now); if (a && ['rally', 'fight'].includes(R.phase(S, a, now))) return 'Live'; const n = R.next(now); return n ? ryLocal(n.start) : ''; }

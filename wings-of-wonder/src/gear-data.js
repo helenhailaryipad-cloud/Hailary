@@ -22,15 +22,15 @@ const tiers=[
   {tier:7,rarity:'Legendary',color:'#889dff',prefix:'Starfall',factor:3.2,grade:2},
   {tier:8,rarity:'Mythic',color:'#ff6b91',prefix:'Dawnfire',factor:3.6,grade:3}
 ];
-const levelsPerTier=50;
+const levelsPerTier=48;
 // Room for equipment (user 2026-12-26: never limit the bag). Nobody is meant to meet this number: the weakest food piece goes to the Maw long before
 // anything good is lost; it only keeps the save small (about 85 bytes a piece; the cloud copy takes 250 KB).
 const gearMax=600;
-const maxTier=1+Math.floor(globalThis.WonderProgress.maxLevel/levelsPerTier);
+const maxTier=31;
 const tierFirst=1;
 const requiredLevel=tier=>(tier-1)*levelsPerTier;
 const unlockedTier=save=>1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier);
-// Bosses keep the 50-level bands (user photo 2026-12-10: the reference's T3 World Boss floors are Lv. 100 / 110 / 120 / 130).
+// A tier opens every `levelsPerTier` levels; its guardians stand 0 / 0 / 12 / 24 / 36 levels above the start of the tier.
 const bossLevel=tier=>(tier-1)*levelsPerTier;
 const bossTier=save=>Math.min(maxTier,1+Math.floor(globalThis.WonderProgress.level(save.xp||0)/levelsPerTier));
 const artTier=tier=>tier<=8?tier:1+(tier-1)%8;
@@ -142,7 +142,7 @@ companionSkins.elf.splice(1,0,...[['hoardember','Emberwhelp Sprite','Dragon Hoar
 // Limited Editions (src/editions.js): numbered elves, never sold for gold.
 companionSkins.elf.push(...[['edonyx','Drakeling Herald · Onyx'],['edcrimson','Drakeling Herald · Crimson Regalia'],['edprism','Drakeling Herald · Prismatic']].map(([id,name])=>({id,name,cost:Infinity,season:'Limited Edition',ed:true})));
 // Star Rites UR cloaks (rites.js skinsBy, kind 'cloak', one per rite) and the MR cloak Dreamweave Veil (bag item cloakDream,
-// CompUp.useSkinItem): never sold for gold (user photos of the reference's Cloak Morphing UR / MR tabs).
+// CompUp.useSkinItem): never sold for gold (user photos of the reference's Cloak Looks UR / MR tabs).
 // Star Rites UR footprints (rites.js skinsBy, kind 'footprint'; user 2026-12-06: "these traces usually drop in the gacha").
 companionSkins.footprint.push(...[['comet','Cometfall Trail','Starfall Vault'],['storm','Stormstride Trail','Starfall Vault'],['lullaby','Lullaby Trail','Moonwell Rite'],['aurora','Aurora Trail','Moonwell Rite'],['verdant','Verdant Whirl','Celestial Bloom'],['papillon','Papillon Trail','Celestial Bloom'],['cinder','Cinderplume Trail','Dragon Hoard']].map(([id,name,rite])=>({id,name,cost:Infinity,rite})));
 companionSkins.cloak.push(...[['moonhalo','Moonhalo Vestment','Moonwell Rite'],['starregalia','Starfall Regalia','Starfall Vault'],['bloomcrown','Bloomcrown Mantle','Celestial Bloom'],['hoardflame','Hoardflame Mantle','Dragon Hoard']].map(([id,name,rite])=>({id,name,cost:Infinity,rite})),{id:'dreamweave',name:'Dreamweave Veil',cost:Infinity,mr:true,item:'cloakDream'});
@@ -574,12 +574,11 @@ function equipped(eq,uid){return Object.values(eq.equipped).includes(uid)}
 // Crafting keeps three families apart: a piece is only made from spare pieces of its own family and tier.
 const gearGroups=['Equipment','Necklace & Amulet','Rings'];
 function gearGroup(template){const slot=catalog[template]?.slot||'';return ['necklace','amulet'].includes(slot)?gearGroups[1]:slot.startsWith('spirit')?gearGroups[2]:gearGroups[0]}
-// 2-Star Red (user 2026-11-27): T1-4 three Orange pieces = 100%, T5-12 four, T13-20 five, T21+ six; always works from
+// 2-Star Red: `craftWide` Orange pieces = 100%; always works from
 // three pieces, at count / places. `places` = shown places, the rest locked.
-// 2-Star Red (from Orange) and 3-Star Red (from 2-Star Red) need more pieces on higher tiers (reference photos: T15 2-Star Red 5,
-// T18 3-Star Red "At least 5 pieces"). 2-Star Red keeps `min` 3 with a lower chance; 3-Star Red needs the full count.
-const craftWide=tier=>tier>=21?6:tier>=13?5:tier>=5?4:3;
-// Input routes (2026-12-10, reference photos of T16 5-Star Relic / T18 Dark Gold / T19 Pink): a quality can be made from more than
+// 2-Star Red (from Orange) and 3-Star Red (from 2-Star Red) need more pieces on higher tiers. 2-Star Red keeps `min` 3 with a lower chance; 3-Star Red needs the full count.
+const craftWide=tier=>tier>=19?6:tier>=12?5:tier>=6?4:3;
+// Input routes (2026-12-10): a quality can be made from more than
 // one lower quality (tabs "Red 3-Star", "Dark Gold gear", "Pink Gear") or by Tier-up = one piece of the SAME quality from a lower
 // tier (worn ones too). Divine Rainbow: 5-Star Relic (dearer, skips Rainbow) | Rainbow. Rainbow keeps one route (1 Relic); + the route's pieces of the target tier + fewer materials; the piece keeps its uid and climbs. Route 0 is
 // the quality's own `need` / `mats` from the quality below. Placeholder materials.
@@ -590,16 +589,13 @@ const craftRoutes={
  god:[{from:'relic5',need:1,mats:{gem:40,synthesis:8,stone:800}},{from:'rainbow'}]
 };
 const rankIndex=id=>gearRanks.findIndex(q=>q.id===id);
-// With `tier`, only the routes whose input quality exists at that tier (the reference's T7 Relic has no Pink Gear tab).
+// With `tier`, only the routes whose input quality exists at that tier.
 function craftRoutesOf(rank,tier){const r=gearRanks[rank];if(!r?.need)return [];const list=craftRoutes[r.id]||[{}];return list.map((x,i)=>({i,up:!!x.up,from:x.from?rankIndex(x.from):rank-1,label:x.up?'Tier-up':({red3:'Red 3-Star',gold4:'Dark Gold gear',pink5:'Pink Gear',relic5:'5-Star Relic',rainbow:'Rainbow'})[x.from]||gearRanks[x.from?rankIndex(x.from):rank-1].name})).filter(x=>tier==null||craftTierFrom(x.from)<=tier)}
-// Crafting starts at T3 like the reference (user 2026-12-10: "2-Star Red is crafted from T3").
-// Lowest craftable tier per quality, from the reference's lists (user photos 2026-12-10): 2-Star / 3-Star Red T3, Dark Gold T6,
-// 5-Star Pink T11, 5-Star Relic T7, Rainbow T13; Divine Rainbow follows Rainbow until seen.
-const craftTierMin=3,craftTierBy={gold4:6,pink5:11,relic5:7,rainbow:13,god:13};
+// Lowest craftable tier per quality.
+const craftTierMin=3,craftTierBy={gold4:5,pink5:10,relic5:8,rainbow:14,god:15};
 const craftTierFrom=rank=>craftTierBy[gearRanks[rank]?.id]||craftTierMin;
-// Dreamland Stone (bag item, 2026-12-16, user photos of the reference's Rainbow / God-Rainbow recipes: T13 5, T18 60 stones;
-// God-Rainbow from 5-Star Relic T15 35). Rainbow = round(5 x 1.64^(tier-13)), Divine Rainbow from Relic x2.6, from Rainbow x1.
-const dreamRule={item:'dreamStone',base:5,grow:1.64,from:13,godRelic:2.6};
+// Dreamland Stone (bag item): Rainbow = base x grow^(tier-from), Divine Rainbow from Relic x godRelic, from Rainbow x1.
+const dreamRule={item:'dreamStone',base:6,grow:1.72,from:14,godRelic:2.4};
 function craftItems(id,rt,tier){if(id!=='rainbow'&&id!=='god')return {};const n=dreamRule.base*Math.pow(dreamRule.grow,Math.max(0,tier-dreamRule.from))*(id==='god'&&rt.from!=='rainbow'?dreamRule.godRelic:1);return {[dreamRule.item]:Math.max(1,Math.round(n))}}
 function craftRecipe(rank,tier=craftTierFrom(rank),route=0){const r=gearRanks[rank];if(!r?.need||tier<craftTierFrom(rank))return null;if(route&&!craftRoutesOf(rank,tier).some(x=>x.i===route))return null;const list=craftRoutes[r.id]||[{}],rt=list[route]||list[0],first=route===0||!list[route];const need=rt.need??(r.flex?craftWide(tier):r.need),min=first?(r.min||need):need;return {need,min,flex:first&&!!r.flex&&need>min,places:Math.max(need,r.places||6),mats:rt.mats||r.mats||{},items:craftItems(r.id,rt,tier),from:rt.from?rankIndex(rt.from):rank-1,up:!!rt.up,route:list[route]?route:0,routes:list.length}}
 // Pieces of the same quality and slot from a lower tier that a Tier-up route can lift (worn pieces included).
@@ -763,7 +759,7 @@ const bagItems=[
  {id:'expPot15',name:'1.5x EXP Potion',kind:'Potion',rarity:'b',art:true,text:'EXP x1.5 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:1.5}},
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:3}},
- {id:'stam',name:'Sundrop',kind:'Energy',rarity:'b',art:true,text:'+20 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
+ {id:'stam',name:'Sundrop',kind:'Energy',rarity:'b',art:true,text:'+24 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
  {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 200 Moon Pearls when used).',give:{pearls:200}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
@@ -772,10 +768,10 @@ const bagItems=[
  {id:'gembox',name:'Jewel Box',kind:'Bundle',rarity:'o',text:'Holds 3 sky gems and one Lv.1 Ruby, Sapphire or sigil.',give:{gem:3},pick:['gemR1','gemS1','gemW1','gemG1'],art:true},
  {id:'essence',name:'Essence Vial',kind:'Bundle',rarity:'p',text:'Holds 5 forge essence.',give:{essence:5},art:true},
  // Forge materials (user photos 2026-11-27): set stones and awakening crystals. Own pictures `forge-<id>`, no `give`.
- {id:'setAurora',name:'Aurora Set Stone',kind:'Set Material',rarity:'p',mat:true,art:true,text:'Forges the Aurora Set onto a slot with T5 Orange (2★) or finer gear (Forge). The set stays with the slot.'},
- {id:'setStar',name:'Star Set Stone',kind:'Set Material',rarity:'o',mat:true,art:true,text:'With Aurora Set Stones it raises a slot from the Aurora Set to the Star Set (T8 and up).'},
- {id:'setMoon',name:'Moon Set Stone',kind:'Set Material',rarity:'o',mat:true,art:true,text:'Raises a slot from the Star Set to the Moon Set (T13 and up).'},
- {id:'setSun',name:'Sun Set Stone',kind:'Set Material',rarity:'r',mat:true,art:true,text:'With Moon Set Stones it raises a slot from the Moon Set to the Sun Set (T17 and up).'},
+ {id:'setAurora',name:'Aurora Set Stone',kind:'Set Material',rarity:'p',mat:true,art:true,text:'Forges the Aurora Set onto a slot with T4 Orange (2★) or finer gear (Forge). The set stays with the slot.'},
+ {id:'setStar',name:'Star Set Stone',kind:'Set Material',rarity:'o',mat:true,art:true,text:'With Aurora Set Stones it raises a slot from the Aurora Set to the Star Set (T7 and up).'},
+ {id:'setMoon',name:'Moon Set Stone',kind:'Set Material',rarity:'o',mat:true,art:true,text:'Raises a slot from the Star Set to the Moon Set (T12 and up).'},
+ {id:'setSun',name:'Sun Set Stone',kind:'Set Material',rarity:'r',mat:true,art:true,text:'With Moon Set Stones it raises a slot from the Moon Set to the Sun Set (T16 and up).'},
  {id:'awakenCore',name:'Awakening Crystal',kind:'Awaken Material',rarity:'o',mat:true,art:true,text:'Awakens an equipment slot one level in the Forge. The level stays with the slot when the gear changes.'},
  {id:'evoOre',name:'Evolution Ore',kind:'Evolution Material',rarity:'p',mat:true,art:true,text:'Evolves an equipment slot one stage (Forge, Gear Evolution): more of the worn piece\'s base stats.'},
  {id:'enchantScroll',name:'Enchant Scroll',kind:'Enchant Material',rarity:'o',mat:true,art:true,text:'Redraws a slot\'s unlocked enchant lines (Forge, Enchant). Each locked line costs one more scroll.'},
@@ -787,12 +783,12 @@ const bagItems=[
  {id:'mythPlume',name:'Mythic Plume',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'For a pet\'s higher evolution stages (Starlit and Mythic). Dungeon guardians drop it now and then.'},
  {id:'dreamStone',name:'Dreamland Stone',kind:'Tier-up Material',rarity:'r',mat:true,art:true,text:'Makes Rainbow and Divine Rainbow gear in Gear Crafting. Daily Top-up rows from EUR 54.99; guardians, rarely.'},
  {id:'divineSpark',name:'Divine Spark',kind:'Deify Material',rarity:'r',mat:true,art:true,text:'Deifies an evolved and awakened equipment slot one stage in the Forge (Deify): a lasting ATK or HP bonus.'},
- {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'+10 Blessing Points for your Mount (Companion room, Upgrade). From Material Dungeons.'},
- {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'+10 Blessing Points for your Elf (Companion room, Upgrade). From Material Dungeons.'},
- {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'+10 Blessing Points for your Cloak (Companion room, Upgrade). From Material Dungeons.'},
+ {id:'matMount',name:'Steed Charm',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'mount',text:'+10 Glow Points for your Mount (Companion room, Upgrade). From Material Dungeons.'},
+ {id:'matElf',name:'Fairy Dew',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'elf',text:'+10 Glow Points for your Elf (Companion room, Upgrade). From Material Dungeons.'},
+ {id:'matCloak',name:'Moonsilk Spool',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'cloak',text:'+10 Glow Points for your Cloak (Companion room, Upgrade). From Material Dungeons.'},
  {id:'matBack',name:'Wayfarer Buckle',kind:'Back Accessory Essence',rarity:'p',mat:true,art:true,comp:'back',text:'+20 tier points for a Back Accessory look (Companion room, Tier-up). From the Satchel Material Dungeon.'},
- {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'+10 Blessing Points for your Footprint (Companion room, Upgrade). From Material Dungeons.'},
- {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'+10 Blessing Points for your Tail (Companion room, Upgrade). From Material Dungeons.'},
+ {id:'matFootprint',name:'Starstep Pebble',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'footprint',text:'+10 Glow Points for your Footprint (Companion room, Upgrade). From Material Dungeons.'},
+ {id:'matTail',name:'Plume Tuft',kind:'Companion Material',rarity:'p',mat:true,art:true,comp:'tail',text:'+10 Glow Points for your Tail (Companion room, Upgrade). From Material Dungeons.'},
  // Companion growth (src/compup.js): Tier-up stones, three charms with usage limits, Spirit Dust for companion gear.
  {id:'compStone',name:'Spirit Tierstone',kind:'Companion Tier-up',rarity:'o',mat:true,art:true,comp:'elf',text:'+20 tier points for a companion (Companion room, Tier-up). From the companions\' Material Dungeons.'},
  {id:'charmDust',name:'Stardust Charm',kind:'Companion Charm',rarity:'p',mat:true,art:true,comp:'elf',text:'ATK +5 for good on a companion; 2 a companion level. From the companions\' Material Dungeons.'},
@@ -818,59 +814,59 @@ const bagItems=[
  {id:'hoardCoffer',name:'Hoard Coffer',kind:'Chest',rarity:'r',art:true,text:'A Dragon Hoard treasure: one 3-Star Red piece of equipment of the tier Reina can wear.',give:{gear:0,rank:4}},
  {id:'shadeSoul',name:'Shade Soul',kind:'Hoard Treasure',rarity:'r',art:true,text:'A Dragon Hoard treasure. Use it: ATK +120 and Accuracy +0.6% for good (up to 20 souls).',give:{hoard:'soul'}},
  {id:'sparrowFeather',name:'Violet Sparrow Feather',kind:'Hoard Treasure',rarity:'r',art:true,text:'A Dragon Hoard treasure. Use it: HP +1,200 and Dodge +0.4% for good (up to 20 feathers).',give:{hoard:'feather'}},
- {id:'compFire',name:'Spirit Firestone',kind:'Companion Gear Refinement',rarity:'r',mat:true,art:true,comp:'elf',text:'Sublimes Red companion gear: level N takes N firestones. Rare in harder companion dungeons.'},
+ {id:'compFire',name:'Spirit Firestone',kind:'Companion Gear Refinement',rarity:'r',mat:true,art:true,comp:'elf',text:'Kindles Red companion gear: level N takes N firestones. Rare in harder companion dungeons.'},
  {id:'compDust',name:'Spirit Dust',kind:'Companion Gear Material',rarity:'p',mat:true,art:true,comp:'elf',text:'Enhances companion gear (Companion room, Equip). Smelting spare companion gear gives it.'},
- {id:'wingPlume',name:'Wing Plume',kind:'Wings Essence',rarity:'p',mat:true,art:true,wroom:true,text:'+10 Blessing Points for the Wings room level; also raises owned wings in Wing Ascension. Skyplume Spire.'},
- // Soulforge room (2026-12-06, src/soulforge.js): essence, three souls with lasting stats, the copies of the five relic looks.
- {id:'sfEssence',name:'Soulforge Essence',kind:'Soulforge Level-up',rarity:'p',mat:true,art:true,sroom:true,text:'+10 Blessing Points for the Soulforge level. From Soulforge Hall (Material).'},
- {id:'soulKnight',name:'Valiant Knight Soul',kind:'Soulforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'ATK +3 for good in the Soulforge room; limit 12 a Soulforge level. From Soulforge Hall.'},
- {id:'soulShade',name:'Shade Stalker Soul',kind:'Soulforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'Accuracy +0.03% for good in the Soulforge room; limit 4 a Soulforge level. From Soulforge Hall.'},
- {id:'soulHoly',name:'Sacred Blade Soul',kind:'Soulforge Soul',rarity:'r',mat:true,art:true,sroom:true,text:'ATK +6, Accuracy +0.06%, Soulforge Stats +0.2% for good; 1 a Soulforge level. Rare in Soulforge Hall.'},
- {id:'agBreak',name:'Barrier Breakthrough Stone',kind:'Aegis Breakthrough Material',rarity:'o',mat:true,art:true,aroom:true,text:'Aegis breakthrough after every 4th tier; needs tier / 4 stones. From Aegis Bastion and the Ranking Rush.'},
- {id:'agEssence',name:'Aegis Essence',kind:'Aegis Material',rarity:'p',mat:true,art:true,aroom:true,text:'+10 Blessing Points for the Aegis; counts for the Ranking Rush. From Aegis Bastion (Material).'},
+ {id:'wingPlume',name:'Wing Plume',kind:'Wings Essence',rarity:'p',mat:true,art:true,wroom:true,text:'+10 Glow Points for the Wings room level; also raises owned wings in Wing Ascension. Skyplume Spire.'},
+ // Starforge room (2026-12-06, src/soulforge.js): essence, three souls with lasting stats, the copies of the five relic looks.
+ {id:'sfEssence',name:'Starforge Essence',kind:'Starforge Level-up',rarity:'p',mat:true,art:true,sroom:true,text:'+10 Glow Points for the Starforge level. From Starforge Hall (Material).'},
+ {id:'soulKnight',name:'Valiant Knight Soul',kind:'Starforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'ATK +3 for good in the Starforge room; limit 12 a Starforge level. From Starforge Hall.'},
+ {id:'soulShade',name:'Shade Stalker Soul',kind:'Starforge Soul',rarity:'o',mat:true,art:true,sroom:true,text:'Accuracy +0.03% for good in the Starforge room; limit 4 a Starforge level. From Starforge Hall.'},
+ {id:'soulHoly',name:'Sacred Blade Soul',kind:'Starforge Soul',rarity:'r',mat:true,art:true,sroom:true,text:'ATK +6, Accuracy +0.06%, Starforge Stats +0.2% for good; 1 a Starforge level. Rare in Starforge Hall.'},
+ {id:'agBreak',name:'Barrier Breakthrough Stone',kind:'Aegis Breakthrough Material',rarity:'o',mat:true,art:true,aroom:true,text:'Aegis breakthrough after every 4th tier; needs tier / 4 stones. From Aegis Bastion and the Sky Cup.'},
+ {id:'agEssence',name:'Aegis Essence',kind:'Aegis Material',rarity:'p',mat:true,art:true,aroom:true,text:'+10 Glow Points for the Aegis; counts for the Sky Cup. From Aegis Bastion (Material).'},
  {id:'agSun',name:'Sunward Elixir',kind:'Aegis Stats Elixir',rarity:'o',mat:true,art:true,aroom:true,text:'Use in the Aegis room: Shield HP +50 each, for good. The higher the Aegis tier, the higher the usage limit.'},
  {id:'agDual',name:'Twilight Elixir',kind:'Aegis Stats Elixir',rarity:'r',mat:true,art:true,aroom:true,text:'Shield HP +50, DEF +1.2, Shield HP Bonus +0.1% for good (Aegis room). Limit rises with the Aegis tier.'},
  {id:'agMoon',name:'Moonward Elixir',kind:'Aegis Stats Elixir',rarity:'o',mat:true,art:true,aroom:true,text:'Use in the Aegis room: DEF +1.2 each, for good. The higher the Aegis tier, the higher the usage limit.'},
  {id:'agGlacier',name:'Glacier Ward',kind:'Aegis Skin · SSR',rarity:'o',mat:true,art:true,aroom:true,text:'Unlocks the SSR shield Glacier Ward; each copy adds a star (max 20). Guardians, Aegis Bastion.'},
  {id:'agRose',name:'Rosethorn Bulwark',kind:'Aegis Skin · SSR',rarity:'o',mat:true,art:true,aroom:true,text:'Unlocks the SSR shield Rosethorn Bulwark; each copy adds a star. Guardians, Aegis Bastion.'},
- {id:'agSunlion',name:'Sunlion Aegis',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Sunlion Aegis; copies add stars. Star Rites (Starfall Vault), Ranking Rush No.1.'},
- {id:'agWildhorn',name:'Wildhorn Totem',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Wildhorn Totem; copies add stars. Star Rites (Celestial Bloom), Ranking Rush No.1.'},
+ {id:'agSunlion',name:'Sunlion Aegis',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Sunlion Aegis; copies add stars. Star Rites (Starfall Vault), Sky Cup No.1.'},
+ {id:'agWildhorn',name:'Wildhorn Totem',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Wildhorn Totem; copies add stars. Star Rites (Celestial Bloom), Sky Cup No.1.'},
  {id:'agArcforge',name:'Arcforged Bastion',kind:'Aegis Skin · MR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the MR shield Arcforged Bastion; copies add stars. Star Rites only (Starfall Vault).'},
  {id:'agSeraph',name:'Seraphwing Aegis',kind:'Aegis Skin · MR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the MR shield Seraphwing Aegis; copies add stars. Star Rites only (Moonwell Rite).'},
  {id:'agDragon',name:'Dragonflame Rampart',kind:'Aegis Skin · MR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the MR shield Dragonflame Rampart; copies add stars. Star Rites only (Dragon Hoard).'},
- {id:'agTome1',name:'Basic Barrier Tome',kind:'Barrier Skill Book',rarity:'b',mat:true,art:true,aroom:true,text:'Raises a Basic Shield Skill (Aegis room, Skill). Star Rites (Starfall Vault) and the daily Ranking Rush.'},
+ {id:'agTome1',name:'Basic Barrier Tome',kind:'Barrier Skill Book',rarity:'b',mat:true,art:true,aroom:true,text:'Raises a Basic Shield Skill (Aegis room, Skill). Star Rites (Starfall Vault) and the daily Sky Cup.'},
  {id:'agTome2',name:'Intermediate Barrier Tome',kind:'Barrier Skill Book',rarity:'p',mat:true,art:true,aroom:true,text:'Raises an Intermediate Shield Skill (Aegis room, Skill button). Star Rites: Starfall Vault, Celestial Bloom.'},
  {id:'agTome3',name:'Advanced Barrier Tome',kind:'Barrier Skill Book',rarity:'o',mat:true,art:true,aroom:true,text:'Raises an Advanced Shield Skill (Aegis room, Skill button). Star Rites: Starfall Vault, Celestial Bloom.'},
- {id:'agTome4',name:'Supreme Barrier Tome',kind:'Barrier Skill Book',rarity:'r',mat:true,art:true,aroom:true,text:'Raises a Supreme Shield Skill (Aegis room, Skill button). Star Rites only.'},
+ {id:'agTome4',name:'Supreme Barrier Tome',kind:'Barrier Skill Book',rarity:'r',mat:true,art:true,aroom:true,text:'Raises a Grand Shield Skill (Aegis room, Skill button). Star Rites only.'},
  {id:'huntKey',name:'Treasure Key',kind:'Key',rarity:'p',mat:true,art:true,hunt:'gear',text:'An exquisite key that opens the Gear Hunt (Hunt Hall): one key = one draw of equipment and gear materials.'},
- {id:'supremeKey',name:'Supreme Key',kind:'Key',rarity:'o',mat:true,art:true,hunt:'supreme',text:'One draw in the Supreme Hunt (Hunt Hall), where the 5-Star Pink weapon waits.'},
- {id:'keyPack',name:'Hunt Key Selectable Pack',kind:'Selectable Chest',rarity:'o',mat:true,art:true,keypick:true,text:'Pick a Treasure Key (Gear Hunt) or a Supreme Key (Supreme Hunt). A Ranking Rush reward.'},
- {id:'superTicket',name:'Super Dungeon Ticket',kind:'Ticket',rarity:'o',mat:true,art:true,sweep:true,text:'One free x2 sweep of every material dungeon at its best 3-star level; attempts stay. Daily 300 chest.'},
- {id:'agAbyss',name:'Abyssal Carapace',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Abyssal Carapace; copies add stars. Star Rites (Celestial Bloom), Ranking Rush No.1.'},
- {id:'paEssence',name:'Aura Essence',kind:'Pet Aura Material',rarity:'p',mat:true,art:true,aura:true,text:'+10 Blessing Points for the Pet Aura. From Aura Sanctum (Material).'},
- {id:'paOcean',name:'Ocean Ring Spirit',kind:'Pet Aura Spirit',rarity:'o',mat:true,art:true,aura:true,text:'ARP +3 for good in the Pet Aura room; limit 10 a Pet Aura level. From Aura Sanctum.'},
- {id:'paHoly',name:'Holy Ring Spirit',kind:'Pet Aura Spirit',rarity:'r',mat:true,art:true,aura:true,text:'ARP +6, DEF +6, Aura Bonus +2% for good; limit 1 per 10 Pet Aura levels. Aura Sanctum, now and then.'},
- {id:'paMeteor',name:'Meteor Ring Spirit',kind:'Pet Aura Spirit',rarity:'o',mat:true,art:true,aura:true,text:'DEF +3 for good in the Pet Aura room; limit 10 a Pet Aura level. From Aura Sanctum.'},
- {id:'paStarglint',name:'Starglint Ring',kind:'Pet Aura Skin · SSR',rarity:'o',mat:true,art:true,aura:true,text:'Unlocks the SSR aura Starglint Ring; each copy adds a star (max 10), Aura Bonus +5%. Aura Sanctum.'},
- {id:'paRosebloom',name:'Rosebloom Ring',kind:'Pet Aura Skin · SSR',rarity:'o',mat:true,art:true,aura:true,text:'Unlocks the SSR aura Rosebloom Ring; each copy adds a star (max 10), Aura Bonus +5%. Aura Sanctum.'},
- {id:'paChrono',name:'Chronoweave Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Chronoweave Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
- {id:'paSunflare',name:'Sunflare Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Sunflare Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
- {id:'paAstral',name:'Astral Bloom Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Astral Bloom Sigil; each copy adds a star (max 10), stats again. Star Rites only.'},
- {id:'paTide',name:'Tidecloud Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Tidecloud Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
- {id:'paPhoenix',name:'Phoenix Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Phoenix Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
- {id:'paAbyss',name:'Abyss Wyrm Sigil',kind:'Pet Aura Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR aura Abyss Wyrm Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
- {id:'rxEssence',name:'Luminous Essence',kind:'Radiance Material',rarity:'p',mat:true,art:true,rad:true,text:'+10 Blessing Points for the Radiance. From Radiant Spire (Material).'},
- {id:'rxFallen',name:'Fallen Star Inscription',kind:'Radiance Inscription',rarity:'o',mat:true,art:true,rad:true,text:'HP +60 for good in the Radiance room; limit 10 a Radiance level. From Radiant Spire.'},
- {id:'rxHoly',name:'Holy Star Inscription',kind:'Radiance Inscription',rarity:'r',mat:true,art:true,rad:true,text:'HP +120, DEF +6, Radiance Bonus +2% for good; limit 1 per 10 levels. Radiant Spire, now and then.'},
- {id:'rxWaken',name:'Waken Star Inscription',kind:'Radiance Inscription',rarity:'o',mat:true,art:true,rad:true,text:'DEF +3 for good in the Radiance room; limit 10 a Radiance level. From Radiant Spire.'},
- {id:'rxLotus',name:'Lotus Heart',kind:'Radiance Skin · SSR',rarity:'o',mat:true,art:true,rad:true,text:'Unlocks the SSR radiance Lotus Heart; each copy adds a star (max 20). Radiant Spire, guardians.'},
- {id:'rxAzure',name:'Azure Whirl',kind:'Radiance Skin · SSR',rarity:'o',mat:true,art:true,rad:true,text:'Unlocks the SSR radiance Azure Whirl; each copy adds a star (max 20). Radiant Spire, guardians.'},
- {id:'rxAurora',name:'Aurora Crown',kind:'Radiance Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR radiance Aurora Crown; each copy adds a star (max 20). Star Rites only.'},
- {id:'rxEmber',name:'Sunforge Star',kind:'Radiance Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR radiance Sunforge Star; each copy adds a star (max 20). Star Rites only.'},
- {id:'rxMoonveil',name:'Moonveil Rune',kind:'Radiance Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR radiance Moonveil Rune; each copy adds a star (max 20). Star Rites only.'},
- {id:'rxSeraph',name:'Seraph Halo',kind:'Radiance Skin · MR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the MR radiance Seraph Halo; each copy adds a star (max 20). Star Rites only.'},
- {id:'rxEclipse',name:'Eclipse Corona',kind:'Radiance Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR radiance Eclipse Corona; each copy adds a star (max 20). Star Rites only.'},
- {id:'sdStone',name:'Dragon Ascension Stone',kind:'Spirit Dragon Material',rarity:'p',mat:true,art:true,droom:true,text:'+300 Blessing Points for the Spirit Dragon\'s tier and stars. From Dragon\'s Lair (Material).'},
+ {id:'supremeKey',name:'Royal Key',kind:'Key',rarity:'o',mat:true,art:true,hunt:'supreme',text:'One draw in the Royal Hunt (Hunt Hall), where the 5-Star Pink weapon waits.'},
+ {id:'keyPack',name:'Hunt Key Selectable Pack',kind:'Selectable Chest',rarity:'o',mat:true,art:true,keypick:true,text:'Pick a Treasure Key (Gear Hunt) or a Royal Key (Royal Hunt). A Sky Cup reward.'},
+ {id:'superTicket',name:'Grand Sweep Ticket',kind:'Ticket',rarity:'o',mat:true,art:true,sweep:true,text:'One free x2 sweep of every material dungeon at its best 3-star level; attempts stay. The last chest of the Day Plan gives one.'},
+ {id:'agAbyss',name:'Abyssal Carapace',kind:'Aegis Skin · UR',rarity:'r',mat:true,art:true,aroom:true,text:'Unlocks the UR shield Abyssal Carapace; copies add stars. Star Rites (Celestial Bloom), Sky Cup No.1.'},
+ {id:'paEssence',name:'Pawlight Essence',kind:'Pawlight Material',rarity:'p',mat:true,art:true,aura:true,text:'+10 Glow Points for the Pawlight. From Aura Sanctum (Material).'},
+ {id:'paOcean',name:'Ocean Ring Spirit',kind:'Pawlight Spirit',rarity:'o',mat:true,art:true,aura:true,text:'ARP +3 for good in the Pawlight room; limit 10 a Pawlight level. From Aura Sanctum.'},
+ {id:'paHoly',name:'Holy Ring Spirit',kind:'Pawlight Spirit',rarity:'r',mat:true,art:true,aura:true,text:'ARP +6, DEF +6, Pawlight Bonus +2% for good; limit 1 per 10 Pawlight levels. Aura Sanctum, now and then.'},
+ {id:'paMeteor',name:'Meteor Ring Spirit',kind:'Pawlight Spirit',rarity:'o',mat:true,art:true,aura:true,text:'DEF +3 for good in the Pawlight room; limit 10 a Pawlight level. From Aura Sanctum.'},
+ {id:'paStarglint',name:'Starglint Ring',kind:'Pawlight Skin · SSR',rarity:'o',mat:true,art:true,aura:true,text:'Unlocks the SSR pawlight Starglint Ring; each copy adds a star (max 10), Pawlight Bonus +5%. Aura Sanctum.'},
+ {id:'paRosebloom',name:'Rosebloom Ring',kind:'Pawlight Skin · SSR',rarity:'o',mat:true,art:true,aura:true,text:'Unlocks the SSR pawlight Rosebloom Ring; each copy adds a star (max 10), Pawlight Bonus +5%. Aura Sanctum.'},
+ {id:'paChrono',name:'Chronoweave Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Chronoweave Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
+ {id:'paSunflare',name:'Sunflare Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Sunflare Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
+ {id:'paAstral',name:'Astral Bloom Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Astral Bloom Sigil; each copy adds a star (max 10), stats again. Star Rites only.'},
+ {id:'paTide',name:'Tidecloud Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Tidecloud Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
+ {id:'paPhoenix',name:'Phoenix Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Phoenix Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
+ {id:'paAbyss',name:'Abyss Wyrm Sigil',kind:'Pawlight Skin · UR',rarity:'r',mat:true,art:true,aura:true,text:'Unlocks the UR pawlight Abyss Wyrm Sigil; each copy adds a star (max 10) with its stats again. Star Rites only.'},
+ {id:'rxEssence',name:'Luminous Essence',kind:'Sunring Material',rarity:'p',mat:true,art:true,rad:true,text:'+10 Glow Points for the Sunring. From Radiant Spire (Material).'},
+ {id:'rxFallen',name:'Fallen Star Inscription',kind:'Sunring Inscription',rarity:'o',mat:true,art:true,rad:true,text:'HP +60 for good in the Sunring room; limit 10 a Sunring level. From Radiant Spire.'},
+ {id:'rxHoly',name:'Holy Star Inscription',kind:'Sunring Inscription',rarity:'r',mat:true,art:true,rad:true,text:'HP +120, DEF +6, Sunring Bonus +2% for good; limit 1 per 10 levels. Radiant Spire, now and then.'},
+ {id:'rxWaken',name:'Waken Star Inscription',kind:'Sunring Inscription',rarity:'o',mat:true,art:true,rad:true,text:'DEF +3 for good in the Sunring room; limit 10 a Sunring level. From Radiant Spire.'},
+ {id:'rxLotus',name:'Lotus Heart',kind:'Sunring Skin · SSR',rarity:'o',mat:true,art:true,rad:true,text:'Unlocks the SSR sunring Lotus Heart; each copy adds a star (max 20). Radiant Spire, guardians.'},
+ {id:'rxAzure',name:'Azure Whirl',kind:'Sunring Skin · SSR',rarity:'o',mat:true,art:true,rad:true,text:'Unlocks the SSR sunring Azure Whirl; each copy adds a star (max 20). Radiant Spire, guardians.'},
+ {id:'rxAurora',name:'Aurora Crown',kind:'Sunring Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR sunring Aurora Crown; each copy adds a star (max 20). Star Rites only.'},
+ {id:'rxEmber',name:'Sunforge Star',kind:'Sunring Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR sunring Sunforge Star; each copy adds a star (max 20). Star Rites only.'},
+ {id:'rxMoonveil',name:'Moonveil Rune',kind:'Sunring Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR sunring Moonveil Rune; each copy adds a star (max 20). Star Rites only.'},
+ {id:'rxSeraph',name:'Seraph Halo',kind:'Sunring Skin · MR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the MR sunring Seraph Halo; each copy adds a star (max 20). Star Rites only.'},
+ {id:'rxEclipse',name:'Eclipse Corona',kind:'Sunring Skin · UR',rarity:'r',mat:true,art:true,rad:true,text:'Unlocks the UR sunring Eclipse Corona; each copy adds a star (max 20). Star Rites only.'},
+ {id:'sdStone',name:'Dragon Ascension Stone',kind:'Spirit Dragon Material',rarity:'p',mat:true,art:true,droom:true,text:'+300 Glow Points for the Spirit Dragon\'s tier and stars. From Dragon\'s Lair (Material).'},
  {id:'sdVirid',name:'Virid Crystal',kind:'Spirit Dragon Crystal',rarity:'o',mat:true,art:true,droom:true,text:'ARP +3 for good in the Spirit Dragon room; limit 20 a dragon tier. From Dragon\'s Lair.'},
  {id:'sdOcean',name:'Tidal Crystal',kind:'Spirit Dragon Crystal',rarity:'o',mat:true,art:true,droom:true,text:'DEF +3 for good in the Spirit Dragon room; limit 20 a dragon tier. From Dragon\'s Lair.'},
  {id:'sdLotus',name:'Lotus Crystal',kind:'Spirit Dragon Crystal',rarity:'r',mat:true,art:true,droom:true,text:'ARP +6, DEF +6, Dragon Bonus +2% for good; limit 1 per 5 dragon tiers. Dragon\'s Lair, now and then.'},
@@ -878,7 +874,7 @@ const bagItems=[
  {id:'sdDawn',name:'Dawnlight Dragon',kind:'Spirit Dragon Skin · UR',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the UR dragon Dawnlight; each copy adds a star, Dragon Bonus +10%. Dragon\'s Lair, guardians.'},
  {id:'sdJade',name:'Jadecrown Dragon',kind:'Spirit Dragon Skin · SP',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the SP dragon Jadecrown: huge stats, ATK / HP Bonus; copies add stars. Dragon Scale Exchange.'},
  {id:'sdNight',name:'Nightfire Dragon',kind:'Spirit Dragon Skin · SP',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the SP dragon Nightfire: huge stats, DMG / ATK Bonus; copies add stars. Star Rites (Dragon Hoard).'},
- {id:'hwEssence',name:'Hallowed Essence',kind:'Hallowed Weapon Material',rarity:'p',mat:true,art:true,hroom:true,text:'+10 Blessing Points for the Hallowed Weapon. From Hallowed Grove (Material).'},
+ {id:'hwEssence',name:'Hallowed Essence',kind:'Hallowed Weapon Material',rarity:'p',mat:true,art:true,hroom:true,text:'+10 Glow Points for the Hallowed Weapon. From Hallowed Grove (Material).'},
  {id:'hwSilver',name:'Silverleaf Emblem',kind:'Hallowed Weapon Emblem',rarity:'o',mat:true,art:true,hroom:true,text:'Crit Rate +0.02% for good (Hallowed Weapon room). Limit rises with the weapon\'s level.'},
  {id:'hwSeraph',name:'Seraph Emblem',kind:'Hallowed Weapon Emblem',rarity:'r',mat:true,art:true,hroom:true,text:'Crit Rate / Crit RES +0.04%, Hallowed Stats +0.2% for good. Limit = the weapon\'s level.'},
  {id:'hwMoon',name:'Moonveil Emblem',kind:'Hallowed Weapon Emblem',rarity:'o',mat:true,art:true,hroom:true,text:'Crit RES +0.02% for good (Hallowed Weapon room). Limit rises with the weapon\'s level.'},
@@ -895,18 +891,18 @@ const bagItems=[
  {id:'hwPrism',name:'Prismheart',kind:'Hallowed Weapon Skin · UR',rarity:'r',mat:true,art:true,hroom:true,text:'Unlocks the UR weapon Prismheart in your class\'s form; copies add stars. Star Rites only (Celestial Bloom).'},
  {id:'hwBloom',name:'Petalstorm',kind:'Hallowed Weapon Skin · UR',rarity:'r',mat:true,art:true,hroom:true,text:'Unlocks the UR weapon Petalstorm in your class\'s form; copies add stars. Star Rites only (Celestial Bloom).'},
  {id:'hwDawn',name:'Aurelian Dawn',kind:'Hallowed Weapon Skin · MR',rarity:'r',mat:true,art:true,hroom:true,text:'Unlocks the MR Aurelian Dawn, the grandest Hallowed Weapon: All Stats Bonus. Star Rites, rare.'},
- {id:'sfKey',name:'Duskwing Key',kind:'Soulforge Skin · SSR',rarity:'o',mat:true,art:true,sroom:true,text:'Unlocks the SSR relic Duskwing Key; each copy adds a star (max 10). Guardians, Soulforge Hall.'},
- {id:'sfTome',name:'Verdant Psalm',kind:'Soulforge Skin · SSR',rarity:'o',mat:true,art:true,sroom:true,text:'Unlocks the SSR relic Verdant Psalm; each copy adds a star (max 10). Guardians, Soulforge Hall.'},
- {id:'sfScepter',name:'Moonlit Scepter',kind:'Soulforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Moonlit Scepter; copies add stars. Star Rites only (Moonwell, Starfall).'},
- {id:'sfLantern',name:'Phoenix Lantern',kind:'Soulforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Phoenix Lantern; copies add stars. Star Rites only (Moonwell, Starfall).'},
- {id:'sfOrrery',name:'Celestial Orrery',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Celestial Orrery; copies add stars. Star Rites only (Starfall Vault).'},
- {id:'sfTwinblade',name:'Dragonfang Twinblade',kind:'Soulforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Dragonfang Twinblade; copies add stars. Star Rites only (Moonwell, Starfall).'},
- {id:'sfRunewheel',name:'Starlit Rune Wheel',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Starlit Rune Wheel; copies add stars. Star Rites only (Starfall Vault).'},
- {id:'sfHarp',name:'Mistveil Harp',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Mistveil Harp; copies add stars. Star Rites only (Celestial Bloom).'},
- {id:'sfTalon',name:'Magma Talon',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Magma Talon; copies add stars. Star Rites only (Dragon Hoard).'},
- {id:'sfHelm',name:'Valkyrie Helm',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Valkyrie Helm; copies add stars. Star Rites only (Moonwell Rite).'},
- {id:'sfScythe',name:'Gloomreaper Scythe',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Gloomreaper Scythe; copies add stars. Star Rites only (Moonwell Rite).'},
- {id:'sfScales',name:'Celestial Scales',kind:'Soulforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Celestial Scales; copies add stars. Star Rites only (Starfall Vault).'},
+ {id:'sfKey',name:'Duskwing Key',kind:'Starforge Skin · SSR',rarity:'o',mat:true,art:true,sroom:true,text:'Unlocks the SSR relic Duskwing Key; each copy adds a star (max 10). Guardians, Starforge Hall.'},
+ {id:'sfTome',name:'Verdant Psalm',kind:'Starforge Skin · SSR',rarity:'o',mat:true,art:true,sroom:true,text:'Unlocks the SSR relic Verdant Psalm; each copy adds a star (max 10). Guardians, Starforge Hall.'},
+ {id:'sfScepter',name:'Moonlit Scepter',kind:'Starforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Moonlit Scepter; copies add stars. Star Rites only (Moonwell, Starfall).'},
+ {id:'sfLantern',name:'Phoenix Lantern',kind:'Starforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Phoenix Lantern; copies add stars. Star Rites only (Moonwell, Starfall).'},
+ {id:'sfOrrery',name:'Celestial Orrery',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Celestial Orrery; copies add stars. Star Rites only (Starfall Vault).'},
+ {id:'sfTwinblade',name:'Dragonfang Twinblade',kind:'Starforge Skin · UR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the UR relic Dragonfang Twinblade; copies add stars. Star Rites only (Moonwell, Starfall).'},
+ {id:'sfRunewheel',name:'Starlit Rune Wheel',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Starlit Rune Wheel; copies add stars. Star Rites only (Starfall Vault).'},
+ {id:'sfHarp',name:'Mistveil Harp',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Mistveil Harp; copies add stars. Star Rites only (Celestial Bloom).'},
+ {id:'sfTalon',name:'Magma Talon',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Magma Talon; copies add stars. Star Rites only (Dragon Hoard).'},
+ {id:'sfHelm',name:'Valkyrie Helm',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Valkyrie Helm; copies add stars. Star Rites only (Moonwell Rite).'},
+ {id:'sfScythe',name:'Gloomreaper Scythe',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Gloomreaper Scythe; copies add stars. Star Rites only (Moonwell Rite).'},
+ {id:'sfScales',name:'Celestial Scales',kind:'Starforge Skin · MR',rarity:'r',mat:true,art:true,sroom:true,text:'Unlocks the MR relic Celestial Scales; copies add stars. Star Rites only (Starfall Vault).'},
  // Wings room (2026-12-06, src/wingroom.js): three feathers with lasting stats and the copies of the two dungeon wings.
  {id:'featherHawk',name:'Skyhawk Feather',kind:'Wings Feather',rarity:'p',mat:true,art:true,wroom:true,text:'HP +60 for good in the Wings room; limit 12 a wings level. From Skyplume Spire.'},
  {id:'featherFinch',name:'Lilac Finch Feather',kind:'Wings Feather',rarity:'p',mat:true,art:true,wroom:true,text:'Dodge +0.03% for good in the Wings room; limit 4 a wings level. From Skyplume Spire.'},
@@ -918,17 +914,17 @@ const bagItems=[
  {id:'dragonPearl',name:'Dragon Pearl',kind:'Dragon Pearl',rarity:'r',mat:true,art:true,rite:true,text:'Light seven on the stone dragon (Dragon Hoard, Resonance) for a blessing. Dragon Hoard pulls and exchange.'},
  {id:'relicDust',name:'Relic Dust',kind:'Relic Material',rarity:'o',mat:true,art:true,relic:true,text:'Unlocks relics and lights their stars (Relics room). One from every guardian; Shadow Hunt and shops.'},
  {id:'relicChest',name:'Relic Chest',kind:'Chest',rarity:'r',art:true,relic:true,text:'15 Relic Dust and a 20% chance at a random relic copy: a new relic unlocks, an owned one gains a star.',give:{item:{relicDust:15},relic:true}},
- {id:'mindEssence',name:'Mind Essence',kind:'Mind Material',rarity:'p',mat:true,art:true,mind:true,text:'Enhances a Mind slot (Mind room, hero Lv. 900). Smelting spare mind pieces gives it.'},
- {id:'mindFlame',name:'Soulfire Stone',kind:'Mind Material',rarity:'o',mat:true,art:true,mind:true,text:'Tempers a Mind slot: +5% of the worn piece\'s base and Perfect Stat a level.'},
- {id:'mindPrism',name:'Mind Prism',kind:'Mind Material',rarity:'r',mat:true,art:true,mind:true,text:'Advances a worn mind piece to the next tier (up to the mind tier of your hero level).'},
+ {id:'mindEssence',name:'Dreamlight Essence',kind:'Dreamlight Material',rarity:'p',mat:true,art:true,mind:true,text:'Enhances a Dream slot (Dreamlight room). Smelting spare dream pieces gives it.'},
+ {id:'mindFlame',name:'Soulfire Stone',kind:'Dreamlight Material',rarity:'o',mat:true,art:true,mind:true,text:'Tempers a Dream slot: +5% of the worn piece\'s base and Star Line a level.'},
+ {id:'mindPrism',name:'Dream Prism',kind:'Dreamlight Material',rarity:'r',mat:true,art:true,mind:true,text:'Advances a worn dream piece to the next tier (up to the dream tier of your hero level).'},
  {id:'advSigil',name:'Ascent Sigil',kind:'Material',rarity:'p',art:true,mat:true,adv:true,text:'Lights the marks of Rank Advance (Phase 2). Guardians drop it; every rank-up gives more.'},
- {id:'mindChest',name:'Mind Reliquary',kind:'Chest',rarity:'o',art:true,mind:true,text:'Holds one mind piece of your mind tier: Orange, 12% a 2-Star Red.',give:{mind:true}},
+ {id:'mindChest',name:'Dream Reliquary',kind:'Chest',rarity:'o',art:true,mind:true,text:'Holds one dream piece of your dream tier: Orange, 12% a 2-Star Red.',give:{mind:true}},
  // Ancient Titans (2026-12-02, src/titans.js): a key for the Tomb Chamber, a casket with one rune stone, the summon-slot card.
  {id:'titanKey',name:"Seeker's Compass",kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Opens the lit chamber\'s chest in Tomb Searching (Ancient Titans). Guardians, Forgotten Realm, Dust Shop.'},
  {id:'titanTorch',name:'Ember Torch',kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Lights the way to the Grand Hall in Tomb Searching instead of prisms. Dust Shop, Forgotten Realm.'},
  {id:'titanSeal',name:'Sealed Rune Casket',kind:'Chest',rarity:'o',art:true,titan:'shrine',text:'Holds one rune stone for the Ancient Titans: Purple 60%, Orange 35%, Red 5%.',give:{titan:true}},
  {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for synthesizing Moonlit and Sunlit Titan runes. Only from Star Rites.',give:{rose:20}},
- {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Opens Titan summon slots: slot 2 takes 3 (Lv. 60), slot 3 takes 6 (Lv. 150). From the Forgotten Realm.'},
+ {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Opens Titan summon slots: slot 2 takes 3, slot 3 takes 6. From the Forgotten Realm.'},
  // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
  // Castle Defense event cards (2026-12-09): the Grove Ticket adds a rewarded run; the four cards help inside a run (limits per run).
  {id:'tdTicket',name:'Grove Ticket',kind:'Event',rarity:'o',mat:true,art:true,td:true,text:'Adds one rewarded run to Castle Defense (use it in the lobby with the + beside the chances).'},
@@ -1162,9 +1158,9 @@ function validSummon(v){
 // {medals, day, runs, best, wins}. Every number is a placeholder.
 const warFactions=[{id:'ember',name:'Ember',color:'#ff7a4a'},{id:'tide',name:'Tide',color:'#5aa8ff'},{id:'gale',name:'Gale',color:'#63d98a'}];
 const warTotems=[{x:18,y:26},{x:82,y:26},{x:50,y:70}],warHomes=[{x:8,y:10},{x:92,y:10},{x:50,y:92}];   // percent of the field picture
-const warRules={length:180,tally:30,step:.5,team:5,kill:10,assist:5,hit:2,flag:.2,totemHp:600,respawn:6,speed:11,reach:9,daily:2,hero:1.25};
+const warRules={length:180,tally:30,step:.5,team:5,kill:12,assist:6,hit:2,flag:.2,totemHp:600,respawn:6,speed:11,reach:9,daily:2,hero:1.25};
 const warNames=['Nyra','Kael','Pip','Vesper','Briar','Orin','Lumi','Thane','Sable','Wren','Juno','Corin','Maeve','Dax'];
-const warQuests=[{at:60,medals:5,item:'exp1',n:1},{at:150,medals:10,item:'gold1',n:1},{at:300,medals:20,item:'wish',n:1}];
+const warQuests=[{at:70,medals:5,item:'exp1',n:1},{at:175,medals:10,item:'gold1',n:1},{at:350,medals:20,item:'wish',n:1}];
 const warRanks=[{to:1,medals:35,items:{chest2:1,wish:2}},{to:3,medals:30,items:{chest1:2,wish:1}},{to:6,medals:25,items:{chest1:1,wish:1}},{to:10,medals:20,items:{chest1:1}},{to:15,medals:15,items:{exp1:1}}];
 // Every shop has its speciality (`sig`: cheaper, bigger weekly limit) and sells the common wares with weekly limits
 // (economy map 2026-11-27). Contest medals: equipment for crafting. Cloud tokens: chests. Guild coins: materials.
@@ -1271,12 +1267,12 @@ function validContest(v){const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;retu
 // A round lasts one UTC hour; when it ends the defenders of every territory return, and each territory keeps the
 // faction that took it (`held`). Defeating a defender earns Carnage Points (up to `carnageCap` a UTC day) and as many
 // Cloud Tokens. Optional save field `cloud {round, held, day, carnage, claimed, tokens, mp}` (mp = week x 10 + factions of the war the holdings belong to); numbers are placeholders.
-const cloudRules={roundMs:36e5,carnageCap:1200,territories:28,factions:4,
- // Carnage Flask (user): 10 prisms for +50 Carnage Points, 80 a week (Monday 00:00 UTC). Bought points wait in a
- // pool (`extra`) and are spent after the free daily 1200.
- flaskPrice:10,flaskPoints:50,flaskWeek:80};
+const cloudRules={roundMs:36e5,carnageCap:1320,openAt:96,territories:28,factions:4,
+ // Carnage Flask (user): prisms for more Carnage Points, `flaskWeek` a week (Monday 00:00 UTC). Bought points wait in a
+ // pool (`extra`) and are spent after the free daily points.
+ flaskPrice:12,flaskPoints:60,flaskWeek:90};
 const cloudWeek=now=>Math.floor((Math.floor(now/864e5)+3)/7);
-const cloudPointRewards=[{at:150,items:{chest1:1}},{at:300,items:{wish:1}},{at:600,items:{chest2:1}},{at:900,items:{gembox:1}},{at:1200,items:{chest3:1}}];
+const cloudPointRewards=[{at:165,items:{chest1:1}},{at:330,items:{wish:1}},{at:660,items:{chest2:1}},{at:990,items:{gembox:1}},{at:1320,items:{chest3:1}}];
 const cloudShop=[{id:'chest2',price:200,limit:7,sig:true},{id:'chest3',price:700,limit:2,sig:true},{id:'petegg',price:400,limit:2},{id:'stonebag',price:60,limit:5},{id:'shardbag',price:150,limit:5},{id:'wish',price:80,limit:5},{id:'exp2',price:120,limit:3},{id:'gearbox',price:260,limit:2},
  {id:'ascendShard',price:300,limit:5},{id:'awakenCore',price:250,limit:5},{id:'evoOre',price:150,limit:10},{id:'enchantScroll',price:120,limit:10},{id:'relicDust',price:60,limit:20},{id:'titanKey',price:400,limit:3}];// economy pass 2026-12-15: tokens piled (100k unspent after 180 days), six more wares
 // Ownership reward: once a round for every city her faction holds, by the city's rank; shown as a chest on the map.
@@ -1303,7 +1299,7 @@ function cloudKill(s,role,cost,now=Date.now()){
 }
 // Together (2026-12-26, user: "today people compete for bosses instead of helping each other"): the Carnage Rankings are gone. The whole faction fills one
 // goal a day; everybody who brought at least `min` Carnage gets the same gifts. Optional `tg` [steps taken today].
-const cloudTeam={min:150,steps:[{at:1500,items:{chest1:1,gold1:1}},{at:3000,items:{chest2:1}},{at:4500,items:{gembox:1,wish:1}}]};
+const cloudTeam={min:165,steps:[{at:1650,items:{chest1:1,gold1:1}},{at:3300,items:{chest2:1}},{at:4950,items:{gembox:1,wish:1}}]};
 function cloudTeamClaim(s,n,sum,now=Date.now()){
  const x=cloudTeam.steps[n],v=cloudState(s,now);if(!x||sum<x.at||v.carnage<cloudTeam.min||v.tg?.includes(n))return null;
  v.tg=[...(v.tg||[]),n];s.cloud=v;for(const [id,k] of Object.entries(x.items))bagAdd(s,id,k);return x.items;
@@ -1369,7 +1365,7 @@ const socialById=Object.fromEntries(socialFolk.map(f=>[f.id,f]));
 // friends; 'Squad' is the team line, 'p:<id>' a talk with one member. Old saves used World / Cross-server.
 const chatChannels=['System','Squad','Globe','X-server','Guild','Faction'],chatOld={World:'Globe','Cross-server':'X-server'};
 const factionLines=['Galewing, gather at Larkspire for the next round!','Two Holy City defenders left, push now!','Embercrest is weak at Ashvault, let us take it.',
- 'Who holds Kitewatch? The chest is up.','Ride with me to the Golden Boss.','Remember: 80 points open a city.','Our roads are almost lit, one more island!'];
+ 'Who holds Kitewatch? The chest is up.','Ride with me to the Golden Boss.','Remember: 96 points open a city.','Our roads are almost lit, one more island!'];
 const guildLines=['Guild boss in ten minutes, do not forget.','Thanks for the donation!','Who needs a Star Shard Pouch?','Welcome to our new member!'];
 const quizBook=[{q:'Which colour is the Holy City of Galewing?',a:'gold'},{q:'How many cities does one faction hold?',a:'six'},{q:'What does a Pet Egg hatch into?',a:'a pet'},
  {q:'Which quality comes after Orange?',a:'red'},{q:'How many pieces make a 2-Star Red?',a:'three'},{q:'What eats Blue, Purple and 1-Star Orange gear?',a:'the maw'}];
@@ -1710,7 +1706,7 @@ function validGuild(g){
 // champion guess), then the results and rewards by mail. Everyone else is an AI adventurer. Optional save field
 // `duel` {season, n, w, pts, hp, hpDay, insp, auto, g[], p[], php, bets{round:slot}, guess, done}. Placeholders.
 const duelRules={anchor:Date.UTC(2026,10,21),period:14,qualDays:3,groupDay:3,peakDay:4,matches:15,promote:160,field:1200,groupSize:10,peakSize:32,peakRounds:5,
- peakHours:4,peakRest:.6,ptsLow:30,ptsTop:460,ptsExp:3.7,powLow:.66,powTop:.3,inspCost:50,inspStep:6,inspMax:5,winBase:20,winPower:10,winHp:10,lossPts:5,groupWin:3,betStake:1000,betPay:2.5,guessPay:5000};
+ peakHours:4,peakRest:.6,ptsLow:30,ptsTop:460,ptsExp:3.7,powLow:.66,powTop:.3,inspCost:45,inspStep:7,inspMax:5,winBase:20,winPower:10,winHp:10,lossPts:5,groupWin:3,betStake:1000,betPay:2.5,guessPay:5000};
 const duelPart={exp1:1,gold1:1};
 const duelRanks=[{to:1,label:'Champion',items:{chest3:2,gembox:2,wish:5}},{to:2,label:'Runner-up',items:{chest3:1,gembox:2,wish:3}},{to:4,label:'Top 4',items:{chest2:2,gembox:1,wish:2}},
  {to:8,label:'Top 8',items:{chest2:1,gembox:1}},{to:16,label:'Top 16',items:{chest2:1,shardbag:1}},{to:32,label:'Top 32',items:{chest1:2,shardbag:1}},{to:160,label:'Top 160',items:{chest1:1,stonebag:1}},
@@ -1839,11 +1835,11 @@ function validDuel(v){
   &&int(v.insp,r.inspMax)&&(v.auto===undefined||v.auto===true)&&Array.isArray(v.g)&&v.g.length<r.groupSize&&v.g.every(x=>x===0||x===1)&&Array.isArray(v.p)&&v.p.length<=r.peakRounds&&v.p.every(x=>x===0||x===1)
   &&int(v.php,100)&&!!v.bets&&typeof v.bets==='object'&&Object.entries(v.bets).every(([k,x])=>/^[0-4]$/.test(k)&&int(x,r.peakSize-1))&&(v.guess===undefined||int(v.guess,r.peakSize-1))&&int(v.done,127);
 }
-// ---- Supreme Sets and the Fashion Elite Sale ------------------------------------------------------------------------
+// ---- Crown Sets and the Crown Boutique ------------------------------------------------------------------------
 // (user photos 2026-11-22). A set has five pieces: outfit (a dress), hair accessory (a hairstyle), weapon (a bow), chat
 // bubble and avatar frame. Owning a piece activates its stats for good (worn or not); five pieces add the set bonus;
 // every extra copy of a piece adds a star to the set (up to 10, +5% of the set's piece stats each). Pieces are sold in
-// the Fashion Elite Sale for prisms (the reference sells them for money; this prototype has in-game currency only):
+// the Crown Boutique for prisms (the reference sells them for money; this prototype has in-game currency only):
 // one set rotates every four days, each pack has a purchase limit per rotation. Buying a piece also unlocks the dress,
 // hairstyle or bow in the wardrobe. Optional save field `supreme` {own{"set:piece":copies}, bubble, frame,
 // sale{period, bought{piece:n}}}. All numbers are placeholders.
@@ -1867,7 +1863,7 @@ const supremeSets=[
 const supremeStats={outfit:{attack:150,health:6000,defense:150,healthPercent:3},hair:{attack:300,defense:150,penetration:150,defensePercent:3},
  weapon:{attack:300,health:3000,penetration:150,attackPercent:3},wings:{attack:200,health:4000,defense:100,damageBonus:3},
  bubble:{attack:300,defense:150,penetration:150,critResistance:3},frame:{attack:300,defense:150,penetration:150,crit:2}};
-// showPct (economy pass 2026-12-13): every Elite Sale piece also gives All Stats Bonus (finalPercent: ATK, HP and DEF after every other
+// showPct (economy pass 2026-12-13): every Crown Boutique piece also gives All Stats Bonus (finalPercent: ATK, HP and DEF after every other
 // bonus), so a EUR 10.99 piece stays a ~4% jump at any level (its flat stats alone fell to ~0.3% of a day-90 player's power); the full
 // set adds 10% more. Placeholders.
 const supremeRules={showPct:{finalPercent:4},setBonus:{attack:200,attackPercent:8,healthPercent:8,finalPercent:10},starStep:1,pieceStars:5,maxStars:10,eur:10.99,oldEur:31.99,prisms:680,saleStart:Date.UTC(2026,10,14),saleDays:4};
@@ -1875,8 +1871,8 @@ const supremeById=Object.fromEntries(supremeSets.map(x=>[x.id,x])),supremePieceI
 // Avatar frames of their own (user photos of the reference's Avatar tab: many themed frames, each with stats and
 // tiers). Kept in S.supreme.frames {id: copies}; the worn frame (S.supreme.frame) is a set id or one of these. Owning a
 // frame activates its stats for good; every further copy is a tier (T1..T20), each tier adds the base stats once more.
-// Fashion themes are the WEAK, plentiful line (user: "these are not Supreme Sets, they are weak, but even weak ones there
-// must be many so there is a choice"): only SR and SSR, all for gold, stats well below the Supreme pieces.
+// Fashion themes are the WEAK, plentiful line (user: "these are not Crown Sets, they are weak, but even weak ones there
+// must be many so there is a choice"): only SR and SSR, all for gold, stats well below the Crown Set pieces.
 const themeRarStats={sr:{attack:100,health:1500,defense:40},ssr:{attack:140,health:2000,defense:55}};
 const themeRarPrice={sr:{gold:5000},ssr:{gold:12000}};
 const avatarFrames=[
@@ -1938,7 +1934,7 @@ function supremeBonus(s){
  for(const kind of ['frame','bubble'])for(const f of decoKinds[kind].list)if(decoCopies(s,kind,f.id))add(decoStats(kind,f.id,decoTier(s,kind,f.id)));
  return out;
 }
-// A pack is a REAL-MONEY top-up (user 2026-12-06, photos of the reference's Elite Sale: EUR 10.99 = the UR piece + 680
+// A pack is a REAL-MONEY top-up (user 2026-12-06, photos of the reference's Crown Boutique: EUR 10.99 = the UR piece + 680
 // prisms, the same prisms the plain top-up gives for that price, so the piece is the bonus for players who top up
 // without playing the gacha). Called only once a payment succeeded (payment is NOT connected). One copy of the piece
 // + `prisms`; the first copy also unlocks the wardrobe item.

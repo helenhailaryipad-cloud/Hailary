@@ -357,7 +357,7 @@ function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
  paintGameHTML('#crawlList',`<div class="cl-head">${g.mode==='dungeon'?'Boss':'Boss List'}</div>${rows}${en}`)}
 // Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
-// kind of fight (Daily Must-Do row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
+// kind of fight (Day Plan row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
 // the chat opens the chat sheet over the hall (the fight goes on). Refreshed every CRAWL_INFO_MS.
 const CRAWL_INFO_MS=2500;
 function crawlInfo(g){

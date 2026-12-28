@@ -1,11 +1,11 @@
 'use strict';
 // Starform room (2026-12-08, 6 user photos of the reference's "Diviniform" page: the hero as a glowing blue constellation silhouette,
 // power plate, Current Level 170 with a Blessing bar 2032/5694, ATK 4194 / ELEM. ATK 1677 / HP 454K / ELEM. DEF 18.05K each with the
-// gain of the next level, three potions (+100 / +600 / +3000 Blessing Points) with Improve / Auto Enhance, three crystals with a
+// gain of the next level, three potions (+100 / +600 / +3000 Glow Points) with Improve / Auto Enhance, three crystals with a
 // usage limit that rises with the level (Sacred Vein 47/200 HP +2400, Divine Crystal 25/100 HP +4800 ELEM. DEF +240 Total Stats +2%,
 // a third 41/200, "Reach 192 increases the usage limit"), five skills of which one is open at Lv. 170; bottom tabs Diviniform /
 // Parasite / Divine Mask / Mind). Own names, art and numbers (flat ~1/4: it is an early system). Placeholders.
-// - ONE level 0-1000, `need(lv)` 24 + 33.4 lv (5,702 at Lv.170 like the photo). Draughts (bag items) give Blessing Points.
+// - ONE level 0-1000, `need(lv)` 24 + 33.4 lv (5,702 at Lv.170 like the photo). Draughts (bag items) give Glow Points.
 // - Crystals: Greenvein Shard (HP), Emberglow Crystal (ELEM. DEF), Sunheart Crystal (HP + ELEM. DEF + Starform Bonus +2%);
 //   the usage limit of each rises every `capStep` 24 levels ("Reach Lv. 192 raises the limit"). Starform Bonus % (Sunheart +
 //   Companion Privilege) multiplies the level and crystal stats.
@@ -14,8 +14,8 @@
 //   Its own Material Dungeon Genesis Spire (`MatDun.list`, id `starform`).
 // Optional save `S.starform {lv, pts, f{crystal: used}}` (`StarForm.valid`). UI below STARFORM_UI.
 const StarForm = {
-  maxLv: 1000, capStep: 24, privPct: 7,
-  need(lv) { return Math.round(24 + 33.4 * lv); },
+  maxLv: 1000, capStep: 22, privPct: 7,
+  need(lv) { return 26 + 34 * lv; },
   perLv: { attack: 6, elementalAttack: 3, health: 170, elementalDefense: 3 },
   potions: [{ id: 'frmDawn', name: 'Dawn Draught', pts: 100 }, { id: 'frmMoon', name: 'Moon Draught', pts: 600 }, { id: 'frmStar', name: 'Starfall Draught', pts: 3000 }],
   crystals: [
@@ -23,15 +23,15 @@ const StarForm = {
     { id: 'frmEmber', name: 'Emberglow Crystal', give: { elementalDefense: 30 }, k: 25 },
     { id: 'frmSun', name: 'Sunheart Crystal', give: { health: 1200, elementalDefense: 60 }, pct: 2, k: 12.5 }],
   skills: [
-    { name: 'Starlit Mantle', at: 99, fx: { health: 12500 }, text: 'A mantle of starlight settles on the silhouette and lasts for good.' },
-    { name: 'Moonstream', at: 199, fx: { elementalDefense: 750 }, text: 'A stream of moonlight hardens her against every element.' },
-    { name: 'Comet Veil', at: 299, fx: { healthPercent: 1 }, text: 'A veil of comet dust thickens her base health.' },
-    { name: 'Lotus Bloom', at: 399, fx: { elementalDefensePercent: .4 }, text: 'A lotus of light opens and strengthens her element guard.' },
-    { name: 'Crown of Dawn', at: 499, fx: { attackPercent: .8, elementalAttackPercent: .3 }, text: 'A crown of dawn lights over the constellation and sharpens her strikes.' }],
+    { name: 'Starlit Mantle', at: 90, fx: { health: 12500 }, text: 'A mantle of starlight settles on the silhouette and lasts for good.' },
+    { name: 'Moonstream', at: 180, fx: { elementalDefense: 750 }, text: 'A stream of moonlight hardens her against every element.' },
+    { name: 'Comet Veil', at: 275, fx: { healthPercent: 1 }, text: 'A veil of comet dust thickens her base health.' },
+    { name: 'Lotus Bloom', at: 370, fx: { elementalDefensePercent: .4 }, text: 'A lotus of light opens and strengthens her element guard.' },
+    { name: 'Crown of Dawn', at: 465, fx: { attackPercent: .8, elementalAttackPercent: .3 }, text: 'A crown of dawn lights over the constellation and sharpens her strikes.' }],
   items: {
-    frmDawn: { id: 'frmDawn', name: 'Dawn Draught', kind: 'Starform Material', rarity: 'b', text: 'Raises the Starform\'s Blessing Points by 100. Use it in the Starform room to level it up.' },
-    frmMoon: { id: 'frmMoon', name: 'Moon Draught', kind: 'Starform Material', rarity: 'p', text: 'Raises the Starform\'s Blessing Points by 600. Use it in the Starform room to level it up.' },
-    frmStar: { id: 'frmStar', name: 'Starfall Draught', kind: 'Starform Material', rarity: 'o', text: 'Raises the Starform\'s Blessing Points by 3,000. Use it in the Starform room to level it up.' },
+    frmDawn: { id: 'frmDawn', name: 'Dawn Draught', kind: 'Starform Material', rarity: 'b', text: 'Raises the Starform\'s Glow Points by 100. Use it in the Starform room to level it up.' },
+    frmMoon: { id: 'frmMoon', name: 'Moon Draught', kind: 'Starform Material', rarity: 'p', text: 'Raises the Starform\'s Glow Points by 600. Use it in the Starform room to level it up.' },
+    frmStar: { id: 'frmStar', name: 'Starfall Draught', kind: 'Starform Material', rarity: 'o', text: 'Raises the Starform\'s Glow Points by 3,000. Use it in the Starform room to level it up.' },
     frmVein: { id: 'frmVein', name: 'Greenvein Shard', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: HP +600. The higher the Starform level, the higher the usage limit.' },
     frmEmber: { id: 'frmEmber', name: 'Emberglow Crystal', kind: 'Starform Material', rarity: 'o', text: 'Use in the Starform room for good: ELEM. DEF +30. The higher the Starform level, the higher the usage limit.' },
     frmSun: { id: 'frmSun', name: 'Sunheart Crystal', kind: 'Starform Material', rarity: 'r', text: 'HP +1,200, ELEM. DEF +60, Starform Bonus +2% for good. Limit rises with the Starform level.' }
@@ -113,11 +113,11 @@ const StarForm = {
 if (typeof module !== 'undefined') module.exports = StarForm;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(StarForm.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, frm: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [800, 840, 895, 960], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'starform')) MatDun.list.push({ id: 'starform', mat: 'frmDawn', name: 'Genesis Spire', short: 'Genesis Spire', what: 'Starform', open: [745, 785, 840, 905], mats: [4, 7, 11, 16], art: 'starform-bg', btn: ['Starform', "starRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- STARFORM_UI
-// Screen `starRoom`: the Radiance room's look (wg-* / sf-*): the hero as a blue constellation silhouette on the night sky, skills and
+// Screen `starRoom`: the Sunring room's look (wg-* / sf-*): the hero as a blue constellation silhouette on the night sky, skills and
 // crystals, stats with the gain of the next level, the Blessing bar, the three draughts, Improve / Auto Enhance.
 let starFrom = 'home';
 function starRoomOpen(from) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'starRoom') starFrom = from || here || 'home'; go('starRoom'); }
@@ -143,18 +143,18 @@ function showStarRoom() {
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= StarForm.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= StarForm.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="fm-pots">${pots}</div>
      <div class="wg-up"><button class="wg-gold fm-imp" ${why ? 'disabled' : ''} onclick="starImprove(false)">${denPlain}Improve</button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="starImprove(true)">${denPlain}Auto Enhance</button></div>
-     ${why ? whyGet(why, StarForm.potions[0].id) : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Blessing Points</p>`}</div></div></div>`;
-  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="vineRoomOpen('starRoom')">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Mind</button></div>`;
+     ${why ? whyGet(why, StarForm.potions[0].id) : `<p class="wg-why ok">Draughts give ${StarForm.potions.map(p => p.pts).join(' / ')} Glow Points</p>`}</div></div></div>`;
+  const bar = `<div class="wg-rooms fm-bar"><button class="on">${denPlain}Starform</button><button onclick="vineRoomOpen('starRoom')">${denPlain}Wonder Bloom</button><button onclick="starmaskOpen('starRoom')">${denPlain}Starmask</button><button onclick="mindOpen('starRoom')">${denPlain}Dreamlight</button></div>`;
   $('#main').innerHTML = `<section class="wg-room sf-room fm-room">${top}${stage}${body}${bar}</section>`;
 }
 function starImprove(all) {
   const r = StarForm.improve(S, all); if (!r.n) return toast(StarForm.upgradeWhy(S) || 'Nothing to do');
-  save(); showStarRoom(); toast(r.lv ? 'Starform Lv.' + StarForm.level(S) + '!' : '+' + fmt(r.pts) + ' Blessing Points');
+  save(); showStarRoom(); toast(r.lv ? 'Starform Lv.' + StarForm.level(S) + '!' : '+' + fmt(r.pts) + ' Glow Points');
 }
 function starPotion(id) {
   const p = StarForm.potion(id), it = WonderGear.bagItemById[id], have = StarForm.have(S, id), why = StarForm.level(S) >= StarForm.maxLv ? 'Highest level reached.' : have < 1 ? 'No ' + p.name + ' in the bag.' : '';
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${p.name}</b><small>Usage level: unlimited</small></div></div>
-   <p>Raises the Starform's Blessing Points by <b>${fmt(p.pts)}</b>. Use it here to level the Starform up.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
+   <p>Raises the Starform's Glow Points by <b>${fmt(p.pts)}</b>. Use it here to level the Starform up.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starDrink('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="starDrink('${id}',${Math.max(1, have)})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }

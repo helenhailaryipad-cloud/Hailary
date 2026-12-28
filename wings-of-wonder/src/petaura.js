@@ -1,35 +1,35 @@
 'use strict';
-// Pet Aura room (2026-12-07, 12 user photos of the reference's Pet Aura page, no text: Lv.985, Hide, the pet standing in its aura,
-// Aura Essence +10 Blessing Points, Ocean / Holy / Meteor Ring Spirits ("In Use 364/9999": ARP +120; "81/2499": DEF +240,
-// ARP +240, Auras Stats +2%; "354/9999": DEF +120), five fiery skills, per level ATK / HP / Accuracy / Crit; Morphing SSR Ring of
-// Starlight / Ring of Heart (ATK 1,200, HP 12,000, ELEM. ATK / DEF 600, Aura Bonus +5% every star; 3-star needs 2, 6-star 4) and
+// Pawlight room (2026-12-07, 12 user photos of the reference's Pawlight page, no text: Lv.985, Hide, the pet standing in its aura,
+// Pawlight Essence +10 Glow Points, Ocean / Holy / Meteor Ring Spirits ("In Use 364/9999": ARP +120; "81/2499": DEF +240,
+// ARP +240, Auras Stats +2%; "354/9999": DEF +120), five fiery skills, per level ATK / HP / Accuracy / Crit; Looks SSR Ring of
+// Starlight / Ring of Heart (ATK 1,200, HP 12,000, ELEM. ATK / DEF 600, Pawlight Bonus +5% every star; 3-star needs 2, 6-star 4) and
 // six UR circles, all alike (Future Overview / Neon Starry Night / Ring of Sol: ATK 19,200, HP 192,000, ELEM 9,600, ATK% / HP
 // Bonus +3% every star; activation 1 copy, 2nd star 1, 3rd star 2), from the gacha. Built
 // like the Spirit Dragon room (dragon.js); own names, art and numbers (flat ~1/40, percents kept).
 // - Upgrade: ONE level 0-1000, `need(lv)` 19 + lv (1,004 at Lv.985 like the photo). Spirits Ocean (ARP), Meteor (DEF), Holy
-//   (ARP + DEF + Aura Bonus +2%). Aura Bonus % = Holy + SSR stars + Companion Privilege: multiplies level and spirit stats.
-// - Morphing SSR Starglint / Rosebloom (Aura Sanctum, guardians); UR six circles (Star Rites band `relic`). Dewglow Circle is the
+//   (ARP + DEF + Pawlight Bonus +2%). Pawlight Bonus % = Holy + SSR stars + Companion Privilege: multiplies level and spirit stats.
+// - Looks SSR Starglint / Rosebloom (Aura Sanctum, guardians); UR six circles (Star Rites band `relic`). Dewglow Circle is the
 //   free basic aura. The shown aura glows under the three pets on the home screen; Hide turns that off.
 // Optional save `S.paura {lv, pts, f{spirit: used}, ms{lookId: stars}, look, hide}` (`AuraRoom.valid`). UI below PETAURA_UI.
 // All numbers are placeholders.
 const AuraRoom = {
   maxLv: 1000, ess: 'paEssence', essPts: 10,
-  need(lv) { return 19 + lv; },
+  need(lv) { return 19 + lv + Math.floor(lv / 45); },
   perLv: { attack: 6, health: 60, penetration: 0, defense: 0, accuracy: .01, crit: .01 },
   souls: [
     { id: 'paOcean', name: 'Ocean Ring Spirit', give: { penetration: 3 }, cap: lv => Math.min(29999, 30 * lv) },
     { id: 'paHoly', name: 'Holy Ring Spirit', give: { penetration: 6, defense: 6 }, pct: 2, cap: lv => Math.min(2499, Math.ceil(lv / 10)) },
     { id: 'paMeteor', name: 'Meteor Ring Spirit', give: { defense: 3 }, cap: lv => Math.min(29999, 30 * lv) }],
   skills: [
-    { id: 'glow', name: 'Searing Glow', at: 10, fx: { attackPercent: .5 }, text: 'The aura flares gold and the pets strike harder.' },
-    { id: 'coil', name: 'Ember Coil', at: 50, fx: { crit: .3 }, text: 'A ring of embers finds the weak spot.' },
-    { id: 'wing', name: 'Flamewing Sweep', at: 150, fx: { elementalAttackPercent: 1 }, text: 'Wings of flame sweep out from the circle.' },
-    { id: 'sun', name: 'Sunsoul Ring', at: 300, fx: { damageBonus: .5 }, text: 'A spirit of the sun rises inside the aura.' },
-    { id: 'rain', name: 'Starfire Rain', at: 500, fx: { critDamage: 3 }, text: 'Burning stars rain down on every foe.' }],
-  skillStep: 50, skillMax: 10, privPct: 7,
+    { id: 'glow', name: 'Searing Glow', at: 8, fx: { attackPercent: .5 }, text: 'The aura flares gold and the pets strike harder.' },
+    { id: 'coil', name: 'Ember Coil', at: 45, fx: { crit: .3 }, text: 'A ring of embers finds the weak spot.' },
+    { id: 'wing', name: 'Flamewing Sweep', at: 135, fx: { elementalAttackPercent: 1 }, text: 'Wings of flame sweep out from the circle.' },
+    { id: 'sun', name: 'Sunsoul Ring', at: 275, fx: { damageBonus: .5 }, text: 'A spirit of the sun rises inside the aura.' },
+    { id: 'rain', name: 'Starfire Rain', at: 460, fx: { critDamage: 3 }, text: 'Burning stars rain down on every foe.' }],
+  skillStep: 45, skillMax: 10, privPct: 7,
   basic: { id: 'dew', name: 'Dewglow Circle' },
   looks: [
-    // reference SSR: ATK 1,200, HP 12,000, ELEM. ATK / DEF 600, Aura Bonus 5% a star
+    // reference SSR: ATK 1,200, HP 12,000, ELEM. ATK / DEF 600, Pawlight Bonus 5% a star
     { id: 'starglint', name: 'Starglint Ring', item: 'paStarglint', rar: 'SSR', stats: { attack: 30, health: 300, elementalAttack: 15, elementalDefense: 15, auraPct: 5 } },
     { id: 'rosebloom', name: 'Rosebloom Ring', item: 'paRosebloom', rar: 'SSR', stats: { attack: 30, health: 300, elementalAttack: 15, elementalDefense: 15, auraPct: 5 } },
     // reference UR Future Overview: ATK 19,200, HP 192,000, ELEM 9,600, ATK% 3, HP Bonus 3 a star
@@ -61,7 +61,7 @@ const AuraRoom = {
   getLook(id) { return this.looks.find(m => m.id === id || m.item === id); },
   need2(id, st) { const m = this.getLook(id); return st < this.starMax ? this.ascNeed[m.rar][st] : 0; },
   privOn(s) { return typeof CompUp !== 'undefined' && CompUp.privOn(s); },
-  // Aura Bonus %: Holy Ring Spirits + every SSR star + Companion Privilege
+  // Pawlight Bonus %: Holy Ring Spirits + every SSR star + Companion Privilege
   pct(s, lv = this.level(s)) {
     const h = this.souls.find(f => f.pct); let p = this.used(s, h.id) * h.pct + (this.privOn(s) ? this.privPct : 0);
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st && m.stats.auraPct) p += m.stats.auraPct * st; }
@@ -82,7 +82,7 @@ const AuraRoom = {
     for (const m of this.looks) { const st = this.stars(s, m.id); if (st) add(this.lookStats(m.id, st)); }
     return out;
   },
-  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Aura Essence.'; return ''; },
+  upgradeWhy(s) { if (this.level(s) >= this.maxLv) return 'Highest level reached.'; if (this.have(s, this.ess) < 1) return 'No Pawlight Essence.'; return ''; },
   upgrade(s) {
     if (this.upgradeWhy(s)) return 0;
     const v = this.state(s), lv0 = v.lv; let spent = 0;
@@ -94,7 +94,7 @@ const AuraRoom = {
     return spent;
   },
   soulLeft(s, id) { const f = this.soul(id); return f ? Math.max(0, f.cap(this.level(s)) - this.used(s, id)) : 0; },
-  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown ring spirit.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Pet Aura level for more.'; return ''; },
+  soulWhy(s, id) { const f = this.soul(id); if (!f) return 'Unknown ring spirit.'; if (this.have(s, id) < 1) return 'No ' + f.name + ' in the bag.'; if (this.soulLeft(s, id) < 1) return 'Limit reached: raise the Pawlight level for more.'; return ''; },
   useSoul(s, id, n = 1) {
     if (this.soulWhy(s, id)) return 0;
     const k = Math.min(n, this.have(s, id), this.soulLeft(s, id)); if (k < 1) return 0;
@@ -140,9 +140,9 @@ if (typeof module !== 'undefined') module.exports = AuraRoom;
 
 // ---------------------------------------------------------------------------------------------------- PETAURA_UI
 // Screen `auraRoom`: the Spirit Dragon room's look (wg-* / sf-*), title "Lv.N <aura>" / "N-star <aura>", Hide, the lead pet standing
-// in the aura circle, Transform, Privilege; Upgrade (skills, ring spirits, stats ▲, Blessing bar, essence); Morphing (SSR / UR).
+// in the aura circle, Transform, Privilege; Upgrade (skills, ring spirits, stats ▲, Blessing bar, essence); Looks (SSR / UR).
 let paTab = 'up', paRar = 'SSR', paSel = '', paFrom = 'home';
-const PA_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', auraPct: 'Aura Bonus' };
+const PA_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', auraPct: 'Pawlight Bonus' };
 function paStat(k) { return PA_STAT[k] || (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || k; }
 function paVal(k, n) { return k === 'auraPct' ? +n.toFixed(2) + '%' : wgVal(k, n); }
 function auraRoomOpen(tab, from) { if (tab) paTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'auraRoom') paFrom = (typeof roomFromOf === 'function' && roomFromOf(here)) || from || here || 'home'; go('auraRoom'); }
@@ -156,7 +156,7 @@ function showAuraRoom() {
   AuraRoom.state(S);
   const lv = AuraRoom.level(S), v = AuraRoom.data(S), all = wgCP(AuraRoom.bonus(S));
   if (paTab === 'morph' && !AuraRoom.looks.some(m => m.id === paSel && m.rar === paRar)) { const l = AuraRoom.looks.filter(m => m.rar === paRar); paSel = (l.find(m => AuraRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pet Aura</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
+  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pawlight</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
   const m = paTab === 'morph' ? AuraRoom.getLook(paSel) : null, st = m ? AuraRoom.stars(S, m.id) : 0, shown = m ? m.id : AuraRoom.look(S);
   const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${AuraRoom.lookName(shown)}`;
   const starRow = m ? pipRow(st) : '';
@@ -167,7 +167,7 @@ function showAuraRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = paTab === 'morph' ? paMorphPanel() : paUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room pa-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Morphing${AuraRoom.looks.some(x => !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
+   <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Looks${AuraRoom.looks.some(x => !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
 }
 function paUpPanel(lv, v) {
   const now = AuraRoom.growth(S, lv), next = lv < AuraRoom.maxLv ? AuraRoom.growth(S, lv + 1) : null, need = AuraRoom.need(lv), pts = v.pts || 0;
@@ -176,10 +176,10 @@ function paUpPanel(lv, v) {
   const rows = Object.keys(AuraRoom.perLv).map(k => `<li><span>${paStat(k)}</span><b>${paVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${paVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
   const p0 = AuraRoom.pct(S, lv), why = AuraRoom.upgradeWhy(S), ess = AuraRoom.have(S, AuraRoom.ess);
   return `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${souls}</div></div>
-   <div class="wg-row2"><ul class="wg-stats pa-many">${rows}${p0 ? `<li class="wg-pc"><span>Aura Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
+   <div class="wg-row2"><ul class="wg-stats pa-many">${rows}${p0 ? `<li class="wg-pc"><span>Pawlight Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
     <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= AuraRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= AuraRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
      <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${AuraRoom.ess}')">${denPlain}${bagIcon(AuraRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, AuraRoom.ess) : `<p class="wg-why ok">Each Aura Essence: +${AuraRoom.essPts} Blessing Points</p>`}</div></div></div>`;
+     ${why ? whyGet(why, AuraRoom.ess) : `<p class="wg-why ok">Each Pawlight Essence: +${AuraRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function paMorphPanel() {
   const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
@@ -195,7 +195,7 @@ function paMorphPanel() {
      ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function paHide(on) { AuraRoom.state(S).hide = !!on; save(); toast(on ? 'Aura hidden on the home screen' : 'Aura shown under your pets'); }
-function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); if (!n) return toast(AuraRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAuraRoom(); toast(AuraRoom.level(S) > lv0 ? 'Pet Aura Lv.' + AuraRoom.level(S) + '!' : '+' + n * AuraRoom.essPts + ' Blessing Points'); }
+function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); if (!n) return toast(AuraRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAuraRoom(); toast(AuraRoom.level(S) > lv0 ? 'Pawlight Lv.' + AuraRoom.level(S) + '!' : '+' + n * AuraRoom.essPts + ' Glow Points'); }
 function paAscend(id) {
   const st0 = AuraRoom.stars(S, id); if (!AuraRoom.ascend(S, id)) return toast(AuraRoom.ascWhy(S, id));
   save(); showAuraRoom(); const m = AuraRoom.getLook(id);
@@ -204,9 +204,9 @@ function paAscend(id) {
 function paWear(id) { if (!AuraRoom.wear(S, id)) return toast('Not activated yet'); save(); showAuraRoom(); toast(AuraRoom.lookName(id) + ' shown'); }
 function paSoul(id) {
   const f = AuraRoom.soul(id), it = WonderGear.bagItemById[id], have = AuraRoom.have(S, id), left = AuraRoom.soulLeft(S, id), why = AuraRoom.soulWhy(S, id);
-  const gv = Object.entries(f.give).map(([k, n]) => `${paStat(k)} +${paVal(k, n)}`).join(', ') + (f.pct ? `, Aura Bonus +${f.pct}%` : '');
+  const gv = Object.entries(f.give).map(([k, n]) => `${paStat(k)} +${paVal(k, n)}`).join(', ') + (f.pct ? `, Pawlight Bonus +${f.pct}%` : '');
   popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(AuraRoom.used(S, id))}/${fmt(f.cap(AuraRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Pet Aura level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
+   <p>After use, for good: <b>${gv}</b>. The higher the Pawlight level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
    <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
   $('#modal').classList.add('bw-pop');
 }
@@ -214,7 +214,7 @@ function paFeed(id, n) { const k = AuraRoom.useSoul(S, id, n); if (!k) return to
 function paSkill(i) {
   const k = AuraRoom.skills[i], lv = AuraRoom.level(S), n = AuraRoom.skillLv(lv, k), fx = (m) => Object.entries(k.fx).map(([key, x]) => `${paStat(key)} +${paVal(key, x * m)}`).join(', ');
   const nextAt = n ? (n < AuraRoom.skillMax ? k.at + n * AuraRoom.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${paSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + AuraRoom.skillMax : 'Opens at Pet Aura Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Pet Aura Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
+  popup(`<div class="wg-pop"><div class="wg-ph r-o">${paSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + AuraRoom.skillMax : 'Opens at Pawlight Lv.' + k.at}</small></div></div><p>${k.text}</p>
+   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Pawlight Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
   $('#modal').classList.add('bw-pop');
 }
