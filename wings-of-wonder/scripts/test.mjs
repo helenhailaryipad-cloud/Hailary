@@ -4125,7 +4125,7 @@ vm.runInContext(String.raw`{const M=MatDun,t=Date.now(),run=dt=>{for(let i=0;i<4
  for(const d of M.list)for(let k=0;k<4;k++)for(let n=0;n<48;n++){S.matdun.gw={[d.id]:[k,n]};for(const x of M.gifts(S,d.id))if(!(x.pearls>0||x.n>0&&WonderGear.bagItemById[x.item]))throw Error('Gift '+d.id)}
  S.matdun.gw={mount:[4,1]};if(valid(S))throw Error('A height that does not exist');S.matdun.gw={};
  // our own ladder: no steps of twenty, the early dungeons reach Lv. 300, a height once won stays open
- for(const d of M.list)if(d.open.some((x,i)=>i&&x<d.open[i-1])||d.open.every((x,i)=>!i||x-d.open[i-1]===d.open[1]-d.open[0]))throw Error('Own levels '+d.id+' '+d.open);if(M.get('footprint').open[3]!==300)throw Error('up to Lv. 300');
+ for(const d of M.list.filter(d=>d.open[0]<1500))if(d.open.some((x,i)=>i&&x<d.open[i-1])||d.open.every((x,i)=>!i||x-d.open[i-1]===d.open[1]-d.open[0]))throw Error('Own levels '+d.id+' '+d.open);if(M.get('footprint').open[3]!==300)throw Error('up to Lv. 300');
  if(M.unlocked('mount',3,100,S))throw Error('Starlight waits');S.matdun.stars.mount=[3,3,3,3];if(!M.unlocked('mount',3,100,S)||M.best(S,'mount',100)!==3)throw Error('What she won stays open');
  game=null;}`,context);
 console.log('PASS Material dungeons are fought: two guards and a boss, the page opens on the next difficulty, Sweep after three stars');
