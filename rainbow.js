@@ -124,7 +124,7 @@ if (typeof module !== 'undefined') module.exports = Rainbow;
 if (typeof window !== 'undefined') window.Rainbow = Rainbow;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Rainbow.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, rbw: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'rainbow')) MatDun.list.push({ id: 'rainbow', mat: 'rbwShard', name: 'Prism Falls', short: 'Prism Falls', what: 'Rainbow Bridge', open: [850, 900, 950, 1000], mats: [8, 12, 18, 26], art: 'rbw-falls', btn: ['Rainbow Bridge', "rainbowOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'rainbow')) MatDun.list.push({ id: 'rainbow', mat: 'rbwShard', name: 'Prism Falls', short: 'Prism Falls', what: 'Rainbow Bridge', open: [850, 885, 940, 1005], mats: [8, 12, 18, 26], art: 'rbw-falls', btn: ['Rainbow Bridge', "rainbowOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Rainbow.dungeonPay(s, diff, mul, rng), hall: () => Rainbow.hall });
 if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.rainbow = 'rainbow';   // the daily dungeon line of the upgrade rooms (gear-ui.js)
 

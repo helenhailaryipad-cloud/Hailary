@@ -26,7 +26,7 @@ const Loom = {
   overflow: [1, 2, 4, 8, 16],              // Spools for a thread that finds the bag full
   lines: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]],
   lineNames: ['top row', 'middle row', 'bottom row', 'left column', 'middle column', 'right column', 'falling diagonal', 'rising diagonal'],
-  // Weaver's Spire: threads a run (base + 0/1) and grade odds by difficulty (Hard, Elite, Nightmare, Hell)
+  // Weaver's Spire: threads a run (base + 0/1) and grade odds by height (Meadow, Clouds, Storm, Starlight)
   dun: { base: [3, 3, 4, 4], odds: [[.85, .15, 0, 0, 0], [.75, .22, .03, 0, 0], [.64, .28, .07, .01, 0], [.52, .32, .13, .03, 0]] },
   hall: { slThread: [3, 3, 4, 4] },        // for the Auto Sweep drop list (at least that many threads a run)
   rng: Math.random,
@@ -188,7 +188,7 @@ if (typeof WonderGear !== 'undefined') {
   reg({ id: 'slThread', name: 'Threads of Light', kind: 'Starlit Loom Thread', rarity: 'p', img: 'sl-th-g3', loom: true, virt: true, text: 'Threads of light in five colours and five grades. They go straight into the loom\'s spool bag.' });
   for (const c of Loom.colours) for (let g = 1; g <= 5; g++) reg({ id: 'slT' + c.k + g, name: c.name + ' Thread ' + Loom.grades[g - 1], kind: 'Starlit Loom Thread', rarity: 'bppor'[g - 1], img: 'sl-th-' + c.k + g, loom: true, virt: true, text: 'A thread of light for the Starlit Loom: it went straight into the loom\'s spool bag.' });
 }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'loom')) MatDun.list.push({ id: 'loom', mat: 'slSpool', name: "Weaver's Spire", short: "Weaver's Spire", what: 'Starlit Loom', open: [750, 800, 850, 900], mats: [1, 2, 2, 3], art: 'sl-spire', btn: ['Starlit Loom', "loomOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'loom')) MatDun.list.push({ id: 'loom', mat: 'slSpool', name: "Weaver's Spire", short: "Weaver's Spire", what: 'Starlit Loom', open: [750, 785, 840, 905], mats: [1, 2, 2, 3], art: 'sl-spire', btn: ['Starlit Loom', "loomOpen('cityGameplay')"],
   // the room's own tile in the dungeon's reward row: 3-5 threads and the best grade this difficulty can drop
   show: diff => { const o = Loom.dun.odds[diff] || [], top = o.reduce((m, x, i) => x > 0 ? i : m, 0); return `<span class="md-loot" title="Threads of light: ${Loom.dun.base[diff]}-${Loom.dun.base[diff] + 1} a run, up to Spun ${Loom.grades[top]}">${bagIcon('slT' + 'gsrlm'[diff % 5] + (top + 1))}<b>${Loom.dun.base[diff]}-${Loom.dun.base[diff] + 1}</b></span>`; } });
 

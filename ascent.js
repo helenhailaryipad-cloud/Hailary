@@ -214,7 +214,7 @@ for (const key of ASCENT.order) {
 // bag items, the Material Dungeons and the Star Rites prizes (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const c of ASCENT.all()) for (const it of Object.values(c.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, asc: c.id }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
 if (typeof MatDun !== 'undefined') for (const c of ASCENT.all()) if (!MatDun.list.some(d => d.id === c.dunId)) {
-  const o = c.lv, at = k => Math.min(1500, o + 50 * k);
+  const o = c.lv, at = k => Math.min(1500, o + [0, 40, 95, 160][k]);
   MatDun.list.push({ id: c.dunId, mat: c.ess, name: c.dun.name, short: c.dun.short, what: c.name, open: [o, at(1), at(2), at(3)], mats: [3, 5, 8, 12], art: 'ascent-' + c.id + '-' + c.looks[0].id, btn: [c.name, c.id + "RoomOpen('up','cityGameplay')"] });
 }
 if (typeof Rites !== 'undefined') for (const [rite, keys] of Object.entries(ASCENT.rites)) {

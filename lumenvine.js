@@ -110,7 +110,7 @@ const Lumenvine = {
 if (typeof module !== 'undefined') module.exports = Lumenvine;
 // bag items and the Material Dungeon (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const it of Object.values(Lumenvine.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, vin: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Wonder Bloom', open: [800, 850, 900, 950], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Wonder Bloom', "vineRoomOpen('cityGameplay')"] });
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'lumenvine')) MatDun.list.push({ id: 'lumenvine', mat: 'vnDew', name: 'Blossom Grove', short: 'Blossom Grove', what: 'Wonder Bloom', open: [800, 840, 895, 960], mats: [4, 7, 11, 16], art: 'lumenvine-bg', btn: ['Wonder Bloom', "vineRoomOpen('cityGameplay')"] });
 
 
 // ---------------------------------------------------------------------------------------------------- LUMENVINE_UI

@@ -200,7 +200,7 @@ const CompUp = {
   setName: 'Starlight Set',
   bagMax: 400,
   dropOdds: [[.7, .27, .03], [.55, .37, .08], [.42, .43, .15], [.3, .45, .25]],   // by difficulty: Purple / Orange / Red
-  dungeon: { charms: [1, 2, 3, 4], stone: [.3, .45, .6, .8], sun: [.03, .05, .08, .12], gem: [.05, .1, .15, .25], fire: [0, .02, .05, .1] },
+  dungeon: { charms: [2, 3, 4, 5], stone: [.45, .65, .75, .8], sun: [.05, .08, .1, .12], gem: [.1, .17, .22, .25], fire: [.02, .05, .08, .1] },
   rng: Math.random,
 
   state(s) {

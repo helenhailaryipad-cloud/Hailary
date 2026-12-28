@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = Moonbloom;
 if (typeof window !== 'undefined') window.Moonbloom = Moonbloom;
 // bag items, the Material Dungeon and the Celestial Bloom rare prize (the files they live in load before this one)
 if (typeof WonderGear !== 'undefined') for (const [id, it] of Object.entries(Moonbloom.items)) if (!WonderGear.bagItemById[id]) { const x = { id, ...it, mat: true, art: true, moonb: true }; WonderGear.bagItems.push(x); WonderGear.bagItemById[id] = x; }
-if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'moonbloom')) MatDun.list.push({ id: 'moonbloom', mat: 'mbSilver', name: 'Moonlit Grove', short: 'Moonlit Grove', what: 'Moonbloom', open: [550, 600, 650, 700], mats: [1, 1, 1, 1], art: 'moonbloom-grove', btn: ['Moonbloom', "moonbloomOpen('cityGameplay')"],
+if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'moonbloom')) MatDun.list.push({ id: 'moonbloom', mat: 'mbSilver', name: 'Moonlit Grove', short: 'Moonlit Grove', what: 'Moonbloom', open: [550, 590, 640, 705], mats: [1, 1, 1, 1], art: 'moonbloom-grove', btn: ['Moonbloom', "moonbloomOpen('cityGameplay')"],
   pay: (s, diff, mul, rng) => Moonbloom.dungeonPay(s, diff, mul, rng), hall: () => Moonbloom.hall });
 if (typeof Rites !== 'undefined' && Rites.rareBy?.bloom && !Rites.rareBy.bloom.includes('mbPrism')) { Rites.rareBy.bloom.push('mbPrism'); Rites.values.mbPrism = 400; }
 
