@@ -30,7 +30,7 @@ const Yard = {
     triplamp: { name: 'Lighthouse lamp', w: 18, out: 1, trip: 'The Dark Lighthouse' }, tripbell: { name: 'Snow bell', w: 23, out: 1, trip: 'The Lost Snow Bell' }, tripshell: { name: 'Singing shell', w: 26, out: 1, trip: 'The Sleeping Whale' }, tripstar: { name: 'Sleepy star', w: 21, trip: 'The Fallen Star' },
     // gifts of the museum (museum.js) for the number of treasures there
     musglobe: { name: 'Star globe', w: 17, out: 1, mus: 25 }, musship: { name: 'Ship in a bottle', w: 21, mus: 80 }, musscope: { name: 'Brass telescope', w: 20, out: 1, mus: 160 },
-    // keepsakes of Two Wings (vow.js) for the goals of the day; the pictures are the user's idea
+    // keepsakes of Two Wings (vow.js): not given any more, only who already has one sees them
     pairpearl: { name: 'Wing Chime', w: 14, wall: 1, pair: 1 }, pairjar: { name: 'Firefly Jar', w: 13, out: 1, pair: 1 }, pairbox: { name: 'Melody Box', w: 19, pair: 1 }
   },
   // The furniture shop (user: "I remember you could add furniture to the house; look into the neighbours' homes, which flowers and beds they buy; draw many pictures, all of it for
@@ -191,7 +191,7 @@ const Yard = {
   placed(v, id) { return v.f.filter(x => x[0] === id).length + v.o.filter(x => x === id).length; },
   spare(v, id) { return (v.own[id] || 0) - this.placed(v, id); },
   makeWhy(s, v, id) {
-    const f = this.furn[id], G = this.G(); if (f?.trip) return `A souvenir of the guild journey “${f.trip}”.`; if (f?.mus) return `A gift of the museum for ${f.mus} treasures.`; if (f?.pair) return 'A keepsake for the goals of Two Wings, every Saturday.'; if (!f || !f.need) return f ? f.pay ? 'For sale in the shop.' : `A gift of the ${this.houses[f.house].name}: ${this.hearts[0]} hearts.` : 'No such thing.'; if ((v.own[id] || 0) >= this.copies) return `You have ${this.copies} of them.`;
+    const f = this.furn[id], G = this.G(); if (f?.trip) return `A souvenir of the guild journey “${f.trip}”.`; if (f?.mus) return `A gift of the museum for ${f.mus} treasures.`; if (f?.pair) return 'A keepsake of the first Two Wings.'; if (!f || !f.need) return f ? f.pay ? 'For sale in the shop.' : `A gift of the ${this.houses[f.house].name}: ${this.hearts[0]} hearts.` : 'No such thing.'; if ((v.own[id] || 0) >= this.copies) return `You have ${this.copies} of them.`;
     for (const [g, n] of Object.entries(f.need)) if (this.stock(s, g) < n) return `${G.goods[g].name}: ${this.stock(s, g)} / ${n}`; return s.gold < f.gold ? `Gold: ${f.gold - s.gold} more` : '';
   },
   make(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.makeWhy(s, v, id)) return false; for (const [g, n] of Object.entries(f.need)) Garden.take(s, g, n); s.gold -= f.gold; v.own[id] = (v.own[id] || 0) + 1; return true; },
@@ -420,7 +420,7 @@ function ydHomeView(v) {
   if (ydRest && (!v.f.includes(ydRest) || !ydCanRest(ydRest[0]))) ydGetUp();
   ydWalker('in', 610, 1190); ydWalker('g', 380, 1250); for (const [w, x, y] of [[ydW.in, 610, 1190], [ydW.g, 380, 1250]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
   if (Yard.guestDue(v) && !ydGuestOn && !ydGuestGone) ydGuestCome();
-  const g = ydGuestOn ? Yard.guest(v) : -1, ids = Object.keys(Yard.furn).filter(id => !Yard.furn[id].set), sp = Object.keys(Yard.furn).filter(id => Yard.spare(v, id) > 0), scroll = document.querySelector('.yd-tray')?.scrollLeft || 0;
+  const g = ydGuestOn ? Yard.guest(v) : -1, ids = Object.keys(Yard.furn).filter(id => !Yard.furn[id].set && (!Yard.furn[id].pair || v.own[id])), sp = Object.keys(Yard.furn).filter(id => Yard.spare(v, id) > 0), scroll = document.querySelector('.yd-tray')?.scrollLeft || 0;
   $('#main').innerHTML = `<section class="yd-page in" style="--yd-bg:url('${ydRoomArt(Yard.roomOf(v))}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="ydLeave()">‹</button><div class="yd-rib">My house</div><button class="yd-q" aria-label="Rules" onclick="ydRules()">${denPlain}?</button></div>
     <div class="yd-map" id="ydMap" onclick="ydWalk(event)">${v.f.map(ydItem).join('')}${g >= 0 ? `<button class="yd-guest${Yard.guestDue(v) ? '' : ' met'}" data-w="g" style="${ydPct(...ydNow(ydW.g))};z-index:${ydZ(ydNow(ydW.g)[1])}" onclick="event.stopPropagation();ydGreet()">${denPlain}<i class="hit"></i><img src="${ydFig(v.r[g])}" alt=""><b>${ydName(v.r[g])} <small>${ydTag(v.r[g])}</small></b></button>` : ''}
       ${ydPetId(v) ? ydWalkFig('p', ydPetPic(), 'pet', '<b class="hit" onclick="ydPetTap(event)"></b>') : ''}${ydWalkFig('in', pcHeroFig(), 'me')}</div>
