@@ -26997,3 +26997,52 @@ body[data-screen=gallop] #stage>#main{inset:0!important;width:100%;height:100%;p
 @keyframes tgl-say{0%{opacity:0;scale:.7}14%{opacity:1;scale:1.06}22%{scale:1}80%{opacity:1}100%{opacity:0}}
 @media (max-width:560px){.tgl-c{width:62px}#stage#stage .tgl-room h1.tgl-name{font-size:21px;padding:7px 18px}#stage .tgl-room .tgl-hud{gap:8px;padding:5px 10px 5px 6px;margin-left:0}#stage .tgl-room .tgl-time{min-width:48px;height:38px;font-size:23px}#stage#stage .tgl-room .tgl-hud span b{font-size:16px}#stage .tgl-room .tgl-hud>span>:not(b){width:22px;height:22px}#stage .tgl-room .tgl-hud>span{gap:3px}#stage .tgl-room .tgl-say{font-size:22px;padding:8px 20px}#stage .tgl-room .tgl-card{padding:12px 12px 14px;gap:9px}#stage .tgl-room .tgl-card p,#stage .tgl-room .tgl-best{font-size:15px}#stage .tgl-room .tgl-best{gap:6px 14px}}
 #stage .td2-card{position:relative}.tgl-c.td{position:absolute;right:5%;top:50%;translate:0 -50%;width:auto;height:min(82%,150px)}
+/* ==== Fight on the whole screen (user 2026-12-28, photo: title crossed out, "no such white strips at the top, put the icons on the right"): the hall reaches every edge, no title, no cream frame; the cross lies on it,
+   Bag and Upgrade hang one under the other below the foe's card (--hb = the cards' lower edge, crawlHudSpot). */
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main{position:relative;padding:0!important;gap:0!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline{position:absolute!important;z-index:9;inset:0 0 auto 0;height:0!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline>div:not(.bgf-doors){display:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main>.topline>*{pointer-events:auto}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .game-layout .canvas-wrap,html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .game-layout .canvas-wrap canvas#game{border-radius:0!important;box-shadow:none!important}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{position:absolute;right:12px;top:calc(var(--hb,96px) + 12px);margin:0;flex-direction:column;gap:8px}
+html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors button span{padding:1px 7px 2px;border-radius:99px;background:#fffaf0e6;color:#4a3010}
+@media (max-height:560px){html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{flex-direction:row}}
+/* Auto off is seen at once: the round picture is grey */
+html body[data-playing][data-screen=dungeon] #stage#stage #main .crawl-actions #skillAuto[aria-pressed=false] .auto-art{filter:grayscale(1) brightness(.92)!important}
+html body[data-playing][data-screen=dungeon] #stage#stage #main .crawl-actions #skillAuto strong{white-space:nowrap}
+/* ==== Chat, normal size (user 2026-12-28: "the chat is toooooo big"): its sizes were shares of the screen's width, on a lying iPad letters of 40 px. Fixed sizes now, one card in the middle. */
+html body #stage#stage#stage #main .chat-sheet.over{left:50%;right:auto;margin-left:calc(min(94%,540px) / -2);width:min(94%,540px);height:min(56%,430px);grid-template-columns:126px minmax(0,1fr);border-radius:16px 16px 0 0}
+html body #stage#stage#stage #main .chat-sheet.in-room{width:min(96%,760px);margin:0 auto;grid-template-columns:132px minmax(0,1fr)}
+html body #stage#stage#stage #main .chat-sheet .chat-fold{width:76px;height:27px!important;min-height:0!important;font-size:22px;line-height:20px;padding:0 0 5px!important;display:grid;place-items:center}
+html body #stage#stage#stage #main .chat-side{padding:12px 0 6px;gap:3px}
+html body #stage#stage#stage #main .chat-side>span{display:none}
+html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){flex:none;min-height:0;height:35px;padding:0;font:700 16px/1 Arial,sans-serif;margin-right:8px;border-radius:0 12px 12px 0}
+html body #stage#stage#stage #main .chat-side{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){grid-column:1/-1}
+html body #stage#stage#stage #main .chat-side .chat-tool{min-width:0;min-height:0;height:auto;margin:3px 0 0;padding:3px 0;gap:1px;border:0;border-radius:0;box-shadow:none;background:none;font:700 13px/1.1 Arial,sans-serif;overflow:visible}
+html body #stage#stage#stage #main .chat-tool :is(.gpt-icon,.soc-ico){width:36px;height:36px;margin:0}
+html body #stage#stage#stage #main .chat-main{padding:12px 10px 8px}
+html body #stage#stage#stage #main .chat-sheet.over .chat-main{padding-top:35px}
+html body #stage#stage#stage #main .chat-sheet .chat-line{gap:8px}
+html body #stage#stage#stage #main .chat-sheet .chat-line .portrait-badge{width:42px!important;height:42px!important;min-width:0;min-height:0}
+html body #stage#stage#stage #main .chat-sheet .chat-face{width:auto;min-width:0;min-height:0;height:auto}
+html body #stage#stage#stage #main .chat-sheet .chat-line:not(.pb-line)>div{padding:6px 10px;border-radius:12px}
+html body #stage#stage#stage #main .chat-sheet .chat-line b{font-size:15px;line-height:1.2}
+html body #stage#stage#stage #main .chat-sheet .chat-line :is(b small,b em,.srv,.fac){font-size:13px!important}
+html body #stage#stage#stage #main .chat-sheet .chat-line p{font-size:16px;line-height:1.3;margin:2px 0 0}
+html body #stage#stage#stage #main .chat-sheet .chat-note{font-size:15px}
+html body #stage#stage#stage #main .chat-sheet :is(.chat-block,.soc-empty){font-size:15px;gap:8px}
+html body #stage#stage#stage #main .chat-sheet .soc-check{width:30px;height:30px}
+html body #stage#stage#stage #main .chat-squad{gap:6px}
+html body #stage#stage#stage #main .chat-squad button{width:66px;padding:4px 0;font-size:13px}
+html body #stage#stage#stage #main .chat-squad :is(.portrait-badge,.soc-ico){width:36px;height:36px}
+html body #stage#stage#stage #main .chat-squad small{font-size:12px!important}
+html body #stage#stage#stage #main .chat-emoji{gap:4px}
+html body #stage#stage#stage #main .chat-emoji button{width:38px;height:38px;font-size:22px}
+html body #stage#stage#stage #main .chat-sheet .chat-input{padding:7px 0 0;gap:7px}
+html body #stage#stage#stage #main .chat-sheet .chat-input input{height:42px;min-width:0;font-size:16px;padding:0 14px}
+html body #stage#stage#stage #main .chat-sheet .chat-smile{width:42px;height:42px;min-height:0;font-size:24px}
+html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{height:42px;min-height:0;padding:0 18px;font-size:16px}
+html body #stage#stage#stage #main .chat-sheet .chat-live{font-size:12.5px;padding:3px 4px 0}
+@media (max-width:560px){html body #stage#stage#stage #main .chat-sheet:is(.over,.in-room){grid-template-columns:106px minmax(0,1fr)}html body #stage#stage#stage #main .chat-side>button:not(.chat-tool){font-size:14px;margin-right:4px}html body #stage#stage#stage #main .chat-side .chat-tool{font-size:12px}html body #stage#stage#stage #main .chat-sheet .chat-input .den-gold{padding:0 12px}html body #stage#stage#stage #main .chat-sheet .chat-line .portrait-badge{width:36px!important;height:36px!important}}
+@media (max-width:560px){html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors{flex-direction:row;gap:4px;top:5px;right:var(--xr)}html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors img{height:34px}html body[data-screen=dungeon]:has(.crawl-actions) #stage#stage #main .topline .bgf-doors button span{font-size:13px}}
