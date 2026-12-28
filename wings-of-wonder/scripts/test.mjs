@@ -2075,7 +2075,7 @@ vm.runInContext(`
  const hatched=use.gains.find(g=>g.kind==='pet');if(!hatched||hatched.spare||!S.owned.includes(hatched.id))throw Error('Pet Egg');
  r.bagAdd(S,'petegg',1);use=r.useBagItem(S,'petegg',1,()=>.9);if(!use.gains[0].spare||r.petSpares(S,hatched.id)!==1)throw Error('Second egg must give a copy');
  // The tonic only works when stamina was spent today.
- if(r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1)throw Error('Tonic at full stamina');
+ r.bagAdd(S,'stam',1);if(!r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1||S.adventure.energyExtra!==20||!valid(S))throw Error('Tonic at full energy is kept as extra');S.adventure.energyExtra=0;{const s=defaults(),A=WonderAdventure,t=Date.parse('2027-01-05T10:00:00Z'),n0=r.bagCount(s,'stam');if(A.dealRoll(s,()=>0,t))throw Error('No Secret Shop without prisms');s.scales=100;if(A.dealRoll(s,()=>.5,t)||!A.dealRoll(s,()=>0,t)||A.dealRoll(s,()=>0,t+1e6)||A.dealLeft(s,t)!==300||A.dealLeft(s,t+301e3)||!valid(s))throw Error('Secret Shop: random, once a day, five minutes');if(A.buyDeal(s,t+400e3)||A.buyDeal(s,t+9e3)!==15||A.buyDeal(s,t+9e3)||s.scales!==60||r.bagCount(s,'stam')!==n0+15||!valid(s))throw Error('Secret Shop: 15 tonics for 40');if(!A.dealRoll(s,()=>0,t+864e5))throw Error('Secret Shop: again next day')}
  WonderAdventure.spendStamina(S);if(!r.useBagItem(S,'stam').ok||WonderAdventure.dailyDungeon(S).spent!==0)throw Error('Vigor Tonic');
  // Warehouse: whole stacks and materials move there and back; stored things cannot be used.
  r.bagAdd(S,'wish',3);const crystals=r.state(S).materials.stone;

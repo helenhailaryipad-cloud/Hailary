@@ -26827,3 +26827,25 @@ html body #stage#stage .bgf-pill.done{padding:0 8px;background:linear-gradient(#
 html body[data-screen=home] #stage#stage .bgf-pill{right:auto;left:50%;translate:-50% 0;top:58px;height:32px;min-width:92px}
 @media (max-width:560px){html body #stage#stage #main>.topline:has(.bgf-doors){flex-wrap:nowrap!important}html body #stage#stage #main .topline .bgf-doors{gap:2px;margin-right:var(--xr)}html body #stage#stage #main .topline .bgf-doors button{width:54px;font-size:12px}html body #stage#stage #main .topline .bgf-doors img{height:36px;width:42px}html body #stage#stage #main .topline .bgf-doors button:last-child img{width:36px}
  html body #stage#stage .bgf-pill{top:calc(var(--xh) - 2px);right:3px;min-width:62px;height:23px}html body #stage#stage .bgf-pill img{width:19px;height:19px}html body #stage#stage .bgf-pill b{font-size:13px}}
+
+/* Boss energy: the tonics from the bag first */
+#stage #modal.bw-pop .en-row.tonic{background:#eef8ea;border-color:#b9dcaa}
+#stage #modal.bw-pop .en-row i{display:flex;gap:6px;font-style:normal}
+#stage #modal.bw-pop .en-row span .bag-ico,#stage .ss-tile.en .bag-ico{width:34px;height:34px;object-fit:contain}
+
+/* The Secret Shop drops in after a beaten guardian */
+#stage #modal.bw-pop .em-card{text-align:center}
+#stage #modal.bw-pop .em-pic{height:150px;margin:0 0 10px;border-radius:14px;background:center 38%/cover no-repeat}
+#stage #modal.bw-pop .em-card h2{margin:0;color:#7a4a0e;font:900 24px/1.15 Georgia,serif}
+#stage #modal.bw-pop .em-sub{margin:4px 0 10px!important;font-size:16px!important}#stage #modal.bw-pop .em-left{font-style:normal;color:#c03a2a;font-weight:800}
+#stage #modal.bw-pop .em-row{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+#stage #modal.bw-pop .em-tile{position:relative;flex:none;width:74px;height:74px;display:grid;place-items:center;border-radius:12px;border:1.5px solid #e2bf6e;background:#fffdf6}
+#stage #modal.bw-pop .em-tile .bag-ico{width:54px;height:54px}#stage #modal.bw-pop .em-tile b{position:absolute;right:4px;bottom:2px;color:#3a2410}
+#stage #modal.bw-pop .em-txt{display:grid;gap:2px;max-width:210px}#stage #modal.bw-pop .em-txt b{font-size:18px;color:#4a3010}#stage #modal.bw-pop .em-txt small{font-size:15px;color:#6a5a40}
+#stage #modal.bw-pop button.em-buy{display:flex;align-items:center;justify-content:center;gap:8px;min-width:190px;height:50px;margin:16px auto 4px;border-radius:14px;border:1.5px solid #d9a93e!important;background:linear-gradient(#fff3c4,#f3cf6c)!important;color:#4a2c08!important;font:800 20px/1 Arial,sans-serif;box-shadow:none!important}
+#stage #modal.bw-pop button.em-buy::before,#stage #modal.bw-pop button.em-buy::after{content:none!important}
+#stage #modal.bw-pop button.em-buy s{opacity:.55;font-size:15px;font-weight:600}#stage #modal.bw-pop button.em-buy img{width:26px;height:26px;object-fit:contain}
+#stage #modal.bw-pop .en-row button{white-space:nowrap}
+
+#stage #main .ss-head .em-left{color:#c03a2a!important}
+#stage #main .ss-banner .ra-time,#stage #main .ss-banner .rt-wallet{right:calc(var(--xr) + 4px)}

@@ -7205,3 +7205,9 @@ through `endBattle` when its time has come (also after a reload). One fight at a
 window; in the Guardian Hunt lobby the window opens by itself. A tap while it runs = back into the hall. Not in the beginner tips. EXP Forest, Cloud War, Sky Rally and spars are unchanged.
 - That tag is the ONLY free place in every room; a bigger card there covered gear slots and upgrade tiles.
 - Wanted next (not built, the design goes to her first): a harder dungeon for later systems with the three halls, not for energy: Rage 0-100, chests to collect by hand (1, 2, 3), out after the last one.
+
+## The Secret Shop drops in after a beaten guardian (2026-12-28)
+User: "300 energy a day are free; more only from the Secret Shop: it pops up at random after any of the bosses you killed, one has to catch it, once a day, no more; bottles of energy that pile up; 40 prisms is fine, still cheaper than one for 60." So: `ENERGY_DEAL` =
+15 Vigor Tonics (300 energy) for 40 prisms; `dealRoll` 8% per guardian won (fight or sweep, when its loot window opens), at most once a UTC day, open 5 minutes (`S.adventure.deal`), only for a hero who has the 40 prisms, never in the beginner tips. Window `energyMerchant`; while it is
+open also a row in Boss Energy and in the Secret Shop. A Vigor Tonic now gives +20 energy at any time (above the free energy it is kept), "Drink 1 / 5" in the Boss Energy window. The old "deal on some days" is gone. The tonic's picture is a pouch, not a bottle: repainting it was stopped by the user, ask first.
+- Same message: part of the dungeons should run by themselves, others (2-4 entries a day, more with SVIP) must involve the player.
