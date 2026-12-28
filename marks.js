@@ -378,7 +378,7 @@ let MARK_D = 18;   // 14 on a phone (stage.css)
 function markSpot(b, k, W, H, cs, at) {
   if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
-  for (const p of b.querySelectorAll('img,.city-glyph,.soc-ico')) {
+  for (const p of b.querySelectorAll(b.matches('.rl-ic') ? ':scope>i:not(.mk)' : 'img,.city-glyph,.soc-ico')) {
     const r = p.getBoundingClientRect(), h = r.height / k, cx = (r.left + r.width / 2 - q.left) / k;
     // the picture as it is drawn, not its box: Safari makes the box as wide as the button (the Claim chest had its flame far to the right)
     const w = Math.min(r.width / k, p.naturalHeight && getComputedStyle(p).objectFit === 'contain' ? h * p.naturalWidth / p.naturalHeight : 1e9);
