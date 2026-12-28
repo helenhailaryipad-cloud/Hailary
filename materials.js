@@ -128,10 +128,10 @@ const MatDun = {
       const c = CU, cs = c.charmsOf(d.comp), u = c.dungeon;
       out.push([cs[0].id, u.charms[diff], 0], [cs[1].id, u.charms[diff], 0], [cs[2].id, 0, u.sun[diff]], ['compStone', 0, u.stone[diff]], ['compGearStone', 0, u.gem[diff]]);
       if (u.fire[diff]) out.push(['compFire', 0, u.fire[diff]]);
-      if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0]);
+      if (d.comp === 'back') out.push(['backEssFine', diff + 1, 0], ['backEssAdv', 0, u.sun[diff]]);
     }
     if (typeof d.hall === 'function') table(d.hall());
-    if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); else if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
+    if (id === 'wing') table(typeof WingRoom !== 'undefined' && WingRoom.spire); if (d.extra) out.push([d.extra[0], 0, d.extra[1][diff]]);
     if (id === 'starform') table(typeof StarForm !== 'undefined' && StarForm.hall); if (id === 'lumenvine') table(typeof Lumenvine !== 'undefined' && Lumenvine.hall); if (id === 'loom') table(typeof Loom !== 'undefined' && Loom.hall); if (id === 'starmask') table(typeof Starmask !== 'undefined' && Starmask.hall);
     if (id === 'soul') table(typeof SoulRoom !== 'undefined' && SoulRoom.hall); if (id === 'holy') table(typeof HolyRoom !== 'undefined' && HolyRoom.hall); if (id === 'aegis') table(typeof AegisRoom !== 'undefined' && AegisRoom.hall); if (id === 'dragon') table(typeof DragonRoom !== 'undefined' && DragonRoom.hall); if (id === 'aura') table(typeof AuraRoom !== 'undefined' && AuraRoom.hall); if (id === 'rad') table(typeof RadRoom !== 'undefined' && RadRoom.hall); if (typeof ASCENT !== 'undefined' && ASCENT.byDun[id]) table(ASCENT.byDun[id].hall());
     out.push(['exp1', l.exp1, 0]);
