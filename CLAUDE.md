@@ -7253,3 +7253,12 @@ Everything above that names the old numbers or names below is outdated. Code ids
 - Gacha: Wishwell 65 / 110 / 160 / 235 pulls (4,800 tickets), own returns, choices 340 / 690 / 830, Jackpot steps, ticket packs 45 ... 480 prisms; claims of a running rite are carried over (`wasAt`, `was`). 50 tickets a pull and the euro prices stay (euro prices: together with real payment).
 - Cloud War: 96 points open a city (`cloudRules.openAt`), 1,320 Carnage a day. Star Talents: own highest levels, prerequisites and shape; points above a new highest level go into the next talents by themselves (`Talents.settle`). Rooms: skills open at 8 / 45 / 135 / 265-275 / 460 (560).
 - Measured (sim, 30 days): light / half / full as before within the noise. A quick way to see every failing check in one run: a copy of test.mjs whose `vm.runInContext` and `assert` only log.
+
+## Treasure Gallop, the second dungeon she plays herself (2026-12-28)
+User: "so that they are not the same: there it was Rage. Here you simply collect chests, small and big, first blue, then golden or another colour, against the clock: the more you collected the better. No super rewards. And at the end a boss." `src/gallop.js`
+(`Gallop`, UI below `GALLOP_UI`, functions `tgl*`, CSS `.tgl-*`), screen `gallop`, Level road Lv. 24, two rides a day (+ SVIP perk `realmFree`). Doors: the hall strip beside Guardian Hunt, Gameplay -> Challenge, Day Plan, Guide, Schedule.
+- She rides HER OWN mount over a meadow and goes where the finger is (`tick`, pure rules; canvas only draws, the meadow is a CSS background): 15 s blue chests (crystals), 15 s golden (gold), 15 s violet (star shards); small ones 1 / 2 / 3 points, big winged ones three times
+  that, they fly off after 4.6 s. Each chest is paid when it opens; four marks (50 / 95 / 135 / 175 points) decide the boss's prize. The boss = the stage engine (stagefight.js, a run with `gl`), always Auto, never lost; if she leaves or the page reloads he waits (`S.gallop.boss`).
+- Every mount works: a painted gallop where there is one (Silver Tabby), else the still picture rocks. Painted classes ride too.
+- Pictures `chh-meadow`, `chh-chests` (three colours, small / big, closed / open, and below them the gate of the chest halls: one file, because the version may hold 511 files and now does), `scripts/build-chest-art.py`.
+- FOUND: the boss of nearly every material dungeon was INVISIBLE since the fights came (trial guardians borrow a picture: use `art`, never the id: `stgFoeArt`). test.mjs now checks that every stage boss has its picture file.

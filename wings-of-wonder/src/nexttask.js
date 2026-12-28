@@ -5,9 +5,9 @@
 // route (Day Plan rows in a fixed order), then rewards waiting, then an upgrade that can be done now, then "all done".
 const NextTask = {
   // the day's route: Day Plan row ids in the order a player would do them
-  order: ['dungeon', 'exp', 'md-*', 'challenge', 'realms', 'wheel', 'arena', 'carnage', 'cloudhunt', 'contest', 'tomb', 'guildsign',
+  order: ['dungeon', 'exp', 'md-*', 'challenge', 'gallop', 'realms', 'wheel', 'arena', 'carnage', 'cloudhunt', 'contest', 'tomb', 'guildsign',
     'allyhelp', 'mirage', 'summon', 'pull', 'guildwar', 'siege', 'flower', 'arcade'],
-  verb: { dungeon: 'Defeat guardians', exp: 'Run the EXP Forest', challenge: 'Clear Challenge stages', realms: 'Raid Resource Realms', wheel: 'Spin the Boss Roulette',
+  verb: { dungeon: 'Defeat guardians', exp: 'Run the EXP Forest', challenge: 'Clear Challenge stages', realms: 'Raid Resource Realms', gallop: 'Ride for treasure chests', wheel: 'Spin the Boss Roulette',
     arena: 'Fight in the Sky Arena', carnage: 'Fight in the Cloud War', cloudhunt: 'Hunt sky beasts', contest: 'Join the Sky Contest', tomb: 'Search the Titan tomb',
     guildsign: 'Sign in at the guild', allyhelp: 'Help an ally', mirage: 'Team up in Twin Mirage', summon: 'Summon a pet', pull: 'Pull in Star Rites',
     guildwar: 'Attack in the Guild War', siege: 'Join the Pet Siege', flower: 'Send flowers to friends', arcade: 'Play the featured mini game' },
@@ -20,6 +20,7 @@ const NextTask = {
       if (r.id === 'arena' && typeof Ladder !== 'undefined') return !s.arena || copy('arena', c => Ladder.state(c, now).att) > 0;
       if (r.id === 'challenge' && typeof Challenge !== 'undefined') return copy('challenge', c => Challenge.ready(c, WonderGear.stats(s).power, now));
       if (r.id === 'guildwar' && typeof GuildWar !== 'undefined' && s.gwar && s.gwar.week === GuildWar.week(now)) return copy('gwar', c => { const v = GuildWar.state(c, now); return GuildWar.left(v) > 0 && GuildWar.targets(v).length > 0; });
+      if (r.id === 'gallop' && typeof Gallop !== 'undefined') return Gallop.due(s, now);
       if (r.id === 'carnage') return WonderGear.cloudWin(now).open;
       if (r.id === 'realms' && typeof Realms !== 'undefined') return !s.realms || copy('realms', c => Realms.list.some(x => !x.gear && !x.paid && Realms.can(c, x.id, WonderGear.stats(s).power, now)));
       if (r.id === 'siege' && typeof Siege !== 'undefined' && s.siege && s.siege.period === Siege.period(now)) return Siege.cities.some((_, c) => Siege.cityLeft(s.siege, c) > 0);

@@ -50,7 +50,7 @@ vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudhunt.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/cloudmodes.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext('globalThis.WOW_NO_BGF=true;'+fs.readFileSync('src/bgfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/chesthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/cloudfight.js','utf8'),context);vm.runInContext('globalThis.WOW_NO_BGF=true;'+fs.readFileSync('src/bgfight.js','utf8'),context);vm.runInContext(fs.readFileSync('src/chesthall.js','utf8'),context);vm.runInContext(fs.readFileSync('src/gallop.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stagefight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petevo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wingroom.js','utf8'),context);
@@ -4105,6 +4105,16 @@ chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,
 chhStart(id,f);game.auto=true;game.hp=game.maxhp=1e15;game.stats={...game.stats,attack:3e8,penetration:1e8};game.chestRun.open=1;run(()=>game.crawl.exitReady,70);const g9=S.gold;run(()=>game.ended,15);if(S.gold!==g9||game&&!game.ended||screen!=='realms')throw Error('chest hall: ten seconds over, the closed chest is gone');resultClose();
 stopGame();[S,screen]=keep}`,context);
 console.log('PASS: chest halls: three bosses, 1-2-3 chests, gate, out at 100 Rage');
+// Treasure Gallop (gallop.js) and the picture of every stage boss
+{const arts=vm.runInContext(`JSON.stringify([...new Set([...MatDun.list.flatMap(d=>[0,1,2,3].map(k=>stgDungeon(matRun(d.id,k)).art)),...DUNGEONS.filter(d=>!WonderGear.bossTryout(d.id)).map(d=>stgDungeon({gl:{boss:d.id}}).art)])])`,context);for(const a of JSON.parse(arts))assert(fs.existsSync('src/assets/generated/'+a+'.webp'),'Stage boss has a picture: '+a);}
+vm.runInContext(String.raw`{const keep=[S,screen],G=Gallop,rng=k=>()=>(k=(k*16807)%2147483647)/2147483647;S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(30);
+if(G.left(S)!==G.free||S.gallop||!G.due(S))throw Error('Gallop: a look must not write');
+for(const [w,h] of [[845,900],[330,560]]){const a=[1,2,3].map(k=>G.points(G.play(w,h,0,rng(k*7919)))),b=[1,2,3].map(k=>G.points(G.play(w,h,.6,rng(k*7919))));if(Math.min(...a)<G.marks[1]||Math.min(...b)<G.marks[3])throw Error('Gallop: marks within reach '+a+' '+b);const g=G.play(w,h,.6,rng(5));if(g.t<45||g.t>45.1||g.cnt.some(n=>n<8)||!g.big)throw Error('Gallop: three colours, big ones '+g.cnt)}
+const still=G.create(800,800,rng(9));while(!G.tick(still,1/30));if(G.points(still)>20)throw Error('Gallop: standing still collects next to nothing');
+for(const L of [24,300,1200])for(let k=0;k<3;k++){const p=Object.values(G.pay(L,k,60))[0];if(!(p>0))throw Error('Gallop: every colour pays')}for(const p of G.prize)for(const id of Object.keys(p))if(!WonderGear.bagItemById[id])throw Error('Gallop prize '+id);
+const v=G.state(S);v.used=1;v.runs=1;v.boss=140;v.best=140;if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Gallop save');const c0=WonderGear.bagCount(S,'chest2');tglBoss();if(game?.mode!=='stage'||game.stage!==2||!game.enemy.boss||S.gallop.boss!==140)throw Error('Gallop: the boss');stgLeave();if(S.gallop.boss!==140||screen!=='gallop')throw Error('Gallop: he waits');tglBoss();for(let i=0;i<900&&!game.ended;i++)updateBattle(.03);if(!game.won||S.gallop.boss!==null||WonderGear.bagCount(S,'chest2')!==c0+1)throw Error('Gallop: paid once when he falls');
+S.gallop.used=G.free;if(G.left(S)||G.due(S)||G.left(S,Date.now()+864e5)!==G.free)throw Error('Gallop: rides of a day');S.gallop.best=-1;if(valid(S))throw Error('Gallop: bad save');resultClose();stopGame();[S,screen]=keep}`,context);
+console.log('PASS: Treasure Gallop: blue, golden, violet chests against the clock, the boss waits and pays once, every stage boss has a picture');
 // No leftovers (user 2026-12-28 about the reference: "they changed things and never cleaned up the conditions"): what a text or a list says must be what is really paid.
 vm.runInContext(String.raw`{const M=MatDun,t=Date.now(),run=dt=>{for(let i=0;i<400&&!game.ended;i++)updateBattle(dt)};
  S=defaults();S.xp=WonderProgress.xpAt(85);const need=M.need('mount',0),lv=85;

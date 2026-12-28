@@ -97,6 +97,7 @@ const Marks = {
     ['get', /^matSweepOne\(/, () => MatDun.stars(S, matPick, matDiff) >= 3 && MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
     ['get', 'mirAsk(', () => Mirage.left(S) > 0],
+    ['get', /^(?:gallopOpen|tglStart|tglBoss)\(/, () => Marks.isOpen('gallop') && Gallop.due(S)],
     ['get', 'ladderGo(', () => Marks.today('arena')],
     ['get', 'contestEnter(', () => contestDue(true)],
     ['get', 'brawlEnter(', () => contestDue('Brawl')],
@@ -204,7 +205,7 @@ const Marks = {
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
     if (k === 'material') return MatDun.due(S, level(), Date.now()) || MatDun.list.some(d => MatDun.fresh(S, d.id, stats().power, level())) || Marks.today('realms');
-    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.today('arcade'); }
+    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.today('arcade') || Marks.isOpen('gallop') && Gallop.due(S); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
     if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());

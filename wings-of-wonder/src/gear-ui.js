@@ -1985,9 +1985,11 @@ const playMaterials=['Mount Dungeon','Wings','Starforge','Elf Dungeon'];
 const mountTiers=[['Meadow',300],['Clouds',330],['Storm',360],['Starlight',380]];
 let playSection=0,playMaterial=0,playTier=3;
 // Gameplay -> Challenge: the chapter map and the mini games (it held one lone Mini Games button)
+// Treasure Gallop (gallop.js) stands with them: the dungeon she rides through herself
+function tglCard(){tglVars();const u=Unlocks.get('gallop'),ok=Unlocks.open(S,u),n=Gallop.left(S);return `<button class="td2-card${ok?'':' locked'}" style="--td2:url('${artPath('chh-meadow')}')" onclick="gallopOpen('cityGameplay')">${denPlain}<span><b>Treasure Gallop</b><small>${S.gallop?.boss!=null?'The boss waits for you':n+(n===1?' ride':' rides')+' left today'}</small></span>${tglChest(1,true,true,'td')}${ok?'':`<em class="td2-lock">${wico('lock')} Lv. ${u.lv}</em>`}</button>`}
 function challengeCards(){
  const n=S.exploreCleared||0,card=(art,name,line,js)=>`<button class="td2-card" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span></button>`,g=typeof ARCADE!=='undefined'&&MINI_GAMES.find(x=>x[0]===ARCADE.game(ARCADE.slot()));
- return `<div class="td2-list">${card('challenge-bg-'+(typeof Challenge!=='undefined'?Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id:'blossom'),'Chapter map','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')")}${card('comp-minigames-icon','Mini Games',g?'Event now: '+esc(g[2]):'Play and win',"go('games')")}</div>`;
+ return `<div class="td2-list">${card('challenge-bg-'+(typeof Challenge!=='undefined'?Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id:'blossom'),'Chapter map','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')")}${tglCard()}${card('comp-minigames-icon','Mini Games',g?'Event now: '+esc(g[2]):'Play and win',"go('games')")}</div>`;
 }
 function cityGameplay(){
  const name=playSections[playSection],material=playMaterials[playMaterial];
