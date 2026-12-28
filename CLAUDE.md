@@ -7192,3 +7192,8 @@ She circled "Select All" far left and "Delete / Claim" far right: one row of 560
 card lists only the boss). Measured on Auto: 66 -> 21 s a fight; 15 guardians with their windows ~19 -> ~7 min, 30 ~37 -> ~14. Same prize, same energy, same number a day, same difficulty (win rates of strong and weak heroes unchanged). A lost fight
 pays by the share of health fought down. The first fight of a new hero ~15 s (`AUTO_FIRST_MIN` 14, `FIRST_FIGHT_HP` .7). The EXP Forest (twice a day) keeps its three halls. Notes above about three halls in Guardian Hunt are outdated.
 - Open (told her): the Secret Shop deal is only 50 energy for 28 prisms about every third day; 300 energy at the usual price cost 1,800 prisms while the last three wheel fields (20 / 25 / 30 kills, SVIP 4 / 5 / 6) give back 264.
+
+## A guardian drops the gear of its own tier (2026-12-27)
+User: "sometimes one has to choose which level of boss to beat: at Lv. 850 that is T18, but I needed T15 to collect the gear, so I went and beat T15 bosses." REFUSED: background runs / one boss after another; every guardian is chosen by hand.
+Found: every guardian rolled its gear by the HERO's level (T18-T19 even from a T15 boss), so choosing was pointless. Now `bossGearTier(id)` = the guardian's tier, all six pieces, whatever her level (labels, Drops window, Boss Info say the same). Measured, 25 days:
+power the same. The lobby stays on a lower tier she picked by hand, also after a level-up (`lobbyFresh`). Notes above about "T2-T19" loot bands are outdated.

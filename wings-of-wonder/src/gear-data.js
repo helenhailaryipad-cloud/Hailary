@@ -696,23 +696,10 @@ for(let tier=1;tier<=maxTier;tier++){
   encounters.push({id,art,tier,slot});
  }
 }
-// At level 50 and beyond, the next wearable tier joins the ongoing loot pool.
-function bossGearTier(save){
- const level=globalThis.WonderProgress.level(save.xp||0);
- return level<50?(level>=45?2:1):Math.min(maxTier,unlockedTier(save)+1);
-}
-function bossGearLabel(save){
- const top=bossGearTier(save);
- return top<3?'T'+top:'T2–T'+top;
-}
-function rollBossTier(save,random){
- const top=bossGearTier(save);
- if(top<3)return top;
- const roll=random();
- if(roll<.5)return unlockedTier(save);
- if(roll<.8)return top;
- return 2+Math.min(top-2,Math.floor(random()*(top-1)));
-}
+// The guardian's own tier decides the gear (user 2026-12-27: at Lv. 850, T18, she hunted T15 guardians on purpose to collect a T15 set):
+// a T15 guardian drops T15 pieces, whatever the hero's level. Before, every guardian rolled by the hero's level.
+const bossGearTier=id=>encounters.find(e=>e.id===id)?.tier||1;
+const bossGearLabel=id=>'T'+bossGearTier(id);
 // A guardian drops `bossDropCount` pieces of one tier, each with a quality from `bossDropTable`, best first. With Auto
 // devour on, the food (Blue, Purple, 1-Star Orange) goes straight to the Maw. `entry` is the best piece that stayed in the bag.
 const bossSynEvery=15;
@@ -723,7 +710,7 @@ function bossLoot(save,id,random=Math.random){
  // One Synthesis Stone for every `bossSynEvery` guardians beaten (user 2026-12-10: "1 purple rhombus for 15 bosses in the dungeon").
  const wins=save.dungeonWins||0;if(wins>0&&wins%bossSynEvery===0){eq.materials.synthesis++;materials.synthesis++}
  if(typeof HunterPick!=='undefined')HunterPick.add(save);
- const tier=rollBossTier(save,random),entries=[];let converted=false;
+ const tier=bossGearTier(id),entries=[];let converted=false;
  for(let i=0;i<bossDropCount;i++){
   const rank=bossDropRank(random(),bossDropsOf(id)),slot=table.slots[Math.min(table.slots.length-1,Math.max(0,Math.floor(random()*table.slots.length)))],drop=addDrop(save,tier,slot,rank);
   if(drop.converted){converted=true;materials.stone+=1}else entries.push(drop);
