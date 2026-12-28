@@ -103,7 +103,7 @@ function prdShip(r) {
   if (r.ship) return r.ship; const im = artBitmap('parade-ship'); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
   const small = r.sw < 700;
   prdCrew(c, r.pairs, r.sw, r.sh, prdShots);
-  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' ✦ ') : `${i + 1}   ${p.names.join(' ✦ ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = PRD_SPOT[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? .675 : .655); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
+  r.pairs.forEach((p, i) => { const f = small ? 11.5 : Math.max(14, Math.min(17, r.sw * .0125)), t = small && r.pairs.length > 1 ? p.names.join(' \u2726 ') : `${i + 1}   ${p.names.join(' \u2726 ')}${p.me ? '' : '  AI'}`; c.font = `800 ${f}px WonderRound,Arial,sans-serif`; const w = c.measureText(t).width + f * 1.3, X = PRD_SPOT[i][0] * r.sw + (small ? (i === 1 ? -1 : i === 2 ? 1 : 0) * r.sw * .008 : 0), Y = r.sh * (small && i === 0 ? .675 : .655); c.fillStyle = p.me ? '#ffedb8' : '#fffaf0ee'; c.strokeStyle = '#d9b46a'; c.lineWidth = 1.2; prdPill(c, X - w / 2, Y - f * .85, w, f * 1.75); c.fillStyle = '#4a3626'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, X, Y + f * .06); });
   r.up = up; return r.ship = cv;
 }
 function prdPill(c, x, y, w, h) { const a = h / 2; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, a); c.arcTo(x, y + h, x, y, a); c.arcTo(x, y, x + w, y, a); c.closePath(); c.fill(); c.stroke(); }
@@ -189,7 +189,7 @@ function showPier() {
 }
 function pierCard() {
   const now = Date.now(), pairs = prdR?.pairs || pierPairs(now), mine = pairs.some(p => p.me);
-  popup(`<div class="pir-card"><h2>The best pairs</h2><p>Two Wings, ${pierDate(now)}</p><ol>${pairs.map((p, i) => `<li class="n${i + 1}${p.me ? ' me' : ''}"><b>${i + 1}</b><span>${p.names.map(esc).join(' ✦ ')}${p.me ? '' : ' <small>AI</small>'}</span><i>${fmt(p.score)}</i></li>`).join('')}</ol>
+  popup(`<div class="pir-card"><h2>The best pairs</h2><p>Two Wings, ${pierDate(now)}</p><ol>${pairs.map((p, i) => `<li class="n${i + 1}${p.me ? ' me' : ''}"><b>${i + 1}</b><span>${p.names.map(esc).join(' \u2726 ')}${p.me ? '' : ' <small>AI</small>'}</span><i>${fmt(p.score)}</i></li>`).join('')}</ol>
    <p>${mine ? 'You stand on the ship until' : 'The next pairs come on board on'} ${pierWhen(now)}.</p></div>`);
 }
 function pierCheer() {
