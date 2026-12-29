@@ -24,4 +24,26 @@ function kitBar(nav) {
   }
   nav.className = 'wing-bar kit-' + old + (old === 'spirit-nav' ? ' spirit-nav' : '') + (buttons.length > 4 ? ' wb-many' : ''); nav.removeAttribute('style'); nav.insertAdjacentHTML('afterbegin', wingBar()); if (old === 'pp-bar' && typeof pmgFit === 'function') pmgFit();
 }
-function kitPass() { document.querySelectorAll('#main :is(' + KIT_BARS + ')').forEach(n => { if (!n.classList.contains('wing-bar') && n.querySelectorAll('button:not([data-back])').length > 1) try { kitBar(n); } catch (e) { console.warn('kit', e); } }); }
+// One frame a page (2026-12-29, user: "one big frame is good, the bar with wings is good; the plain white strips in between are for nothing"): what belongs together moves into ONE golden frame, tabs on top.
+// [room, what stands outside (the picture, the bar)] or [room, 0, the parts in their order]
+const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
+  ['.satchel.vault', 0, '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'], ['.satchel.soc', 0, '.soc-tabs', '.satchel-scroll', '.soc-actions'],
+  ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.md-room', 0, '.md-cards', '.md-info', '.md-act', '.md-strip'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
+  ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', 0, '.rbw-panel', '.sd2-bar'],
+  ['.sup-room', 0, '.sup-stats', '.sup-sets'], ['.ssv-room', 0, '.ssv-panel', '.ssv-voy']];
+function kitFrame(room, out, first, parts) {
+  if (room.querySelector(':scope>.kit-one')) return; const kids = [...room.children];
+  const list = out ? [...kids.filter(e => e.matches(first)), ...kids.filter(e => !e.matches(first + ',' + out + ',.wing-bar,' + KIT_BARS))] : parts.map(q => kids.find(e => e.matches(q))).filter(Boolean);
+  if (list.length < 1) return; const at = kids.filter(e => list.includes(e))[0], keep = [];
+  for (const e of list) for (const s of [e, ...e.querySelectorAll('*')]) if (s.scrollTop || s.scrollLeft) keep.push([s, s.scrollTop, s.scrollLeft]);   // moving an element puts its scroll back to 0
+  const box = document.createElement('div'); box.className = 'kit-one'; room.insertBefore(box, at); box.append(...list); for (const [s, y, x] of keep) { s.scrollTop = y; s.scrollLeft = x; }
+}
+function kitPass() {
+  document.querySelectorAll('#main :is(' + KIT_BARS + ')').forEach(n => { if (!n.classList.contains('wing-bar') && n.querySelectorAll('button:not([data-back])').length > 1) try { kitBar(n); } catch (e) { console.warn('kit', e); } });
+  for (const [q, out, first, ...more] of KIT_ONE) { const r = document.querySelector('#main ' + q); if (r) { try { kitFrame(r, out, first, [first, ...more]); } catch (e) { console.warn('kit', e); } } }
+  const best = document.querySelector('#main .satchel-model>.bag-best'), foot = document.querySelector('#main .satchel-foot'); if (best && foot) foot.prepend(best);
+  const sky = document.querySelector('#main .fm-room>.fm-stage'), pic = sky && sky.style.backgroundImage; if (pic) { sky.parentNode.style.setProperty('--fmbg', pic); sky.parentNode.classList.add('has-sky'); }
+  const wear = document.querySelector('#main .sup-stats>.sup-wear'); if (wear) { const m = document.createElement('div'); m.className = 'sup-more'; wear.before(m); m.append(wear); document.querySelectorAll('#main .sup-stage>.sup-round').forEach((b, i) => { const svg = b.querySelector('svg'); b.textContent = i ? 'Stars' : 'Preview'; if (svg) b.prepend(svg); m.append(b); }); }
+  document.querySelectorAll('#main :is(.wg-priv,.cu-privbon)').forEach(b => { if (/^\s*Privilege/.test(b.textContent)) b.hidden = true; });
+  document.querySelectorAll('#main .cu-why').forEach(e => { if (/^Each /.test(e.textContent.trim())) e.hidden = true; });
+}

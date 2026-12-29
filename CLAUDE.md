@@ -7522,3 +7522,9 @@ User: "the game must be in one style: if you choose a beautiful plate with wings
   (Fashion's violet panels too). A new room adds its class to these lists and styles no ground itself.
 - Less to read: explanatory lines gone in Gameplay's head and the Forge; in the upgrade rooms the frame is only as big as its contents, with bigger numbers and a big Upgrade button. Forge's stats stand under the buttons on a lying iPad.
 - Not done yet: pop-ups (they share one card already), Star Talents, Star Rites tiers, Crown Boutique cards, Titan Shrine / Tomb.
+
+## One frame a page (2026-12-29)
+Photo of the Bag with the cream strip around Convert / Devour / Sort crossed out: "one big frame with the contents is good; below it a beautiful frame; the plain one in between, white from left to right, is for nothing". Now every room has ONE golden frame (tabs, contents, buttons) and under it the golden
+wing bar, nothing in between. `KIT_ONE` + `kitFrame()` in kit.js move the parts of a room into `div.kit-one`; CSS block "ONE FRAME A PAGE" (end of `stage.css`): tabs are words (the open one gold), rows are parted by a thin gold line, no element inside has a ground of its own, names stand on the slim wings.
+- On a lying iPad the figure stands on the left, the frame on the right (upgrade rooms, companions, Crown Set). Starform, Starmask and Wonder Bloom: their painting is the whole room (`--fmbg`), not a picture beside the frame.
+- A new room: one row in `KIT_ONE` with its parts; never a second panel, strip or toolbar. Still in the old look: Star Talents, Star Rites tiers, Crown Boutique cards, Titan Shrine / Tomb, Two Wings board, guild pages, pop-ups.
