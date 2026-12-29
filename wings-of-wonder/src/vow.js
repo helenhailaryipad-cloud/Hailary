@@ -226,7 +226,7 @@ function vowChrome(title, sub, body, extra = '') {
    <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot || id === 'witness' && vowTab !== 'witness' && Vow.paradeOn() && v.venue < Vow.paradeCap ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
 }
 // The atlases as CSS variables on the page root, so pop-ups (outside the room) can use them too.
-function vowArtVars() { const r = document.documentElement; if (!r?.style?.setProperty) return; for (const [k, id] of [['--vwico', 'comp-vow-icons'], ['--vwnav', 'comp-vow-nav'], ['--vwbadge', 'comp-vow-badges'], ['--prl', 'parade-lanterns'], ['--fqban', 'parade-quizban'], ['--fqbrd', 'parade-quizboards']]) r.style.setProperty(k, `url('${artPath(id)}')`); }
+function vowArtVars() { const r = document.documentElement; if (!r?.style?.setProperty) return; for (const [k, id] of [['--vwico', 'comp-vow-icons'], ['--vwnav', 'comp-vow-nav'], ['--vwbadge', 'comp-vow-badges'], ['--prl', 'parade-lanterns'], ['--fqban', 'parade-quizban'], ['--fqbrd', 'parade-quizboards'], ['--fsign', 'parade-signs'], ['--fplq', 'parade-plaque']]) r.style.setProperty(k, `url('${artPath(id)}')`); }
 function vowGo(tab) { if (tab === 'bond') return vowBondPop(); if (tab === 'shop') return vowShopPop(); vowTab = tab; if (typeof screenChangedAt !== 'undefined') screenChangedAt = Date.now(); showVow(); }
 function showVow() {
   const v = vowState(); save(); vowStop(); vowArtVars();
@@ -282,14 +282,14 @@ function vowTest(v) {
    ${open ? `<button class="vw-go" onclick="go('dungeons')">${denPlain}To the dungeons</button>` : `<p class="vw-shut">${vowShut()}</p>`}</div>`;
   $('#main').innerHTML = vowChrome('Treats', 'Found in dungeons, given to friends', body);
 }
-// The parade's page: a view of it, three picture steps, the way in (or when it begins).
+// The parade's page: the ship with the winners (a tap = the Festival Pier) and two signs, the lanterns and the quiz (or when they begin). No plates: words are letters, buttons are painted signs.
 function vowWitness(v) {
-  const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), n = Vow.open(now) ? v.venue : 0, lan = i => `<i class="prd-ln" style="--i:${i}"></i>`, d = Vow.day(Vow.paradeNext(now)) - Vow.day(now);
-  const steps = [[lan(0), 'Catch the lanterns', `Each brings a present, ${Vow.paradeCap} in one evening.`], [lan(2), 'Golden ones fall faster', 'Something better is inside.'], [`<i class="fq-ic">?</i>`, 'Festival Quiz', on && Vow.extra.includes(Vow.day(now)) ? `${FestQuiz.n} questions, today every ${FestQuiz.tryEvery} min.` : `${FestQuiz.n} questions together, 22:10.`]];
-  const body = `<div class="prd-pic" style="background-image:url('${artPath('parade-ship')}'),url('${artPath('parade-wide')}')"></div><div class="prd-steps">${steps.map(([p, h, l]) => `<div>${p}<p><b>${h}</b>${l}</p></div>`).join('')}
-   ${on ? `<button class="vw-go prd-go" onclick="vowGo('venue')">${denPlain}To the parade <small>${n}/${Vow.paradeCap}</small></button>` : `<p class="vw-shut">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time, in ${vowUntil(Vow.paradeNext(now) - now)}.</p>`}
-   <button class="vw-go prd-go alt" onclick="pierOpen('vow')">${denPlain}The winners on the ship</button></div>`;
-  $('#main').innerHTML = vowChrome('Evening Parade', buff ? `EXP +${buff}% is active today!` : on || !Vow.open(now) ? 'The best pairs invite everybody' : 'After the ranking closes', body);
+  const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), d = Vow.day(Vow.paradeNext(now)) - Vow.day(now), q = on ? fqSign(now) : null, left = Vow.paradeCap - v.venue;
+  const body = `<button class="prd-pic" aria-label="The best pairs on the ship" onclick="pierOpen('vow')" style="background-image:url('${artPath('parade-wide')}')">${denPlain}<canvas id="prdPort"></canvas></button><div class="prd-doors ${q ? 'two' : ''}">
+   ${on ? `<button class="fst-b" onclick="vowGo('venue')">${denPlain}<b>Catch lanterns<small>${left > 0 ? left + ' presents left today' : 'Just for fun now'}</small></b></button>
+   ${q ? `<button class="fst-b plum" onclick="${q[1]}">${denPlain}<b>Festival Quiz<small>${q[0]}</small></b></button>` : '<p class="fst-t">Today\'s Festival Quiz is over.</p>'}`
+    : `<p class="fst-t">Lanterns and the Festival Quiz:<br>${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time, in ${vowUntil(Vow.paradeNext(now) - now)}</p>`}</div>`;
+  $('#main').innerHTML = vowChrome('Evening Parade', buff ? `EXP +${buff}% is active today!` : on || !Vow.open(now) ? 'The best pairs invite everybody' : 'After the ranking closes', body); prdPort();
 }
 function vowUntil(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + h % 24 + 'h' : h ? h + 'h ' + m % 60 + 'm' : m + 'm'; }
 function vpHead(t) { return `<div class="vp-head"><h2>${t}</h2></div>`; }

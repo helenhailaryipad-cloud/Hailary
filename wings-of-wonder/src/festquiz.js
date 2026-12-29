@@ -4,20 +4,24 @@
 // Everybody who answers `least` questions gets the presents, the best three pairs more; things that are used up only. The clock decides everything (`at`), so all players see the same question at the same moment.
 // The other pairs are simulated (labelled AI) until the live server. Optional save `S.vow.fq` {id, c[20] chosen answer, m[20] tenths of a second, w = name of a friend for this quiz, p = paid}, `fd` = day of the last presents.
 const FestQuiz = {
-  n: 20, ask: 20, show: 5, pre: 20, start: 22 * 60 + 10, tryEvery: 15, least: 10, rivals: 11, pictures: [3, 8, 13, 18],   // start = minutes of the day; on the try-out days one every `tryEvery` minutes
+  n: 20, ask: 20, show: 5, pre: 20, start: 22 * 60 + 10, own: 0, least: 10, rivals: 11, pictures: [3, 8, 13, 18],   // start = minutes of the day. ONE quiz a day (user 2026-12-29: "how many will that be, sit and answer all day long?"); own = seconds: on a try-out day she begins it herself, once (`S.vow.fs`)
   give: { all: { evoOre: 4, petTreat: 8, badgeOre: 3, awakenCore: 3 }, top: { ascendShard: 1, enchantScroll: 2 }, first: { ascendShard: 3, enchantScroll: 2, wonderCard: 3 } },
   len() { return this.n * (this.ask + this.show) * 1000; },
   // the quiz that is running or comes next (ms); its id = minutes since 1970
+  startOf(id) { return this.own && Math.floor(this.own / 60) === id ? this.own * 1000 : id * 6e4; },
   slot(now = Date.now()) {
-    for (let d = Vow.day(now); ; d++) { if (!Vow.isOpen(d)) continue; const d0 = d * 864e5;
-      if (Vow.extra.includes(d)) { const st = this.tryEvery * 6e4, k = Math.max(0, Math.floor((now - d0) / st)); for (const j of [k, k + 1]) if (now < d0 + j * st + this.len() && (j + 1) * st <= 864e5) return d0 + j * st; }
-      else if (now < d0 + this.start * 6e4 + this.len()) return d0 + this.start * 6e4; }
+    if (this.own && now < this.own * 1000 + this.len()) return this.own * 1000;
+    for (let d = Vow.day(now); ; d++) if (Vow.isOpen(d) && !(this.own && Vow.day(this.own * 1000) === d) && now < d * 864e5 + this.start * 6e4 + this.len()) return d * 864e5 + this.start * 6e4;
   },
+  today(now = Date.now()) { return Vow.day(this.slot(now)) === Vow.day(now); },   // is there still a quiz today
+  // try-out days only: may she begin the quiz of the day now
+  canStart(now = Date.now()) { return Vow.extra.includes(Vow.day(now)) && this.today(now) && this.at(now).mode === 'wait' && Vow.paradeLeft(now) > this.len() + this.pre * 1000; },
+  begin(v, now = Date.now()) { if (!this.canStart(now)) return false; v.fs = this.own = Math.ceil(now / 1000) + this.pre; return true; },
   at(now = Date.now()) {
-    const s = this.slot(now), id = Math.round(s / 6e4), t = now - s, step = (this.ask + this.show) * 1000; if (t < 0) return { id, start: s, mode: t >= -this.pre * 1000 ? 'pre' : 'wait', left: -t };
+    const s = this.slot(now), id = Math.floor(s / 6e4), t = now - s, step = (this.ask + this.show) * 1000; if (t < 0) return { id, start: s, mode: t >= -this.pre * 1000 ? 'pre' : 'wait', left: -t };
     const i = Math.floor(t / step), u = t - i * step; return { id, start: s, i, mode: u < this.ask * 1000 ? 'ask' : 'show', t: u, left: u < this.ask * 1000 ? this.ask * 1000 - u : step - u };
   },
-  end(id) { return id * 6e4 + this.len(); },
+  end(id) { return this.startOf(id) + this.len(); },
   // question i of a quiz: from the bank of the Sky Quiz (its own shuffled order), or a picture out of `pool` [{q, name, ...}]: three names, one is right
   q(id, i, pool = []) {
     const run = Math.floor(id / 10), pi = this.pictures.indexOf(i); if (pi < 0 || pool.length < 3) return Quiz.pick(run * this.n + i, 8101);
@@ -46,7 +50,7 @@ const FestQuiz = {
     return { rank, pts: me.pts, n, give, again, day: d };
   },
   valid(v) { const f = v.fq, L = (a, lo, hi) => Array.isArray(a) && a.length === this.n && a.every(x => Number.isInteger(x) && x >= lo && x <= hi);
-    return (v.fd === undefined || Number.isInteger(v.fd)) && (f === undefined || !!f && typeof f === 'object' && !Array.isArray(f) && Number.isSafeInteger(f.id) && f.id >= 0 && L(f.c, -1, 2) && L(f.m, 0, this.ask * 10) && (f.w === undefined || typeof f.w === 'string' && f.w.length > 0 && f.w.length <= 24) && (f.p === undefined || f.p === 1)); }
+    return (v.fd === undefined || Number.isInteger(v.fd)) && (v.fs === undefined || Number.isSafeInteger(v.fs) && v.fs >= 0) && (f === undefined || !!f && typeof f === 'object' && !Array.isArray(f) && Number.isSafeInteger(f.id) && f.id >= 0 && L(f.c, -1, 2) && L(f.m, 0, this.ask * 10) && (f.w === undefined || typeof f.w === 'string' && f.w.length > 0 && f.w.length <= 24) && (f.p === undefined || f.p === 1)); }
 };
 if (typeof globalThis !== 'undefined') globalThis.FestQuiz = FestQuiz;
 
@@ -75,12 +79,13 @@ function fqSpots(r) { const o = fqLay(r), d = r.H * (r.tall ? .197 : .28); retur
 const fqEase = k => k * k * (3 - 2 * k);
 // every picture of the scene: is a quiz on, what does the banner say
 function fqStep(r, dt) {
+  FestQuiz.own = S.vow.fs || 0;
   const now = Date.now(), a = FestQuiz.at(now), on = a.mode !== 'wait', v = S.vow; if (r.fk === undefined) r.fk = on ? 1 : 0;
   if (v.fq && !v.fq.p && now >= FestQuiz.end(v.fq.id)) fqEnd(r, now);
   r.fk = Math.max(0, Math.min(1, r.fk + (on ? dt : -dt) / 1.2)); const g = r.g, L = document.querySelector('.prd-room');
   if (r.fk > 0) { g.next = Math.max(g.next, g.t + 1); g.wish = Math.max(g.wish, g.t + 6); g.pend = 0; }
   if (on !== r.fon) { r.fon = on; L?.classList?.toggle?.('fq-on', on); r.fq = ''; if (!on) { const e = $('#fqBox'); if (e) e.innerHTML = ''; } }
-  if (!on) { const T = $('#prdQ'), s = 'Quiz in ' + prdClock(a.left - FestQuiz.pre * 1000); if (T && T.textContent !== s) T.textContent = s; return; }
+  if (!on) { const T = $('#prdQ'), s = FestQuiz.today(now) && !FestQuiz.canStart(now) ? 'Quiz in ' + prdClock(a.left - FestQuiz.pre * 1000) : ''; if (T && T.textContent !== s) T.textContent = s; return; }
   if (!v.fq || v.fq.id !== a.id) { r.fm = null; const m = fqMate(r); v.fq = FestQuiz.fresh(a.id, v.partner ? '' : m.name); r.dirty = 1; r.fm = null; }
   const key = a.mode + (a.i ?? '') + (a.mode === 'pre' ? Math.ceil(a.left / 1000) : ''); if (key !== r.fq) { const first = !r.fq || r.fq.replace(/\d+/, '') !== a.mode; r.fq = key; fqPaint(r, a, first); }
 }
@@ -109,6 +114,12 @@ function fqEnd(r, now = Date.now()) {
 }
 // a quiz she left before its end: the presents come by mail (vowState)
 function fqLate() {
-  const v = S.vow, f = v?.fq; if (!f || f.p || Date.now() < FestQuiz.end(f.id)) return; const mate = f.w || (v.partner ? vwName(v.partner) : ''); if (!mate) { f.p = 1; return; }
+  const v = S.vow, f = v?.fq; FestQuiz.own = v?.fs || 0; if (!f || f.p || Date.now() < FestQuiz.end(f.id)) return; const mate = f.w || (v.partner ? vwName(v.partner) : ''); if (!mate) { f.p = 1; return; }
   const x = FestQuiz.settle(v, heroNm(), mate, fqPics()); if (x?.give && WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Festival Quiz: place ' + x.rank, from: 'Wind Courier', text: `You and ${mate} have ${x.pts} points of ${FestQuiz.n * 2}.`, items: x.give });
 }
+// The sign "Festival Quiz" on the Parade page: [small line, what a tap does] or null when nothing is left today.
+function fqSign(now = Date.now()) {
+  FestQuiz.own = S.vow.fs || 0; const a = FestQuiz.at(now); if (!FestQuiz.today(now)) return null;
+  return a.mode !== 'wait' ? [a.mode === 'pre' ? 'It begins now' : `On now, question ${a.i + 1}`, "vowGo('venue')"] : FestQuiz.canStart(now) ? [`${FestQuiz.n} questions, once today`, 'fqBegin()'] : ['Today at 22:10', "vowGo('venue')"];
+}
+function fqBegin() { if (FestQuiz.begin(S.vow)) save(); vowGo('venue'); }

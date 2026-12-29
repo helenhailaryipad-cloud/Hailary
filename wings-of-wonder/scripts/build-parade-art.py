@@ -22,4 +22,9 @@ ban = clean(Image.open(SRC / 'quiz-banner.webp').convert('RGBA')); ban = ban.cro
 bs = clean(Image.open(SRC / 'quiz-boards.webp').convert('RGBA')); rows = [(117, 640), (704, 1228), (1294, 1816)]; bw, bh = 2300, 524; at = Image.new('RGBA', (1100, 250 * 3))
 for i, (a, b) in enumerate(rows): at.paste(bs.crop((56, a, 56 + bw, a + bh)).resize((1100, 250), Image.LANCZOS), (0, i * 250))
 at.save(OUT / 'parade-quizboards.webp', quality=90, method=6)
+# The buttons of the festival: two winged signs one under the other (wood, plum), and a slim one
+sg = clean(Image.open(SRC / 'signs.webp').convert('RGBA')); at = Image.new('RGBA', (1200, 560))
+for i, y in enumerate((0, 720)): c = sg.crop((0, y, 2880, y + 690)); c = c.crop(box(c)); at.paste(c.resize((1200, round(c.height * 1200 / c.width)), Image.LANCZOS).crop((0, 0, 1200, 280)), (0, i * 280)); print('sign', c.size, round(c.height * 1200 / c.width))
+at.save(OUT / 'parade-signs.webp', quality=90, method=6)
+c = sg.crop((0, 1440, 2880, 1920)); c = c.crop(box(c)); c.resize((720, round(c.height * 720 / c.width)), Image.LANCZOS).save(OUT / 'parade-plaque.webp', quality=90, method=6); print('plaque', c.size)
 for f in sorted(OUT.glob('parade-*.webp')): print(f.name, Image.open(f).size, f.stat().st_size)

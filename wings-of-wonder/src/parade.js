@@ -63,7 +63,7 @@ function paradeView() {
   $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The parade. Catch the lanterns with a finger."></canvas>
    <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span id="prdQ"></span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}/${Vow.paradeCap}</u></span><div class="prd-got" id="prdG" hidden></div></div>
    <button data-back aria-label="Back" onclick="vowGo('witness')">‹</button>
-   <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button onclick="prdWish(${i})">${denPlain}${t}</button>`).join('')}<button onclick="prdOwn()">${denPlain}My own words</button></div></div></div><div class="fq-box" id="fqBox"></div></section>`;
+   <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button class="fst-s" onclick="prdWish(${i})">${denPlain}<b>${t}</b></button>`).join('')}<button class="fst-s" onclick="prdOwn()">${denPlain}<b>My own words</b></button></div></div></div><div class="fq-box" id="fqBox"></div></section>`;
   prdScene(false);
 }
 // The scene of the terrace and the ship: the parade with its lanterns, or (`quiet`) the Festival Pier, where nothing falls and a tap on the ship opens the list of the best pairs.
@@ -105,7 +105,7 @@ function prdCrew(c, pairs, sw, sh, shots, spot) { pairs.forEach((p, i) => { cons
 function prdShip(r) {
   if (r.ship) return r.ship; const im = artBitmap(r.sp.art); if (!im?.complete || !im.naturalWidth) return null; const q = r.q, cv = document.createElement('canvas'), up = Math.round(r.sh * .06); cv.width = Math.round(r.sw * q); cv.height = Math.round((r.sh + up) * q); const c = cv.getContext('2d'); c.scale(q, q); c.imageSmoothingQuality = 'high'; c.translate(0, up); c.drawImage(im, 0, 0, r.sw, r.sh);
   prdCrew(c, r.pairs, r.sw, r.sh, prdShots, r.sp.spot);
-  // the names carved into the marble, following its curve; a phone's pedestals are too small for them ("Best pairs" lists them)
+  // the names carved into the marble, following its curve; a phone's pedestals are too small for them (a tap on the ship lists them)
   if (r.sw >= 600) r.pairs.forEach((p, i) => { const [nx, ny, nr] = r.sp.name[i], X = nx * r.sw, Y = ny * r.sh, R = nr * r.sw, t = p.names.join(' \u2726 '); let f = Math.min(24, r.sw * (r.sp === PRD_SHIP.long ? .0155 : .025)); c.textAlign = 'center'; c.textBaseline = 'middle'; const font = () => c.font = `700 ${f}px Georgia,serif`; font(); let w = c.measureText(t).width; if (w > R * 1.7) { f *= R * 1.7 / w; font(); w = c.measureText(t).width; }
     let x = -w / 2; for (const ch of t) { const q = c.measureText(ch).width, u = (x + q / 2) / R; c.save(); c.translate(X + x + q / 2, Y - R * .085 * u * u * 1.6); c.rotate(-u * .17); c.fillStyle = '#fffbea'; c.fillText(ch, 0, .9); c.fillStyle = '#6e430f'; c.fillText(ch, 0, 0); c.restore(); x += q; } });
   r.up = up; return r.ship = cv;
@@ -187,11 +187,11 @@ const pierDate = now => new Date(pierDay(now) * 864e5 + 432e5).toLocaleDateStrin
 function pierOpen(from) { pierFrom = from || 'worldMap'; go('pier'); }
 function pierBack() { go(pierFrom); if (pierFrom === 'vow') vowGo('witness'); }
 function showPier() {
-  const now = Date.now(), on = Vow.paradeOn(now);
+  const now = Date.now();
   $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The ship of the best pairs"></canvas>
    <div class="prd-top"><b>Festival Pier</b><span>Two Wings, ${pierDate(now)}</span></div>
    <button data-back aria-label="Back" onclick="pierBack()">‹</button>
-   <div class="prd-low"><div class="prd-wish"><small>The next pairs come on board on ${pierWhen(now)}</small><div><button onclick="pierCheer()">${denPlain}Congratulate</button><button onclick="pierCard()">${denPlain}Best pairs</button><button onclick="go('vow')${on ? ";vowGo('venue')" : ''}">${denPlain}${on ? 'To the parade' : 'Two Wings'}</button></div></div></div></section>`;
+   <div class="prd-low"><div class="prd-wish"><small>The next pairs come on board on ${pierWhen(now)}</small><button class="fst-b" onclick="pierCheer()">${denPlain}<b>Congratulate</b></button></div></div></section>`;
   prdScene(true);
 }
 function pierCard() {
@@ -202,4 +202,12 @@ function pierCard() {
 function pierCheer() {
   const r = prdR; if (!r?.g || r.say && r.g.t - r.say.t < 1.5) return; r.at = ((r.at ?? -1) + 1) % r.pairs.length; const p = r.pairs[r.at];
   r.say = { ship: 1, i: r.at, text: `${p.names[p.me ? 1 : 0]}: Thank you!`, t: r.g.t }; r.hop = 0; for (const [x] of r.sp.spot) prdSparks(r, r.W / 2 + (x - .5) * r.sw, r.sy + r.sh * .3, 9, 150); wowSfx?.('prism');
+}
+// The picture on the Parade page (user 2026-12-29: no second button for the same ship): the ship with the winners of the last time; a tap = the Festival Pier.
+async function prdPort() {
+  const cv = $('#prdPort'), c = cv?.getContext?.('2d'); if (!c || !cv.clientWidth) return; const q = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, sp = PRD_SHIP.long, sw = Math.min(W * .97, (H - 6) / (sp.ar * 1.03)), r = { q, sp, sw, sh: sw * sp.ar, pairs: pierPairs() };
+  cv.width = Math.round(W * q); cv.height = Math.round(H * q); const draw = () => { if (!cv.isConnected) return; r.ship = null; const s = prdShip(r); if (!s) return; c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.drawImage(s, (W - sw) / 2, H - 3 - r.sh - r.up, sw, r.sh + r.up); };
+  const im = artBitmap(sp.art); if (im && !im.complete) im.addEventListener?.('load', draw, { once: true }); draw();
+  for (const l of r.pairs.flatMap((p, i) => prdDuo(p, i))) { const k = nbLookKey(l); if (!cv.isConnected) return; if (!prdShots.has(k)) try { const s = await nbShot(l), g = async u => { if (!u) return null; const i = new Image(); i.src = u; await i.decode(); return i; }; prdShots.set(k, { ...s, im: await g(s.body), wg: await g(s.wing) }); } catch { } }
+  draw();
 }
