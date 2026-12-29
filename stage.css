@@ -12379,11 +12379,7 @@ body[data-screen=mustdo] #stage>#main{inset:0!important;width:100%;height:100%;p
 .mu-chest.got .bag-ico{filter:grayscale(.6) brightness(1.1);opacity:.7}.mu-chest.got::after{content:"✓";position:absolute;top:12%;right:-4px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#3aa04a;border:2px solid #fff;color:#fff;font:900 11px/1 Arial,sans-serif}
 .mu-list{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:min(1.6cqw,1cqh);padding:min(2cqw,1.3cqh) min(2.4cqw,1.6cqh)}
 .mu-card{display:grid;grid-template-columns:min(30cqw,19cqh) 1fr auto;align-items:center;gap:3%;padding:0 3% 0 0;border-radius:16px;background:#fffdf8;border:2px solid #fff;box-shadow:0 2px 8px #2a4a7a22;overflow:hidden;min-height:min(19cqw,12cqh)}
-.mu-pic{position:relative;align-self:stretch;overflow:hidden}
-.mu-pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mu-matpic{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(#fff8e0,#f0d8a0)}.mu-matpic .bag-ico{width:62%;height:auto;aspect-ratio:1}
-.mu-pic em{position:absolute;left:4px;top:4px;padding:2px 7px;border-radius:6px;font:900 min(2.4cqw,1.5cqh)/1.2 Arial,sans-serif;font-style:normal;color:#fff;background:#5a8ad8;box-shadow:0 1px 2px #0003}
-.mu-pic em.t-material{background:#e0703a}.mu-pic em.t-exp{background:#4aa84a}.mu-pic em.t-gear{background:#8a5ad8}.mu-pic em.t-honor{background:#d0a020}.mu-pic em.t-fun{background:#e05a9a}.mu-pic em.t-pet{background:#2aa8a0}
+.mu-pic{position:relative;align-self:center;aspect-ratio:480/416;margin:6px 0 6px 6px;border-radius:12px;overflow:hidden;background-size:700% 400%;background-repeat:no-repeat;box-shadow:0 0 0 1.5px #d9b46a}
 .mu-txt{display:grid;gap:4px;padding:8px 0}.mu-txt b{font:800 min(4cqw,2.5cqh)/1.1 Arial,sans-serif;color:#8a4a10}
 .mu-txt span{font:700 min(3cqw,1.9cqh)/1 Arial,sans-serif;color:#6a7a9a}.mu-txt span i{font-style:normal;margin-left:6px;padding:2px 10px;border-radius:6px;background:#eef3f8;color:#2f8a3a;font-weight:900}
 #stage #main .mu-go{min-height:0;padding:min(2.2cqw,1.4cqh) min(5cqw,3.2cqh);border-radius:99px;border:2px solid #fff;background:linear-gradient(#fff3a8,#f5c242);color:#6a3a08;font:900 min(3.8cqw,2.4cqh)/1 Georgia,serif;box-shadow:0 3px 0 #c9901a,0 4px 8px #8a6a1a33}
@@ -27348,3 +27344,19 @@ html body #stage#stage #main .cwm-chip>span{font:900 18px/1 Arial,sans-serif!imp
 @media (max-width:560px){html body #stage #main .cwm-head p{font-size:19px}html body #stage #main .cwm-head{top:74px}}
 html body #stage#stage #main .cwm-card .cwm-gifts{display:flex;justify-content:center}.cwm-room{--foot-tone:#d9b7d3}
 html body #stage#stage #main .cwm-chip{justify-content:flex-start;padding:4px 0 6px}
+/* Day Plan rows (2026-12-29, three photos): one family of whole pictures, inset; words apart from each other, rows of the past stay solid */
+html body #stage#stage #main .mu-card{grid-template-columns:auto minmax(0,1fr) auto;gap:min(3cqw,24px)}
+#main .mu-pic{height:min(18cqw,11.6cqh)}#main :is(.mu-rt,.mu-tl) .mu-pic{height:min(20cqw,13cqh)}
+#main .mu-pic .bag-ico{position:absolute;left:25%;top:7%;width:50%;height:auto;aspect-ratio:1;margin:0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #fff8)}
+html body #stage#stage #main .mu-txt{gap:min(1.2cqw,8px)}
+#main .mu-txt span i{display:inline-block;line-height:1.15}
+#main .mu-tl.ended{opacity:1;background:#f4eee2}#main .mu-tl.ended .mu-pic{filter:saturate(.45) brightness(1.04)}
+html body #stage#stage #main .mu-tlnext{background:#e4dccb;color:#6a5a3a}html body #stage#stage #main .mu-tl.ended .mu-tlst{background:#e4dccb;color:#6a5a3a}
+html body #stage#stage #main .mu-tlnote{width:max-content;margin:4px auto 8px;padding:5px 16px;border-radius:99px;background:#fffaf0;color:#5a4a2a}
+@media (max-width:560px){html body #stage#stage #main .mu-card{gap:9px}#main .mu-pic{height:78px;margin:5px 0 5px 5px}#main .mu-rt .mu-pic{height:66px}html body #stage#stage #main .mu-card.mu-rt{grid-template-columns:auto minmax(0,1fr) 108px}html body #stage#stage #main .mu-rtb button{padding:7px 5px;gap:3px}html body #stage#stage #main .mu-rtb button b{font-size:13.5px!important}html body #stage#stage #main .mu-rtb button small{padding:1px 4px;font-size:10.5px!important}}
+/* what a missed activity gave: the picture and under it the number, dark on light */
+html body #stage#stage #main .mu-rw>span{width:auto;min-width:min(9.6cqw,6.2cqh);height:auto;aspect-ratio:auto;padding:4px 6px 5px;gap:3px}
+html body #stage#stage #main .mu-rw b{position:static;font:800 16px/1 Arial,sans-serif!important;color:#4a2f10!important;text-shadow:none!important}
+html body #stage#stage #main .mu-rw :is(.bag-ico,.ui-icon,.gpt-icon,.pearl-ico){width:min(5.6cqw,3.7cqh);height:min(5.6cqw,3.7cqh)}
+html body #stage#stage #main .mu-rtb button{width:100%;justify-content:center}
+@media (max-width:560px){html body #stage#stage #main .mu-rw b{font-size:12.5px!important}html body #stage#stage #main .mu-rw>span{padding:3px 4px 4px;min-width:38px}html body #stage#stage #main .mu-rw :is(.bag-ico,.ui-icon,.gpt-icon,.pearl-ico){width:26px;height:26px}}

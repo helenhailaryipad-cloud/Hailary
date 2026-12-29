@@ -283,6 +283,13 @@ if (typeof globalThis !== 'undefined') globalThis.MustDo = MustDo;
 
 // MUSTDO_UI ---------------------------------------------------------------------------------------------------------
 let mustTab = 'daily';
+// The rows' pictures (2026-12-29): one painted family in one atlas (build-mustdo-rows.py), one whole thing per picture; the order of its 7 x 4 cells.
+// A material dungeon shows its own material standing on the pedestal.
+const MU_CELLS = ['arena', 'dungeon', 'exp', 'realms', 'challenge', 'carnage', 'cloudhunt', 'rally', 'wheel', 'tomb', 'arcade', 'contest', 'siege', 'pull', 'summon', 'guildsign', 'guildwar', 'flower', 'allyhelp', 'gallop', 'mirage', 'beast', 'harvest', 'golden', 'gather', 'moon', 'mat', 'surge'];
+function muPic(id, mat) {
+  const i = MU_CELLS.indexOf(mat ? 'mat' : id === 'duel' ? 'arena' : id), n = i < 0 ? MU_CELLS.indexOf('mat') : i;
+  return `<span class="mu-pic" style="background-image:url('${artPath('mustdo-rows')}');background-position:${n % 7 / 6 * 100}% ${(n / 7 | 0) / 3 * 100}%">${mat ? bagIcon(mat) : ''}</span>`;
+}
 function showMustDo() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const lv = level(), v = MustDo.state(S), pts = MustDo.points(S, lv), top = MustDo.track[MustDo.track.length - 1][0];
@@ -298,12 +305,12 @@ function showMustDo() {
   const chests = MustDo.track.map(([need], k) => { const got = v.got.includes(k), ready = !got && pts >= need;
     return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${ready && !got ? 'Open' : need}</small></button>`; }).join('');
   const cards = MustDo.list(S, lv).sort((a, b) => MustDo.shut(S, a) - MustDo.shut(S, b)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
-      <span class="mu-pic">${r.mat ? `<span class="mu-matpic">${bagIcon(r.mat)}</span>` : `<img src="${artPath(r.art)}" alt="">`}<em class="t-${r.tag.toLowerCase()}">${r.tag}</em></span>
+      ${muPic(r.id, r.mat)}
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Times <i>${fmt(r.n)}/${fmt(r.times)}</i></span><span>Activity <i>${r.pts}/${r.act}</i></span></div>
       ${r.lock ? `<span class="mu-lock">Lv. ${r.lock}</span>` : r.done ? '<span class="mu-stamp">Completed</span>' : `<button class="mu-go" onclick="${r.go}">${denPlain}Go</button>`}</div>`).join('');
   $('#main').innerHTML = `<section class="mu-room">
     <div class="mu-banner"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Day Plan</h2>
-      <div class="mu-track"><span class="mu-act"><b>${pts}</b><small>Activeness</small></span><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${chests}</div></div></div>
+      <div class="mu-track"><span class="mu-act"><span class="mu-actin"><b>${pts}</b><small>Activeness</small></span></span><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${chests}</div></div></div>
     <div class="mu-list">${cards}</div>${nav}</section>`;
 }
 function mustClaim(k) {
@@ -359,7 +366,7 @@ function mustIcons(g) {
 function mustRetrieve(back, wallet) {
   const rows = MustDo.misses(S, level()), pct = Math.round(MustDo.retrieveRate * 100);
   const cards = rows.map(r => `<div class="mu-card mu-rt">
-      <span class="mu-pic">${r.mat ? `<span class="mu-matpic">${bagIcon(r.mat)}</span>` : `<img src="${artPath(r.art)}" alt="">`}<em class="t-${r.tag.toLowerCase()}">${r.tag}</em></span>
+      ${muPic(r.id, r.mat)}
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Missed <i>${fmt(r.missed)}×</i><small>${r.days} day${r.days > 1 ? 's' : ''}</small></span><span class="mu-rw">${mustIcons(r.full)}</span></div>
       <div class="mu-rtb"><button class="mu-rg" onclick="mustRetrieveGo('${r.id}','gold')">${denPlain}${uiIcon('gold')}<b>${fmt(r.gold)}</b><small>${pct}%</small></button>
         <button class="mu-rp" onclick="mustRetrieveGo('${r.id}','prisms')">${denPlain}${uiIcon('prism')}<b>${fmt(r.prisms)}</b><small>100%</small></button></div></div>`).join('');
@@ -425,7 +432,7 @@ function mustTimed(back, wallet) {
   const cards = MustDo.timed.map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => MustDo.shut(S, a[0]) - MustDo.shut(S, b[0]) || order[a[1].st] - order[b[1].st]).map(([w, st]) => {
     const sp = MustDo.timedSpan(w, now), tx = mustTimedText(st);
     const right = st.st === 'ended' ? `<span class="mu-tlnext">Tomorrow</span>` : `<button class="mu-go" onclick="${w.go}">${denPlain}Go</button>`;
-    return `<div class="mu-card mu-tl ${tx.cls}" data-tlc="${w.id}"><span class="mu-pic"><img src="${artPath(w.art)}" alt=""></span>
+    return `<div class="mu-card mu-tl ${tx.cls}" data-tlc="${w.id}">${muPic(w.id)}
       <div class="mu-txt"><b>${esc(w.name)}</b><span class="mu-tlh">${mustHm(sp.start, true)}–${mustHm(sp.end, true)} UTC${local ? `<small>${mustHm(sp.start)}–${mustHm(sp.end)} your time</small>` : ''}</span>
         <span class="mu-tlb">${esc(w.bonus)}</span><span class="mu-tlst" data-tl="${w.id}" data-st="${st.st}${st.joined ? 'j' : ''}">${tx.text}</span></div>${right}</div>`;
   }).join('');
