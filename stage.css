@@ -19465,8 +19465,8 @@ html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg{back
 html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::before,html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg::after{display:none!important}
 html body[data-playing=merge] #stage #main .game-action-dock button#dropEgg:disabled{background:#f1ece2!important;border-color:#e0d6c0!important;box-shadow:none!important;color:#a08e70!important}
 
-/* Dragon Merge, ten eggs (2026-12-12): the egg journey stays one row of ten. */
-html body[data-playing=merge] #stage #eggJourney{grid-template-columns:repeat(10,minmax(0,1fr))!important}
+/* Dragon Merge, twelve steps (2026-12-29): the egg journey is one row of twelve (sideways two rows of six). */
+html body[data-playing=merge] #stage #eggJourney{grid-template-columns:repeat(12,minmax(0,1fr))!important}
 html body[data-playing=merge] #stage .egg-journey .evolution-egg{min-width:0;display:flex;flex-direction:column;align-items:center}
 html body[data-playing=merge] #stage #eggJourney .generated-egg-preview{width:clamp(26px,5.2vmin,52px)!important}
 /* Gathering for everyone (2026-12-12): home icon glows while the pool / ball is open; Gathering Chest button. */
@@ -21627,11 +21627,11 @@ body img{-webkit-user-drag:none}
 #stage #modal .den-item-head b{color:#5a3a10!important;text-shadow:none!important}
 #stage #modal .den-item-head :is(small,u){color:color-mix(in srgb,var(--rarity,#8a4a10) 65%,#3a2a10)!important;text-shadow:none!important}
 /* Dragon Merge sideways (2026-12-18, user: "in landscape the text on Collect / Breeze does not fit"): the side dock stacks its buttons one per row,
-   labels on one line at a size that fits; the egg journey wraps into two rows of five. */
+   labels on one line at a size that fits; the egg journey wraps into two rows of six. */
 @media (min-aspect-ratio:1/1){
   html body[data-playing=merge] #stage #main .game-action-dock .controls{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
   html body[data-playing=merge] #stage #main .game-action-dock .controls>button{width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:8px 10px!important;white-space:nowrap!important;font-size:clamp(13px,1.7vw,18px)!important;line-height:1.1!important;overflow:hidden;text-overflow:ellipsis}
-  html body[data-playing=merge] #stage #main .game-action-dock .egg-journey{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;row-gap:4px}
+  html body[data-playing=merge] #stage #main .game-action-dock .egg-journey{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;row-gap:4px}
   html body[data-playing=merge] #stage #main .game-action-dock .egg-journey small{font-size:clamp(11px,1.4vw,15px)!important}
   html body[data-playing=merge] #stage #main .game-action-dock .next-egg-card{flex-wrap:wrap;gap:4px}
   html body[data-playing=merge] #stage #main .game-action-dock .next-egg-card *{white-space:nowrap}
