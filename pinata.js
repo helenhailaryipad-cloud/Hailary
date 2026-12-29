@@ -1,18 +1,21 @@
 // Festival Pinatas (2026-12-29). User: "those paper things that people beat with sticks on a holiday ... one can beat with one's own weapon ... they can follow the holidays: a tree and a penguin for New Year, a bat for Halloween, ice cream in summer".
 // The last part of the Evening Parade (parade.js), after the quiz, under the same ship: five small ones one after another, then the big one. Everybody strikes together with the own weapon; every blow counts the same,
-// strong or new; more people = quicker, never harder. When one bursts, EVERYBODY who struck it gets the same kind of present; things that are used up only. The set follows the holiday (`sets`: id = an event of Season.events).
+// strong or new; more people = quicker, never harder. When one bursts, EVERYBODY who struck it gets the same kind of present; things that are used up only. The set follows the season (`seasons`).
 // The clock says when they begin (`start`); on a try-out day after her quiz. Guests are simulated (labelled AI) until the live server. Optional save `S.vow.pn` {d = day, g = bits of presents taken, o = 1 all done}, `S.vow.ps` = own start in seconds (try-out days).
 const Pinata = {
   start: 18 * 60 + 31, small: 5, pause: 3.4, need: 2, gap: .16, hold: .3, bots: 4.2,   // need = blows for a present; gap / hold = seconds between her taps / while the finger rests; bots = blows a second of all guests together
   hp: [96, 106, 116, 126, 136, 400],
-  sets: { party: ['Fish', 'Moon', 'Little Dragon', 'Owl', 'Balloon'], winter: ['Penguin', 'Bunny', 'Snowman', 'Gingerbread House', 'Bell', 'Little Deer'] },
+  sets: { party: ['Fish', 'Moon', 'Little Dragon', 'Owl', 'Balloon'], winter: ['Penguin', 'Santa', 'Snowman', 'Gingerbread House', 'Bell', 'Little Deer'] },
   big: { party: 'The Great Star', winter: 'The Great Tree' },
-  of: { xmas: 'winter' },   // holiday -> set; every other Saturday the party set
+  star: { winter: 1 },   // hangs every Saturday of its season, as the fifth, right before the big one
+  // Ten seasons of 4 to 7 Saturdays (user 2026-12-29: "every month and a half, so that they do not become boring"): [month, day it begins, set]. A set that is not painted yet = the party set. Paint each one BEFORE its first day.
+  seasons: [[1, 8, 'lunar'], [2, 8, 'party'], [3, 8, 'easter'], [4, 19, 'garden'], [6, 1, 'sea'], [7, 16, 'sweet'], [9, 1, 'harvest'], [10, 8, 'spooky'], [11, 3, 'lights'], [12, 1, 'winter']],
   gifts: [['petTreat', 3, 24], ['badgeOre', 2, 18], ['evoOre', 2, 20], ['awakenCore', 2, 18], ['relicDust', 3, 20, 'relics']],
   bigGift: { ascendShard: 2, enchantScroll: 2, wonderCard: 2, stonebag: 1 },
-  set(now = Date.now()) { const run = typeof Season === 'undefined' ? [] : Season.active(now); for (const e of run) if (this.of[e.id]) return this.of[e.id]; return 'party'; },
+  season(now = Date.now()) { const d = new Date(now), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return (this.seasons.filter(([m, t]) => m * 100 + t <= k).pop() || this.seasons.at(-1))[2]; },
+  set(now = Date.now()) { const s = this.season(now); return this.sets[s] ? s : 'party'; },
   // the six of a day: five small ones out of the set (all of them take turns), then the big one; -> cells of the atlas, 6 = the big picture
-  row(d, set) { const n = this.sets[set].length, week = Math.floor(d / 7); return Array.from({ length: this.small }, (_, i) => (week + i) % n).sort((a, b) => a - b).concat(-1); },
+  row(d, set) { const st = this.star[set], l = this.sets[set].map((_, i) => i).filter(i => i !== st), week = Math.floor(d / 7), n = this.small - (st === undefined ? 0 : 1); return Array.from({ length: n }, (_, i) => l[(week + i) % l.length]).sort((a, b) => a - b).concat(st === undefined ? [] : st, -1); },
   name(set, cell) { return cell < 0 ? this.big[set] : this.sets[set][cell]; },
   len() { return Math.ceil(this.hp.reduce((a, h) => a + h / this.bots + this.pause, 0)) * 1000 + 8000; },   // the guests alone are through by then
   startOf(v, d) {

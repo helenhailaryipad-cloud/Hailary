@@ -34,6 +34,10 @@ const Vow = {
     { id: 'p2', name: 'Cloud Pack', limit: 3, price: 190, was: 950, give: { rose: 18, ring: 3, chest2: 1 } },
     { id: 'p3', name: 'Sunrise Pack', limit: 5, price: 640, was: 3200, give: { ring: 9, box: 2, chest2: 2 } },
     { id: 'p4', name: 'Starlight Pack', limit: 5, price: 1220, was: 3050, give: { ring: 7, box: 5, chest3: 1 } }],
+  // The same treats for money (user 2026-12-29: "somebody has no time to collect them, or always wants the first place; for prisms AND for euros, both"). Only things that are used up; no limit. Payment is not connected (test purchase).
+  euros: [{ id: 'e1', name: 'Candy Wing', eur: 4.49, give: { rose: 8, ring: 2, box: 1 } }, { id: 'e2', name: 'Tea Wing', eur: 9.49, give: { rose: 10, ring: 5, box: 3 } },
+    { id: 'e3', name: 'Feast Wing', eur: 16.99, give: { rose: 15, ring: 9, box: 6 } }, { id: 'e4', name: 'Golden Wing', eur: 48.99, give: { rose: 30, ring: 26, box: 19 } }],
+  worth(give) { return this.giftIds.reduce((a, k) => a + (give[k] || 0) * this.gifts[k].pts, 0); },
   aiNames: ['Aster', 'Briar', 'Cael', 'Dara', 'Elio', 'Faye', 'Gwyn', 'Hale', 'Isra', 'Jory', 'Kestrel', 'Lark', 'Mira', 'Nyx', 'Oren', 'Pell', 'Quinn', 'Rhea',
     'Sol', 'Teo', 'Una', 'Vey', 'Wren', 'Xyla', 'Yori', 'Zane', 'Arlo', 'Bree', 'Cato', 'Dune', 'Elowen', 'Fen', 'Gale', 'Hollis', 'Ione', 'Jace', 'Kaia', 'Lio', 'Maren', 'Niko'],
   aiCouples: 20,
@@ -270,11 +274,18 @@ function vowClaimGoal(i) {
   resultShow({ win: true, title: 'Goal reached!', kicker: fmt(g.at) + ' Wing Points', stars: null, body: `<div class="vw-tiles vw-res">${vwTiles(g.give)}</div>`, buttons: [['Lovely', 'gold', '']] });
 }
 function vowCeremony(v) {
-  const open = Vow.open(), rows = Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
+  const open = Vow.open(), eur = vowPay2 === 'eur', rows = eur ? Vow.euros.map(p => `<div class="vw-card"><h3>${p.name}</h3><div class="vw-cbody eur"><div class="vw-tiles">${vwTiles(p.give)}</div>
+     <button class="vw-price" ${open ? '' : 'disabled'} onclick="vowEurAsk('${p.id}')">${denPlain}${open ? `<span>${euro(p.eur)}</span>` : 'Opens ' + vowNextDay()}</button></div></div>`).join('') : Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
     return `<div class="vw-card"><h3>${p.name} <small>· ${left} left today</small></h3><div class="vw-cbody"><i class="vw-off"><b>-${Vow.off(p)}%</b></i><div class="vw-tiles">${vwTiles(p.give)}</div>
      <button class="vw-price" ${left && open ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${!open ? 'Opens ' + vowNextDay() : left ? `<span><img src="${artPath('ui-prism')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
-  $('#main').innerHTML = vowChrome('Gift Balloon', 'It lands once a week', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-cards">${rows}</div>`);
+  $('#main').innerHTML = vowChrome('Gift Balloon', 'It lands once a week', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-payby">${[['prisms', 'For prisms'], ['eur', 'For euros']].map(([k, t]) => `<button class="fst-s ${vowPay2 === k ? 'on' : ''}" onclick="vowPay2='${k}';showVow()">${denPlain}<b>${t}</b></button>`).join('')}</div><div class="vw-cards">${rows}</div>`);
 }
+let vowPay2 = 'prisms';
+function vowEurAsk(id) {
+  const p = Vow.euros.find(x => x.id === id); if (!p) return; if (!Vow.open()) return toast(vowNo('closed')); const w = Vow.worth(p.give);
+  popup(`<div class="vp vp-eur"><h2>${p.name}</h2><div class="vw-tiles">${vwTiles(p.give)}</div><p><b>${fmt(w)}</b> Wing Points when you give it all to your friend, ${fmt(w * Vow.mutual)} once your friend has given something too.</p><p class="yd-eur"><b>${euro(p.eur)}</b></p><p class="yd-why">Payment is not connected yet.</p>${wowTestPay() ? `<div class="den-actions"><button class="den-gold" onclick="vowEurPay('${id}')">${denPlain}Test purchase</button></div>` : ''}</div>`);
+}
+function vowEurPay(id) { const p = Vow.euros.find(x => x.id === id); if (!p || !wowTestPay() || !Vow.open()) return; vowPay(p.give); if (typeof cuPaid === 'function') cuPaid(p.eur); save(); $('#modal').close(); showVow(); toast('Added to your pouch'); }
 const vowNo = err => ({ closed: vowShut(), limit: 'Sold out for today', gold: 'Not enough gold', prisms: 'Not enough prisms', ring: 'You have no Moon Tea' }[err] || 'Cannot buy');
 function vowBuy(id) {
   const r = Vow.buy(S.vow, id, S); if (!r.ok) return toast(vowNo(r.err));

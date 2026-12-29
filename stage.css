@@ -27171,3 +27171,6 @@ html body #stage#stage#stage #main#main#main .vw-room.vw-tab-witness :is(.vw-rib
 .pn-box i{width:46px;height:46px;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px #2a184088)}.pn-box i.big{width:60px;height:60px}.pn-box i.done{filter:saturate(.25) opacity(.45)}
 #stage#stage #main .pn-box p{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));margin:0;text-align:center;font:700 24px/1.2 Georgia,serif!important;color:#fff3d6!important}#main .pn-box p[hidden]{display:none}
 @media (max-width:560px){#main .pn-box h3{left:12px;top:12px;font-size:19px}.pn-box>div{left:10px;top:38px;gap:3px}.pn-box i{width:32px;height:32px}.pn-box i.big{width:42px;height:42px}}
+/* Gift Balloon: prisms or euros (2026-12-29) */
+.vw-payby{position:absolute;left:0;right:0;top:calc(40cqh - 52px);z-index:4;display:flex;justify-content:center;gap:10px}html body #stage#stage #main .vw-payby button.fst-s:not(.on){filter:saturate(.6) brightness(.78)}html body #stage#stage #main .vw-payby button.fst-s.on{filter:brightness(1.14) drop-shadow(0 0 8px #ffd45ecc)}
+.vp-eur{text-align:center}.vp-eur h2{margin:0 0 8px}.vp-eur .vw-tiles{justify-content:center}
