@@ -3353,6 +3353,12 @@ vm.runInContext(`{const W=Swarm,l1=W.level(4),l2=W.level(4);if(JSON.stringify(l1
  for(const bad of [{lv:-1,coins:0,up:{},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{crowd:21},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{},own:['classic'],wear:'golden',runs:0},{lv:1,coins:0,up:{nope:1},own:['classic'],wear:'classic',runs:0}]){s.swarm=bad;if(valid(s))throw Error('bad swarm save '+JSON.stringify(bad))}
  for(const n of [1,2,3,4,5]){const p=W.play(n,{});if(!p.won)throw Error('the pilot clears level '+n+' ('+p.count+' vs '+p.def+')')}
  const d30=W.play(30,{}),m30=W.play(30,{up:{crowd:20,shield:20,attack:20,power:20,range:20,rate:20,coin:20}});if(d30.won||!m30.won)throw Error('level 30 needs upgrades');
+ if([1,3,4,7,10,13,16,18,19].map(n=>W.worldOf(n))+''!=='0,0,1,2,3,4,5,5,0'||W.worldOpen({lv:2},1)||!W.worldOpen({lv:3},1))throw Error('a new world every three levels');
+ for(const [w,k] of [[1,'jelly'],[2,'wave'],[3,'fork'],[4,'ice'],[5,'vent']]){if(!W.level(9,w).items.some(i=>i.k===k)||W.level(9,0).items.some(i=>i.k===k))throw Error('own surprise '+k);for(const n of [4,9,18]){const p=W.play(n,{up:{crowd:4,shield:4}},7,1/40,w);if(!p.won)throw Error('the pilot clears level '+n+' in world '+w+' '+p.count+' vs '+p.def)}}
+ {const mk=(it,x)=>{const g=W.create(4,{},3,1);g.started=true;g.range=0;g.lvl.items=[].concat(it);g.cx=g.tx=x;return g},run=(g,s)=>{for(let i=0;i<s*40;i++)W.step(g,1/40);return g};
+  const j=()=>({k:'jelly',x:0,y:120,y1:350,hw:90});if(run(mk(j(),0),2.4).count!==10||run(mk(j(),190),2.4).count!==0)throw Error('jelly: over the gap, beside it down');
+  const f=run(mk({k:'fork',y:80,y1:600,hw:66},-20),1.6);f.tx=200;run(f,.5);if(f.cx>-66||f.count!==10)throw Error('fork: stays on the chosen way');
+  const i=mk({k:'ice',y:-10,y1:4000},0);i.tx=100;run(i,.7);if(!(i.cx>102))throw Error('ice: slides over '+i.cx)}
  const r=W.finish(Object.assign(W.create(2,{},1),{count:100,def:40,coins:5}));if(!r.won||r.left!==60||r.stars!==3||!(r.mult>1)||!(r.coins>5))throw Error('castle');
  if(!runGames().includes('swarm')||!MINI_GAMES.some(x=>x[0]==='swarm')||typeof showSwarm!=='function')throw Error('wired');}`,context);
 console.log('PASS: Skyling Rush: levels from their number, gate math, recruits, one-for-one clashes (attack), shield, upgrades and costumes, save validation; a pilot clears 1-5, level 30 needs upgrades');
@@ -3640,7 +3646,7 @@ vm.runInContext(`{ // a missing material always says where it comes from (2026-1
 }`,context);
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
  const keep=S;S=defaults();
- for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,84)-.5,dx=84+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
+ for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,EGGS[10].r)-.5,dx=EGGS[10].r+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
   game.balls=[mk(NEST.W/2-dx,10),mk(NEST.W/2+dx,10),mk(NEST.L+60,1,y-200),mk(NEST.R-60,2,y-200)];game.overflow=1.9;game.score=9000;const g=game;let n=0;updateMerge(1/60);if(!g.finale)throw Error('two golden eggs must join at gap '+gap);requestFinish();if(g.ended)throw Error('Collect during the finale');
   while(!g.ended&&n++<400)updateMerge(1/60);if(!g.won||g.balls.length!==1||g.balls[0].k!==11)throw Error('finale');resultClose()}
  for(const nest of [NEST_WIDE,NEST_TALL]){openScreen('merge');NEST=nest;const g=game,mk=(x,k,y)=>({x,y,r:EGGS[k].r,k,vx:0,vy:0,age:3});g.balls=[mk(NEST.L+70,8,300),mk(NEST.W/2,7,300),mk(NEST.W/2-20,6,180),mk(NEST.R-70,8,300)];g.score=9000;let n=0;while((g.top||0)<9&&n++<1500)updateMerge(1/60);if(g.top!==9||g.ended||!g.say)throw Error('two 9s at opposite ends must find each other, and the game goes on');

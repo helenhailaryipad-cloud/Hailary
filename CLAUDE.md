@@ -7420,6 +7420,15 @@ User: "Emilio gets to the 10th without trouble; he would like something harder. 
   (almost black, silver), 11 = Golden egg (cracked), 12 = the dragon hatches: finale and the ONLY win (`MERGE_BORN` 11, counted from 0). She liked two dragons, so they take turns (`mergeDragonPick`, localStorage `wow-merge-dragon`): the
   emerald one and the white-gold serpent (atlas cell 13, `b.v`). A ruby dragon was refused ("red blurs on violet"). Reaching 10 / 11 / 12 adds 500 / 750 / 1,000 gold (`mergeReward`, `MERGE_RICH` 9), also when the nest then overflows ("So close!").
 - Drops `MERGE_DROP_STEPS` 3-4 from the Rainbow crystal, 4-5 with the Midnight egg, 4-6 with the Golden one; two 9s, two Midnight and two Golden eggs that lie apart find each other (`mergeCall`, `MERGE_TWIN`), a third one lies down again.
-- Careless bot (half of the drops at random), 17 runs: 16 reached step 10, 12 the last one; about 185 drops (ten steps: ~145), upright easier than lying.
+- Smaller again the same day (user: "see that they are not very big, one alone takes so much of the space"): radii 20 ... 70, the dragon 76 (`EGGS`; were 84 and 93). A careless bot (half of the drops at random) then wins 18 of 18 runs (before 12 of 17), ~190 drops; 84 instead of 76 changes
+  nothing. If it becomes too easy for her sons, make the drops harder, not the eggs bigger.
 - Atlas 4 x 4: `build-merge-eggs.py` (`eggs-89`, `eggs-1011`, `dragon-emerald`, `dragons.webp`) prints `MERGE_EGG_BODY` (13 rows); the step row has twelve places (sideways 2 x 6). Kept nests validate up to kind 11.
 - Noted, not changed: the AI scores of the event ranking and the Hall (1,500-6,000) are from the time of eight eggs; whoever reaches step 10 has 40,000 and more.
+
+## Skyling Rush: six worlds (2026-12-29)
+Her son's favourite game ("of all games he picks this one; second the dragon eggs, third the cars"). Five worlds shown as pictures on the real screen, "of course, the more worlds the better". `Swarm.worlds` (swarm.js): Flower Road (the old one), Sweet Land, Warm Sea,
+Lantern Forest, Snowy Peaks, Dragon Mountain; a new one every `worldEvery` 3 levels, then round again. Lobby tab "Worlds": Journey (by level) or any world already open (`swChoice`, localStorage `wow-sw-world`; level numbers go on). `Swarm.level(n, w)`.
+- Every world has one surprise of its own (`own`, every other hazard): `jelly` throws all over a gap (beside it one falls), `wave` washes in from a side + `crab`, `fork` (a tree: coins on one way, spring mushroom + friends on the other; the way once chosen stays), `ice` (the crowd slides) with snowballs,
+  `vent` (three fires one after another). `b.air` = flying, nothing can hurt them. A simple pilot clears levels 1-20 in every world.
+- Art (image model, 1920 x 2880 and 1536): `art-source/swarm/worlds/` -> `scripts/build-swarm-worlds.py [paths|skies|castles|props|cards]` (after build-swarm-art.py: the garden road is repainted too, twice as sharp). `endless()` finds the overlap where a road repeats best. Widths of the roads `SW_PATH`,
+  wood of bridges `SW_WOOD`. A new world: road, sky, castle, castle won, a row in `worlds`, both tables, W in the builder.

@@ -27239,3 +27239,19 @@ html body #stage#stage #main .gfr-room button.gfr-c{display:flex;flex-direction:
 html body #stage#stage #main .gfr-top button{pointer-events:auto;flex:none}
 /* Mini Games on a lying screen: "How to play" beside the close cross, not under it */
 @media (min-width:561px) and (min-aspect-ratio:1/1){html body #stage#stage #main#main .mg-head{padding-right:80px}}
+/* Skyling Rush worlds (2026-12-29): the lobby's first tab shows six worlds as pictures and the Journey through all of them */
+#stage #main .sw2-where{margin:-2px 0 8px;font:800 17px Arial,sans-serif;color:#7a5a2a}
+#stage #main .sw2-worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stage #main .sw2-w{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 5px 8px;border-radius:16px;background:#fffaf0;box-shadow:0 0 0 1.5px #e3d6b8;outline:0!important}
+#stage #main .sw2-w.on{background:linear-gradient(#fff6c8,#f7e09a);box-shadow:0 0 0 3px #d9a53a}
+#stage #main .sw2-w.road{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:9px 12px}
+#stage #main .sw2-w b{font:900 15px/1.15 Arial,sans-serif;color:#4a2e1a;text-align:center}
+#stage #main .sw2-w small{font:700 14px/1.25 Arial,sans-serif;color:#6a5230}
+#stage #main .sw2-wpic{display:block;width:100%;aspect-ratio:1/.86;border-radius:12px;background:var(--sw2-cards) calc(var(--wx)*50%) calc(var(--wy)*100%)/300% auto no-repeat}
+#stage #main .sw2-w.shut .sw2-wpic{filter:saturate(.45) brightness(.9)}
+#stage #main .sw2-w em{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;padding:4px 10px 4px 5px;border-radius:999px;background:#fffdf6f2;font:900 14px Arial,sans-serif;font-style:normal;color:#4a2e1a}
+#stage #main .sw2-w em .wico{width:22px;height:22px}
+@container (max-width:520px){#stage #main .sw2-tab{font-size:13px;padding:11px 2px}#stage #main .sw2-w.road{flex-direction:column;gap:2px}#stage #main .sw2-w b{font-size:14px}}
+@media (min-aspect-ratio:9/10) and (min-width:900px){#stage #main .sw2-lobby{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto 1fr;align-content:start;gap:10px 14px;padding:84px 18px 22px}#stage #main .sw2-lobby>.sw2-card{grid-row:1/3;width:auto;align-self:start}#stage #main .sw2-lobby>.sw2-tabs,#stage #main .sw2-lobby>.sw2-panel{width:auto;align-self:start}#stage #main .sw2-tab{padding:12px 2px;font-size:14px}#stage #main .sw2-w.road{flex-direction:column;gap:2px}#stage #main .sw2-worlds{grid-template-columns:repeat(2,1fr)}#stage #main .sw2-play{min-width:0;width:100%}}
+@container (min-width:700px) and (min-height:1051px){#stage #main .sw2-lobby>:is(.sw2-card,.sw2-tabs,.sw2-panel){width:min(100%,680px)}#stage #main .sw2-tab,#stage #main .sw2-w b{font-size:17px}}
+@container (max-width:520px){#stage #main .sw2-stats span:last-child{display:none}}
