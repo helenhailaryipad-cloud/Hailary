@@ -171,7 +171,7 @@ let ggFrom = 'home';
 // the Gathering Chest button: progress to `attendSecs`, then Open, then a tick
 function ggChestHtml(now = Date.now()) {
   const v = Gathering.state(S, now), need = Gathering.attendSecs;
-  if (v.chest) return `<button class="gg-chest done" id="ggChest" disabled>${denPlain}<img src="${artPath('comp-bag-items')}" alt=""><span>Chest opened ✓</span></button>`;
+  if (v.chest) return `<button class="gg-chest done" id="ggChest" disabled>${denPlain}${bagIcon('chest2')}<span>Chest opened ✓</span></button>`;
   if (v.secs >= need) return `<button class="gg-chest ready" id="ggChest" onclick="ggChestOpen()">${denPlain}<span>${wico('gift')} Open the chest</span></button>`;
   return `<button class="gg-chest" id="ggChest" disabled>${denPlain}<span>${wico('gift')} Chest in ${ggClock((need - v.secs) * 1000)}</span><i style="width:${v.secs / need * 100}%"></i></button>`;
 }

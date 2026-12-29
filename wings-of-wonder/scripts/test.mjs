@@ -3644,6 +3644,9 @@ vm.runInContext(`{ // a missing material always says where it comes from (2026-1
  if(!itemSources('gemR1').some(x=>x[0]==='Gem Shop'))throw Error('gem shop');
  console.log('PASS: Where to get it: every upgrade material names its sources and the grey button leads there.');
 }`,context);
+vm.runInContext(`{ // every bag item shows its own picture (2026-12-29: the sixteen of the atlas had slid by three places)
+ const bad=WonderGear.bagItems.filter(i=>!i.art&&!i.img&&!i.gem&&!i.virt&&!BAG_CELLS.includes(i.id)).map(i=>i.id);if(bad.length)throw Error('bag items without a picture: '+bad);if(BAG_CELLS.length!==16||!bagIcon('petegg').includes('66.66')||bagIcon('petegg')===bagIcon('wish'))throw Error('atlas cells');
+ console.log('PASS: every bag item has its own picture, the atlas is read by name.')}`,context);
 vm.runInContext(`{ // Cloud War on an old server (user photo 2026-12-29: Lv. 68, one blow took all her health): a weak hero needs longer, but she can win
  const keep=S;S=defaults();S.xp=WonderProgress.xpAt(68);S.srv=Date.now()-60*864e5;const L=WonderProgress.server(S).level,p=stats().power,e=WonderScale.levelFor(p,L);
  if(!(L>600&&e<80)||WonderScale.levelFor(1e15,L)!==L||WonderScale.levelFor(0,L)!==1||WonderScale.power(e)>p)throw Error('levelFor '+[L,e]);
