@@ -27317,6 +27317,33 @@ html body #stage#stage #main .ra-room button.ss-more{flex:none;width:auto;height
 html body #stage#stage #main .ra-room .ra-nav{justify-content:center}
 @media (max-width:560px){html body #stage#stage #main .ss-room .ss-banner h1{left:26cqw;font-size:25px;-webkit-text-stroke-width:5px}html body #stage#stage #main .ra-room button.ss-more{font-size:15px!important;padding:12px 18px}}
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm u{-webkit-text-stroke-width:3px}
-.sg-hall{--foot-tone:#b98f68}.sg-map{--foot-tone:#8f9a5c}
 html body #stage#stage #main .ss-room .ss-tile b{left:auto;right:3px;bottom:3px;padding:2px 6px;border-radius:99px;background:#fffdf6;border:1px solid #e2c47a;color:#4a3010!important;font:800 13px/1 Arial,sans-serif!important;text-shadow:none!important;-webkit-text-stroke:0}
 html body #stage#stage #main .ss-room .ss-list>*{max-width:560px}
+/* Pet Siege, names on our own painted signs (same day, user: "you have painted these signs already, use what we have; not on the pedestals, a little lower; the buttons below are hard to see on a bright
+   screen: some glow behind them, or soften the ground, it is too motley"): the slim wooden sign of the parade (--fplq); the ground under the bottom bar is soft and pale, its pictures have the white light of home. */
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped>img{width:86%}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-nm{align-items:center;gap:6px;width:clamp(112px,17cqw,172px);aspect-ratio:720/150;margin-top:max(3.1cqh,19px);background:var(--fplq) 50%/100% 100% no-repeat!important;filter:drop-shadow(0 3px 3px #2a184055)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-nm{width:clamp(150px,23cqw,232px);margin-top:max(3.4cqh,22px)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm :is(b,u,small){-webkit-text-stroke:0!important;color:#fff3d6!important}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm b{font-size:clamp(14px,1.95cqw,19px)!important;line-height:1}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm u{font-size:clamp(12px,1.6cqw,16px)!important;color:#ffd98a!important;line-height:1}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm small{font-size:11px!important;opacity:.85}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city{gap:4px;padding:0;background:none!important;box-shadow:none!important}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city>b{display:grid;place-items:center;width:clamp(118px,18.5cqw,190px);aspect-ratio:720/150;background:var(--fplq) 50%/100% 100% no-repeat;font:700 clamp(14px,2cqw,20px)/1 Georgia,serif!important;color:#fff3d6!important;filter:drop-shadow(0 3px 3px #2a184055)}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city .sg-seg{gap:3px;padding:3px 5px;border-radius:99px;background:#4a2a1ad9;box-shadow:0 0 0 1.5px #e8c070}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city .sg-seg i{width:clamp(15px,2.3cqw,24px);height:7px;border-radius:4px;background:#8a6a50!important}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city .sg-seg i.on{background:linear-gradient(#ff7a68,#cc3a30)!important}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city.fallen>b{filter:saturate(.45) brightness(.92)}
+html body[data-screen=siege] #stage#stage #main .sg-map .sg-city em{font:800 13px/1 Arial,sans-serif!important;padding:4px 9px;border-radius:99px}
+html body[data-screen=siege] #stage#stage #main .sg-room .sg-bar::before{content:""!important;position:absolute;z-index:-1;inset:max(-3cqh,-34px) 0 -60px;pointer-events:none;background:linear-gradient(#fff4dc00,#fff4dcc7 34%,#fdeccbe8);-webkit-backdrop-filter:blur(5px) saturate(.6);backdrop-filter:blur(5px) saturate(.6);-webkit-mask:linear-gradient(#0000,#000 34%);mask:linear-gradient(#0000,#000 34%)}
+html body[data-screen=siege] #stage#stage #main .sg-room .sg-bar button>i{filter:saturate(1.2) contrast(1.06) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #fffaf0e0)!important}
+html body[data-screen=siege] #stage#stage #main .sg-room .sg-bar button>small{color:#4a2350!important;-webkit-text-stroke:0!important}
+.sg-hall,.sg-map{--foot-tone:#fbeacb}
+/* the pet's feet are the anchor; health and sign hang below it and move nothing */
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped{display:block;transform:translate(-50%,-100%);top:calc(7cqh + (var(--y) + 2.2) * .93cqh)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped>img{display:block;margin:0 auto;width:92%}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss{top:calc(7cqh + (var(--y) + 1.6) * .93cqh)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-hp{position:absolute;left:50%;top:calc(100% + .1cqh);translate:-50% 0;margin:0}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-nm{position:absolute;left:50%;top:calc(100% + 2.6cqh);translate:-50% 0;margin:0}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-hp{top:calc(100% + 1cqh)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-nm{top:calc(100% + 4.2cqh);margin:0}

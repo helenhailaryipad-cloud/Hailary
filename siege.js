@@ -155,13 +155,14 @@ function siegeHead(v) {
    <div class="sg-pts"><span>Points: ${fmt(ally)}</span><span class="sg-clock">${wico('time')} <b>${sgClock(Siege.ends(v.period) - Date.now())}</b></span><span>Points: 0</span></div>`;
 }
 function siegeBar(back) {
+  if (typeof vowArtVars === 'function') vowArtVars();   // the painted signs of the parade
   const v = S.siege, q = Siege.quests.some(x => Siege.questDone(v, x) && !v.qdone.includes(x.id)), p = Siege.pointRewards.some((r, i) => v.points >= r.at && !v.claimed.includes(i));
   return `<button data-back aria-label="Back" onclick="${back}">‹</button><div class="sg-bar ico-bar">${[[wico('quest'), 'Quests', 'siegeQuests()', q], [wico('purse'), 'Points', 'siegePoints()', p], [wico('gift'), 'Rewards', 'siegePreview()'], [wico('cup'), 'Ranking', 'siegeRanks()'], [wico('report'), 'Report', 'siegeReport()'], [wico('scroll'), 'Rules', 'siegeRules()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>`;
 }
 function showSiege() {
   const v = siegeState(); save(); siegeCity = -1; siegeStop();
   const cities = Siege.cities.map((c, i) => { const left = Siege.cityLeft(v, i);
-    return `<button class="sg-city ${left ? '' : 'fallen'}" style="left:${c.x}%;top:calc(50% + ${c.y - 50} * 1.5cqw)" onclick="siegeOpen(${i})">${denPlain}<b>${c.name}</b><em>${left ? 'Enemy' : 'Taken'}</em><span class="sg-seg">${[0, 1, 2, 3, 4].map(s => `<i class="${(v.hp[i + ':' + s] ?? 100) > 0 ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
+    return `<button class="sg-city ${left ? '' : 'fallen'}" style="left:${c.x}%;top:calc(50% + ${c.y - 50} * 1.5cqw)" onclick="siegeOpen(${i})">${denPlain}<b>${c.name}</b>${left ? '' : '<em>Taken</em>'}<span class="sg-seg">${[0, 1, 2, 3, 4].map(s => `<i class="${(v.hp[i + ':' + s] ?? 100) > 0 ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
   $('#main').innerHTML = `<section class="sg-room sg-map" style="--sgbg:url('${artPath('comp-siege-map')}')">${siegeHead(v)}<p class="sg-stage">${Siege.cities.some((_, i) => Siege.cityLeft(v, i)) ? `Your points: <b>${fmt(v.points)}</b> · pets resting: ${v.used.length}` : '<b>All cities are yours!</b> Next siege soon.'}</p>${cities}${siegeBar("go('home')")}</section>`;
   siegeTimer = setInterval(siegeTick, 1000);
 }
