@@ -475,7 +475,7 @@ console.log('PASS: same-name players, private self marker, category isolation an
 
 vm.runInContext(`
 {const fake={crawl:{enemy:{x:520,y:400}},enemy:{boss:true,hp:100}};if(!hitsDungeonEnemy(fake,520,170)||hitsDungeonEnemy(fake,200,170)||hitsDungeonEnemy(fake,520,450))throw Error('Boss body hit bounds');
-const reward=mergeReward({score:4000,won:true});if(reward.gold!==1700||reward.wishes!==80||reward.xp!==120)throw Error('Merge reward preview mismatch');if([8,9,10,11].map(top=>mergeReward({score:4000,top}).gold)+''!=='1200,1700,1950,2200')throw Error('hatched, young and grown dragon pay more');
+const reward=mergeReward({score:4000,won:true});if(reward.gold!==2200||reward.wishes!==100||reward.xp!==120)throw Error('Merge reward preview mismatch');if([8,9,10,11].map(top=>mergeReward({score:4000,top}).gold)+''!=='1200,1700,1950,2200')throw Error('the last steps pay more');
 openScreen('defense');{const d=game,R=TD_START_R,C=TD_START_C;if(d.hand.length!==3||d.save||d.open.filter(Boolean).length!==9||!tdOpen(d,R,C)||tdOpen(d,R-1,C)||d.energy!==TD_START_COINS)throw Error('Defense starts with a hand of three on a 3 x 3 field');
  d.hand=[{type:4,level:1},{type:3,level:1},{type:0,level:1}];d.sel=-1;if(defensePlace(d,R,C))throw Error('Place without a chosen card');
  d.sel=1;if(defensePlace(d,R+1,C+2)!=='place'||d.towers[0].row!==R||d.towers[0].col!==C+2||tdHeroAt(d,R+2,C+2)!==d.towers[0]||d.hand.length!==2)throw Error('A 1 x 3 hero covers its column');
@@ -3641,14 +3641,15 @@ vm.runInContext(`{ // a missing material always says where it comes from (2026-1
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
  const keep=S;S=defaults();
  for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,84)-.5,dx=84+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
-  game.balls=[mk(NEST.W/2-dx,10),mk(NEST.W/2+dx,10),mk(NEST.L+60,1,y-200),mk(NEST.R-60,2,y-200)];game.overflow=1.9;game.score=9000;const g=game;let n=0;updateMerge(1/60);if(!g.finale)throw Error('two young dragons must join at gap '+gap);requestFinish();if(g.ended)throw Error('Collect during the finale');
+  game.balls=[mk(NEST.W/2-dx,10),mk(NEST.W/2+dx,10),mk(NEST.L+60,1,y-200),mk(NEST.R-60,2,y-200)];game.overflow=1.9;game.score=9000;const g=game;let n=0;updateMerge(1/60);if(!g.finale)throw Error('two golden eggs must join at gap '+gap);requestFinish();if(g.ended)throw Error('Collect during the finale');
   while(!g.ended&&n++<400)updateMerge(1/60);if(!g.won||g.balls.length!==1||g.balls[0].k!==11)throw Error('finale');resultClose()}
  for(const nest of [NEST_WIDE,NEST_TALL]){openScreen('merge');NEST=nest;const g=game,mk=(x,k,y)=>({x,y,r:EGGS[k].r,k,vx:0,vy:0,age:3});g.balls=[mk(NEST.L+70,8,300),mk(NEST.W/2,7,300),mk(NEST.W/2-20,6,180),mk(NEST.R-70,8,300)];g.score=9000;let n=0;while((g.top||0)<9&&n++<1500)updateMerge(1/60);if(g.top!==9||g.ended||!g.say)throw Error('two 9s at opposite ends must find each other, and the game goes on');
-  for(const [k,at] of [[9,10],[10,11]]){g.balls=g.balls.filter(b=>b.k<k);g.balls.push(mk(NEST.L+90,k,300),mk(NEST.R-90,k,300));n=0;while(g.top<at&&n++<1500)updateMerge(1/60);if(g.top!==at)throw Error('two dragons find each other '+k);if(g.balls.some(b=>b.call))throw Error('nobody stays in the air')}
-  while(!g.ended&&n++<3000)updateMerge(1/60);if(!g.won)throw Error('grown up');resultClose()}
+  for(const [k,at] of [[9,10],[10,11]]){g.balls=g.balls.filter(b=>b.k<k);g.balls.push(mk(NEST.L+90,k,300),mk(NEST.R-90,k,300));n=0;while(g.top<at&&n++<1500)updateMerge(1/60);if(g.top!==at)throw Error('two of the last eggs find each other '+k);if(g.balls.some(b=>b.call))throw Error('nobody stays in the air')}
+  while(!g.ended&&n++<3000)updateMerge(1/60);if(!g.won)throw Error('the dragon hatches');resultClose()}
  {openScreen('merge');NEST=NEST_TALL;const g=game,mk=(x,k,y)=>({x,y,r:EGGS[k].r,k,vx:0,vy:0,age:3});g.balls=[mk(110,8,300),mk(400,8,300),mk(NEST.W/2,8,420)];let n=0;while((g.top||0)<9&&n++<1500)updateMerge(1/60);for(let i=0;i<400;i++)updateMerge(1/60);if(g.balls.some(b=>b.call||b.y<200))throw Error('the third 9 lies down again')}
- for(const [top,won] of [[8,false],[9,true],[10,true]]){openScreen('merge');game.score=9000;game.top=top;endMerge(false);if(game.won!==won)throw Error('from the newborn dragon on it is a win '+top);resultClose()}
- if(EGGS.length!==12||MERGE_EGG_BODY.length!==12)throw Error('twelve steps');
+ for(const [top,won] of [[8,false],[9,false],[10,false],[11,true]]){openScreen('merge');game.score=9000;game.top=top;endMerge(false);if(game.won!==won)throw Error('only the dragon is a win '+top);resultClose()}
+ if(EGGS.length!==12||MERGE_EGG_BODY.length!==13)throw Error('twelve steps and a second dragon');
+ {if(mergeDragonNext('1')!==0||mergeDragonNext('0')!==1||![0,1].includes(mergeDragonPick())||mergeDragonName({dragon:0})===mergeDragonName({dragon:1}))throw Error('the two dragons take turns')}
  openScreen('merge');game.dropX=300;mergeDrop();for(let i=0;i<90;i++)updateMerge(1/60);mergeKeep(true);if(!S.mergeRun||!valid(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('nest kept');
  {const g=game;g.score=40;requestFinish();if(g.ended)throw Error('Collect must ask')}
  game.ended=true;gamePaused=false;const kept=JSON.stringify(S.mergeRun.b);openScreen('merge');if(game.balls.length!==JSON.parse(kept).length||game.drops!==1)throw Error('nest restored');gamePaused=false;endMerge(false);if(S.mergeRun)throw Error('kept nest cleared');resultClose();

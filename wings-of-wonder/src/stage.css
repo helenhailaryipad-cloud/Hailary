@@ -2956,7 +2956,7 @@ nav button {  min-height: 74px;}
 .party-face {  display: inline-block;  width: 35px;  height: 45px;  vertical-align: middle;  object-fit: cover;  object-position: top;  margin-right: 8px;}
 .exp-ally .bot-dot {  width: 100%;  height: 160px;  overflow: hidden;}
 .exp-ally .bot-dot img {  object-fit: contain;}
-.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 300%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%/2);  border: 0;  border-radius: 0;  box-shadow: none;}
+.generated-egg-preview {  display: inline-block;  width: 85px;  height: 85px;  background: url(assets/generated/merge-eggs.webp);  background-size: 400% 400%;  background-position: calc(var(--egg-col)*100%/3) calc(var(--egg-row)*100%/3);  border: 0;  border-radius: 0;  box-shadow: none;}
 .dragon-sprite .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .companion .generated-image {  width: 100%;  height: 100%;  object-fit: contain;}
 .raised-wing-pair {  width: 100%;}
@@ -25478,6 +25478,7 @@ html body[data-playing] #stage #main.vale-up .game-action-dock #valeStatus{font:
 html body[data-playing] #stage #main.vale-up .game-action-dock :is(#valeUpgrade,#pauseBtn){min-height:46px!important;height:46px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 8px!important;font:800 15px/1.1 Arial,sans-serif!important;border-radius:14px!important}
 html body[data-playing] #stage #main:is(.nest-up,.vale-up) .game-panel-actions{margin:0!important;padding:0!important;border:0!important}
 html body[data-playing] #stage #main.nest-up #hud{margin:0!important}
+@media (max-width:560px){html body[data-playing] #stage #main.nest-up #hud strong{white-space:nowrap!important;font-size:17px!important}}
 html body[data-playing] #stage #main.nest-up .topline{min-height:60px!important;margin:0!important}
 html body[data-playing] #stage #main.nest-up .egg-journey small{font:800 12px/1 Arial,sans-serif!important;color:#6a5030}
 html body[data-playing] #stage #main.nest-up .egg-journey{padding:2px 0!important;min-height:0!important;height:auto!important}

@@ -7416,8 +7416,10 @@ Two rewarded levels a day (`runTake('glass')`), a chest every 5th level.
 
 ## Dragon Merge, twelve steps (2026-12-29)
 User: "Emilio gets to the 10th without trouble; he would like something harder. Perhaps 11, 12: on the 10th he is born, on the 11th he grows"; pictures shown first, "yes, let us try". REPLACES the notes above that say ten eggs, egg 10 = the finale, and the open question about an 11th egg.
-- 10 = Newborn dragon (`MERGE_BORN` 9, counted from 0: from here on the run is a WIN however it ends, words over the nest, the game goes on), 11 = Young dragon, 12 = Celestial dragon, the finale. The dragon's own reward 500 / 750 / 1,000 gold (`mergeReward` by `g.top`).
-- Drops `MERGE_DROP_STEPS` 3-4 from the Rainbow crystal, 4-5 with the newborn, 4-6 with the young one; two 9s, two newborn and two young dragons that lie apart find each other (`mergeCall`, `MERGE_TWIN`), a third one lies down again.
-- Careless bot (half of the drops at random), 17 runs: 16 reached the dragon, 12 the grown one; about 185 drops (ten steps: ~145), upright easier than lying.
-- Atlas: `build-merge-eggs.py` (`eggs-89.webp` clean 8th and 9th egg, `dragons.webp`) prints `MERGE_EGG_BODY`; the step row has twelve places (sideways 2 x 6). Kept nests validate up to kind 11.
-- Noted, not changed: the AI scores of the event ranking and the Hall (1,500-6,000) are from the time of eight eggs; whoever hatches the dragon has 40,000 and more.
+- SECOND LOOK, same day (user: "10, 11, 12 look the same; the point of this game is that every one has its own contrast: violet, red, orange, many-coloured; else you get mixed up"): RULE: no two steps share a colour. 10 = Midnight egg
+  (almost black, silver), 11 = Golden egg (cracked), 12 = the dragon hatches: finale and the ONLY win (`MERGE_BORN` 11, counted from 0). She liked two dragons, so they take turns (`mergeDragonPick`, localStorage `wow-merge-dragon`): the
+  emerald one and the white-gold serpent (atlas cell 13, `b.v`). A ruby dragon was refused ("red blurs on violet"). Reaching 10 / 11 / 12 adds 500 / 750 / 1,000 gold (`mergeReward`, `MERGE_RICH` 9), also when the nest then overflows ("So close!").
+- Drops `MERGE_DROP_STEPS` 3-4 from the Rainbow crystal, 4-5 with the Midnight egg, 4-6 with the Golden one; two 9s, two Midnight and two Golden eggs that lie apart find each other (`mergeCall`, `MERGE_TWIN`), a third one lies down again.
+- Careless bot (half of the drops at random), 17 runs: 16 reached step 10, 12 the last one; about 185 drops (ten steps: ~145), upright easier than lying.
+- Atlas 4 x 4: `build-merge-eggs.py` (`eggs-89`, `eggs-1011`, `dragon-emerald`, `dragons.webp`) prints `MERGE_EGG_BODY` (13 rows); the step row has twelve places (sideways 2 x 6). Kept nests validate up to kind 11.
+- Noted, not changed: the AI scores of the event ranking and the Hall (1,500-6,000) are from the time of eight eggs; whoever reaches step 10 has 40,000 and more.
