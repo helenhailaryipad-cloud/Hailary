@@ -7514,3 +7514,11 @@ RULE: a new screen gets this stage width (measure `#stage` at 1376 x 946: 814 px
 User (four islands circled): "well painted, but they melt into the background, it is motley; make them a little brighter". The grove's island is its own painting now (`art-source/places/isle-grove.png`, 2880 x 2160: the same island, cream stone, fresh moss) with a soft light around it (`grove()` in `build-isles.py`).
 The background was not touched. RULE: what people stand on is lighter than the scene behind it.
 Amberwatch Fortress the same day (user: "yes, in colours in which they are seen; it is very important that a player is seen on the main screen"): white marble, fresh grass, crimson and golden leaves, slate rocks (`isle-fortress.png`, `bright()` in build-isles.py). Behind everybody who stands on an island there is a faint white light (`scFlyers`, .3), in all five places.
+
+## One look for every room: kit.js and the list (2026-12-29)
+User: "the game must be in one style: if you choose a beautiful plate with wings, use it everywhere; every page I open is made its own way, that is not good. And simple: nobody reads, he only presses Upgrade; the more one SEES what to do, the better." REPLACES asking her room by room.
+- `src/kit.js` `kitPass()` (after every redraw): the bottom bar of whatever room is open becomes the golden wing bar (picture, one short word, open page in light). A new room only draws a bar with a class of `KIT_BARS`; short names `KIT_NAME`, pictures `KIT_PIC`. No other bar look.
+- CSS "One look for every room" (end of `stage.css`): `FR` = what a room is read and pressed on: golden frame; `CD` = rows and small cards: ivory, thin gold rim; `TB` = tabs: ivory, open one gold; `WL` = balances on small wings; `AL` = second buttons ivory with a gold rim. No blue, white or lilac grounds between the rooms any more
+  (Fashion's violet panels too). A new room adds its class to these lists and styles no ground itself.
+- Less to read: explanatory lines gone in Gameplay's head and the Forge; in the upgrade rooms the frame is only as big as its contents, with bigger numbers and a big Upgrade button. Forge's stats stand under the buttons on a lying iPad.
+- Not done yet: pop-ups (they share one card already), Star Talents, Star Rites tiers, Crown Boutique cards, Titan Shrine / Tomb.

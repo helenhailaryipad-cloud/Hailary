@@ -6001,7 +6001,7 @@ body[data-screen=home] #stage .city-tools .city-caption{font-size:1.45cqw}
 body[data-screen=character] #stage{width:min(100%,62dvh);margin-inline:auto}
 body[data-screen=character] #stage>:is(header,nav,footer){display:none!important}
 body[data-screen=character] #stage>#main{inset:0!important;padding:0!important;width:100%;height:100%;display:block;overflow:auto}
-.reina-sheet{height:100%;min-height:470px;box-sizing:border-box;container-type:inline-size;display:grid;grid-template-rows:9% minmax(0,1fr) 6% auto 8%;color:#fff4dc;background:radial-gradient(ellipse at 45% 44%,#6071aa88,transparent 45%),linear-gradient(#21213e,#354774 43%,#36777e 90%,#33475b);font:650 clamp(12px,1.8vh,21px)/1.14 Arial,sans-serif}
+.reina-sheet{height:100%;min-height:470px;box-sizing:border-box;container-type:inline-size;display:grid;grid-template-rows:9% minmax(0,1fr) 6% auto auto;color:#fff4dc;background:radial-gradient(ellipse at 45% 44%,#6071aa88,transparent 45%),linear-gradient(#21213e,#354774 43%,#36777e 90%,#33475b);font:650 clamp(12px,1.8vh,21px)/1.14 Arial,sans-serif}
 #stage .reina-sheet header{position:relative;display:flex;align-items:end;justify-content:center;background:none;box-shadow:none;border:0;padding:0}
 .reina-sheet header strong{position:absolute;left:0;top:20%;padding:.35em .8em;color:#fff4ce;background:#42748d;border-left:3px solid #ebcc89;font-size:3cqw}
 .reina-sheet h1{margin:0;font-size:3.8cqw;color:#fff2d5}
@@ -6027,7 +6027,7 @@ body[data-screen=character] #stage>#main{inset:0!important;padding:0!important;w
 body[data-screen=cityBag] #stage{width:min(100%,55dvh);margin-inline:auto}
 body[data-screen=cityBag] #stage>:is(header,nav,footer){display:none!important}
 body[data-screen=cityBag] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:auto}
-.satchel{height:100%;min-height:450px;box-sizing:border-box;container-type:size;display:grid;grid-template-rows:5.6% 3% minmax(0,1fr) 8% 4% 24% 7% 8%;padding:1.2% 2% 0;color:#fff2cf;background:radial-gradient(ellipse at 50% 32%,#6376aa88,transparent 46%),linear-gradient(#22213d,#354779 32%,#346e87 64%,#315665);font:700 min(3cqw,2vh)/1.08 Arial,sans-serif}
+.satchel{height:100%;min-height:450px;box-sizing:border-box;container-type:size;display:grid;grid-template-rows:5.6% 3% minmax(0,1fr) 8% 4% 24% 7% auto;padding:1.2% 2% 0;color:#fff2cf;background:radial-gradient(ellipse at 50% 32%,#6376aa88,transparent 46%),linear-gradient(#22213d,#354779 32%,#346e87 64%,#315665);font:700 min(3cqw,2vh)/1.08 Arial,sans-serif}
 #stage #main .satchel button{min-width:0;min-height:0;margin:0;padding:0;color:inherit;font:inherit;outline:0;box-shadow:none;background:transparent;border:0;cursor:pointer}
 #stage #main .satchel button:focus-visible{outline:2px solid #ffe5a6}
 #stage #main .satchel button::after{content:none;animation:none}
@@ -6056,7 +6056,7 @@ body[data-screen=cityBag] #stage>#main{inset:0!important;width:100%;height:100%;
 body[data-screen=cityCraft] #stage{width:min(100%,55dvh);margin-inline:auto}
 body[data-screen=cityCraft] #stage>:is(header,nav,footer){display:none!important}
 body[data-screen=cityCraft] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:auto}
-.loom{grid-template-rows:7% minmax(0,1fr) 6% 8%}.loom-body{display:grid;grid-template-columns:26% minmax(0,1fr);gap:2%;min-height:0}.loom-body aside,.loom-work{overflow:auto;min-height:0}.loom-body aside{display:flex;flex-direction:column;gap:.7cqh;padding:1cqh 0}.loom-work{text-align:center;padding:3cqh 1cqw}.loom-work h2{font-size:4.1cqw;margin:.8em 0 .3em}.loom-work p{font:600 2.9cqw/1.35 Arial;color:#e4eef4}
+.loom{grid-template-rows:7% minmax(0,1fr) 6% auto}.loom-body{display:grid;grid-template-columns:26% minmax(0,1fr);gap:2%;min-height:0}.loom-body aside,.loom-work{overflow:auto;min-height:0}.loom-body aside{display:flex;flex-direction:column;gap:.7cqh;padding:1cqh 0}.loom-work{text-align:center;padding:3cqh 1cqw}.loom-work h2{font-size:4.1cqw;margin:.8em 0 .3em}.loom-work p{font:600 2.9cqw/1.35 Arial;color:#e4eef4}
 #stage #main .loom-body aside button,#stage #main .loom-buttons button{padding:.65em .3em;background:#375873;border:1px solid #86a0aa;border-radius:4px}
 #stage #main .loom-body aside button[aria-pressed=true],#stage #main .loom-buttons button:enabled{background:#edbe70;color:#483021}
 #stage #main .loom-tier{margin-left:8%!important}
@@ -7094,11 +7094,11 @@ body:is([data-screen=cityVault],[data-screen=cityDevour]) #stage>#main{inset:0!i
 .bag-empty{aspect-ratio:1;border-radius:5%;background:#1b2f4d8c;border:1px solid #ffffff17;box-sizing:border-box}
 #stage #main .satchel :is(.satchel-stack,.equipment-cell)[aria-pressed=true]{outline:3px solid #ffe27a;outline-offset:-1px;box-shadow:0 0 0 2px #2b1c08,0 0 10px #ffd95a}
 #stage #main .satchel-foot button:disabled{filter:grayscale(.8);opacity:.6}
-.vault{grid-template-rows:5.6% minmax(0,1fr) 8% 4.5% minmax(0,1fr) 7% 8%}
+.vault{grid-template-rows:5.6% minmax(0,1fr) 8% 4.5% minmax(0,1fr) 7% auto}
 .vault-hint{display:flex;align-items:center;gap:2%;padding:0 1.5%;background:#264563b3;border:1px solid #7392a4;border-top:0;font-size:2.8cqw}
 .vault-hint span{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #stage #main .vault-hint button{background:#d7b270;color:#352c31;border-radius:8px;padding:.42em .7em;white-space:nowrap}
-.maw-room{grid-template-rows:5.6% 34% minmax(0,1fr) 7% 8%}
+.maw-room{grid-template-rows:5.6% 34% minmax(0,1fr) 7% auto}
 .maw-stage{position:relative;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:2%;padding:0 3%;min-height:0;background:radial-gradient(ellipse at 24% 55%,#a56bff55,transparent 55%)}
 .maw-pic{width:100%;height:100%;max-height:30cqh;object-fit:contain;filter:drop-shadow(0 6px 8px #0008);animation:maw-idle 3.2s ease-in-out infinite}
 .maw-pic.chomp{animation:maw-chomp .7s ease-out}
@@ -7189,7 +7189,7 @@ body:is([data-screen=cityVault],[data-screen=cityDevour]) #stage>#main{inset:0!i
 body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySocial],[data-screen=cityGuild],[data-screen=citySupreme]) #stage{width:min(100%,55dvh);margin-inline:auto}
 body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySocial],[data-screen=cityGuild],[data-screen=citySupreme],[data-screen=cascade]) #stage>:is(header,nav,footer){display:none!important}
 body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySocial],[data-screen=cityGuild],[data-screen=citySupreme],[data-screen=cascade]) #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:auto}
-.satchel.well{grid-template-rows:5.6% minmax(0,1fr) auto auto 8%;background-size:cover;background-position:50% 0;background-color:#27407a}
+.satchel.well{grid-template-rows:5.6% minmax(0,1fr) auto auto auto;background-size:cover;background-position:50% 0;background-color:#27407a}
 .sum-ico{display:inline-block;width:1.5em;aspect-ratio:1;background:var(--sum-icons) no-repeat;background-size:300% 200%;font-style:normal;flex:none;vertical-align:middle}
 .well .satchel-top span :is(.sum-ico,.bag-ico,.gpt-icon){width:1.45em;height:1.45em;aspect-ratio:auto}
 .well .satchel-top>span{background:#141a3ad9}
@@ -7240,7 +7240,7 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 .well-level p{grid-column:1/-1;margin:0;font:700 3.1cqw/1.2 Arial,sans-serif;text-align:center}
 .well-level .hot{color:#ff7a9a}.well-level .warm{color:#d9b3ff}
 /* Mark Shop */
-.satchel.well-mart{grid-template-rows:5.6% 24% minmax(0,1fr) auto 8%;background:linear-gradient(#3b2a6b,#6a4526 30%,#7d5230)}
+.satchel.well-mart{grid-template-rows:5.6% 24% minmax(0,1fr) auto auto;background:linear-gradient(#3b2a6b,#6a4526 30%,#7d5230)}
 .mart-banner{position:relative;display:grid;align-content:start;justify-items:center;gap:.5cqh;padding-top:1cqh;background-size:cover;background-position:50% 62%;text-align:center}
 .mart-banner h2{margin:0;font:900 7cqw/1 Georgia,serif;font-style:italic;color:#fff3d6;text-shadow:0 2px 0 #b3421c,0 0 10px #ff8a2a,0 3px 6px #000a}
 .mart-banner p{margin:0;padding:.35em 1.6em;background:#b9391fe6;color:#fff3d6;font:700 2.9cqw/1.15 Arial,sans-serif;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%)}
@@ -7260,7 +7260,7 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 #stage #main .mart-filters button{flex:1 1 0;padding:.55em 0;font:700 3.1cqw/1 Arial,sans-serif;color:#fff3d6;background:linear-gradient(#e0672f,#b1421f);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}
 #stage #main .mart-filters button[aria-pressed=true]{background:linear-gradient(#ffe89a,#f0b548);color:#5a3a12}
 /* Summon Festival */
-.satchel.well-gala{grid-template-rows:5.6% 23% auto minmax(0,1fr) auto 8%}
+.satchel.well-gala{grid-template-rows:5.6% 23% auto minmax(0,1fr) auto auto}
 .gala-head{position:relative;min-height:0;text-align:center;overflow:hidden}
 .gala-head>em{position:absolute;left:2%;top:4%;padding:.3em .8em;border-radius:2em;background:#141a3ad9;color:#8dff9a;font:700 2.6cqw/1 Arial,sans-serif;font-style:normal;z-index:5}
 .gala-head h2{position:relative;z-index:5;margin:.6cqh 0 0;font:900 6.6cqw/1 Georgia,serif;font-style:italic;color:#ffe9a0;text-shadow:0 2px 0 #b3421c,0 0 12px #ff8a2a,0 3px 6px #000a}
@@ -7310,7 +7310,7 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 .sky-mode img{position:absolute;right:-2%;top:-12%;height:130%;width:46%;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 2px 4px #0008)}
 #stage #main .gp-room .sky-mode::before{display:none}
 .sky-mode.soon{filter:saturate(.55)}.sky-mode.soon em{color:#ffe7b0}
-.satchel.tw{grid-template-rows:5.6% minmax(0,1fr) auto auto auto 8%;background-size:cover;background-position:50% 0;background-color:#232a66}
+.satchel.tw{grid-template-rows:5.6% minmax(0,1fr) auto auto auto auto;background-size:cover;background-position:50% 0;background-color:#232a66}
 .tw-stage{position:relative;min-height:0}
 .tw-when{margin:1cqh 0 0;text-align:center;font:700 2.9cqw/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}.tw-when b{color:#8dff9a}
 #stage #main .satchel.tw .maw-help{top:auto;bottom:3%;left:3%;right:auto}
@@ -7331,7 +7331,7 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 #stage #main .tw-enter .den-gold{justify-self:center;display:grid;padding:.55em 3em;border:0;background:linear-gradient(#ffe89a,#f0b548 60%,#d9942e);color:#5a3a12;font:700 4.6cqw/1 Arial,sans-serif;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
 .tw-enter .den-gold small{font:700 .55em/1.2 Arial,sans-serif!important;color:#7a4a12!important}
 /* the fight */
-.satchel.tw-fight{grid-template-rows:auto minmax(0,1fr) auto 8%;padding:0;background:#1b2550}
+.satchel.tw-fight{grid-template-rows:auto minmax(0,1fr) auto auto;padding:0;background:#1b2550}
 .tw-top{display:flex;align-items:center;gap:2cqw;padding:.8cqh 2cqw;background:#141a3a}
 .tw-score{display:flex;align-items:center;gap:.3em;padding:.15em .7em .15em .2em;border-radius:2em;background:color-mix(in srgb,var(--tone) 30%,#141a3a);border:2px solid transparent;font:700 3.6cqw/1 Arial,sans-serif;color:#fff}
 .tw-score.mine{border-color:var(--tone)}.tw-score .war-ico{width:1.7em}
@@ -7485,9 +7485,9 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 
 /* Social room (citySocial, 2026-11-21): Chat / Friends / Mail / Thank-you Note */
 .soc-ico{display:inline-block;width:1.5em;aspect-ratio:1;background:var(--soc-icons) no-repeat;background-size:400% 300%;font-style:normal;flex:none;vertical-align:middle}
-.satchel.soc{grid-template-rows:auto auto auto minmax(0,1fr) auto auto 8%;background:linear-gradient(#2a5f9a,#1c3f6e 40%,#163256)}
-.satchel.soc-p-friends{grid-template-rows:22% minmax(0,1fr) auto auto 8%}
-.satchel.soc-p-mail,.satchel.soc-p-notes{grid-template-rows:auto minmax(0,40%) minmax(0,1fr) auto 8%}
+.satchel.soc{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;background:linear-gradient(#2a5f9a,#1c3f6e 40%,#163256)}
+.satchel.soc-p-friends{grid-template-rows:22% minmax(0,1fr) auto auto auto}
+.satchel.soc-p-mail,.satchel.soc-p-notes{grid-template-rows:auto minmax(0,40%) minmax(0,1fr) auto auto}
 #stage #main .satchel.soc button::before,#stage #main .satchel.soc button::after{display:none}
 .soc .den-x{display:none}
 .soc-nav button{position:relative}
@@ -7579,7 +7579,7 @@ body[data-screen=home] #stage #main .city-chat .city-social::before,body[data-sc
 .chat-sheet.over.opening{animation:chat-up .25s ease-out}
 @keyframes chat-up{from{transform:translateY(100%)}to{transform:none}}
 .chat-sheet.in-room{min-height:0;margin:0 2%;grid-row:span 4;border-radius:1em}
-.satchel.soc-p-chat{grid-template-rows:auto minmax(0,1fr) 8%}
+.satchel.soc-p-chat{grid-template-rows:auto minmax(0,1fr) auto}
 #stage #main .chat-sheet button::before,#stage #main .chat-sheet button::after{display:none}
 .chat-sheet .den-x{display:none}
 #stage #main .chat-sheet .chat-fold{position:absolute;left:50%;top:0;transform:translate(-50%,-2%);z-index:2;width:16%;height:auto;padding:0 0 .2em;border-radius:0 0 .8em .8em;background:#1a1d33;border:1px solid #4a4f72;border-top:0;color:#ffcf5a;font:700 4.5cqw/1 Arial,sans-serif}
@@ -7626,8 +7626,8 @@ body[data-screen=home] #stage #main .city-chat .city-social::before,body[data-sc
 
 /* Guild room (cityGuild, 2026-11-21) */
 .gld-ico{display:inline-block;width:1.5em;aspect-ratio:1;background:var(--gld-icons) no-repeat;background-size:400% 200%;font-style:normal;flex:none;vertical-align:middle}
-.satchel.gld{grid-template-rows:5.6% minmax(0,1fr) 8%;background-size:cover;background-position:50% 30%;background-color:#2a3a5a}
-.satchel.gld.gld-tabbed,.satchel.gld-p-academy{grid-template-rows:5.6% minmax(0,1fr) auto 8%}
+.satchel.gld{grid-template-rows:5.6% minmax(0,1fr) auto;background-size:cover;background-position:50% 30%;background-color:#2a3a5a}
+.satchel.gld.gld-tabbed,.satchel.gld-p-academy{grid-template-rows:5.6% minmax(0,1fr) auto auto}
 .satchel.gld-p-info.gld-t-info{background-position:50% 0}
 #stage #main .satchel.gld button::before,#stage #main .satchel.gld button::after{display:none}
 .gld .den-x{display:none}
@@ -7763,7 +7763,7 @@ body[data-screen=home] #stage #main .city-chat .city-social::before,body[data-sc
 @keyframes chat-typing{50%{opacity:.35}}
 .chat-sheet .chat-live{display:block;text-align:right;padding:0 2cqw .4cqh;font:600 2.3cqw/1.2 Arial,sans-serif;color:#ffe27a}
 /* Star Duel (Sky Contest, 2026-11-22) */
-.satchel.duel-room{grid-template-rows:auto minmax(0,1fr) auto auto 8%;background-size:cover;background-position:50% 40%;background-color:#2a4a6a}
+.satchel.duel-room{grid-template-rows:auto minmax(0,1fr) auto auto auto;background-size:cover;background-position:50% 40%;background-color:#2a4a6a}
 #stage #main .duel-room button::before,#stage #main .duel-room button::after{display:none}
 .duel-room .den-x{display:none}
 .duel-time{justify-self:center;margin-top:1.2cqh;padding:.6cqh 6cqw;background:#0c1a30c8;border-radius:.4em;font:700 3.2cqw/1.2 Arial,sans-serif;color:#7dff8a;text-shadow:0 1px 2px #000}
@@ -7837,7 +7837,7 @@ body[data-screen=home] #stage #main .city-chat .city-social::before,body[data-sc
 #stage #modal.den-pop .duel-rw>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #stage #modal.den-pop .duel-rw>div>b{width:86px;flex:none;font-size:13px;text-align:left}
 /* Star Duel: Peak Game group board and Ultimate Showdown (2026-11-22) */
-.satchel.duel-big{grid-template-rows:auto minmax(0,1fr) auto auto 8%}
+.satchel.duel-big{grid-template-rows:auto minmax(0,1fr) auto auto auto}
 .duel-t-peak.duel-big{grid-template-rows:auto auto minmax(0,1fr) auto auto 8%}
 .duel-count{display:flex;align-items:center;gap:2cqw;color:#fff}.duel-count b{color:#7dff8a}
 .duel-count .duel-q{width:6cqw!important;height:6cqw!important;margin-left:2cqw!important}
@@ -7945,7 +7945,7 @@ body[data-screen=home] #stage #main .city-chat .city-social::before,body[data-sc
 .sup-setline{margin:2px 0}.sup-setline span{display:inline-block;margin-right:12px;color:#fff}
 .sup-where{color:#ffd36b;margin:6px 0 0}
 /* Supreme Set room */
-.sup-room{grid-template-rows:auto auto auto minmax(0,1fr) auto auto 8%;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--hue) 45%,#1d3a7a),#16285a 70%);text-align:center}
+.sup-room{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--hue) 45%,#1d3a7a),#16285a 70%);text-align:center}
 .sup-top strong{margin-right:auto;padding:.3em 1.2em .3em .6em;background:linear-gradient(90deg,#3f8ae0,transparent);font:800 3.6cqw/1 Arial,sans-serif}
 .sup-room h1{margin:.4cqh 0 0;font:800 5cqw/1.1 Arial,sans-serif;color:#fff;text-shadow:0 2px 3px #000}
 .sup-stars{margin:.2cqh 0;font-size:4.2cqw;letter-spacing:.1em;color:#ffd84a;text-shadow:0 1px 2px #000}.sup-stars span{color:#ffffff40}
@@ -12149,7 +12149,7 @@ html body #stage #main .tq-room .tq-ms button{border:0!important;background:none
 #stage #main .md-card>svg,#stage #main .md-act button>svg,#stage #main .md-strip button>svg{display:none}
 #stage #main .md-card{grid-template-columns:min(20cqw,12cqh) 1fr auto;height:min(12cqw,7.2cqh);background:linear-gradient(90deg,var(--md) 0,var(--md) min(20cqw,12cqh),#fffdf8 0)}
 .md-disc{width:100%}
-.md-room{padding-bottom:100px}
+
 .md-banner{height:min(21cqw,13cqh)}
 .md-info p b,.md-att small{color:#2a3a5a}
 .md-info p{text-align:center}
@@ -12158,10 +12158,10 @@ html body #stage #main .tq-room .tq-ms button{border:0!important;background:none
 .md-info p small{font:600 min(2.8cqw,1.8cqh)/1.2 Arial,sans-serif;color:#6a7a9a;display:block}
 .md-att small{font:700 min(2.6cqw,1.7cqh)/1.1 Arial,sans-serif!important;color:#2a5a9a!important}
 .md-att b{font:900 min(4cqw,2.6cqh)/1 Arial,sans-serif!important}
-.md-room{padding-bottom:112px}
+
 #stage #main .md-card{height:min(11cqw,6.6cqh)}
 #stage #main .md-card{height:min(12.6cqw,7.6cqh)}
-.md-room{padding-bottom:104px}
+
 
 /* Sky Arena (ladder.js, Gameplay -> Arena): light sky room, painted arena header with Reina and her rank, three rival
    cards, small light tool row, the duel overlay. */
@@ -12587,7 +12587,7 @@ body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transf
 
 /* Sky Contest: Storm Brawl and Shadow Hunt (brawl.js, 2026-12-01). Light surfaces over the painted art. */
 .satchel.sb,.satchel.sh{color:#22345e}
-.satchel.sb-lobby{grid-template-rows:5.6% minmax(0,1fr) auto auto auto 8%;background:linear-gradient(#ffffff10 30%,#eef5ffd9 78%),var(--sb-bg) 50% 20%/cover;background-color:#cfe2ff}
+.satchel.sb-lobby{grid-template-rows:5.6% minmax(0,1fr) auto auto auto auto;background:linear-gradient(#ffffff10 30%,#eef5ffd9 78%),var(--sb-bg) 50% 20%/cover;background-color:#cfe2ff}
 .sb-hero,.sh-stage{position:relative;min-height:0}
 .sb-title{position:absolute;inset:1.4cqh 4% auto;text-align:center;z-index:2}
 .sb-title h2,.sh-name h2{margin:0;font:900 italic 8cqw/1 Georgia,serif;color:#fff8d6;-webkit-text-stroke:.5px #7a4a12;text-shadow:0 3px 0 #b5762a,0 5px 10px #2a1a5a88}
@@ -12619,7 +12619,7 @@ body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transf
 #stage #main .sb-enter .den-gold{justify-self:center;display:grid;padding:.55em 3em;border:0;background:linear-gradient(#fff2b0,#f7c95a 60%,#e8a93e);color:#5a3a12;font:700 4.6cqw/1 Arial,sans-serif;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
 .sb-enter .den-gold small{font:700 .55em/1.2 Arial,sans-serif!important;color:#7a4a12!important}
 /* the brawl */
-.satchel.sb-fight{grid-template-rows:auto minmax(0,1fr) auto 8%;padding:0;background:linear-gradient(#dfeaff,#f3f7ff)}
+.satchel.sb-fight{grid-template-rows:auto minmax(0,1fr) auto auto;padding:0;background:linear-gradient(#dfeaff,#f3f7ff)}
 .sb-top{display:flex;align-items:center;gap:2cqw;padding:.8cqh 3cqw}
 .sb-left{padding:.25em .9em;border-radius:2em;background:#fff;border:2px solid #f0b548;font:700 3.4cqw/1 Arial,sans-serif;color:#7a4a12}.sb-left b{font-size:1.2em;color:#c0392b}
 .sb-clock{margin-left:auto;display:grid;justify-items:end}.sb-clock b{font:900 4.6cqw/1 Arial,sans-serif;color:#2a3a6e}.sb-clock small{font:700 2.5cqw/1.1 Arial,sans-serif!important;color:#7a55d0!important}
@@ -12654,7 +12654,7 @@ body.painted-hero .sup-info-art .sup-weapon,body.painted-hero .sup-bigbow{transf
 .wr-body .war-board>div{grid-template-columns:24px minmax(0,1fr) auto;background:#eef4ff;color:#2a3a6e}
 .wr-body .war-board>div.me{background:#fff2b0}.wr-body .war-board em{color:#b5762a}
 /* the hunt */
-.satchel.sh-lobby{grid-template-rows:5.6% minmax(0,1fr) auto auto auto 8%;background:linear-gradient(#ffffff00 50%,#f4efffd9 82%),var(--sh-bg) 50% 60%/cover;background-color:#d8d0ff}
+.satchel.sh-lobby{grid-template-rows:5.6% minmax(0,1fr) auto auto auto auto;background:linear-gradient(#ffffff00 50%,#f4efffd9 82%),var(--sh-bg) 50% 60%/cover;background-color:#d8d0ff}
 .sh-week{position:absolute;inset:1cqh 0 auto;margin:0;text-align:center;font:700 2.7cqw/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #2a1a5a,0 0 6px #2a1a5a}.sh-week b{color:#fff27a}
 #stage #main .satchel.sh-lobby .maw-help{top:1cqh;bottom:auto;left:auto;right:3%}
 .sh-side{position:absolute;left:2.5%;top:12%;display:grid;gap:1.6cqh;z-index:3}
@@ -12899,7 +12899,7 @@ body[data-screen=guildQuests] #stage>#main{inset:0!important;width:100%;height:1
 #stage #main :is(.mu-rg,.mu-rp) b{color:inherit;text-shadow:none;font-weight:900}
 /* Guild War (guildwar.js, 2026-12-01) */
 .satchel.gw{position:relative;color:#22345e;background:linear-gradient(#f4f9ffe0,#eef5fff0),var(--gw-map) 50% 40%/cover;background-color:#dceaff;isolation:isolate}
-.satchel.gw-room{grid-template-rows:5.6% auto minmax(0,1fr) auto auto 8%;padding:1.2% 0 0}
+.satchel.gw-room{grid-template-rows:5.6% auto minmax(0,1fr) auto auto auto;padding:1.2% 0 0}
 .satchel.gw .satchel-top{padding:0 2%}
 #stage #main .satchel.gw button::before,#stage #main .satchel.gw button::after{display:none}
 .satchel.gw .satchel-top>span .gld-ico{width:1.45em;height:1.45em}
@@ -12958,7 +12958,7 @@ body[data-screen=guildQuests] #stage>#main{inset:0!important;width:100%;height:1
 .gw-ai{margin-left:.3em;padding:0 .35em;border-radius:.6em;background:#efe8ff;font:700 .72em/1.4 Arial,sans-serif!important;color:#7a55d0!important;vertical-align:.1em}
 .gw-navico{object-fit:contain}
 /* no guild yet */
-.satchel.gw-none{grid-template-rows:5.6% minmax(0,1fr) 8%;padding:1.2% 0 0}
+.satchel.gw-none{grid-template-rows:5.6% minmax(0,1fr) auto;padding:1.2% 0 0}
 .gw-join{align-self:center;display:grid;justify-items:center;gap:1.4cqh;margin:0 8%;padding:3cqh 6cqw;border-radius:1em;background:#fffdf4f0;border:1px solid #f0d28a;box-shadow:0 4px 14px #2a3a7a33;text-align:center}
 .gw-join img{width:42%}.gw-join h2{margin:0;font:900 italic 7cqw/1 Georgia,serif;color:#7a4a12}.gw-join p{margin:0;font:500 3.2cqw/1.4 Arial,sans-serif;color:#4a5a84}
 #stage #main .satchel.gw .gw-join .den-gold{padding:.55em 2.4em;border:0;background:linear-gradient(#fff2b0,#f7c95a 60%,#e8a93e);color:#5a3a12;font:700 4.4cqw/1 Arial,sans-serif;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
@@ -13389,7 +13389,7 @@ html body[data-screen] #stage #main .city-hud .city-skills .city-tool.home-pet.p
 #stage #modal.den-pop .den-item :is(input,select){background:#fff;color:#3b3550;border:1px solid #d9c28e;border-radius:8px}
 #stage #modal.den-pop .den-item :is(label,small,span):not(.den-item-head *){color:inherit}
 /* Guild Auction (guildauction.js, 2026-12-02): light room inside the guild (guildPage 'Auction') */
-.satchel.gld.ga-room{grid-template-rows:5.6% auto minmax(0,1fr) 8%;color:#3a3020;background:radial-gradient(ellipse at 50% 20%,#ffffffcc,transparent 55%),linear-gradient(#d4e9fb,#e8f3fd 36%,#f8f5ec 72%,#fbefd6)}
+.satchel.gld.ga-room{grid-template-rows:5.6% auto minmax(0,1fr) auto;color:#3a3020;background:radial-gradient(ellipse at 50% 20%,#ffffffcc,transparent 55%),linear-gradient(#d4e9fb,#e8f3fd 36%,#f8f5ec 72%,#fbefd6)}
 #stage #main .satchel.ga-room button::before,#stage #main .satchel.ga-room button::after{display:none}
 .ga-room .satchel-top{padding:0 2%;gap:2%}
 #stage #main .ga-room .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8}
@@ -13626,7 +13626,7 @@ body[data-screen=relics] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage #main .fx-nav .fx-relics{position:relative}
 .fx-relics .fx-dot{position:absolute;right:18%;top:.3cqh;width:.7em;height:.7em;border-radius:50%;background:#e0443a;border:1.5px solid #fff}
 /* Featured Summon (citySummon page 'Featured', 2026-12-02): light card with this week's Super Rare pet, the spark, next week */
-#stage #main .satchel.well-feat{grid-template-rows:5.6% minmax(0,1fr) auto auto auto 8%;gap:.8cqh;background:radial-gradient(ellipse at 50% 30%,#fff9e6 0,transparent 55%),linear-gradient(#cfe6fb,#e8f3fd 40%,#f8f4ea 75%,#fbefd6);color:#3a3020}
+#stage #main .satchel.well-feat{grid-template-rows:5.6% minmax(0,1fr) auto auto auto auto;gap:.8cqh;background:radial-gradient(ellipse at 50% 30%,#fff9e6 0,transparent 55%),linear-gradient(#cfe6fb,#e8f3fd 40%,#f8f4ea 75%,#fbefd6);color:#3a3020}
 #stage #main .well-feat .satchel-top strong{background:linear-gradient(#fff6d8,#f3d68c);border:1px solid #d6a94a;border-radius:0 2em 2em 0;color:#6b3f0c;text-shadow:0 1px 0 #fff8}
 #stage #main .well-feat .satchel-top>span{background:#fffdf6;border:1px solid #e2c47a;color:#5a4020}
 .feat-card{position:relative;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;margin:0 3cqw;padding:1.2cqh 3cqw 1cqh;border-radius:1.2em;background:linear-gradient(#fffdf7,#fff6e0);border:2px solid #ecd08e;box-shadow:0 .6cqh 1.6cqh #8a5a1222;text-align:center;overflow:hidden}
@@ -13673,7 +13673,7 @@ html body[data-screen=citySummon] #stage #main .satchel-nav button[aria-current]
 html body #stage #main .satchel-nav.gld-nav{gap:.35%}
 html body #stage #main .satchel-nav.gld-nav button:not([data-back]){width:11.7%;font-size:clamp(9px,1.95cqw,14px)!important;letter-spacing:-.02em}
 .gv-navico img{width:100%;height:100%;object-fit:contain}
-.satchel.gld.ga-room.gv-room{grid-template-rows:5.6% auto auto minmax(0,1fr) 8%}
+.satchel.gld.ga-room.gv-room{grid-template-rows:5.6% auto auto minmax(0,1fr) auto}
 .gv-bar{display:grid;gap:.6cqh;margin:0 3% .4cqh}
 .gv-fams{display:flex;gap:1.4cqw}
 #stage #main .gv-room .gv-fams button{flex:1 1 auto;min-height:0;padding:min(1.5cqw,1cqh) .4em;border-radius:99px;border:1px solid #bcd8f2;background:#f4f9ff;color:#4a6a8a;font:800 min(2.8cqw,1.8cqh)/1 Arial,sans-serif;white-space:nowrap;box-shadow:none;text-shadow:none}
@@ -19045,7 +19045,7 @@ html body #stage .gp-room .spirit-nav button:not([data-back]):has(img.gp-tab-ic)
 .ar-duel.ar-duel2{background:linear-gradient(#eaf4ffb8 0%,#f6f8ffd0 45%,#fffaf0f5 66%,#fffaf0 78%)}
 
 /* Achievements on the Character page (2026-12-10): phase goal on top, staged goals in a scrolling list, four tabs. */
-html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on){grid-template-rows:9% minmax(0,1fr) 8%}
+html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on){grid-template-rows:9% minmax(0,1fr) auto}
 html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-display,html body[data-screen=character] #stage #main .reina-sheet:has(.ach-on) .reina-power{display:none}
 html body[data-screen=character] #stage #main .reina-values.ach-on{display:flex;flex-direction:column;min-height:0;padding:10px;margin:0 2% 2%;overflow:hidden}
 .ach-panel{display:flex;flex-direction:column;min-height:0;height:100%;gap:8px}
@@ -26591,10 +26591,10 @@ html body #stage#stage #main#main .satchel-nav{justify-content:space-evenly}
 html body #stage#stage #main#main .reina-sheet-nav{justify-content:center;gap:24px}
 
 /* ==== Summon, tidied (2026-12-27, owner: "a pile-up, it has to be put right"): one name on the ribbon, one bar with the four pages, nothing lies on anything */
-html body #stage #main .satchel.well{grid-template-rows:auto minmax(0,1fr) auto 8%}
-html body #stage #main .satchel.well-mart{grid-template-rows:auto 24% minmax(0,1fr) auto 8%}
-html body #stage #main .satchel.well-gala{grid-template-rows:auto 23% auto minmax(0,1fr) auto 8%}
-html body #stage #main .satchel.well-feat{grid-template-rows:auto minmax(0,1fr) auto auto auto 8%}
+html body #stage #main .satchel.well{grid-template-rows:auto minmax(0,1fr) auto auto}
+html body #stage #main .satchel.well-mart{grid-template-rows:auto 24% minmax(0,1fr) auto auto}
+html body #stage #main .satchel.well-gala{grid-template-rows:auto 23% auto minmax(0,1fr) auto auto}
+html body #stage #main .satchel.well-feat{grid-template-rows:auto minmax(0,1fr) auto auto auto auto}
 html body[data-screen=citySummon] #stage#stage #main#main .satchel-top{min-height:calc(var(--xh) + 10px);box-sizing:border-box}
 html body[data-screen=citySummon] #stage#stage #main#main .well-nav button:not([data-back]){width:23%}
 html body[data-screen=citySummon] #stage#stage #main#main .well-nav :is(.sum-ico,.bag-ico){width:min(6.4cqw,4.2cqh);height:auto;aspect-ratio:1}
@@ -26721,7 +26721,7 @@ html body #stage#stage #main#main .scn-level em b.hot{color:#ffb3cf}
 /* Featured: a smaller console leaves the pet its room; on a low phone next week's card steps back */
 .well-feat .scn.wide{width:min(82cqw,64cqh)}
 .well-feat .scn.narrow{width:min(88cqw,52cqh)}
-@media (max-width:560px) and (max-height:720px){html body #stage #main .satchel.well-feat{grid-template-rows:auto minmax(0,1fr) auto auto 8%}.well-feat .feat-next{display:none}}
+@media (max-width:560px) and (max-height:720px){html body #stage #main .satchel.well-feat{grid-template-rows:auto minmax(0,1fr) auto auto auto}.well-feat .feat-next{display:none}}
 /* Festival, Mark Shop: no blue pills here either */
 html body[data-screen=citySummon] #stage#stage #main#main .gala-go{background:linear-gradient(#fff6d8,#f0cf7e);border:1.5px solid #c9993c;color:#5a3a16;text-shadow:none;box-shadow:0 2px 5px #8a5a1230;filter:none}
 html body[data-screen=citySummon] #stage#stage #main#main .mart-filters button:not([aria-pressed=true]){background:#fffaf0;border:1.5px solid #d9b46a;color:#5a3a16;text-shadow:none}
@@ -27374,6 +27374,10 @@ html body #stage#stage #main .wing-bar button:is([aria-pressed=true],[aria-curre
 html body #stage#stage #main .wing-bar button:is([aria-pressed=true],[aria-current=page]):not([data-back])>:is(img,.wb-ic){filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffb81f)!important}
 .wb-ic>w-i{display:block;width:100%;height:100%}
 @media (max-width:560px){html body #stage#stage #main .wing-bar{--h:84px;margin:22px auto 5px!important}html body #stage#stage #main .wing-bar button:not([data-back]){flex:0 0 auto!important;font-size:14px!important;letter-spacing:-.02em;gap:3px}html body #stage#stage #main .wing-bar{padding:0 48px!important}html body #stage#stage #main .wing-bar button:not([data-back])>:is(img,.wb-ic){width:38px!important;height:38px!important}}
+html body #stage#stage #main .wing-bar.wb-many button:not([data-back]){font-size:18px!important}html body #stage#stage #main .wing-bar button.wb-lock>.wb-ic{opacity:.45}html body #stage#stage #main .wing-bar .rr-tabtag{position:absolute!important;left:50%!important;right:auto!important;top:-4px!important;transform:translateX(-50%);font-size:12px!important}
+html body #stage#stage #main .wing-bar .wb-ic>*{display:block;width:100%!important;height:100%!important;margin:0!important;object-fit:contain;position:static!important}html body #stage#stage #main .wing-bar .wb-ic>.gpt-icon svg{width:100%!important;height:100%!important}
+@media (max-width:560px){html body #stage#stage #main .wing-bar.wb-many{padding:0 42px!important}html body #stage#stage #main .wing-bar.wb-many button:not([data-back]){flex:1 1 0!important;font-size:12px!important;letter-spacing:-.045em}html body #stage#stage #main .wing-bar.wb-many:has(button:not([data-back]):nth-of-type(6)) button:not([data-back]){font-size:10.5px!important}html body #stage#stage #main .wing-bar.wb-many button:not([data-back])>:is(img,.wb-ic){width:31px!important;height:31px!important}}
+html body #stage#stage #main .wing-bar .wb-ic w-i{display:block;width:100%!important;height:100%!important}html body #stage#stage #main .wing-bar:is(.kit-comp-nav,.kit-wg-rooms){grid-column:1/-1!important}html body #stage#stage #main .wing-bar:is(.kit-ww-nav,.kit-vw-nav,.kit-sg-bar){position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;margin:0 auto 8px!important}html body #stage#stage #main .wing-bar.kit-pp-bar{margin-top:auto!important}html body #stage#stage #main .wing-bar{flex:none!important;max-height:none!important}
 /* ---- The two plates of the game (same day: "a beautiful ground, not white rectangles and ovals; do not paint many different ones, use the same, fitted in size"): .kit-plate = the golden frame with winged corners for everything that is read, .kit-tag = the slim wing bar for one name or number (--ph = its height). */
 .kit-plate{border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:var(--kit-frame) 172 fill/var(--kc,58px)/14px!important;padding:26px 30px!important;box-sizing:border-box}
 .kit-tag{--ph:46px;height:var(--ph)!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box;border-image:var(--kit-bar) 145 240 145 240 fill/calc(var(--ph)*.62) calc(var(--ph)*1.03)/calc(var(--ph)*.25) 0 0!important;padding:0 calc(var(--ph)*1.05)!important;display:flex!important;align-items:center;justify-content:center;white-space:nowrap;text-shadow:none!important}
@@ -27490,3 +27494,46 @@ html body #stage#stage #main#main .tq-room button.tq-btn{min-width:84px;min-heig
 html body #stage#stage #main#main .tq-room button.tq-btn.go{background:linear-gradient(#ffefb0,#f0c765)!important;border:1.5px solid #c79232!important;color:#5a3206!important;box-shadow:none!important}
 html body #stage#stage #main#main .tq-room .tq-plate:has(.tq-shop){flex:0 1 auto!important;padding-bottom:26px!important}html body #stage#stage #main#main .tq-room .tq-bar{margin-top:auto!important}html body #stage#stage #main#main .tq-room .tq-ware .off{top:auto!important;left:auto!important;width:auto!important;bottom:76px;right:2px!important}html body #stage#stage #main#main .tq-room .tq-shop{background:none!important;padding:0 0 4px!important;gap:8px}html body #stage#stage #main#main .tq-room .tq-ware :is(.nm){min-height:1.2em!important}@media (max-height:1000px) and (min-width:561px){html body #stage#stage #main#main .tq-room .tq-ware .art{height:88px!important}html body #stage#stage #main#main .tq-room .tq-ware .art>*{max-height:86px!important}html body #stage#stage #main#main .tq-room .tq-ware .art .tq-ware-frame,html body #stage#stage #main#main .tq-room .tq-ware .art .bag-ico{width:80px!important;height:80px!important}}html body #stage#stage #main#main .tq-room .tq-shop-head h2{font:800 24px/1.1 WonderRound,Georgia,serif!important;color:#6b3508!important}
 @media (max-width:560px){html body #stage#stage #main#main .tq-room .tq-plate{width:calc(100% - 14px);padding:16px 14px 12px!important;margin-top:-8px!important}html body #stage#stage #main#main .tq-room .tq-row h3{font-size:15px!important}html body #stage#stage #main#main .tq-room .tq-r{width:42px;height:42px}html body #stage#stage #main#main .tq-room .tq-gifts{gap:6px!important;padding-bottom:6px!important}html body #stage#stage #main#main .tq-room .tq-top .tq-wallet{height:34px;border-image-width:21px 35px!important;padding:0 20px!important}html body #stage#stage #main#main .tq-room .tq-top .tq-wallet b{font-size:14px!important}html body #stage#stage #main#main .tq-room .tq-r small{font-size:11px!important;padding:1px 3px}html body #stage#stage #main#main .tq-room button.tq-btn{min-width:56px;font-size:15px!important;padding:8px 10px!important;margin-left:6px!important}}
+/* ---- One look for every room (2026-12-29, user: "if you choose a beautiful plate with wings, use it everywhere"). THE LIST: what a room is read and pressed on = the golden frame; rows and small cards = ivory with a thin gold rim; tabs = ivory, the open one gold. A new room adds its class here and styles no ground of its own. */
+html body #stage#stage #main#main .comp-panel,html body #stage#stage #main#main .wg-panel,html body #stage#stage #main#main .md-info,html body #stage#stage #main#main .satchel-scroll,html body #stage#stage #main#main .fg-aw,html body #stage#stage #main#main .mi-body,html body #stage#stage #main#main .zc-panel,html body #stage#stage #main#main .sl-bag,html body #stage#stage #main#main .mbl-panel,html body #stage#stage #main#main .cat-panel,html body #stage#stage #main#main .rbw-panel,html body #stage#stage #main#main .ssv-panel,html body #stage#stage #main#main .gl-bag,html body #stage#stage #main#main .rc-panel,html body #stage#stage #main#main .av-card,html body #stage#stage #main#main .sup-stats,html body #stage#stage #main#main .reina-values,html body #stage#stage #main#main .gq-none,html body #stage#stage #main#main .bl-sheet,html body #stage#stage #main#main .ww-board,html body #stage#stage #main#main .rr-first,html body #stage#stage #main#main .pt-card,html body #stage#stage #main#main .th-center,html body #stage#stage #main#main .yd-panel,html body #stage#stage #main#main .tt2-info,html body #stage#stage #main#main .tw-preview,html body #stage#stage #main#main .ti-panel,html body #stage#stage #main#main .gr-panel,html body #stage#stage #main#main .ry-card,html body #stage#stage #main#main .tm-panel,html body #stage#stage #main#main .gg-card,html body #stage#stage #main#main .atl-card,html body #stage#stage #main#main .rk-board,html body #stage#stage #main#main .cwm-card,html body #stage#stage #main#main .fx-panel,html body #stage#stage #main#main .fx-grid{border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:var(--kit-frame) 172 fill/var(--kc,42px)/11px!important;padding:18px 20px!important;box-sizing:border-box;color:#4a2f10;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #stage#stage #main#main .mu-card,html body #stage#stage #main#main .md-act,html body #stage#stage #main#main .md-card,html body #stage#stage #main#main .satchel-foot,html body #stage#stage #main#main .vault-hint,html body #stage#stage #main#main .maw-stats,html body #stage#stage #main#main .cu-charms,html body #stage#stage #main#main .sd2-bar,html body #stage#stage #main#main .sl-sel,html body #stage#stage #main#main .ssv-voy,html body #stage#stage #main#main .gl-kinds,html body #stage#stage #main#main .rc-set,html body #stage#stage #main#main .av-col,html body #stage#stage #main#main .av-row,html body #stage#stage #main#main .gs-gift,html body #stage#stage #main#main .bl-total,html body #stage#stage #main#main .ww-row,html body #stage#stage #main#main .rr-tier,html body #stage#stage #main#main .rr-mine,html body #stage#stage #main#main .sch-row,html body #stage#stage #main#main .gd2-card,html body #stage#stage #main#main .qj-row,html body #stage#stage #main#main .jr-card,html body #stage#stage #main#main .soc-card,html body #stage#stage #main#main .lr-me,html body #stage#stage #main#main .lr-row,html body #stage#stage #main#main .dy-card,html body #stage#stage #main#main .qz-mile,html body #stage#stage #main#main .ah-card,html body #stage#stage #main#main .ah-head,html body #stage#stage #main#main .mr-card,html body #stage#stage #main#main .mr-pack,html body #stage#stage #main#main .atl-pack,html body #stage#stage #main#main .tj-card,html body #stage#stage #main#main .bw-row,html body #stage#stage #main#main .pc-note,html body #stage#stage #main#main .gld-row{border:1.5px solid #e3c98a!important;border-radius:14px!important;background:linear-gradient(#fffefa,#fbf3de)!important;box-shadow:0 2px 5px #7a56201f!important;backdrop-filter:none!important}
+html body #stage#stage #main#main .comp-modes button,html body #stage#stage #main#main .wg-tabs button,html body #stage#stage #main#main .satchel-tabs button,html body #stage#stage #main#main .fg-modes button,html body #stage#stage #main#main .fx-tabs button,html body #stage#stage #main#main .md-strip button,html body #stage#stage #main#main .loom-body aside button,html body #stage#stage #main#main .sm-tabs button,html body #stage#stage #main#main .sm-modes button,html body #stage#stage #main#main .gl-grades button,html body #stage#stage #main#main .ah-tabs button,html body #stage#stage #main#main .vw-subs button,html body #stage#stage #main#main .pt-strip button,html body #stage#stage #main#main .gs-tabs button,html body #stage#stage #main#main .mi-tabs button,html body #stage#stage #main#main .gd-tabs button,html body #stage#stage #main#main .gl-ktabs button,html body #stage#stage #main#main .rr-tabs button{border:1.5px solid #e0c078!important;border-radius:12px!important;background:linear-gradient(#fffdf4,#f8edd0)!important;color:#6b4a1a!important;box-shadow:none!important;text-shadow:none!important}
+html body #stage#stage #main#main .comp-modes button.on,html body #stage#stage #main#main .comp-modes button.page,html body #stage#stage #main#main .comp-modes button[aria-pressed=true],html body #stage#stage #main#main .comp-modes button[aria-selected=true],html body #stage#stage #main#main .comp-modes button[aria-current=page],html body #stage#stage #main#main .wg-tabs button.on,html body #stage#stage #main#main .wg-tabs button.page,html body #stage#stage #main#main .wg-tabs button[aria-pressed=true],html body #stage#stage #main#main .wg-tabs button[aria-selected=true],html body #stage#stage #main#main .wg-tabs button[aria-current=page],html body #stage#stage #main#main .satchel-tabs button.on,html body #stage#stage #main#main .satchel-tabs button.page,html body #stage#stage #main#main .satchel-tabs button[aria-pressed=true],html body #stage#stage #main#main .satchel-tabs button[aria-selected=true],html body #stage#stage #main#main .satchel-tabs button[aria-current=page],html body #stage#stage #main#main .fg-modes button.on,html body #stage#stage #main#main .fg-modes button.page,html body #stage#stage #main#main .fg-modes button[aria-pressed=true],html body #stage#stage #main#main .fg-modes button[aria-selected=true],html body #stage#stage #main#main .fg-modes button[aria-current=page],html body #stage#stage #main#main .fx-tabs button.on,html body #stage#stage #main#main .fx-tabs button.page,html body #stage#stage #main#main .fx-tabs button[aria-pressed=true],html body #stage#stage #main#main .fx-tabs button[aria-selected=true],html body #stage#stage #main#main .fx-tabs button[aria-current=page],html body #stage#stage #main#main .md-strip button.on,html body #stage#stage #main#main .md-strip button.page,html body #stage#stage #main#main .md-strip button[aria-pressed=true],html body #stage#stage #main#main .md-strip button[aria-selected=true],html body #stage#stage #main#main .md-strip button[aria-current=page],html body #stage#stage #main#main .loom-body aside button.on,html body #stage#stage #main#main .loom-body aside button.page,html body #stage#stage #main#main .loom-body aside button[aria-pressed=true],html body #stage#stage #main#main .loom-body aside button[aria-selected=true],html body #stage#stage #main#main .loom-body aside button[aria-current=page],html body #stage#stage #main#main .sm-tabs button.on,html body #stage#stage #main#main .sm-tabs button.page,html body #stage#stage #main#main .sm-tabs button[aria-pressed=true],html body #stage#stage #main#main .sm-tabs button[aria-selected=true],html body #stage#stage #main#main .sm-tabs button[aria-current=page],html body #stage#stage #main#main .sm-modes button.on,html body #stage#stage #main#main .sm-modes button.page,html body #stage#stage #main#main .sm-modes button[aria-pressed=true],html body #stage#stage #main#main .sm-modes button[aria-selected=true],html body #stage#stage #main#main .sm-modes button[aria-current=page],html body #stage#stage #main#main .gl-grades button.on,html body #stage#stage #main#main .gl-grades button.page,html body #stage#stage #main#main .gl-grades button[aria-pressed=true],html body #stage#stage #main#main .gl-grades button[aria-selected=true],html body #stage#stage #main#main .gl-grades button[aria-current=page],html body #stage#stage #main#main .ah-tabs button.on,html body #stage#stage #main#main .ah-tabs button.page,html body #stage#stage #main#main .ah-tabs button[aria-pressed=true],html body #stage#stage #main#main .ah-tabs button[aria-selected=true],html body #stage#stage #main#main .ah-tabs button[aria-current=page],html body #stage#stage #main#main .vw-subs button.on,html body #stage#stage #main#main .vw-subs button.page,html body #stage#stage #main#main .vw-subs button[aria-pressed=true],html body #stage#stage #main#main .vw-subs button[aria-selected=true],html body #stage#stage #main#main .vw-subs button[aria-current=page],html body #stage#stage #main#main .pt-strip button.on,html body #stage#stage #main#main .pt-strip button.page,html body #stage#stage #main#main .pt-strip button[aria-pressed=true],html body #stage#stage #main#main .pt-strip button[aria-selected=true],html body #stage#stage #main#main .pt-strip button[aria-current=page],html body #stage#stage #main#main .gs-tabs button.on,html body #stage#stage #main#main .gs-tabs button.page,html body #stage#stage #main#main .gs-tabs button[aria-pressed=true],html body #stage#stage #main#main .gs-tabs button[aria-selected=true],html body #stage#stage #main#main .gs-tabs button[aria-current=page],html body #stage#stage #main#main .mi-tabs button.on,html body #stage#stage #main#main .mi-tabs button.page,html body #stage#stage #main#main .mi-tabs button[aria-pressed=true],html body #stage#stage #main#main .mi-tabs button[aria-selected=true],html body #stage#stage #main#main .mi-tabs button[aria-current=page],html body #stage#stage #main#main .gd-tabs button.on,html body #stage#stage #main#main .gd-tabs button.page,html body #stage#stage #main#main .gd-tabs button[aria-pressed=true],html body #stage#stage #main#main .gd-tabs button[aria-selected=true],html body #stage#stage #main#main .gd-tabs button[aria-current=page],html body #stage#stage #main#main .gl-ktabs button.on,html body #stage#stage #main#main .gl-ktabs button.page,html body #stage#stage #main#main .gl-ktabs button[aria-pressed=true],html body #stage#stage #main#main .gl-ktabs button[aria-selected=true],html body #stage#stage #main#main .gl-ktabs button[aria-current=page],html body #stage#stage #main#main .rr-tabs button.on,html body #stage#stage #main#main .rr-tabs button.page,html body #stage#stage #main#main .rr-tabs button[aria-pressed=true],html body #stage#stage #main#main .rr-tabs button[aria-selected=true],html body #stage#stage #main#main .rr-tabs button[aria-current=page]{border-color:#c79232!important;background:linear-gradient(#ffefb0,#f0c765)!important;color:#5a3206!important}
+@media (max-width:560px){html body #stage#stage #main#main .comp-panel,html body #stage#stage #main#main .wg-panel,html body #stage#stage #main#main .md-info,html body #stage#stage #main#main .satchel-scroll,html body #stage#stage #main#main .fg-aw,html body #stage#stage #main#main .mi-body,html body #stage#stage #main#main .zc-panel,html body #stage#stage #main#main .sl-bag,html body #stage#stage #main#main .mbl-panel,html body #stage#stage #main#main .cat-panel,html body #stage#stage #main#main .rbw-panel,html body #stage#stage #main#main .ssv-panel,html body #stage#stage #main#main .gl-bag,html body #stage#stage #main#main .rc-panel,html body #stage#stage #main#main .av-card,html body #stage#stage #main#main .sup-stats,html body #stage#stage #main#main .reina-values,html body #stage#stage #main#main .gq-none,html body #stage#stage #main#main .bl-sheet,html body #stage#stage #main#main .ww-board,html body #stage#stage #main#main .rr-first,html body #stage#stage #main#main .pt-card,html body #stage#stage #main#main .th-center,html body #stage#stage #main#main .yd-panel,html body #stage#stage #main#main .tt2-info,html body #stage#stage #main#main .tw-preview,html body #stage#stage #main#main .ti-panel,html body #stage#stage #main#main .gr-panel,html body #stage#stage #main#main .ry-card,html body #stage#stage #main#main .tm-panel,html body #stage#stage #main#main .gg-card,html body #stage#stage #main#main .atl-card,html body #stage#stage #main#main .rk-board,html body #stage#stage #main#main .cwm-card,html body #stage#stage #main#main .fx-panel,html body #stage#stage #main#main .fx-grid{--kc:32px;padding:13px 12px!important;border-image-outset:7px!important}}
+/* balances = the small wings; every second button = ivory with a gold rim, the main one stays gold: no blue, white or lilac pills between the rooms */
+html body #stage#stage #main#main .satchel-top>span,html body #stage#stage #main#main .sup-top>span,html body #stage#stage #main#main .el-top>span,html body #stage#stage #main#main .comp-top>span:not(:empty),html body #stage#stage #main#main .mu-chip,html body #stage#stage #main#main .fg-chip,html body #stage#stage #main#main .wg-top>span.wg-wal,html body #stage#stage #main#main .wg-top>button.wg-wal,html body #stage#stage #main#main .mi-cost,html body #stage#stage #main#main .sl-wal,html body #stage#stage #main#main .rbw-wal,html body #stage#stage #main#main .gl-pill,html body #stage#stage #main#main .rc-wchip,html body #stage#stage #main#main .ph-cp,html body #stage#stage #main#main .av-chip,html body #stage#stage #main#main .fx-wallet,html body #stage#stage #main#main .rt-chip,html body #stage#stage #main#main .tp-chip,html body #stage#stage #main#main .gs-wallet>span,html body #stage#stage #main#main .ww-wallet>span,html body #stage#stage #main#main .vw-wallet>span,html body #stage#stage #main#main .th-wallet>span,html body #stage#stage #main#main .rr-wal,html body #stage#stage #main#main .hh-wallet>span,html body #stage#stage #main#main .gd-gold,html body #stage#stage #main#main .ti-wallet>span,html body #stage#stage #main#main .pc-wal,html body #stage#stage #main#main .tm-wal,html body #stage#stage #main#main .ah-wallet,html body #stage#stage #main#main .atl-wal,html body #stage#stage #main#main .mr-wallet,html body #stage#stage #main#main .tl-wallet>span,html body #stage#stage #main#main .md-chip,html body #stage#stage #main#main .mbl-wal,html body #stage#stage #main#main .cat-wal,html body #stage#stage #main#main .ssv-wal{height:42px!important;min-height:0!important;box-sizing:border-box!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:var(--kit-bar) 145 240 145 240 fill/26px 43px/10px 0 0!important;padding:0 30px!important;color:#4a2a08!important;text-shadow:none!important;font:800 17px/1 Arial,sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center;gap:5px;white-space:nowrap;margin-inline:0!important}
+html body #stage#stage #main#main .satchel-top>span b,html body #stage#stage #main#main .sup-top>span b,html body #stage#stage #main#main .el-top>span b,html body #stage#stage #main#main .comp-top>span:not(:empty) b,html body #stage#stage #main#main .mu-chip b,html body #stage#stage #main#main .fg-chip b,html body #stage#stage #main#main .wg-top>span.wg-wal b,html body #stage#stage #main#main .wg-top>button.wg-wal b,html body #stage#stage #main#main .mi-cost b,html body #stage#stage #main#main .sl-wal b,html body #stage#stage #main#main .rbw-wal b,html body #stage#stage #main#main .gl-pill b,html body #stage#stage #main#main .rc-wchip b,html body #stage#stage #main#main .ph-cp b,html body #stage#stage #main#main .av-chip b,html body #stage#stage #main#main .fx-wallet b,html body #stage#stage #main#main .rt-chip b,html body #stage#stage #main#main .tp-chip b,html body #stage#stage #main#main .gs-wallet>span b,html body #stage#stage #main#main .ww-wallet>span b,html body #stage#stage #main#main .vw-wallet>span b,html body #stage#stage #main#main .th-wallet>span b,html body #stage#stage #main#main .rr-wal b,html body #stage#stage #main#main .hh-wallet>span b,html body #stage#stage #main#main .gd-gold b,html body #stage#stage #main#main .ti-wallet>span b,html body #stage#stage #main#main .pc-wal b,html body #stage#stage #main#main .tm-wal b,html body #stage#stage #main#main .ah-wallet b,html body #stage#stage #main#main .atl-wal b,html body #stage#stage #main#main .mr-wallet b,html body #stage#stage #main#main .tl-wallet>span b,html body #stage#stage #main#main .md-chip b,html body #stage#stage #main#main .mbl-wal b,html body #stage#stage #main#main .cat-wal b,html body #stage#stage #main#main .ssv-wal b{color:#4a2a08!important;text-shadow:none!important;font-size:17px!important}
+html body #stage#stage #main#main button.sd2-go.v,html body #stage#stage #main#main button.fg-all,html body #stage#stage #main#main button.fx-btn.alt,html body #stage#stage #main#main button.mi-lilac,html body #stage#stage #main#main button.pc-lilac,html body #stage#stage #main#main button.tm-lilac,html body #stage#stage #main#main button.av-btn.alt,html body #stage#stage #main#main button.sl-btn,html body #stage#stage #main#main button.zc-ridge,html body #stage#stage #main#main button.sm-tile,html body #stage#stage #main#main button.skp-go{background:linear-gradient(#fffdf4,#f6e6bd)!important;border:1.5px solid #c79232!important;color:#5a3206!important;text-shadow:none!important;box-shadow:none!important}
+html body #stage#stage #main#main .wg-stats li:nth-child(odd),html body #stage#stage #main#main .zc-panel li,html body #stage#stage #main#main .comp-stats>div:nth-child(odd),html body #stage#stage #main#main .sup-rows>div{background:#f8ecd0!important}html body #stage#stage #main#main .wg-stats li:nth-child(even),html body #stage#stage #main#main .comp-stats>div:nth-child(even){background:none!important}
+/* less to read, more to press (user: "nobody reads it, he presses Upgrade") */
+html body #stage#stage #main#main :is(.md-banner p,.fg-note,.fg2 .fg-name){display:none!important}
+html body #stage#stage #main#main .md-room{padding-bottom:0!important}html body #stage#stage #main#main .md-banner{height:78px!important;min-height:0!important;padding-block:0!important;display:flex!important;align-items:center;border:1.5px solid #e3c98a!important;border-radius:14px!important}html body #stage#stage #main#main .md-card{min-height:0!important;height:61px!important}html body #stage#stage #main#main .md-cards{gap:6px!important}html body #stage#stage #main#main .md-act{padding-block:6px!important}
+html body #stage#stage #main#main :is(.comp-panel,.cu-panel) *{font-family:Arial,sans-serif!important}
+@media (min-width:561px){
+html body[data-screen=cityBag] #stage#stage #main#main .satchel{grid-template-rows:52px 32px minmax(0,1fr) 7% 4% 21% 58px auto!important}
+html body #stage#stage #main#main .loom-work{padding-top:1cqh!important}
+html body #stage#stage #main#main .fg2 .fg-orbit{width:190px!important;height:190px!important}
+html body #stage#stage #main#main .sup-room .sup-tile{width:66px!important;height:66px!important}html body #stage#stage #main#main .sup-sets button{height:150px!important}html body #stage#stage #main#main .sup-sets img{width:66px!important;height:66px!important}
+html body #stage#stage #main#main .wg-stats li{padding:9px 12px!important;font-size:20px!important}html body #stage#stage #main#main .wg-stats li *{font-size:20px!important}
+html body #stage#stage #main#main .comp-stats>div{padding:8px 8px!important}html body #stage#stage #main#main .comp-stats>div *{font-size:20px!important}
+html body #stage#stage #main#main .wg-up .wg-gold,html body #stage#stage #main#main .cu-act .spirit-gold{min-height:74px!important;font-size:24px!important}
+}
+/* Bag: the worn pieces and Equip best stand free, the three buttons below need no plate */
+html body[data-screen=cityBag] #stage#stage #main#main .satchel-foot{background:none!important;border:0!important;box-shadow:none!important}
+html body #stage#stage #main#main :is(.satchel-foot,.vault-hint) button>:is(svg,img,.gpt-icon,.action-art-icon){display:none!important}
+html body #stage#stage #main#main .bag-best{bottom:44px!important}html body #stage#stage #main#main .satchel>h1,html body #stage#stage #main#main .satchel>h2,html body #stage#stage #main#main .satchel>p:nth-child(2){line-height:1.2!important}
+html body #stage#stage #main#main :is(.qz-room,.yd-page.dy){background:var(--rm-hall) 50% 100%/cover no-repeat!important}
+html body #stage#stage #main#main .cu-act .cu-ess{flex:0 0 88px!important;width:88px!important;min-width:0!important;border-radius:14px!important}html body #stage#stage #main#main .cu-act .cu-btns{flex:1 1 auto!important}html body #stage#stage #main#main .cu-act .cu-btns button{width:100%!important}
+/* Fashion: ivory instead of violet */
+html body #stage#stage #main#main .fx-panel :is(span,b,small,em:not(.up),p,li,div):not(.fx-ptile *){text-shadow:none!important}html body #stage#stage #main#main .fx-stats :is(span,b,div){color:#4a2f10!important}html body #stage#stage #main#main .fx-stats em{color:#1f7d33!important;text-shadow:none!important}html body #stage#stage #main#main .fx-stats>*{background:#f8ecd0!important}html body #stage#stage #main#main .fx-stats>*:nth-child(even){background:none!important}
+html body #stage#stage #main#main .fx-pick :is(b,strong,h3){color:#8a3d0c!important}html body #stage#stage #main#main .fx-pick :is(small,p,span:not(.fx-ptile)){color:#6b4a1a!important}html body #stage#stage #main#main .fx-round :is(small,span,b){background:none!important;color:#fffdf4!important;text-shadow:0 1px 1px #2c1d55,0 0 3px #2c1d55e6,0 1px 5px #2c1d55b0!important}
+html body #stage#stage #main#main .fx-tabs button{height:50px!important;padding:2px 0 3px!important;transform:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0}html body #stage#stage #main#main .fx-tabs button>*{color:inherit!important;text-shadow:none!important}html body #stage#stage #main#main .fx-tabs{align-items:center!important}
+html body #stage#stage #main#main .fx-tabs button :is(img,.fx-tic){max-height:26px!important}
+@media (min-width:561px){html body #stage#stage #main#main .satchel-rail .equipment-cell{width:66px!important;height:66px!important}html body #stage#stage #main#main .sup-room .sup-tile{width:58px!important;height:58px!important}}
+@media (min-width:561px) and (max-height:1000px){html body #stage#stage #main#main .fg2 .fg-mid{justify-content:flex-start!important;padding-top:6px}html body #stage#stage #main#main .fg2 .fg-body:has(>.fg-aw){margin-top:-168px!important;overflow:visible!important;position:relative;z-index:2;flex:none!important;height:168px}}
+@media (max-width:560px){html body #stage#stage #main#main :is(.ssv-ribbon){display:none!important}html body #stage#stage #main#main .wg-tabs button{min-height:0!important;height:46px!important}}
+@media (min-aspect-ratio:11/9) and (max-height:950px) and (min-width:900px){
+html body #stage#stage #main#main>.wg-room>.wg-panel,html body #stage#stage #main#main>.comp-room>.comp-panel{align-self:center!important;height:auto!important;max-height:100%!important}
+html body #stage#stage #main#main>.wg-room>.wg-panel{display:flex!important;flex-direction:column;gap:18px}
+}
+@media (max-width:560px){html body #stage#stage #main#main .satchel-top>span,html body #stage#stage #main#main .sup-top>span,html body #stage#stage #main#main .el-top>span,html body #stage#stage #main#main .comp-top>span:not(:empty),html body #stage#stage #main#main .mu-chip,html body #stage#stage #main#main .fg-chip,html body #stage#stage #main#main .wg-top>span.wg-wal,html body #stage#stage #main#main .wg-top>button.wg-wal,html body #stage#stage #main#main .mi-cost,html body #stage#stage #main#main .sl-wal,html body #stage#stage #main#main .rbw-wal,html body #stage#stage #main#main .gl-pill,html body #stage#stage #main#main .rc-wchip,html body #stage#stage #main#main .ph-cp,html body #stage#stage #main#main .av-chip,html body #stage#stage #main#main .fx-wallet,html body #stage#stage #main#main .rt-chip,html body #stage#stage #main#main .tp-chip,html body #stage#stage #main#main .gs-wallet>span,html body #stage#stage #main#main .ww-wallet>span,html body #stage#stage #main#main .vw-wallet>span,html body #stage#stage #main#main .th-wallet>span,html body #stage#stage #main#main .rr-wal,html body #stage#stage #main#main .hh-wallet>span,html body #stage#stage #main#main .gd-gold,html body #stage#stage #main#main .ti-wallet>span,html body #stage#stage #main#main .pc-wal,html body #stage#stage #main#main .tm-wal,html body #stage#stage #main#main .ah-wallet,html body #stage#stage #main#main .atl-wal,html body #stage#stage #main#main .mr-wallet,html body #stage#stage #main#main .tl-wallet>span,html body #stage#stage #main#main .md-chip,html body #stage#stage #main#main .mbl-wal,html body #stage#stage #main#main .cat-wal,html body #stage#stage #main#main .ssv-wal{height:32px!important;border-image-width:20px 33px!important;padding:0 18px!important;font-size:14px!important}html body #stage#stage #main#main .satchel-top>span b,html body #stage#stage #main#main .sup-top>span b,html body #stage#stage #main#main .el-top>span b,html body #stage#stage #main#main .comp-top>span:not(:empty) b,html body #stage#stage #main#main .mu-chip b,html body #stage#stage #main#main .fg-chip b,html body #stage#stage #main#main .wg-top>span.wg-wal b,html body #stage#stage #main#main .wg-top>button.wg-wal b,html body #stage#stage #main#main .mi-cost b,html body #stage#stage #main#main .sl-wal b,html body #stage#stage #main#main .rbw-wal b,html body #stage#stage #main#main .gl-pill b,html body #stage#stage #main#main .rc-wchip b,html body #stage#stage #main#main .ph-cp b,html body #stage#stage #main#main .av-chip b,html body #stage#stage #main#main .fx-wallet b,html body #stage#stage #main#main .rt-chip b,html body #stage#stage #main#main .tp-chip b,html body #stage#stage #main#main .gs-wallet>span b,html body #stage#stage #main#main .ww-wallet>span b,html body #stage#stage #main#main .vw-wallet>span b,html body #stage#stage #main#main .th-wallet>span b,html body #stage#stage #main#main .rr-wal b,html body #stage#stage #main#main .hh-wallet>span b,html body #stage#stage #main#main .gd-gold b,html body #stage#stage #main#main .ti-wallet>span b,html body #stage#stage #main#main .pc-wal b,html body #stage#stage #main#main .tm-wal b,html body #stage#stage #main#main .ah-wallet b,html body #stage#stage #main#main .atl-wal b,html body #stage#stage #main#main .mr-wallet b,html body #stage#stage #main#main .tl-wallet>span b,html body #stage#stage #main#main .md-chip b,html body #stage#stage #main#main .mbl-wal b,html body #stage#stage #main#main .cat-wal b,html body #stage#stage #main#main .ssv-wal b{font-size:14px!important}}
