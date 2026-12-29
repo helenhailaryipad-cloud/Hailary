@@ -224,7 +224,7 @@ function showAtlasRoom() {
     const bri = `<button class="cat-gold" ${aw && !bw ? '' : 'disabled'} onclick="catBrighten(${c})">${denPlain}${!aw ? 'Brighten · awaken first' : b >= A.BRIGHT_MAX ? 'Brightness MAX' : `Brighten · ${need} <img src="${artPath('forge-caLens')}" alt="">`}</button>`;
     body = `${tabs}${stage}<div class="cat-panel"><div class="cat-ph"><b>${x.name}</b><small>${status} · raises ${x.theme}</small></div>
       <p class="cat-st"><span>Stars</span><b>${catLine(A.starsStats(S, c))}</b></p><p class="cat-st ${aw ? 'on' : ''}"><span>Spirit</span><b>${catLine(A.spiritStats(c, b))}${aw ? '' : ' <i>(all stars)</i>'}</b></p>
-      <div class="cat-acts">${bri}<button class="cat-soft" onclick="catObs()">${denPlain}<img src="${artPath('atlas-observatory')}" alt=""><span>Starwatch</span></button></div>
+      <div class="cat-acts">${bri}</div>
       <p class="cat-hint">${catHint(c, lv, now)}</p></div>`;
   }
   const obsDot = typeof MatDun !== 'undefined' && lv >= MatDun.get('atlas').open[0] && MatDun.left(S, 'atlas') > 0 ? '<em></em>' : '';

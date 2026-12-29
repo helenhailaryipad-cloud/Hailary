@@ -27829,3 +27829,8 @@ html body #stage#stage#stage #main#main#main .wg-room>.kit-one{gap:2px!important
 html body #stage#stage#stage #main#main#main .gs-deal{display:none!important}html body #stage#stage#stage #main#main#main .gs-ware.deal::before{content:"-50%";position:absolute;left:4px;top:4px;z-index:2;padding:3px 5px;border-radius:6px;background:#d8432f;color:#fff;font:800 12px/1 Arial,sans-serif}
 html body #stage#stage#stage #main#main#main .satchel>.satchel-stage{min-height:0!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important}html body #stage#stage#stage #main#main#main .satchel-model{min-height:0!important;height:100%!important}
 html body #stage#stage#stage #main#main#main .satchel-stage>.satchel-rail,html body #stage#stage#stage #main#main#main .fg-side{grid-template-rows:none!important}
+
+/* The cross stands inside the bottom bar in the markup: a bar that carries it lies above every head line, else a title covers the cross and it cannot be tapped (Character, Two Wings, Wishwell). In Friends the chat stands ON the bar, not over it. */
+html body #stage#stage#stage #main#main#main .wing-bar:has(>[data-back]){z-index:30!important}
+html body[data-screen=citySocial] #stage#stage#stage #main .chat-sheet.over{bottom:142px!important}
+@media (max-width:560px){html body[data-screen=citySocial] #stage#stage#stage #main .chat-sheet.over{bottom:110px!important}}
