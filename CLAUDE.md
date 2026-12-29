@@ -7390,3 +7390,6 @@ The strip at the bottom: on her iPad `<body>` ends 10-20 px above the page's end
 ## Challenge goes on by itself (2026-12-29)
 User: "Explore starts it, then she goes on to the next stage by herself, no window and no Explore again; the more stages the better, until the bosses are stronger than she is; up to that point one should always stand on the last rung she can reach." `stgStart(..., chain)` in stagefight.js: 1.9 s after a boss has fallen the next stage begins in the same hall
 (`stgMore`), the number of the stage and what the last one brought stand as letters at the top (`.stg-cap`). It stops when the next stage needs more power than she has (she never plays a fight she must lose), when the three replays of the day are done, or with the cross; then ONE window: "N stages cleared!", 1-6 → 2-8, the sum, "Stage 2-9 needs power ..., you have ...", Upgrade | Map.
+
+## The chat is wider (2026-12-29)
+She outlined on two photos how wide the chat should be: window 732 px (was 540; same place, height and form everywhere), the line in a fight 688 px (was 488; narrower only where there is no room). While the window is open the line under it is hidden (its text shone through). Older numbers above (540, 488) are outdated.
