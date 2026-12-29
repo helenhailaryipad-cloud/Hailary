@@ -49,7 +49,7 @@ const FOE_WEAK_EXP=2.5,FOE_WEAK_MIN=.2;
 // who cannot survive still loses; whoever wins faster never sees it. EXP Forest foes stand at EXP_FOE_F of her own level (was .8: a casual
 // Lv. 58 hero lost two of three daily runs).
 const FOE_TIRE_AT=25,FOE_TIRE=.1,EXP_FOE_F=.5;
-function foeTire(g){return g.crawl&&(g.mode==='dungeon'||g.mode==='exp')?1+Math.max(0,(g.crawl.roomTime||0)-FOE_TIRE_AT)*FOE_TIRE:1}
+function foeTire(g){if(g.mode==='cloud'){/* a defender tires from a third of its fight clock on, so a poorly dressed hero is through at about the same time (cloudFloor keeps the clock for everybody) */const n=g.cloudRun?.secs||60;return 1+Math.max(0,(g.crawl?.roomTime||0)/n-.3)*20}return g.crawl&&(g.mode==='dungeon'||g.mode==='exp')?1+Math.max(0,(g.crawl.roomTime||0)-FOE_TIRE_AT)*FOE_TIRE:1}
 function foeWeakMul(L){const c=WonderScale.power(L)||1,r=Math.min(1,(stats().power||0)/c);return Math.max(FOE_WEAK_MIN,Math.pow(r,FOE_WEAK_EXP))}
 DUNGEONS.splice(0,DUNGEONS.length,...WonderGear.encounters.map(({id,art,tier,slot})=>{
  const base=originalDungeons.get(art),original=id===art;

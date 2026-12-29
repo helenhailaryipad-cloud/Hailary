@@ -7436,3 +7436,8 @@ Lantern Forest, Snowy Peaks, Dragon Mountain; a new one every `worldEvery` 3 lev
   `vent` (three fires one after another). `b.air` = flying, nothing can hurt them. A simple pilot clears levels 1-20 in every world.
 - Art (image model, 1920 x 2880 and 1536): `art-source/swarm/worlds/` -> `scripts/build-swarm-worlds.py [paths|skies|castles|props|cards]` (after build-swarm-art.py: the garden road is repainted too, twice as sharp). `endless()` finds the overlap where a road repeats best. Widths of the roads `SW_PATH`,
   wood of bridges `SW_WOOD`. A new world: road, sky, castle, castle won, a row in `worlds`, both tables, W in the builder.
+
+## Cloud War can be won by a weak hero too (2026-12-29)
+User photo without words: Lv. 68, "Retreat", a blue guard with 12.4M health, one blow took 18,716 of her 18,208. Defenders stood at the SERVER's level, so a hero behind it had no chance at all (leaving the hall won the same fight by the background clock).
+Now a defender meets her at the level of her own power (`WonderScale.levelFor(power, server level)`, never above the server) and tires along its fight clock (`foeTire`); `cloudFightSecs` still makes her need up to four times as long (guard 3 min, golden boss 5). Measured: Lv. 35 / 68 / 150
+in starting gear on a 60-day server win every fight (lowest health 40%), strong heroes exactly as before. The Sky Rally boss strikes her at that level too. RULE: a foe that belongs to the server takes the hero's own strength for its blows; slower is fine, hopeless is not.

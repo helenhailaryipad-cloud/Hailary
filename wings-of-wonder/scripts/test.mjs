@@ -3644,6 +3644,13 @@ vm.runInContext(`{ // a missing material always says where it comes from (2026-1
  if(!itemSources('gemR1').some(x=>x[0]==='Gem Shop'))throw Error('gem shop');
  console.log('PASS: Where to get it: every upgrade material names its sources and the grey button leads there.');
 }`,context);
+vm.runInContext(`{ // Cloud War on an old server (user photo 2026-12-29: Lv. 68, one blow took all her health): a weak hero needs longer, but she can win
+ const keep=S;S=defaults();S.xp=WonderProgress.xpAt(68);S.srv=Date.now()-60*864e5;const L=WonderProgress.server(S).level,p=stats().power,e=WonderScale.levelFor(p,L);
+ if(!(L>600&&e<80)||WonderScale.levelFor(1e15,L)!==L||WonderScale.levelFor(0,L)!==1||WonderScale.power(e)>p)throw Error('levelFor '+[L,e]);
+ const g=game={kind:'battle',mode:'cloud',cloudRun:{index:18,slot:4,role:'Guard',frac:1,secs:cloudFightSecs('Guard')},crawl:{roomTime:0},log:[],particles:[]};cloudEnemy(g);
+ const st=stats();if(g.enemy.attack*100/(100+st.defense*.35)>st.health*.3)throw Error('no one-blow guards '+[g.enemy.attack,st.health]);if(!(foeTire(g)===1&&(g.crawl.roomTime=g.cloudRun.secs,foeTire(g)>10)))throw Error('the guard tires along its clock');
+ game=null;S=keep;console.log('PASS: Cloud War defenders meet a weak hero at her own strength, whatever the age of the server.')
+}`,context);
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
  const keep=S;S=defaults();
  for(const nest of [NEST_WIDE,NEST_TALL])for(const gap of [0,3,6]){openScreen('merge');NEST=nest;const y=nestFloorY(NEST.W/2,EGGS[12].r)-.5,dx=EGGS[12].r+gap/2,mk=(x,k,yy=y)=>({x,y:yy,r:EGGS[k].r,k,vx:0,vy:0,age:3});
@@ -3746,7 +3753,7 @@ console.log('PASS: Marks: chests, treats and materials are marked from the dock 
  vm.runInContext(`{
   const g={mode:'dungeon',crawl:{roomTime:10}};if(foeTire(g)!==1)throw Error('A fresh guardian is not tired');
   g.crawl.roomTime=FOE_TIRE_AT+10;if(Math.abs(foeTire(g)-2)>1e-9)throw Error('Ten seconds later it takes twice the damage');
-  g.mode='cloud';if(foeTire(g)!==1)throw Error('Cloud War keeps its own clock');g.mode='exp';if(foeTire(g)<=1)throw Error('EXP Forest foes tire too');
+  g.mode='exp';if(foeTire(g)<=1)throw Error('EXP Forest foes tire too');
  }`,context);
 vm.runInContext(`{
   // A casual player never gets stuck (measured 2026-12-26): one arena rival can always be beaten, three Challenge stages a day can always be cleared, no Guild War mark without a target
