@@ -27182,3 +27182,9 @@ html{background:#7d8468 var(--soft-garden) 0 0/100% calc(100% + 40px) no-repeat}
 html body:not([data-playing]){background:none}
 .wr-end{bottom:-40px;padding-bottom:56px}
 dialog::backdrop{bottom:-40px}
+
+/* Challenge, one stage after another: the number of the stage stands in the hall itself (letters on the painting, no plate) */
+.stg-cap{position:absolute;z-index:6;left:50%;top:14px;translate:-50% 0;display:grid;justify-items:center;gap:4px;text-align:center;white-space:nowrap;pointer-events:none;font-family:Georgia,serif;-webkit-text-stroke:4px #3b2358;paint-order:stroke fill}
+.stg-cap b{font-size:27px;line-height:1;color:#fff3d6}.stg-cap span{font:700 19px/1.1 Georgia,serif;color:#ffdf8f}
+@media (max-width:560px){.stg-cap{left:14px;top:20px;translate:none;justify-items:start}.stg-cap b{font-size:21px}.stg-cap span{font-size:15px}}
+.wr-card .ch-next{margin:10px 0 0;text-align:center;font:600 16px/1.4 Arial,sans-serif;color:#5a4020}.wr-card .ch-next b{color:#b5452a}
