@@ -7,7 +7,9 @@ flowers.webp    three flower cups -> `glass-flowers`: 3 x 2 cells, top = glass, 
 bird.webp       the hummingbird, four wing beats -> `glass-bird`: 4 x 1 cells, laid over each other by the tip of the beak
 flies-1/2.webp  nine fireflies resting / flying -> `glass-flies`: 9 x 2 cells of 2 x 1.8 body widths, the body in the middle (55% down)
 lanterns.webp   -> `glass-lanterns` (3 x 1 cells) and the fourth sign
-garden.webp -> glass-box (window box), glass-leaves, the third sign; props.webp -> glass-pedestal, glass-rope, glass-shelf (the beam of the lanterns), glass-signs (4 x 1); bg-wide / bg-tall; cover.
+wings.webp      three golden wing frames, each with four feathers of plain colours -> `glass-wings`: 3 columns (the kinds) x 5 rows: frame, then the feathers from the lowest up in grey
+               (128 = the pure colour; the game dyes them), all in one cell with the ring in the middle of its top edge; sign-wing.webp = the fifth sign
+garden.webp -> glass-box (window box), glass-leaves, the third sign; props.webp -> glass-pedestal, glass-rope, glass-shelf (the beam of the lanterns), glass-signs (5 x 1); bg-wide / bg-tall; cover.
 Prints GFR_META (sizes, the cups' lip and inside, the beak) which stands in glassfriends.js."""
 import json, sys
 from multiprocessing import Pool
@@ -102,6 +104,31 @@ if want('flies'):
         x0, y0 = (i % 3) * 960, (i // 3) * 640; y, x = np.where(a[y0:y0+640, x0:x0+960] > 128); bot = y.max(); t = 44; row = x[y == bot - t]; c = row.max() - row.min() + 1; D = (c * c / 4 + t * t) / t; cx, cy = x0 + (row.max() + row.min()) / 2, y0 + bot - D / 2
         for k in (0, 1): im.paste(F[k].crop((round(cx - D), round(cy - D * .99), round(cx + D), round(cy + D * .81))).resize((D0 * 2, round(D0 * 1.8)), Image.LANCZOS), (i * D0 * 2, k * round(D0 * 1.8)))
     save(im, 'glass-flies', 94)
+if want('wings'):
+    import colorsys
+    N = sorted(pieces(np.array(Image.open(A/'wings.webp').convert('RGBA')), 60000), key=lambda p: p[0]); K = .52; out = []; assert len(N) == 3
+    for p in N:
+        a = np.array(p[2]).astype(float); H, W = a.shape[:2]; mx, mn = a[..., :3].max(2), a[..., :3].min(2); d = np.maximum(mx - mn, 1); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60; on = a[..., 3] > 110; clear = on & (mx - mn > 60)
+        gold = clear & (hue > 14) & (hue < 56) & (mx > 128) & (r > g * 1.12); gold = nd.binary_closing(gold | on & (mn > 120) & (r > b) & nd.binary_dilation(gold, iterations=18), iterations=3); green = clear & (hue > 68) & (hue < 150); blue = clear & (hue > 185) & (hue < 250); pink = clear & (hue > 290) & (hue < 352)
+        yb = np.where(blue)[0].mean(); yy = np.arange(H)[:, None]; seeds = [gold, pink & (yy > yb), blue, green, pink & (yy <= yb)]; lab = np.zeros((H, W), int)
+        for i, m in enumerate(seeds):
+            m = nd.binary_opening(m, iterations=4 if i == 0 else 2); l, n = nd.label(m); z = nd.sum(m, l, range(1, n + 1)); keep = np.zeros(n + 1, bool); keep[1:] = z > (400 if i == 0 else 4000); lab[keep[l]] = i + 1
+        # thin gold seams between two feathers belong to them, only the outline is the frame
+        far = nd.distance_transform_edt(lab != 1) > 5; fl = np.where(lab > 1, lab, 0); fx = nd.distance_transform_edt(fl == 0, return_distances=False, return_indices=True); inner = nd.binary_fill_holes(lab == 1); lab = np.where((lab == 0) & (far | (mx < 120) & (g > r * .8)) & inner, fl[fx[0], fx[1]], lab)
+        ix = nd.distance_transform_edt(lab == 0, return_distances=False, return_indices=True); lab = np.where(a[..., 3] > 6, lab[ix[0], ix[1]], 0)
+        top = np.where(on[:int(H * .04)])[1]; ring = (top.min() + top.max()) / 2; out.append((a, lab, ring))
+    half = max(max(r, a.shape[1] - r) for a, _, r in out) + 6; H = max(a.shape[0] for a, _, _ in out) + 6; cw, ch = round(half * 2 * K), round(H * K); sheet = Image.new('RGBA', (cw * 3, ch * 5)); wm = []
+    for k, (a, lab, ring) in enumerate(out):
+        spots = []
+        for i in range(5):
+            m = nd.gaussian_filter((lab == i + 1).astype(float), .7); c = a.copy(); c[..., 3] *= np.clip(m * 1.5, 0, 1)
+            if i:
+                lum = a[..., :3] @ np.array([.3, .59, .11]); base = np.median(lum[(lab == i + 1) & (a[..., 3] > 200)]); v = np.where(lum < base, lum / base * 128, 128 + (lum - base) / (255 - base) * 127); c[..., :3] = np.clip(v, 0, 255)[..., None]
+                y, x = np.where(lab == i + 1); spots.append([round(float((x.mean() - ring + half) / (half * 2)), 3), round(float(y.mean() / H), 3)])
+            full = Image.new('RGBA', (round(half * 2), H)); full.paste(Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), 'RGBA'), (round(half - ring), 0)); sheet.paste(full.resize((cw, ch), Image.LANCZOS), (k * cw, i * ch))
+        wm.append(spots)
+    save(sheet, 'glass-wings', 95); meta['wing'] = [cw, ch, wm]
 if want('props'):
     N = sorted(pieces(np.array(Image.open(A/'lanterns.webp').convert('RGBA'))), key=lambda p: p[0]); lw, lh = max(p[2].size[0] for p in N[:3]), max(p[2].size[1] for p in N[:3]); a = Image.new('RGBA', (lw * 3, lh))
     for i, p in enumerate(N[:3]): a.alpha_composite(p[2], (i * lw + (lw - p[2].size[0]) // 2, 0))
@@ -110,7 +137,7 @@ if want('props'):
     G = sorted(pieces(np.array(Image.open(A/'garden.webp').convert('RGBA'))), key=lambda p: -p[2].size[0]); boxp = G[0]; low = sorted([p for p in G[1:] if p[2].size[0] > 300], key=lambda p: p[0]); leaves, sign = low[0], low[1]
     print([(p[0], p[1], p[2].size) for p in G])
     for p, nme in ((boxp, 'glass-box'), (leaves, 'glass-leaves'), (wide, 'glass-shelf'), (rest[0], 'glass-pedestal'), (rest[1], 'glass-rope')): save(p[2], nme); meta[nme[6:]] = list(p[2].size)
-    sg = [rest[2][2], rest[3][2]]; w, h, k = 600, 440, 440 / sign[2].size[1]; sg.append(sign[2].resize((round(sign[2].size[0] * k), round(sign[2].size[1] * k)), Image.LANCZOS)); k = 440 / sign4.size[1]; sg.append(sign4.resize((round(sign4.size[0] * k), 440), Image.LANCZOS)); a = Image.new('RGBA', (w * 4, h))
+    sg = [rest[2][2], rest[3][2]]; w, h, k = 600, 440, 440 / sign[2].size[1]; sg.append(sign[2].resize((round(sign[2].size[0] * k), round(sign[2].size[1] * k)), Image.LANCZOS)); k = 440 / sign4.size[1]; sg.append(sign4.resize((round(sign4.size[0] * k), 440), Image.LANCZOS)); sg.append(max(pieces(np.array(Image.open(A/'sign-wing.webp').convert('RGBA'))), key=lambda p: p[2].size[0])[2]); sg[-1] = sg[-1].resize((round(sg[-1].size[0] * h / sg[-1].size[1]), h), Image.LANCZOS); a = Image.new('RGBA', (w * 5, h))
     for i, p in enumerate(sg): a.alpha_composite(p, (i * w + (w - p.size[0]) // 2, (h - p.size[1]) // 2))
     save(a, 'glass-signs')
 if want('bg'):
