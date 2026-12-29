@@ -25,17 +25,17 @@ const rest=V.take(v,b.give);assert.equal(Object.keys(rest).join(),"chest1");asse
 // Treats of the dungeons: the first 20 wins of the day, enough for the goals: about half of them after 8 wins, all after 20.
 assert.equal(V.drop(v,T0+2*day),null,'no treats on other days');const sum={rose:0,ring:0,box:0};let at8=0;for(let i=1;i<=V.dropDaily;i++){const g=V.drop(v,T0);assert.ok(g.rose);for(const k in g)sum[k]+=g[k];if(i===8)at8=V.giftIds.reduce((a,k)=>a+sum[k]*V.gifts[k].pts,0)*V.mutual}
 assert.equal(V.drop(v,T0),null);assert.deepEqual({...sum},{rose:20,ring:5,box:2});const all=V.giftIds.reduce((a,k)=>a+sum[k]*V.gifts[k].pts,0)*V.mutual;assert.ok(at8>=V.goals[1].at&&at8<V.goals[2].at,'8 wins '+at8);assert.ok(all>=V.goals.at(-1).at,'20 wins '+all);
-assert.equal(V.lantern(v,false,Math.random,()=>true,T0),null,'before the parade');const P0=D*day+22*h+5*6e4;assert.ok(V.paradeOn(P0)&&!V.paradeOn(P0+h)&&!V.paradeOn(P0+day)&&V.paradeNext(T0)===D*day+22*h&&V.paradeNext(P0)>P0+day);
+assert.equal(V.lantern(v,false,Math.random,()=>true,T0),null,'before the parade');const P0=D*day+V.parade[0]*6e4+5*6e4;assert.ok(V.paradeOn(P0)&&!V.paradeOn(P0+h)&&!V.paradeOn(P0+day)&&V.paradeNext(T0)===D*day+V.parade[0]*6e4&&V.paradeNext(P0)>P0+day);
 const got={};for(let i=0;i<V.paradeCap;i++){const g=V.lantern(v,i%3===0,Math.random,id=>id!=='relics',P0);assert.ok(g);for(const k in g)got[k]=(got[k]||0)+g[k]}assert.equal(V.lantern(v,true,Math.random,()=>true,P0),null);assert.ok(v.vg===V.paradeGold&&!got.relicDust&&V.valid(v));
 assert.ok(V.valid(v));
 // Ranking: 20 places, AI pairs labelled, top three need the high mark.
 const board=V.board(D,V.closeAt(D),{me:true,names:['Reina','Nyra'],score:12000});assert.equal(board.length,20);
 assert.ok(board.every(x=>!x.couple||x.couple.score>=x.need));assert.ok(board.some(x=>x.couple?.me));assert.ok(V.couples(D).every(c=>c.ai));
 assert.equal(V.rankOf(100,D),0,'under the mark is not listed');
-// After 22:00 the day closes: score frozen, ranking paid once.
+// After 18:00 the day closes: score frozen, ranking paid once.
 const T1=V.closeAt(D)+60e3;v.pts=6000;v.back=1000;let o=V.roll(v,T1);assert.ok(o.v.paid===D&&o.v.last.day===D);
 const sc=o.v.last.score;assert.equal(sc,14000);assert.equal(V.roll(o.v,T1+1000).due,null,'paid once');
-o.v.gifts.rose=2;V.send(o.v,'nyra','rose',1,'',T1);assert.equal(V.score(o.v),sc,'the ranking is closed after 22:00');
+o.v.gifts.rose=2;V.send(o.v,'nyra','rose',1,'',T1);assert.equal(V.score(o.v),sc,'the ranking is closed after 18:00');
 // Sunday: the day is over, goals reached but not claimed come by themselves, treats stay and can still be given, without points; the EXP buff after No.1.
 const T2=(D+1)*day+60e3,q=V.roll(o.v,T2),n=q.v;assert.equal(q.late.length,3);assert.equal(n.pts,0);assert.equal(n.goal.length,0);assert.equal(JSON.stringify(n.buys),"{}");assert.equal(n.frozen,undefined);assert.equal(n.partner,'nyra');assert.equal(V.roll(n,T2+day).late.length,0);
 assert.equal(V.buffOn(n,T2),o.v.last.rank===1?V.expBuff:0);assert.equal(V.buffOn({...n,buff:D+1},T2),V.expBuff);const lk=n.lock;r=V.send(n,'nyra','rose',1,'',T2);assert.ok(r.ok);assert.equal(V.score(n),0);assert.ok(n.lock>lk);
@@ -50,10 +50,10 @@ assert.ok(V.valid(late.v));assert.ok(!V.valid({...n,gifts:{rose:-1,ring:0,box:0}
 console.log('PASS Two Wings: Saturdays only, treats from the first 20 wins, one friend, points when both give, globe, goals, shop, lanterns of the parade, ranking paid once, old saves');
 
 // Festival Quiz (festquiz.js): one clock for everybody, points of a pair, presents once a day.
-vm.runInContext(fs.readFileSync('src/quiz.js','utf8').split('// QUIZ_UI')[0]+'\n'+fs.readFileSync('src/festquiz.js','utf8').split('FESTQUIZ_UI')[0].replace(/\/\/ =+ $/,''),context);const Q=context.FestQuiz,start=D*day+(22*60+10)*6e4,sec=1000;
-assert.equal(Q.slot(T0),start,'on Saturday at 22:10');assert.equal(Q.slot(start+Q.len()-1),start);assert.equal(Q.slot(start+Q.len()),start+7*day,'then a week later');assert.ok(start+Q.len()<D*day+V.parade[1]*6e4,'over before the parade ends');
+vm.runInContext(fs.readFileSync('src/quiz.js','utf8').split('// QUIZ_UI')[0]+'\n'+fs.readFileSync('src/festquiz.js','utf8').split('FESTQUIZ_UI')[0].replace(/\/\/ =+ $/,''),context);const Q=context.FestQuiz,start=D*day+Q.start*6e4,sec=1000;
+assert.equal(Q.slot(T0),start,'on Saturday at 18:22');assert.equal(Q.slot(start+Q.len()-1),start);assert.equal(Q.slot(start+Q.len()),start+7*day,'then a week later');assert.ok(start+Q.len()<D*day+V.parade[1]*6e4,'over before the parade ends');
 assert.equal(Q.at(start-21*sec).mode,'wait');assert.equal(Q.at(start-19*sec).mode,'pre');assert.equal(Q.at(start).mode,'ask');assert.equal(Q.at(start+Q.ask*sec).mode,'show');assert.deepEqual([Q.at(start+(Q.ask+Q.show)*sec).i,Q.at(start+Q.len()-1).i],[1,19]);
-const X=V.extra[0]*day,nine=X+9*36e5,W0={};assert.equal(Q.slot(nine),X+(22*60+10)*6e4,'one quiz a day, on a try-out day too');assert.ok(Q.canStart(nine)&&!Q.canStart(D*day+9*36e5),'she may begin it herself only on a try-out day');
+const X=V.extra[0]*day,nine=X+9*36e5,W0={};assert.equal(Q.slot(nine),X+Q.start*6e4,'one quiz a day, on a try-out day too');assert.ok(Q.canStart(nine)&&!Q.canStart(D*day+9*36e5),'she may begin it herself only on a try-out day');
 assert.ok(Q.begin(W0,nine));const o0=W0.fs*1000;assert.deepEqual([Q.at(o0-15e3).mode,Q.at(o0).mode,Q.at(o0).i,Q.at(o0+Q.len()-1).i],['pre','ask',0,19]);assert.equal(Q.end(Q.at(o0).id),o0+Q.len());assert.ok(!Q.canStart(o0+5)&&!Q.canStart(o0+Q.len()+5)&&!Q.today(o0+Q.len()+5),'once a day');assert.ok(Q.slot(o0+Q.len())>=X+day);assert.ok(Q.valid(W0)&&!Q.valid({fs:-1}));Q.own=0;assert.ok(!Q.canStart(X+day-6e4),'not when the evening ends first');
 const pool=['Fox','Owl','Bear','Swan'].map(name=>({q:'Who is this?',name,art:'x'})),id=Q.at(start).id,qs=Array.from({length:20},(_,i)=>Q.q(id,i,pool));
 for(const [i,x] of qs.entries()){assert.equal(new Set(x.a).size,3);assert.ok(x.right>=0&&x.right<3);assert.equal(!!x.pic,Q.pictures.includes(i));assert.deepEqual(Q.q(id,i,pool),x,'the same for everybody')}
@@ -67,3 +67,11 @@ W.fq=play(20);assert.equal(Q.settle(W,'Reina','Kael',pool,start+Q.len()).give,nu
 {const best=[];for(let w=0;w<60;w++)best.push(Q.table(id+w*7*1440,20)[0].pts);const m=best.reduce((a,b)=>a+b)/60;assert.ok(m>27&&m<36,'the best simulated pair: '+m)}
 assert.ok(Q.ask>=20&&Q.show>=5,'time to read, to think and to see the answer');
 console.log('PASS Festival Quiz');
+// Festival Pinatas (pinata.js): after the quiz, before the parade ends and before Cloud War; every blow the same; a present each once a day; the set follows the holiday.
+vm.runInContext(fs.readFileSync('src/pinata.js','utf8').split('// ====')[0],context);const P=context.Pinata;{const d0=D*day,s=d0+P.start*6e4;Q.own=0;
+assert.ok(s>=d0+Q.start*6e4+Q.len()&&s+P.len()<=d0+V.parade[1]*6e4&&V.parade[1]<=19*60,'quiz, pinatas, end of the parade, Cloud War: '+P.len()/1000);assert.ok(V.closeHour*60<V.parade[0]&&V.parade[0]<V.lanternAt&&V.lanternAt<Q.start);assert.ok((V.parade[1]-V.parade[0])<=30,'half an hour at most');
+const u={};assert.equal(P.at(u,s-1e3).mode,'wait');assert.equal(P.at(u,s+1).mode,'on');assert.equal(P.at(u,s+P.len()).mode,'off');assert.equal(P.at(u,s+day).mode,'off');let i=-1;for(let t=0;t<P.len()/1000;t+=1){const x=P.hung(t);assert.ok(x.i>=i&&x.hp>0);i=x.i}assert.equal(i,5);
+for(let k=0;k<6;k++){const g=P.take(u,k,D,Math.random,id=>id!=='relics');assert.ok(g&&!Object.keys(g).some(x=>/prism|gem|pearl|relic/i.test(x)));assert.equal(P.take(u,k,D),null,'once')}P.over(u,D);assert.equal(P.at(u,s+5).mode,'off');assert.ok(P.valid(u)&&P.valid({})&&!P.valid({pn:{d:1,g:99}}));assert.ok(P.take(u,0,D+7),'again a week later');
+for(const set in P.sets){const seen=new Set();for(let w=0;w<8;w++){const r=P.row(D+w*7,set);assert.equal(r.length,6);assert.equal(new Set(r).size,6);r.forEach(c=>seen.add(c))}assert.equal(seen.size,P.sets[set].length+1,'all take turns')}
+const X=V.extra[1]*day+9*h,w={};assert.ok(!P.begin(w,X),'the quiz comes first');Q.begin(w,X);const e=w.fs*1000+Q.len();assert.equal(P.at(w,e+1).mode,'wait');assert.equal(P.at(w,e+3e4).mode,'on');assert.ok(!P.begin(w,e+3e4));assert.ok(P.begin(w,e+2*h),'later on a try-out day they wait for her');assert.equal(P.at(w,e+2*h+5e4).mode,'on');Q.own=0}
+console.log('PASS Festival Pinatas');

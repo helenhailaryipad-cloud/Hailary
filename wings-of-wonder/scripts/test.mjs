@@ -23,7 +23,7 @@ vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petstats.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/parade.js','utf8')+'\n'+fs.readFileSync('src/festquiz.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/vow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/parade.js','utf8')+'\n'+fs.readFileSync('src/festquiz.js','utf8')+'\n'+fs.readFileSync('src/pinata.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/rites.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wishwell.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/checkin.js','utf8'),context);

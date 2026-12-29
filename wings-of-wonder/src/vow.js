@@ -2,11 +2,11 @@
 // "once a week, not twice; on that day one does more dungeons and the gifts drop by themselves; enough of them, not too many, not too few"; the trio Star Candy, Moon Tea, Festival Basket
 // "collected in dungeons and given to other players". One day a week (`weekday`, Saturday, server time = UTC). She makes a pair with ONE friend for the day and both send each other treats;
 // a treat gives friendship, light for the Aether Globe (a lasting level with small stats) and, inside the pair, Wing Points x2. Points, goals and purchase counts belong to the day; the ranking of
-// the pairs (20 places, simulated AI pairs) closes at 22:00 and pays once by mail. Treats drop for the first `dropDaily` dungeon wins of the day (`drop`). At 22:00 the Evening Parade begins (parade.js): lanterns with small materials.
+// the pairs (20 places, simulated AI pairs) closes at 18:00 and pays once by mail. Treats drop for the first `dropDaily` dungeon wins of the day (`drop`). At 18:15 the Evening Parade begins (parade.js, 25 minutes): welcome, lanterns 18:18, Festival Quiz 18:22, pinatas 18:31; done before Cloud War at 19:00.
 // All numbers are placeholders. Rules first (pure, tested by scripts/test-vow.mjs), the screen below VOW_UI.
 const Vow = {
   weekday: 6, extra: [Date.UTC(2026, 11, 28) / 864e5, Date.UTC(2026, 11, 29) / 864e5],   // every Saturday; two extra days so that the new event can be tried at once
-  closeHour: 22, parade: [22 * 60, 23 * 60],   // on the extra days it is open all day, so that it can be tried
+  closeHour: 18, parade: [18 * 60 + 15, 18 * 60 + 40], lanternAt: 18 * 60 + 18,   // on the extra days it is open all day, so that it can be tried
   gifts: { rose: { name: 'Star Candy', pts: 110, lock: 25, card: 'b' }, ring: { name: 'Moon Tea', pts: 480, lock: 90, card: 'p' }, box: { name: 'Festival Basket', pts: 1250, lock: 190, card: 'o' } },
   giftIds: ['rose', 'ring', 'box'],
   // Own items kept in S.vow (everything else in a reward is a bag item or gold). Order = comp-vow-icons atlas.
@@ -50,6 +50,7 @@ const Vow = {
   closed(now) { return now >= this.closeAt(this.day(now)); },
   // the parade: is it on, how long still (ms), when the next one begins
   paradeOn(now = Date.now()) { return this.paradeLeft(now) > 0; },
+  clock(m) { return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); },
   paradeLeft(now = Date.now()) { if (!this.open(now)) return 0; const d = this.day(now), t = now - d * 864e5; if (this.extra.includes(d)) return 864e5 - t; const [a, b] = this.parade.map(m => m * 6e4); return t >= a && t < b ? b - t : 0; },
   paradeNext(now = Date.now()) { let d = this.day(now); while (!this.isOpen(d) || d * 864e5 + this.parade[0] * 6e4 <= now) d++; return d * 864e5 + this.parade[0] * 6e4; },
   mix(a, b) { let h = (a * 2654435761 + b * 40503 + 97) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; },
@@ -62,9 +63,9 @@ const Vow = {
   },
   // The pair's score: only treats inside the pair count, when both gave, and then double for both (her sends + the friend's).
   team(v) { return v.pts > 0 && v.back > 0 ? this.mutual * (v.pts + v.back) : 0; },
-  // The score of the day; after 22:00 UTC the ranking is closed and the score stays as it was at the close.
+  // The score of the day; after 18:00 UTC the ranking is closed and the score stays as it was at the close.
   score(v) { return v.frozen ?? this.team(v); },
-  // Bring a save up to now. Pays (returns `due`) the ranking of a closed day once: after 22:00, or when a new day starts; goals reached but not claimed come along (`late`).
+  // Bring a save up to now. Pays (returns `due`) the ranking of a closed day once: after 18:00, or when a new day starts; goals reached but not claimed come along (`late`).
   roll(saved, now = Date.now()) {
     let v = saved ? JSON.parse(JSON.stringify(saved)) : this.fresh(now), due = null; const late = [];
     if (v.period < 1000) v.period = this.period(now);   // the couple event counted its two-day turns
@@ -166,7 +167,7 @@ const Vow = {
       && obj(v.buys) && Object.entries(v.buys).every(([k, n]) => { const w = allBuys.find(x => x.id === k); return !!w && int(n, w.limit); })
       && int(v.drops, this.dropDaily) && int(v.venue, this.paradeCap) && (v.vg === undefined || int(v.vg, this.paradeGold)) && Number.isInteger(v.paid) && Number.isInteger(v.buff)
       && (v.last === null || obj(v.last) && Number.isInteger(v.last.day) && int(v.last.rank, this.slots) && int(v.last.score))
-      && (typeof FestQuiz === 'undefined' || FestQuiz.valid(v))
+      && (typeof FestQuiz === 'undefined' || FestQuiz.valid(v)) && (typeof Pinata === 'undefined' || Pinata.valid(v)) && (v.inv === undefined || Number.isInteger(v.inv))
       && (v.sh === undefined || obj(v.sh) && Number.isInteger(v.sh.d) && id(v.sh.p) && int(v.sh.s))
       && Array.isArray(v.log) && v.log.length <= 10 && v.log.every(l => obj(l) && Number.isFinite(l.t) && id(l.to) && !!this.gifts[l.gift] && int(l.n, this.sendMax) && typeof l.msg === 'string' && l.msg.length <= this.msgMax);
   }
@@ -207,6 +208,11 @@ function vowState() {
   }
   for (const g of late) { vowPay(g.give); }
   return v;
+}
+// The ranking has closed: the first pair invites everybody, by letter, with a small present (once a day of the event; from home()).
+function vowInvitation(now = Date.now()) {
+  const d = Vow.day(now); if (!Vow.isOpen(d) || S.vow?.inv === d || !WonderGear.mailGift || !Vow.closed(now) || now > d * 864e5 + Vow.parade[1] * 6e4 || typeof Unlocks !== 'undefined' && !Unlocks.open(S, 'vow')) return; const v = vowState(), p = prdPairs(now)[0]; if (!p) return; v.inv = d;
+  WonderGear.mailGift(S, { title: 'Come to our parade!', from: p.names.join(' \u2726 '), text: `We won Two Wings today and want to celebrate with you. The ship comes at ${Vow.clock(Vow.parade[0])} server time: lanterns, a quiz and piñatas for everybody.`, items: { petTreat: 5 } }); save();
 }
 function vowPay(give) { const rest = Vow.take(S.vow, give); for (const [k, n] of Object.entries(rest)) { if (k === 'gold') S.gold += n; else WonderGear.bagAdd(S, k, n); } }
 function vowStop() { clearInterval(vowTimer); vowTimer = 0; if (typeof paradeStop === 'function') paradeStop(); }
@@ -287,7 +293,7 @@ function vowWitness(v) {
   const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), d = Vow.day(Vow.paradeNext(now)) - Vow.day(now);
   const body = `<button class="prd-pic" aria-label="The best pairs on the ship" onclick="pierOpen('vow')" style="background-image:url('${artPath('parade-wide')}')">${denPlain}<canvas id="prdPort"></canvas></button><div class="prd-doors">${on
     ? `<button class="fst-b" onclick="vowGo('venue')">${denPlain}<b>To the parade</b></button>`
-    : `<p class="fst-t">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at 22:00 server time,<br>in ${vowUntil(Vow.paradeNext(now) - now)}</p>`}</div>`;
+    : `<p class="fst-t">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at ${Vow.clock(Vow.parade[0])} server time,<br>in ${vowUntil(Vow.paradeNext(now) - now)}</p>`}</div>`;
   $('#main').innerHTML = vowChrome('Evening Parade', buff ? `EXP +${buff}% is active today!` : on || !Vow.open(now) ? 'The best pairs invite everybody' : 'After the ranking closes', body); prdPort();
 }
 function vowUntil(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + h % 24 + 'h' : h ? h + 'h ' + m % 60 + 'm' : m + 'm'; }
@@ -337,12 +343,12 @@ function vowRules() {
     [pic('badge'), 'Choose a friend', 'You two are a pair for the day.'],
     [pic('box'), 'Win dungeons', `The first ${Vow.dropDaily} wins bring treats.`],
     [pic('ring'), 'Give each other', 'When both give, points count double.']],
-    `Every Saturday. At ${Vow.closeHour}:00 server time the ranking closes and the parade begins, at 22:10 the Festival Quiz.`);
+    `Every Saturday. At ${Vow.closeHour}:00 server time the ranking closes, at ${Vow.clock(Vow.parade[0])} the parade begins: lanterns, quiz, piñatas.`);
 }
 function vowRewards() {
   const v = S.vow, rank = Vow.score(v) ? Vow.open() ? Vow.rankOf(Vow.score(v), v.day, Date.now()) : 0 : 0;
   const rows = Vow.ranks.map(t => [t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '–' + t.to, t.give, t.from]).concat([['From ' + fmt(Vow.partNeed), Vow.part.give, 99]]);
-  popup(`<div class="vp vp-rew">${vpHead('Rewards')}<div class="vp-pair one"><p><b>${Vow.open() ? 'Your place now: ' + (rank ? 'No.' + rank : 'not ranked') : 'Opens ' + vowNextDay()}</b><small>Sent by mail after 22:00 server time${v.last ? ' · last time: ' + (v.last.rank ? 'No.' + v.last.rank : 'not ranked') + ', ' + fmt(v.last.score) + ' pts' : ''}</small></p></div>
+  popup(`<div class="vp vp-rew">${vpHead('Rewards')}<div class="vp-pair one"><p><b>${Vow.open() ? 'Your place now: ' + (rank ? 'No.' + rank : 'not ranked') : 'Opens ' + vowNextDay()}</b><small>Sent by mail after ${Vow.closeHour}:00 server time${v.last ? ' · last time: ' + (v.last.rank ? 'No.' + v.last.rank : 'not ranked') + ', ' + fmt(v.last.score) + ' pts' : ''}</small></p></div>
    <div class="vp-list">${rows.map(([t, g, n]) => `<div class="vp-card rw ${n <= 3 ? 'top t' + n : ''}"><span class="vp-rank">${n <= 3 ? `<i class="vw-badge" style="background-position:${(n - 1) * 50}% 0"></i>` : ''}<b>${t}</b></span><div class="vw-tiles">${vwTiles(g)}</div></div>`).join('')}</div></div>`);
 }
 // Find a Friend: anybody may be the other wing (user: "a friendship; two girlfriends or two friends as well"). Friends, guild members, every other AI adventurer.

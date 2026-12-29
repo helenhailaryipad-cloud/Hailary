@@ -5,6 +5,10 @@
 // AI guests stand on the terrace until the live server brings real ones. All numbers are placeholders.
 const Parade = {
   every: 4.4, goldEvery: 8, handful: 5, wishEvery: [34, 52], herWish: 30, sail: 84,
+  // On the day of the event the parade has its parts (Vow.parade, lanternAt, FestQuiz.start, Pinata.start): the welcome, lanterns, quiz, pinatas. On the try-out days lanterns fall whenever nothing else is on.
+  greets(now) { const d = Vow.day(now), m = (now - d * 864e5) / 6e4; return !Vow.extra.includes(d) && m < Vow.lanternAt; },
+  falls(now) { const d = Vow.day(now), m = (now - d * 864e5) / 6e4; return Vow.extra.includes(d) || m >= Vow.lanternAt && m < FestQuiz.start; },
+  welcome: ['Welcome, everybody!', 'So good to see you!', 'Tonight we celebrate together!', 'Thank you for flying with us!'],
   wishes: ['You fly so beautifully!', 'Congratulations!', 'Happy evening!'],
   aiWishes: ['Congratulations!', 'What a lovely pair!', 'Fly high!', 'Such beautiful outfits!', 'Happy evening, everybody!', 'You earned it!', 'Hooray!', 'What a night!'],
   // w, h = the field in px; ship = {w, x0, x1, y} width, the shares of it that lanterns fall from, the height they start at; floor = where they land; B = size of a lantern
@@ -59,11 +63,11 @@ function prdGuests(n) {
 }
 function paradeView() {
   const now = Date.now(); if (!Vow.paradeOn(now)) { vowTab = 'witness'; showVow(); return; }
-  bagArtVars?.(); const v = S.vow; FestQuiz.own = v.fs || 0; if (FestQuiz.begin(v, now)) save();   // a try-out day: the quiz of the day starts a minute after she has come
+  bagArtVars?.(); const v = S.vow; FestQuiz.own = v.fs || 0; if (FestQuiz.begin(v, now) || Pinata.begin(v, now)) save();   // a try-out day: the quiz of the day starts a minute after she has come, the pinatas follow
   $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The parade. Catch the lanterns with a finger."></canvas>
    <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span id="prdQ"></span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}</u></span><div class="prd-got" id="prdG" hidden></div></div>
    <button data-back aria-label="Back" onclick="vowGo('witness')">‹</button>
-   <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button class="fst-s" onclick="prdWish(${i})">${denPlain}<b>${t}</b></button>`).join('')}<button class="fst-s" onclick="prdOwn()">${denPlain}<b>My own words</b></button></div></div></div><div class="fq-box" id="fqBox"></div></section>`;
+   <div class="prd-low"><div class="prd-wish"><small id="prdW">${prdWishLine()}</small><div>${Parade.wishes.map((t, i) => `<button class="fst-s" onclick="prdWish(${i})">${denPlain}<b>${t}</b></button>`).join('')}<button class="fst-s" onclick="prdOwn()">${denPlain}<b>My own words</b></button></div></div></div><div class="fq-box" id="fqBox"></div><div class="pn-box" id="pnBox"></div></section>`;
   prdScene(false);
 }
 // The scene of the terrace and the ship: the parade with its lanterns, or (`quiet`) the Festival Pier, where nothing falls and a tap on the ship opens the list of the best pairs.
@@ -72,9 +76,9 @@ function prdScene(quiet) {
   artBitmap('parade-lanterns');
   r.pairs = quiet ? pierPairs(now) : prdPairs(now); r.mine = quiet ? -1 : r.pairs.findIndex(p => p.me); r.guests = prdGuests(6); prdSize(r); prdLoad(r);
   let id = null, px = 0, py = 0; const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  if (quiet) cv.onclick = e => { const [x, y] = at(e); if (Math.abs(x - r.W / 2) < r.sw * .42 && y > r.sy && y < r.sy + r.sh * .95) pierCard(); }; else cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); prdTouch(r, px, py, px, py); e.preventDefault(); };
-  cv.onpointermove = e => { if (e.pointerId !== id) return; const [x, y] = at(e); prdTouch(r, px, py, x, y); px = x; py = y; };
-  cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === id) id = null; };
+  if (quiet) cv.onclick = e => { const [x, y] = at(e); if (Math.abs(x - r.W / 2) < r.sw * .42 && y > r.sy && y < r.sy + r.sh * .95) pierCard(); }; else cv.onpointerdown = e => { id = e.pointerId; try { cv.setPointerCapture(id); } catch { } [px, py] = at(e); if (r.pn) pnTouch(r, true); else prdTouch(r, px, py, px, py); e.preventDefault(); };
+  cv.onpointermove = e => { if (e.pointerId !== id) return; const [x, y] = at(e); if (!r.pn) prdTouch(r, px, py, x, y); px = x; py = y; };
+  cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === id) { id = null; pnTouch(r, false); } };
   let last = performance.now(); const loop = t => { if (prdR !== r || !r.on) return; if (quiet ? screen !== 'pier' : screen !== 'vow' || vowTab !== 'venue') { paradeStop(); return; } const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; prdFit(r, real); prdStep(r, dt); prdDraw(r); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 function paradeStop() { const r = prdR; if (!r) return; r.on = false; prdR = null; prdShots.clear(); if (r.dirty) save(); }
@@ -119,13 +123,21 @@ function prdSpots(r) {
   return (r.tall && r.W <= 560 ? [[-.33, .7, .74], [.33, .6, .74]] : r.tall ? [[-.2, .95, .7], [.2, .9, .7], [-.335, .62, .74], [.335, .56, .74]] : [[-.13, .95, .72], [.14, 1, .72], [-.225, .55, .76], [.235, .5, .76], [-.325, .85, .72], [.33, .8, .72]]).map(([x, d, z]) => [m + x * W, y - d * (y - top), r.fig * z]);
 }
 function prdStep(r, dt) {
-  prdSize(r); const g = r.g; if (r.quiet) g.t += dt; else { fqStep(r, dt); Parade.tick(g, dt); } r.hop += dt; for (const f of r.fx) f.t += dt; r.fx = r.fx.filter(f => f.t < f.l).slice(-70);
+  prdSize(r); const g = r.g; if (r.quiet) g.t += dt; else { const now = Date.now(); if (!Parade.falls(now)) { g.next = Math.max(g.next, g.t + 1); if (!Parade.greets(now)) { g.wish = Math.max(g.wish, g.t + 6); g.pend = 0; } } prdGreet(r, now); fqStep(r, dt); pnStep(r, dt); Parade.tick(g, dt); } r.hop += dt; for (const f of r.fx) f.t += dt; r.fx = r.fx.filter(f => f.t < f.l).slice(-70);
   for (const [n, o] of g.ev.splice(0)) {
     if (n === 'wish') { if (!o) { const i = Math.floor(Math.random() * Math.min(r.guests.length, prdSpots(r).length)); r.say = { i, text: Parade.aiWishes[Math.floor(Math.random() * Parade.aiWishes.length)], t: g.t }; } prdSparks(r, Parade.shipX(g), r.sy + r.sh * .2, 16, 190); wowSfx?.('pass'); }
     else prdSparks(r, Parade.at(o), g.floor, 3, 34);
   }
   if (!r.quiet && g.t - (r.sec || -1) >= .5) { r.sec = g.t; const left = Vow.paradeLeft(Date.now()), T = $('#prdT'), s = prdClock(left); if (T && T.textContent !== s) T.textContent = s; if (left <= 0) { paradeStop(); vowTab = 'witness'; showVow(); toast('The parade is over. Thank you for coming!'); return; }
-    const w = Math.ceil(r.wishAt + Parade.herWish - g.t), W = $('#prdW'), line = w > 0 ? `Next wish in ${w} s` : 'Send a wish: lanterns fall for everybody'; if (W && W.textContent !== line) { W.textContent = line; W.parentElement?.classList?.toggle?.('wait', w > 0); } }
+    const w = Math.ceil(r.wishAt + Parade.herWish - g.t), W = $('#prdW'), line = w > 0 ? `Next wish in ${w} s` : prdWishLine(); if (W && W.textContent !== line) { W.textContent = line; W.parentElement?.classList?.toggle?.('wait', w > 0); } }
+}
+const prdWishLine = () => Parade.falls(Date.now()) || Parade.greets(Date.now()) ? 'Send a wish: lanterns fall for everybody' : 'Send a wish to the pairs';
+// the welcome: the ship comes flying in, the three pairs greet one after another
+function prdGreet(r, now) { if (r.come === undefined) r.come = Parade.greets(now) ? 0 : 1; r.come = Math.min(1, r.come + .016 / 2.6); if (r.come < 1 || !Parade.greets(now) || r.g.t < (r.hello || 0)) return; r.hello = r.g.t + 11; const i = r.hi = ((r.hi ?? 0) + 1) % r.pairs.length, p = r.pairs[i]; if (!p) return; r.say = { ship: 1, i, text: Parade.welcome[Math.floor(Math.random() * 4)], t: r.g.t }; prdSparks(r, Parade.shipX(r.g) + (r.sp.spot[i][0] - .5) * r.sw, r.sy + r.sh * .25, 16, 190); wowSfx?.('pass'); }
+// what comes next, for the line on top
+function prdNext(now) {
+  const v = S.vow, d = Vow.day(now), at = m => d * 864e5 + m * 6e4 - now; if (Parade.greets(now)) return 'Lanterns in ' + prdClock(at(Vow.lanternAt)); const q = FestQuiz.at(now); if (FestQuiz.today(now)) return 'Quiz in ' + prdClock(q.left - FestQuiz.pre * 1000);
+  const p = Pinata.at(v, now); return p.mode === 'wait' ? 'Piñatas in ' + prdClock(p.left) : '';
 }
 function prdSparks(r, x, y, n, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v * (.35 + Math.random() * .65); r.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .25, t: 0, l: .5 + Math.random() * .5, s: 5 + Math.random() * 7 }); } }
 function prdTouch(r, ax, ay, bx, by) {
@@ -155,16 +167,16 @@ function prdSay(c, r, x, y, text, al) { const f = r.W < 560 ? 13 : 15; c.globalA
 function prdDraw(r) {
   const c = r.c, g = r.g, t = g.t, gl = prdGlow(), im = artBitmap('parade-lanterns'), ok = im?.complete && im.naturalWidth; c.setTransform(r.q, 0, 0, r.q, 0, 0); c.clearRect(0, 0, r.W, r.H); c.imageSmoothingQuality = 'high';
   // during the Festival Quiz (`k`, festquiz.js) the ship stands smaller and higher and carries the banner, the people gather in front
-  const k = r.fk > 0 ? fqEase(r.fk) : 0, L = k ? fqLay(r) : null, mix = (a, b) => k ? a + (b - a) * k : a, SW = mix(r.sw, L?.sw), SH = mix(r.sh, L?.sh), SY = mix(r.sy, L?.sy), FT = mix(r.feet, L?.feet), FG = mix(r.fig, L?.fig);
-  const sx = r.quiet ? r.W / 2 : mix(Parade.shipX(g), r.W / 2), bob = Math.sin(t * .8) * 4 * (1 - k * .7), sh = prdShip(r), up = r.up * SH / r.sh; if (sh) c.drawImage(sh, sx - SW / 2, SY + bob - up, SW, SH + up);
+  const pn = r.pk > 0, k = pn ? fqEase(r.pk) : r.fk > 0 ? fqEase(r.fk) : 0, L = k ? pn ? pnLay(r) : fqLay(r) : null, mix = (a, b) => k ? a + (b - a) * k : a, SW = mix(r.sw, L?.sw), SH = mix(r.sh, L?.sh), SY = mix(r.sy, L?.sy), FT = mix(r.feet, L?.feet), FG = mix(r.fig, L?.fig);
+  const sx = r.quiet ? r.W / 2 : mix(Parade.shipX(g), r.W / 2) - (r.come < 1 ? Math.pow(1 - r.come, 2) * r.W * 1.1 : 0), bob = Math.sin(t * .8) * 4 * (1 - k * .7), sh = prdShip(r), up = r.up * SH / r.sh; if (sh) c.drawImage(sh, sx - SW / 2, SY + bob - up, SW, SH + up); if (pn) pnDraw(r);
   const name = (x, y, text, col, f) => { c.font = `800 ${f}px WonderRound,Arial,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineWidth = f * .24; c.lineJoin = 'round'; c.strokeStyle = '#3a2652dd'; if (r.W <= 560) { const w = c.measureText(text).width / 2 + 5; x = Math.max(w, Math.min(r.W - w, x)); } c.strokeText(text, x, y); c.fillStyle = col; c.fillText(text, x, y); };
-  const mate = k && fqMate(r), qs = k ? fqSpots(r) : null, sp = prdSpots(r).map((p, i) => qs?.[i] ? p.map((n, j) => mix(n, qs[i][j])) : p), f = r.W < 560 ? 15 : 18, order = r.guests.slice(0, sp.length).map((p, i) => i).filter(i => !mate || mate.own !== r.guests[i]).sort((a, b) => sp[a][1] - sp[b][1]);
-  for (const i of order) { const [x, y, h] = sp[i]; if (!prdShots.has(nbLookKey(r.guests[i].look)) || k === 1 && !qs[i]) continue; c.globalAlpha = k && !qs[i] ? 1 - k : 1; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, y, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, r.guests[i].look, x, y, h, t); name(x, y - h - 7, r.guests[i].name + ' AI', '#fff', f); c.globalAlpha = 1; }
-  const me = r.mine < 0, mx = me ? r.W / 2 - k * FG * .22 : sx + (r.sp.spot[r.mine][0] - .5) * SW, my = me ? FT : SY + bob + r.sp.spot[r.mine][1] * SH, mh = me ? FG : r.sp.spot[r.mine][2] * SH * 1.38;
-  if (mate && me) { const x = r.W / 2 + FG * .4, h = FG * .98; if (prdShots.has(nbLookKey(mate.look))) { c.globalAlpha = k; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, FT, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, mate.look, x, FT, h, t); name(x, FT - h - 7, mate.name + ' AI', '#fff', f); c.globalAlpha = 1; } else if (!r.fml) { r.fml = 1; prdLoad(r).then(() => r.fml = 0); } }
-  if (me) { const j = r.hop < .42 ? Math.sin(r.hop / .42 * Math.PI) * mh * .07 : 0; c.strokeStyle = '#ffdf8f'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, my, mh * .34, mh * .085, 0, 0, 6.3); c.stroke(); prdFig(c, prdMineOf(r), mx, my - j, mh, t); name(mx, my - mh - 9 - j, heroNm(), '#ffe9a8', f + 2); }
+  const mate = k && fqMate(r), qs = k ? pn ? pnSpots(r) : fqSpots(r) : null, leap = pn ? (w, h, x) => { const l = pnLeap(r, w); return [Math.sign(r.W / 2 - x) * l[0] * h, -l[1] * h]; } : () => [0, 0], sp = prdSpots(r).map((p, i) => qs?.[i] ? p.map((n, j) => mix(n, qs[i][j])) : p), f = r.W < 560 ? 15 : 18, order = r.guests.slice(0, sp.length).map((p, i) => i).filter(i => !mate || mate.own !== r.guests[i]).sort((a, b) => sp[a][1] - sp[b][1]);
+  for (const i of order) { const [x, y, h] = sp[i]; if (!prdShots.has(nbLookKey(r.guests[i].look)) || k === 1 && !qs[i]) continue; c.globalAlpha = k && !qs[i] ? 1 - k : 1; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, y, h * .2, h * .05, 0, 0, 6.3); c.fill(); { const [lx, ly] = leap(i + 1, h, x); prdFig(c, r.guests[i].look, x + lx, y + ly, h, t); } name(x, y - h - 7, r.guests[i].name + ' AI', '#fff', f); c.globalAlpha = 1; }
+  const me = r.mine < 0, mx = me ? pn ? r.W / 2 + k * (pnHero(r) - .5) * r.W : r.W / 2 - k * FG * .22 : sx + (r.sp.spot[r.mine][0] - .5) * SW, my = me ? FT : SY + bob + r.sp.spot[r.mine][1] * SH, mh = me ? FG : r.sp.spot[r.mine][2] * SH * 1.38;
+  if (mate && me) { const x = pn ? r.W / 2 + k * (.5 - pnHero(r)) * r.W : r.W / 2 + FG * .4, h = FG * .98, [lx, ly] = leap(0, h, x); if (prdShots.has(nbLookKey(mate.look))) { c.globalAlpha = k; c.fillStyle = 'rgba(58,40,70,.26)'; c.beginPath(); c.ellipse(x, FT, h * .2, h * .05, 0, 0, 6.3); c.fill(); prdFig(c, mate.look, x + lx, FT + ly, h, t); name(x, FT - h - 7, mate.name + ' AI', '#fff', f); c.globalAlpha = 1; } else if (!r.fml) { r.fml = 1; prdLoad(r).then(() => r.fml = 0); } }
+  if (me) { const j = r.hop < .42 ? Math.sin(r.hop / .42 * Math.PI) * mh * .07 : 0; c.strokeStyle = '#ffdf8f'; c.lineWidth = 3; c.beginPath(); c.ellipse(mx, my, mh * .34, mh * .085, 0, 0, 6.3); c.stroke(); const [lx, ly] = leap(-1, mh, mx); prdFig(c, prdMineOf(r), mx + lx, my - j + ly, mh, t); name(mx, my - mh - 9 - j, heroNm(), '#ffe9a8', f + 2); }
   const s = r.say; if (s) { const a = t - s.t; if (a < 4.2) { const al = Math.min(1, a * 6, (4.2 - a) * 3), p = s.ship ? [sx + (r.sp.spot[s.i][0] - .5) * SW, Math.max(f * 2 + 8, SY + bob + SH * (r.sp.spot[s.i][1] - r.sp.spot[s.i][2] * 1.38 - (r.pairs[s.i].me ? .09 : .01))) + f + 13] : s.me ? [mx, my - mh] : sp[s.i] && [sp[s.i][0], sp[s.i][1] - sp[s.i][2]]; if (p) prdSay(c, r, p[0], p[1] - f - 13, s.text, al); } else r.say = null; }
-  if (ok) for (const o of g.l) { const x = Parade.at(o), z = g.B * o.z * Math.min(1, .3 + o.t * 1.6), G = z * (o.k === 2 ? 2.7 : 2.1), end = Math.min(1, (g.floor - o.y) / 26); c.globalAlpha = Math.max(0, end); c.drawImage(gl, x - G / 2, o.y - G / 2, G, G); c.save(); c.translate(x, o.y); c.rotate(Math.sin(o.t * 1.3 + o.a + .7) * .13); c.drawImage(im, o.k * 384, 0, 384, 384, -z / 2, -z / 2, z, z); c.restore(); } c.globalAlpha = 1;
+  if (ok) for (const o of g.l) { const x = Parade.at(o), z = g.B * o.z * Math.min(1, .3 + o.t * 1.6), G = z * (o.k === 2 ? 2.7 : 2.1), end = Math.min(1, (g.floor - o.y) / 26); c.globalAlpha = Math.max(0, end); c.drawImage(gl, x - G / 2, o.y - G / 2, G, G); c.save(); c.translate(x, o.y); c.rotate(Math.sin(o.t * 1.3 + o.a + .7) * .13); c.drawImage(im, o.k * 384, 0, 384, 384, -z / 2, -z / 2, z, z); c.restore(); } c.globalAlpha = 1; if (pn) pnFront(r);
   for (const p of r.fx) { const u = p.t / p.l;
     if (p.kind === 'open') { const z = g.B * p.z * (1 + u * .5); c.globalAlpha = 1 - u * u; const G = z * 3.2; c.drawImage(gl, p.x - G / 2, p.y - G / 2, G, G); if (ok) c.drawImage(im, 1152, 0, 384, 384, p.x - z / 2, p.y - z / 2, z, z); }
     else if (p.kind === 'item') { const q = artBitmap('forge-' + p.id), z = g.B * .82 * Math.min(1, u * 6), y = p.y - g.B * .95 * (1 - Math.pow(1 - u, 3)) - 8; c.globalAlpha = Math.min(1, (1 - u) * 4); if (q?.complete && q.naturalWidth) c.drawImage(q, p.x - z / 2, y - z / 2, z, z); name(p.x + z * .5, y + z * .42, '+' + p.n, '#fff6d4', 18); }
