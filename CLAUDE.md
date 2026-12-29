@@ -7530,3 +7530,12 @@ wing bar, nothing in between. `KIT_ONE` + `kitFrame()` in kit.js move the parts 
 - A new room: one row in `KIT_ONE` with its parts; never a second panel, strip or toolbar. Still in the old look: Star Talents, Titan Tomb, the other pages of Star Rites and Two Wings, pop-ups.
 - Second round the same day: Fashion, Titles, Forge (all pages; its worn pieces stand free left and right, warm light instead of the blue disc), Star Rites altar, Crown Boutique, Titan Shrine, Guide, all guild pages. Forge and Boutique are put together by their own lines in `kitPass()`. The user's crossed-out photos
   were MY check pictures of the version before (she sees them in the app): look at what the current version shows before answering such a photo.
+
+## One format for every page (2026-12-30)
+User: "every page is made differently: one long, one short, tall, square, round; I do not even know how to begin to play. In the other game any page you open is the same. All icons must be the same: the squares with weapons, clothes and so on, not bigger, smaller, rounder. The plates with wings we use everywhere, in the middle, not somewhere to the left or right."
+RULE, two formats and no third: A = a picture in the middle, under it ONE golden frame that is always `--fh` high and starts at the same line, then the wing bar; B = a list: the frame from the title to the bar. The same column width everywhere, also on a lying iPad (the side-by-side layouts of
+2026-12-25 / 29 are switched off: their media query is `min-width:99999px`). No bar = the frame goes on to the bottom.
+- THE SQUARE: everything that can be tapped as a thing (gear, items, gowns, pets, looks, wares, relics) is the same tile `--t`: eight in a row, five on a phone, ivory with a thin rim, no name inside; its name stands in the frame when it is chosen, a price stands under it. Worn gear = two columns of three on each side
+  of the hero (Bag, Forge, Pet Gear). A new grid uses `repeat(8,minmax(0,1fr))` and `--t`, never its own size.
+- CSS block "ONE FORMAT" (end of `stage.css`), sizes `--sw` / `--sh` of the stage are set by `stageLeftVar` (app.js); `KIT_ONE` puts a room's parts into the frame ([room, what stays outside, first part] or [room, 0, parts]). The files that made these blocks were scratch files: edit the blocks at the end of `stage.css` directly.
+- Not in the format yet: Star Talents (sky), Titan Tomb, Holiday Fair, gacha scenes (Star Rites, Summon, Gear Hunt keep their scene), Treasure Hunt, mini games, fights, pop-ups.
