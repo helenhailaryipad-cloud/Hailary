@@ -6,7 +6,7 @@ const Pinata = {
   start: 18 * 60 + 31, small: 5, pause: 3.4, need: 2, gap: .16, hold: .3, bots: 4.2,   // need = blows for a present; gap / hold = seconds between her taps / while the finger rests; bots = blows a second of all guests together
   hp: [96, 106, 116, 126, 136, 400],
   sets: { party: ['Fish', 'Moon', 'Little Dragon', 'Owl', 'Balloon'], winter: ['Penguin', 'Santa', 'Snowman', 'Gingerbread House', 'Bell', 'Little Deer'] },
-  big: { party: 'The Great Star', winter: 'The Great Tree' },
+  big: { party: 'The Yellow Star', winter: 'The Great Tree' },
   star: { winter: 1 },   // hangs every Saturday of its season, as the fifth, right before the big one
   // Ten seasons of 4 to 7 Saturdays (user 2026-12-29: "every month and a half, so that they do not become boring"): [month, day it begins, set]. A set that is not painted yet = the party set. Paint each one BEFORE its first day.
   seasons: [[1, 8, 'lunar'], [2, 8, 'party'], [3, 8, 'easter'], [4, 19, 'garden'], [6, 1, 'sea'], [7, 16, 'sweet'], [9, 1, 'harvest'], [10, 8, 'spooky'], [11, 3, 'lights'], [12, 1, 'winter']],
@@ -61,12 +61,13 @@ const pnHero = r => { const o = pnLay(r), b = r.pn?.b || 0; return o.x0 + (o.x1 
 function pnStep(r, dt) {
   const v = S.vow, now = Date.now(), a = Pinata.at(v, now), on = a.mode === 'on' || !!r.pn && !r.pn.end, L = document.querySelector('.prd-room');
   if (r.pk === undefined) r.pk = on ? 1 : 0; r.pk = Math.max(0, Math.min(1, r.pk + (on ? dt : -dt) / 1.2));
-  if (on && !r.pn) { const set = Pinata.set(now), h = Pinata.hung(a.t || 0); pnImg(set); pnImg(set, 1); artBitmap('pinata-sweets'); r.pn = { set, d: a.d, row: Pinata.row(a.d, set), i: h.i, hp: h.hp, sw: 0, sv: 0, in: 0, b: h.i === Pinata.small ? 1 : 0, bots: 0, mine: 0, last: -9, sh: [], cf: [], jump: {} }; L?.classList?.add?.('pn-on'); pnTitle(r); }
+  if (on && !r.pn) { const set = Pinata.set(now), h = Pinata.hung(a.t || 0); pnImg(set); pnImg(set, 1); artBitmap('pinata-' + set + '-broken'); artBitmap('pinata-' + set + '-torn'); artBitmap('pinata-sweets'); r.pn = { set, d: a.d, row: Pinata.row(a.d, set), i: h.i, hp: h.hp, sw: 0, sv: 0, in: 0, b: h.i === Pinata.small ? 1 : 0, bots: 0, mine: 0, last: -9, sh: [], cf: [], bang: [], num: [], st: 0, jump: {} }; r.pn.st = pnStage(r.pn); L?.classList?.add?.('pn-on'); pnTitle(r); }
   if (!on && r.pk === 0 && r.pn) { r.pn = null; L?.classList?.remove?.('pn-on'); const e = $('#pnBox'); if (e) e.innerHTML = ''; }
   const p = r.pn, g = r.g; if (!p) return; if (r.pk > 0) { g.next = Math.max(g.next, g.t + 1); g.wish = Math.max(g.wish, g.t + 6); g.pend = 0; }
   p.t = (p.t || 0) + dt; p.in = Math.min(1, p.in + dt / .8); p.sv += (-p.sw * 26 - p.sv * 2.1) * dt; p.sw += p.sv * dt; const big = p.i === Pinata.small; p.b += ((big ? 1 : 0) - p.b) * Math.min(1, dt * 2.4);
   for (const c of p.cf) { c.t += dt; c.vy += 260 * dt; c.vx *= Math.exp(-dt * 1.1); c.vy *= Math.exp(-dt * .9); c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.va * dt; if (c.y > c.fl) { c.y = c.fl; c.vx = c.vy = c.va = 0; c.t = Math.max(c.t, c.l - .9); } } p.cf = p.cf.filter(c => c.t < c.l).slice(-190);
-  if (p.pop !== undefined) { p.pop += dt; if (p.pop >= Pinata.pause && !p.end) { if (big) { p.end = 1; Pinata.over(v, p.d); save(); r.dirty = 0; r.say = { ship: 1, i: 0, text: 'Thank you for coming!', t: g.t }; return; } delete p.pop; p.i++; p.hp = Pinata.hp[p.i]; p.mine = 0; p.in = 0; p.sw = p.sv = 0; p.sh = []; pnTitle(r); } return; }
+  for (const l of [p.bang, p.num]) for (const b of l) b.t += dt; p.bang = p.bang.filter(b => b.t < .26); p.num = p.num.filter(b => b.t < b.l); r.quake = Math.max(0, (r.quake || 0) - dt);
+  if (p.pop !== undefined) { p.pop += dt; if (p.pop >= Pinata.pause && !p.end) { if (big) { p.end = 1; Pinata.over(v, p.d); save(); r.dirty = 0; r.say = { ship: 1, i: 0, text: 'Thank you for coming!', t: g.t }; return; } delete p.pop; p.i++; p.hp = Pinata.hp[p.i]; p.st = 0; p.hit = 0; p.mine = 0; p.in = 0; p.sw = p.sv = 0; p.sh = []; pnTitle(r); } return; }
   if (r.pk < 1 || p.in < .7) return;
   if (p.held && g.t - p.last >= Pinata.hold) pnBlow(r, -1);
   p.bots += dt * Pinata.bots * (.75 + Math.random() * .5); while (p.bots >= 1) { p.bots--; const n = Math.min(r.guests.length, pnLay(r).spots.length) + 1; p.turn = ((p.turn || 0) + 1 + Math.floor(Math.random() * (n - 1))) % n; pnBlow(r, p.turn); }
@@ -87,11 +88,18 @@ function pnWhere(r, who) {
 }
 function pnBox(r) { const o = pnLay(r), p = r.pn, h = o.h0 + (o.h1 - o.h0) * p.b, e = 1 - Math.pow(1 - p.in, 3); return { x: r.W / 2, y: o.top - (1 - e) * h * .7, h, a: e }; }
 function pnStrips(r, x, y, n, v, big) { const p = r.pn; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v * (.3 + Math.random() * .7); p.cf.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, a: a, va: (Math.random() - .5) * 14, t: 0, l: 2 + Math.random() * 1.6, w: 4 + Math.random() * 5, h: 9 + Math.random() * 9, c: PN_COL[Math.floor(Math.random() * 6)], fl: r.H * (.8 + Math.random() * .15), s: big && Math.random() < .4 ? Math.floor(Math.random() * 8) : -1 }); } }
+// A blow that lands (user: "there must be animation, numbers going up, sparkling, so that something happens"): a star of light, paper strips, the toy lights up and swings; HER blows are counted aloud, every tenth with a word;
+// at a quarter, a half and three quarters it tears open (`pnSkin`) and sweets fall out.
+const PN_WORD = ['Bam!', 'Pow!', 'Whack!', 'Boom!', 'Wow!'];
+const pnStage = p => { const k = 1 - p.hp / Pinata.hp[p.i]; return k >= .74 ? 3 : k >= .48 ? 2 : k >= .22 ? 1 : 0; };
+function pnCall(r, text, x, y, f, l = .85) { r.pn.num.push({ text, x, y, f, l, t: 0, a: (Math.random() - .5) * .3 }); if (r.pn.num.length > 9) r.pn.num.shift(); }
 function pnLand(r, s) {
-  const p = r.pn, me = s.who < 0; if (p.pop !== undefined) return; p.hp--; if (me) p.hit = (p.hit || 0) + 1; p.sv += (s.tx > s.x ? 1 : -1) * (me ? .8 : .4) * (1 - p.b * .55); p.flash = r.g.t; pnStrips(r, s.tx, s.ty, me ? 5 : 2, me ? 230 : 150); prdSparks(r, s.tx, s.ty, me ? 5 : 1, 150); if (me) wowSfx?.('hit'); if (p.hp <= 0) pnBurst(r);
+  const p = r.pn, me = s.who < 0; if (p.pop !== undefined) return; p.hp--; if (me) p.hit = (p.hit || 0) + 1; p.sv += (s.tx > s.x ? 1 : -1) * (me ? 1.5 : .45) * (1 - p.b * .5); if (me) p.flash = r.g.t; p.bang.push({ x: s.tx, y: s.ty, t: 0, a: Math.random() * 6.28, z: me ? 1 : .42 }); pnStrips(r, s.tx, s.ty, me ? 9 : 2, me ? 330 : 150); prdSparks(r, s.tx, s.ty, me ? 8 : 1, me ? 230 : 150);
+  if (me) { const P = pnBox(r), n = p.hit, ten = n % 10 === 0, f = Math.max(32, r.fig * .23); wowSfx?.(ten ? 'crit' : 'hit'); pnCall(r, String(n), P.x + (n % 2 ? 1 : -1) * P.h * (.3 + Math.random() * .16), P.y + P.h * (.3 + Math.random() * .2), f * (1 + Math.min(.7, n / 45))); if (ten) { pnCall(r, PN_WORD[(n / 10 - 1) % 5], P.x, P.y + P.h * .3, f * 2, 1.1); r.quake = .16; } }
+  if (p.hp <= 0) return pnBurst(r); const st = pnStage(p); if (st > p.st) { p.st = st; p.flash = r.g.t; const P = pnBox(r); pnStrips(r, P.x, P.y + P.h * .6, p.b > .5 ? 60 : 30, 380, true); prdSparks(r, P.x, P.y + P.h * .6, 16, 280); r.quake = .22; p.sv += (Math.random() < .5 ? -1 : 1) * 1.2; wowSfx?.('crit'); }
 }
 function pnBurst(r) {
-  const p = r.pn, P = pnBox(r), big = p.i === Pinata.small, cx = P.x, cy = P.y + P.h * .6; p.pop = 0; p.sh = []; p.boxAt = P; pnStrips(r, cx, cy, big ? 110 : 54, big ? 620 : 430, true); prdSparks(r, cx, cy, big ? 40 : 18, big ? 420 : 280); wowSfx?.('pop'); setTimeout(() => wowSfx?.(big ? 'win' : 'prism'), 160);
+  const p = r.pn, P = pnBox(r), big = p.i === Pinata.small, cx = P.x, cy = P.y + P.h * .6; p.pop = 0; p.sh = []; p.num = []; r.quake = big ? .7 : .4; p.boxAt = P; pnStrips(r, cx, cy, big ? 150 : 80, big ? 620 : 430, true); prdSparks(r, cx, cy, big ? 40 : 18, big ? 420 : 280); wowSfx?.('pop'); setTimeout(() => wowSfx?.(big ? 'win' : 'prism'), 160);
   for (let i = -1; i < 7; i++) p.jump[i] = r.g.t + Math.random() * .3; const some = (p.hit || 0) >= Pinata.need, give = some ? Pinata.take(S.vow, p.i, p.d, Math.random, id => typeof Unlocks === 'undefined' || Unlocks.open(S, id)) : null; p.hit = 0;
   if (give) { const [x, y, h] = pnWhere(r, -1); Object.entries(give).forEach(([k, n], j, l) => { WonderGear.bagAdd(S, k, n); artBitmap('forge-' + k); r.fx.push({ kind: 'item', id: k, n, x: x + (j - (l.length - 1) / 2) * r.g.B * .95, y: y - h * .9, t: 0, l: 2.6 }); prdGot(r, k, n); }); save(); r.dirty = 0; }
 }
@@ -108,23 +116,37 @@ function pnBolt(kind, col) {   // the light of a weapon, painted once per kind a
   else { c.fillStyle = col; c.beginPath(); c.arc(0, 0, 25, 0, 6.3); c.fill(); c.fillStyle = '#fffdf2'; c.beginPath(); c.arc(4, -3, 13, 0, 6.3); c.fill(); if (kind === 'spirit') { c.fillStyle = col; for (const [x, y, z] of [[-34, 10, 9], [-46, -8, 6], [-22, -30, 6]]) { c.beginPath(); c.arc(x, y, z, 0, 6.3); c.fill(); } } }
   pnBolts.set(key, cv); return cv;
 }
+// The toy as it looks after `st` tears, painted once per step: more and more of its torn picture shows over the whole one (both lie exactly on each other).
+const pnSkins = new Map(), PN_OPEN = { big: [[.57, .38, .24], [.33, .6, .27]], small: [[.68, .72, .26], [.36, .72, .24]] };
+function pnSkin(set, cell, st) {
+  const big = cell < 0, key = set + cell + ':' + st; if (pnSkins.has(key)) return pnSkins.get(key); const im = pnImg(set, big), br = st ? artBitmap('pinata-' + set + (big ? '-broken' : '-torn')) : null; if (!pnOk(im) || br && !pnOk(br)) return st ? pnSkin(set, cell, 0) : null;
+  const n = im.naturalWidth / (big ? 1 : 3), cut = (d, i) => d.drawImage(i, big ? 0 : cell % 3 * n, big ? 0 : Math.floor(cell / 3) * n, n, n, 0, 0, n, n), cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d'); cut(c, st > 2 ? br : im);
+  if (br && st < 3) { const m = document.createElement('canvas'); m.width = m.height = n; const d = m.getContext('2d'); for (const [x, y, q] of PN_OPEN[big ? 'big' : 'small'].slice(0, st)) { const g = d.createRadialGradient(x * n, y * n, q * n * .7, x * n, y * n, q * n); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.fillRect(0, 0, n, n); } d.globalCompositeOperation = 'source-in'; cut(d, br); c.drawImage(m, 0, 0); }
+  pnSkins.set(key, cv); return cv;
+}
+// its bright outline for the moment of a blow, and the star of light where it lands
+let pnStarCv = null; const pnWhites = new Map();
+function pnWhite(set, cell) { const k = set + cell; if (pnWhites.has(k)) return pnWhites.get(k); const s = pnSkin(set, cell, 0); if (!s) return null; const cv = document.createElement('canvas'); cv.width = cv.height = 320; const c = cv.getContext('2d'); c.drawImage(s, 0, 0, 320, 320); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#fff6d8'; c.fillRect(0, 0, 320, 320); pnWhites.set(k, cv); return cv; }
+function pnStarOf() { if (pnStarCv) return pnStarCv; const cv = pnStarCv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.translate(128, 128); const star = (R, q, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, k = i % 2 ? R * q : R * (i % 4 ? .72 : 1); c.lineTo(Math.cos(a) * k, Math.sin(a) * k); } c.fill(); }; star(126, .42, '#f2a83c'); star(108, .42, '#ffdf7d'); star(76, .44, '#fffdf0'); return cv; }
 // behind the people: the pinata on its rope, its inner light growing with every blow; or its pieces
 function pnDraw(r) {
-  const p = r.pn, c = r.c; if (!p || !r.pk) return; const cell = p.row[p.i], im = pnImg(p.set, cell < 0), P = p.boxAt && p.pop !== undefined ? p.boxAt : pnBox(r), gl = prdGlow(), t = r.g.t; if (p.end && r.pk < 1) return;
-  const Z = im?.naturalWidth || 1, sw = cell < 0 ? Z : Z / 3, sx = cell < 0 ? 0 : cell % 3 * sw, sy = cell < 0 ? 0 : Math.floor(cell / 3) * sw, h = P.h; c.save(); c.globalAlpha = r.pk;
+  const p = r.pn, c = r.c; if (!p || !r.pk) return; const cell = p.row[p.i], im = pnSkin(p.set, cell, p.pop === undefined ? p.st : 3), P = p.boxAt && p.pop !== undefined ? p.boxAt : pnBox(r), gl = prdGlow(), t = r.g.t; if (p.end && r.pk < 1) return;
+  const h = P.h; c.save(); c.globalAlpha = r.pk;
   if (p.pop === undefined) {
-    const k = 1 - p.hp / Pinata.hp[p.i], fl = Math.max(0, 1 - (t - (p.flash ?? -9)) / .16), G = h * (1 + k * .7 + fl * .1); c.globalAlpha = r.pk * (.15 + k * .8); c.drawImage(gl, P.x - G * .75, P.y + h * .58 - G * .75, G * 1.5, G * 1.5); c.globalAlpha = r.pk; c.translate(P.x, P.y); c.rotate(p.sw + Math.sin(t * 1.3) * .012 + Math.sin(t * 40) * .012 * Math.max(0, k - .7) * 3); const z = 1 + fl * .025; c.scale(z, 2 - z);
-    if (pnOk(im)) c.drawImage(im, sx, sy, sw, sw, -h / 2, 0, h, h);
-  } else if (p.pop < 1.5 && pnOk(im)) {   // nine pieces fly apart
+    const k = 1 - p.hp / Pinata.hp[p.i], fl = Math.max(0, 1 - (t - (p.flash ?? -9)) / .16), G = h * (1 + k * .7 + fl * .1); c.globalAlpha = r.pk * (.15 + k * .8); c.drawImage(gl, P.x - G * .75, P.y + h * .58 - G * .75, G * 1.5, G * 1.5); c.globalAlpha = r.pk; c.translate(P.x, P.y); c.rotate(p.sw + Math.sin(t * 1.3) * .012 + Math.sin(t * 40) * .012 * Math.max(0, k - .7) * 3); const z = 1 + fl * .07; c.scale(z, 2 - z);
+    if (im) c.drawImage(im, -h / 2, 0, h, h); const wh = fl > 0 && pnWhite(p.set, cell); if (wh) { c.globalAlpha = r.pk * fl * .3; c.drawImage(wh, -h / 2, 0, h, h); }
+  } else if (p.pop < 1.5 && im) {   // nine pieces fly apart
     const u = p.pop, n = 9, cx = P.x, cy = P.y + h * .58, R = h * .9, A = Math.max(0, 1 - u / .35), G = h * (1.2 + u * 5); if (A) { c.globalAlpha = A; c.drawImage(gl, cx - G, cy - G, G * 2, G * 2); }
-    for (let i = 0; i < n; i++) { const a = i / n * 6.283, m = a + 3.1416 / n, v = h * (.75 + i * 37 % 10 / 22); c.save(); c.globalAlpha = Math.max(0, 1 - u / 1.4); c.translate(cx + Math.cos(m) * v * u, cy + Math.sin(m) * v * u * .8 + 420 * u * u); c.rotate((i % 2 ? 1 : -1) * u * 2.4); c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * R, Math.sin(a) * R); c.lineTo(Math.cos(a + 6.283 / n) * R, Math.sin(a + 6.283 / n) * R); c.clip(); c.drawImage(im, sx, sy, sw, sw, -h / 2, -h * .58, h, h); c.restore(); }
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283, m = a + 3.1416 / n, v = h * (.75 + i * 37 % 10 / 22); c.save(); c.globalAlpha = Math.max(0, 1 - u / 1.4); c.translate(cx + Math.cos(m) * v * u, cy + Math.sin(m) * v * u * .8 + 420 * u * u); c.rotate((i % 2 ? 1 : -1) * u * 2.4); c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * R, Math.sin(a) * R); c.lineTo(Math.cos(a + 6.283 / n) * R, Math.sin(a + 6.283 / n) * R); c.clip(); c.drawImage(im, -h / 2, -h * .58, h, h); c.restore(); }
   }
   c.restore();
 }
 // before the people: the lights of the weapons, paper strips, sweets
 function pnFront(r) {
   const p = r.pn, c = r.c; if (!p) return; const sw = artBitmap('pinata-sweets'), z = Math.max(44, r.fig * .34);
+  for (const b of p.bang) { const u = b.t / .26, Z = r.fig * .62 * b.z * (.45 + .75 * Math.sqrt(u)); c.save(); c.globalAlpha = 1 - u * u; c.translate(b.x, b.y); c.rotate(b.a); c.drawImage(pnStarOf(), -Z / 2, -Z / 2, Z, Z); c.restore(); }
   for (const s of p.sh) { const u = s.t / s.l, x = s.x + (s.tx - s.x) * u, y = s.y + (s.ty - s.y) * u - Math.sin(u * 3.14) * 18, a = Math.atan2(s.ty - s.y, s.tx - s.x), Z = z * (s.who < 0 ? 1.35 : 1); c.save(); c.translate(x, y); c.rotate(a); c.drawImage(pnBolt(s.k, s.col), -Z / 2, -Z / 2, Z, Z); c.restore(); }
   for (const f of p.cf) { c.save(); c.globalAlpha = Math.min(1, (f.l - f.t) * 1.6) * Math.min(1, r.pk * 2 + (p.end ? 0 : 1)); c.translate(f.x, f.y); c.rotate(f.a); if (f.s >= 0 && pnOk(sw)) { const q = sw.naturalWidth / 4, Z = f.h * 2.9; c.drawImage(sw, f.s % 4 * q, Math.floor(f.s / 4) * q, q, q, -Z / 2, -Z / 2, Z, Z); } else if (f.s < 0) { c.fillStyle = f.c; const w = f.w * Math.abs(Math.cos(f.t * 7 + f.h)); c.fillRect(-w / 2, -f.h / 2, w + 1, f.h); } c.restore(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; for (const b of p.num) { const u = b.t / b.l, z = b.t < .16 ? .5 + b.t / .16 * .75 : 1.25 - Math.min(.25, (b.t - .16) * 2.5); c.save(); c.globalAlpha = Math.min(1, (1 - u) * 2.6); c.translate(b.x, b.y - u * r.fig * .32); c.rotate(b.a); c.scale(z, z); c.font = `700 ${b.f}px Georgia,serif`; c.lineWidth = b.f * .2; c.strokeStyle = '#3b2358'; c.strokeText(b.text, 0, 0); c.fillStyle = '#ffd95e'; c.fillText(b.text, 0, 0); c.restore(); }
   c.globalAlpha = 1;
 }
