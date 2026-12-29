@@ -168,7 +168,7 @@ function showSiege() {
 function siegeOpen(c) {
   const v = S.siege; siegeCity = c; screenChangedAt = Date.now();
   const peds = Siege.spots.map(([x, y], s) => { const d = Siege.defender(v, c, s);
-    return `<button class="sg-ped ${d.hp > 0 ? '' : 'down'} ${s ? '' : 'boss'}" style="--x:${x};--y:${y}" onclick="siegeLineup(${c},${s})">${denPlain}<img src="${sgPet(d.pets[0])}" alt=""><span class="sg-hp"><i style="width:${d.hp}%"></i><b>${d.hp}%</b></span><span class="sg-nm"><u>${d.role}</u> ${d.name} <small>AI</small></span></button>`; }).join('');
+    return `<button class="sg-ped ${d.hp > 0 ? '' : 'down'} ${s ? '' : 'boss'}" style="--x:${x};--y:${y}" onclick="siegeLineup(${c},${s})">${denPlain}<img src="${sgPet(d.pets[0])}" alt=""><span class="sg-hp"><i style="width:${d.hp}%"></i><b>${d.hp}%</b></span><span class="sg-nm">${s ? '' : '<u>Castellan</u>'}<b>${d.name}</b><small>AI</small></span></button>`; }).join('');
   $('#main').innerHTML = `<section class="sg-room sg-hall" style="--sgbg:url('${artPath('comp-siege-hall')}')">${siegeHead(v)}<h2 class="sg-title">${Siege.cities[c].name}</h2>${peds}${siegeBar('showSiege()')}</section>`;
   siegeStop(); siegeTimer = setInterval(siegeTick, 1000);
 }

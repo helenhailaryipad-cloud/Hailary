@@ -378,7 +378,7 @@ let MARK_D = 18;   // 14 on a phone (stage.css)
 function markSpot(b, k, W, H, cs, at) {
   if (b.matches('.gw-sword')) { const r = b.getBoundingClientRect(); return [(r.right - at.left) / k - MARK_D * .8, (r.top - at.top) / k - 1]; }
   const q = b.getBoundingClientRect(), free = cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none';
-  for (const p of b.querySelectorAll(b.matches('.rl-ic') ? ':scope>i:not(.mk)' : 'img,.city-glyph,.soc-ico,.vw-nico')) {
+  for (const p of b.querySelectorAll(b.matches('.rl-ic') ? ':scope>i:not(.mk)' : 'img,.city-glyph,.soc-ico,.vw-nico,.ico-bar i>w-i')) {
     const r = p.getBoundingClientRect(), h = r.height / k, cx = (r.left + r.width / 2 - q.left) / k;
     // the picture as it is drawn, not its box: Safari makes the box as wide as the button (the Claim chest had its flame far to the right)
     const w = Math.min(r.width / k, p.naturalHeight && getComputedStyle(p).objectFit === 'contain' ? h * p.naturalWidth / p.naturalHeight : 1e9);
@@ -452,3 +452,22 @@ function marksPass() {
 if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());
 let markTimer = 0;
 function marksSoon() { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; marksPass(); }, 90); }
+
+// Under the room (2026-12-29): on her iPad the page is ~20 px longer than <body>. That strip takes the colour the room ends with: the lowest thing with a plain colour or gradient of
+// its own; a room that ends with a painting says its colour itself (--foot-tone) or keeps the soft garden.
+let footSeen = '';
+const FOOT_ROOM = { terrace: '#e5bfad', workshop: '#db9d7c', petgarden: '#9eb554', hall: '#f1cfb5', dusk: '#514e7a' };   // the last line of the shared room paintings
+function footTone() {
+  const st = document.getElementById?.('stage'), m = document.getElementById?.('main'); if (!st?.getBoundingClientRect || !m || typeof document.elementsFromPoint !== 'function' || document.querySelector('dialog[open]')) return;   // under an open window nothing can be found
+  const r = st.getBoundingClientRect(); if (!r.width) return; let tone = '';
+  for (const e of document.elementsFromPoint(r.left + 6, r.bottom - 3)) {
+    if (!m.contains(e)) continue; const cs = getComputedStyle(e), own = cs.getPropertyValue('--foot-tone').trim(); if (own) { tone = own; break; }
+    if (cs.backgroundImage.includes('url(')) { const rs = getComputedStyle(document.documentElement), k = Object.keys(FOOT_ROOM).find(n => { const u = /url\(["']?([^"')]+)/.exec(rs.getPropertyValue('--rm-' + n)); return u && cs.backgroundImage.includes(u[1].replace(/^\.\//, '')); }); if (k) tone = FOOT_ROOM[k]; break; } const g = cs.backgroundImage.match(/rgba?\([^)]*\)/g), c = g ? g[g.length - 1] : cs.backgroundColor, a = /rgba\(.*,\s*([\d.]+)\)/.exec(c);
+    if (!c || c === 'transparent' || a && +a[1] < .7) continue; tone = c.replace(/rgba\((.*),[^,]*\)/, 'rgb($1)'); break;
+  }
+  const key = [tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom)].join('|'); if (key === footSeen) return; footSeen = key;
+  let f = document.getElementById('pageFoot'); if (!f) { f = document.createElement('div'); f.id = 'pageFoot'; f.setAttribute('aria-hidden', 'true'); document.body.append(f); }
+  f.style.cssText = `position:fixed;z-index:1;pointer-events:none;left:${r.left}px;width:${r.width}px;top:${Math.floor(r.bottom)}px;height:60px;background:${tone || 'none'}`;
+}
+let footTm = 0; function footSoon() { if (!footTm) footTm = setTimeout(() => { footTm = 0; footTone(); }, 160); }
+if (typeof window !== 'undefined') { window.addEventListener?.('resize', () => footSoon()); document.addEventListener?.('close', () => footSoon(), true); }
