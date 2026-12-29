@@ -7482,3 +7482,7 @@ Treasure Gallop's entrance is exactly like every hall (same day): four boss card
 ## Home down to the glass (2026-12-29)
 Photo of the lying iPad without words: the painting of home broke off in a hard line ~40 px above the glass and the game's side shadow ended in a step. The scene canvas is `position:fixed` and goes on below the page (`sc.E`, live.js; where the painting is too short
 its last strip is mirrored), all geometry still uses the hud's height. The side shadow is part of `body::after`'s picture (`--stl`, `--str`), not a `box-shadow` of `#stage`. The Parade / Quiz have their own icon, the ship (`parade-shiptall`), so Two Wings does not stand on home twice.
+
+## Running events stand in the right column (2026-12-29)
+User: "where did the other bots go? there were 4 platforms ... the event has to be added on the right where Games is, and not stressed so much". REPLACES the big golden icons in the sky (`callHome`, `.evn`, `callNow`): all four islands are always taken; what is on now is an ordinary
+icon after Cloud War with the time left in green (`callSide`, schedule.js; `.evr`, `data-evt`). Cloud War and Fishing only get the time; Rally and Moonpool / Ball leave the left side while they stand on the right (`ev-rally`, `ev-gather`). RULE: never take a place away from the players on the islands for something else; no golden glow on home.

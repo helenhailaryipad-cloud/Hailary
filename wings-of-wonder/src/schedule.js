@@ -154,7 +154,7 @@ setInterval(() => { try { if (document.hidden) return; document.querySelectorAll
 // The call (2026-12-29, user: "a big window with Enter, through everything I am doing, 10 seconds, it interrupts nothing; and if I come later and Cloud War is
 // still on, it calls again; nobody makes himself a timetable"): when a timed event starts, a big card comes over ANY screen, fights too, and leaves by itself after
 // CALL_SHOW ms. Whoever comes into the game (or back to it) later is called once more to everything that is on and not visited yet. While an event runs it also
-// stands on the home screen (`callHome`). Not called: locked systems, what is already done, during the beginner tips and in games held by a finger (CALL_WAIT: after
+// stands on the home screen (`callSide`). Not called: locked systems, what is already done, during the beginner tips and in games held by a finger (CALL_WAIT: after
 // them). Keys per device: localStorage `wow-herald`; off in Settings (`herald`).
 const CALL_SHOW = 10000, CALL_AWAY = 3 * 6e4, CALL_WAIT = /^(title|heroes|heroNew|dash|glide|racers|swarm|jungle|burrow|cascade|petal|blocks|pairs)$/;
 // id -> [cell of the Day Plan pictures (mustdo.js), icon on the home screen]
@@ -179,7 +179,7 @@ function callLive(now = Date.now()) {
 }
 function callSeen() { try { return JSON.parse(localStorage.getItem('wow-herald') || '{}') || {}; } catch { return {}; } }
 function callMark(keys, v = 1) { const o = callSeen(), now = Date.now(); for (const k of Object.keys(o)) if (!(o[k]?.[0] > now - 2 * 864e5)) delete o[k]; for (const k of keys) o[k] = [now, Math.max(v, o[k]?.[1] || 0)]; try { localStorage.setItem('wow-herald', JSON.stringify(o)); } catch { } }
-let callNow = 0, callBack = true, callAway = 0, callTimer = 0;   // callBack: she has just come into the game
+let callBack = true, callAway = 0, callTimer = 0;   // callBack: she has just come into the game
 function callCan() {
   if (typeof S === 'undefined' || typeof screen === 'undefined' || window.WOW_NO_GATE || document.hidden || document.getElementById('boot') || document.getElementById('wowIdle') || document.querySelector('.evc')) return false;
   if (typeof WowSettings !== 'undefined' && WowSettings.get().herald === 0) return false;
@@ -190,7 +190,7 @@ function callTick() {
   try {
     const live = callLive(), here = typeof screen === 'undefined' ? '' : screen, on = live.filter(r => r.screen === here && here !== 'home');
     if (on.length) callMark(on.map(r => r.key), 2);          // she is there: no more calls to it
-    const box = document.getElementById('cityNow'); if (box) { const h = callHome(live); if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; } }
+    if (here === 'home' && callSide(live)) { homeLeftFit(); homeRightFit(); strollGeo = null; }
     if (!callCan()) return;
     const seen = callSeen(), list = live.filter(r => (seen[r.key]?.[1] || 0) < (callBack ? 2 : 1)); callBack = false;
     if (list.length) callShow(list.slice(0, 3));
@@ -206,12 +206,19 @@ function callShow(list) {
   (document.getElementById('stage') || document.body).appendChild(el); el.style.setProperty('--evc', CALL_SHOW + 'ms');
   clearTimeout(callTimer); callTimer = setTimeout(off, CALL_SHOW); if (typeof wowSfx === 'function') wowSfx('open');
 }
-// what is on right now, on the home screen: picture, name, time left; a tap enters
-function callHome(live = callLive()) {
-  callNow = live.length;
-  return live.slice(0, 3).map(r => `<button class="evn" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now">${denPlain}<i><img src="${artPath(CALL_ART[r.k][1])}" alt=""></i><b>${esc(callShort(r))}</b><small>${Schedule.left(r.e - Date.now())}</small></button>`).join('');
+// What is on right now stands in the right column of the home screen beside Games, an icon like every other with the time left in green. Cloud War and Fishing
+// stand there anyway and only get the time; Rally and Moonpool / Ball come over from the left side while they run (classes ev-rally, ev-gather hide them there).
+const CALL_SIDE = { cloud: "go('cloudWar')", 'tl-moon': "go('fishing')", fish: "go('fishing')" };
+function callSide(live = callLive()) {
+  const hud = document.querySelector?.('#main .city-hud'), ex = hud?.querySelector?.('.city-extra'); if (!ex) return false;
+  const mine = live.filter(r => !CALL_SIDE[r.k]).slice(0, 3), key = live.map(r => r.key).join(), left = r => Schedule.left(r.e - Date.now());
+  if (ex.dataset.ev === key) { for (const r of live) { const e = ex.querySelector(`[data-evt="${r.k}"]`), t = left(r); if (e && e.textContent !== t) e.textContent = t; } return false; }
+  ex.dataset.ev = key; for (const e of ex.querySelectorAll('.evr,[data-evt]')) e.remove();
+  for (const k of ['rally', 'gather']) hud.classList.toggle('ev-' + k, mine.some(r => r.k === k));
+  for (const r of live) { const go = CALL_SIDE[r.k], b = go && [...ex.children].find(x => (x.getAttribute('onclick') || '').includes(/'(\w+)'/.exec(go)[1])); if (b) b.insertAdjacentHTML('beforeend', `<small class="city-time" data-evt="${r.k}">${left(r)}</small>`); }
+  ex.insertAdjacentHTML('beforeend', mine.map(r => `<button class="city-icon evr" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now"><span class="city-glyph"><img src="${artPath(CALL_ART[r.k][1])}" alt=""></span><span class="city-caption">${esc(callShort(r))}</span><small class="city-time" data-evt="${r.k}">${left(r)}</small></button>`).join(''));
+  return true;
 }
-function callHomeBox() { try { return `<div class="city-now" id="cityNow">${callHome()}</div>`; } catch { return ''; } }
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
   setInterval(callTick, 5000); setTimeout(callTick, 2500);
   document.addEventListener('visibilitychange', () => { if (document.hidden) callAway = Date.now(); else if (callAway && Date.now() - callAway > CALL_AWAY) { callBack = true; setTimeout(callTick, 1200); } });

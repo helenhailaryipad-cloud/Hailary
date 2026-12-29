@@ -27352,13 +27352,9 @@ html body #stage#stage #main .mu-rtb button{width:100%;justify-content:center}
 #stage>.evc .evc-bar{position:absolute;left:0;bottom:0;height:7px;width:100%;background:#e9a83a;transform-origin:0 50%;animation:evc-bar var(--evc,10s) linear both}
 @keyframes evc-bar{to{transform:scaleX(0)}}
 @media (max-width:560px){#stage>.evc{padding:11px 11px 16px}#stage>.evc h3{font-size:24px}#stage>.evc .evc-row{gap:10px}#stage>.evc .mu-pic{height:66px}#stage>.evc.one .mu-pic{height:92px}#stage>.evc .evc-row b,#stage>.evc.one .evc-row b{font-size:20px}#stage>.evc .evc-row span:not(.mu-pic){font-size:16px}#stage#stage>.evc button.evc-go{min-width:82px;min-height:48px;padding:0 12px;font-size:18px}}
-/* on right now, on the home screen: the same free icons as the others, bigger and in golden light */
-html body #stage#stage #main .city-now{position:absolute;z-index:4;left:50%;top:9%;translate:-50% 0;display:flex;justify-content:center;gap:min(3cqw,26px);pointer-events:none}
-html body #stage#stage #main .city-now button.evn{pointer-events:auto;position:relative;display:grid;justify-items:center;gap:1px;margin:0;padding:0;min-height:0;width:max-content;max-width:120px;border:0;background:none;box-shadow:none}
-html body #stage#stage #main .evn::before,html body #stage#stage #main .evn::after{display:none}
-#main .evn i{position:relative;display:block;width:min(10cqw,82px);aspect-ratio:1}
-#main .evn i::before{content:"";position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(closest-side,#fff0b4f2,#ffd766a6 52%,#ffcf5000)}
-#main .evn i img{position:relative;width:100%;height:100%;object-fit:contain;filter:saturate(1.2) drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffd45a)}
-html body #stage#stage #main .evn b{font:800 calc(var(--hcap) + 2px)/1.1 WonderRound,Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #2b1b45,0 0 4px #2b1b45,0 0 6px #2b1b45aa}
-html body #stage#stage #main .evn small{font:800 calc(var(--hcap) + 1px)/1.1 WonderRound,Arial,sans-serif;color:#b9ff9a;text-shadow:0 1px 2px #17300f,0 0 4px #17300f}
-@media (max-width:560px){html body #stage#stage #main .city-now{left:60.5%;top:8.2%;width:118px;flex-wrap:wrap;gap:4px 8px}html body #stage#stage #main .city-now button.evn{max-width:55px}#main .evn i{width:42px}html body #stage#stage #main .evn b{font-size:11px;white-space:nowrap}html body #stage#stage #main .evn small{font-size:11px;white-space:nowrap}}
+/* on right now, on the home screen: ordinary icons in the right column beside Games, only with the time left (user: "no need to stress them so much"); Rally and Moonpool come over from the left while they run */
+html body #stage#stage #main .city-hud.ev-rally .city-left-events .city-rally,html body #stage#stage #main .city-hud.ev-gather .city-left-events .gg-home{display:none!important}
+html body #stage#stage #main .city-hud .city-extra{grid-auto-rows:minmax(calc(var(--hglyph) + var(--hcap) * 1.15 + 3px),auto)!important}
+html body #stage#stage #main .city-hud.rx-two .city-extra{row-gap:5px!important}
+html body #stage#stage #main .city-hud .city-extra small.city-time[data-evt]{display:block!important;color:#b9ff9a!important}
+html body #stage#stage #main .city-hud .city-extra .city-icon:has([data-evt]) em{display:none!important}
