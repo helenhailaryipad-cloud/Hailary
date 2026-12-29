@@ -27347,3 +27347,23 @@ html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-hp{position
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-nm{position:absolute;left:50%;top:calc(100% + 2.6cqh);translate:-50% 0;margin:0}
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-hp{top:calc(100% + 1cqh)}
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-nm{top:calc(100% + 4.2cqh);margin:0}
+/* Cloud Shop and the map's bottom bar (2026-12-29, two photos): short words, full colours, the price turns red when the tokens are not enough; War Modes stands in the bar, nothing floats over the city names */
+html body #stage #modal.cl-shop p.cloud-why{margin:2px 0 10px!important;padding:0!important;border:0!important;background:none!important;color:#6a5030!important;font:600 15px/1.3 Arial,sans-serif!important}
+html body #stage #modal.cl-shop .cloud-wallet{font:700 17px/1.2 Arial,sans-serif!important}
+html body #stage#stage #modal.cl-shop button.cloud-flask-row{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:7px 14px 7px 8px;text-align:left}
+html body #stage#stage #modal .cloud-flask-row .bag-ico{width:46px;flex:none}
+html body #stage#stage #modal .cloud-flask-row>span{flex:1;display:grid;gap:2px;font-size:16px}
+html body #stage#stage #modal .cloud-flask-row em{display:flex;align-items:center;gap:4px;font:800 18px/1 Arial,sans-serif;font-style:normal;color:#5a3406}html body #stage#stage #modal .cloud-flask-row em>*{width:24px;height:24px}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares{gap:9px}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares button{align-content:start;gap:4px;padding:10px 4px 9px;filter:none!important;opacity:1!important}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .bag-ico{width:58px}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares b{min-height:34px;display:grid;place-items:center;font:800 15px/1.1 Arial,sans-serif;color:#4a2f10!important}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares button>span{font:800 17px/1 Arial,sans-serif;color:#2f7a3a!important;gap:4px}html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .poor>span{color:#c23a28!important}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .cloud-left{font:600 14px/1.1 Arial,sans-serif;color:#8a7250!important}
+html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .out>*{opacity:.5}
+#modal .cf-art .bag-ico{width:84px;margin:0 auto}
+html body[data-screen] #stage#stage #main .cl-bar .ch2-count{left:calc(50% - var(--ib)/2 - 4px);right:auto;width:auto}
+html body[data-screen] #stage#stage #main .cl-bar{--ib:min(12.5cqw,8.4cqh,78px)}
+html body[data-screen] #stage#stage #main .cl-bar button>i>img{display:block;width:100%;height:100%;object-fit:contain}
+@media (max-width:560px){html body[data-screen] #stage#stage #main .cl-bar{--ib:min(11.5cqw,44px);padding-left:4px;padding-right:4px}html body[data-screen] #stage#stage #main .cl-bar button>small{padding:2px 4px!important;font-size:11.5px!important}}
+html body #stage #main .gg-chest .bag-ico{width:34px;margin:0}

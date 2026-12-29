@@ -57,10 +57,10 @@ function cmGiftTiles(){
 function cloudModesOpenScreen(code){cloudModeView=code??cloudModeNow().code;go('cloudModes')}
 // Floating buttons on the map, top left (the reference's map has its mode emblem there): the mode codex, and in a
 // sanctum war the sanctums.
+// two more buttons of the map's bottom bar (they floated over the names of the cities, user photo 2026-12-29)
 function cloudModesFloat(){
- const m=cloudModeNow();cloudModeTrack();
- return '<div class="cwm-float"><button class="cwm-fbtn" onclick="cloudModesOpenScreen()" aria-label="War modes">'+denPlain+'<img src="'+artPath('cwm-e-'+m.id)+'" alt=""><span>War Modes</span>'+(cloudModesDue()?'<i class="cloud-dot"></i>':'')+'</button>'
-  +(m.s?'<button class="cwm-fbtn" onclick="cloudSanctumsShow()" aria-label="Sanctums">'+denPlain+'<img src="'+artPath('cwm-sanctum')+'" alt=""><span>Sanctums</span>'+(cloudSanctDue()?'<i class="cloud-dot"></i>':'')+'</button>':'')+'</div>';
+ const m=cloudModeNow(),b=(art,name,act,due)=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+'<i><img src="'+artPath(art)+'" alt=""></i><small>'+name+'</small>'+(due?'<i class="cloud-dot"></i>':'')+'</button>';cloudModeTrack();
+ return b('cwm-e-'+m.id,'Modes','cloudModesOpenScreen()',cloudModesDue())+(m.s?b('cwm-sanctum','Sanctums','cloudSanctumsShow()',cloudSanctDue()):'');
 }
 const cloudSanctIdx=()=>Array.from({length:cloudSanct},(_,k)=>24+k);
 function cloudSanctDue(){return cloudSanctIdx().some(i=>cloudChestReady(i))}
