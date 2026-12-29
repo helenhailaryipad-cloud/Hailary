@@ -3655,6 +3655,7 @@ vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, an
  {openScreen('merge');NEST=NEST_TALL;const g=game,mk=(x,k,y)=>({x,y,r:EGGS[k].r,k,vx:0,vy:0,age:3});g.balls=[mk(110,8,300),mk(400,8,300),mk(NEST.W/2,8,420)];let n=0;while((g.top||0)<9&&n++<1500)updateMerge(1/60);for(let i=0;i<400;i++)updateMerge(1/60);if(g.balls.some(b=>b.call||b.y<200))throw Error('the third 9 lies down again')}
  for(const [top,won] of [[8,false],[9,false],[10,false],[11,true]]){openScreen('merge');game.score=9000;game.top=top;endMerge(false);if(game.won!==won)throw Error('only the dragon is a win '+top);resultClose()}
  if(EGGS.length!==12||MERGE_EGG_BODY.length!==13)throw Error('twelve steps and a second dragon');
+ if(!(EGGS[9].r<EGGS[8].r*.6)||EGGS.some((e,i)=>i&&i!==9&&e.r<=EGGS[i-1].r))throw Error('sizes grow, start anew at step 10 and grow again');
  {if(mergeDragonNext('1')!==0||mergeDragonNext('0')!==1||![0,1].includes(mergeDragonPick())||mergeDragonName({dragon:0})===mergeDragonName({dragon:1}))throw Error('the two dragons take turns')}
  openScreen('merge');game.dropX=300;mergeDrop();for(let i=0;i<90;i++)updateMerge(1/60);mergeKeep(true);if(!S.mergeRun||!valid(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('nest kept');
  {const g=game;g.score=40;requestFinish();if(g.ended)throw Error('Collect must ask')}

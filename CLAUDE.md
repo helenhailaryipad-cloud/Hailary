@@ -7420,8 +7420,8 @@ User: "Emilio gets to the 10th without trouble; he would like something harder. 
   (almost black, silver), 11 = Golden egg (cracked), 12 = the dragon hatches: finale and the ONLY win (`MERGE_BORN` 11, counted from 0). She liked two dragons, so they take turns (`mergeDragonPick`, localStorage `wow-merge-dragon`): the
   emerald one and the white-gold serpent (atlas cell 13, `b.v`). A ruby dragon was refused ("red blurs on violet"). Reaching 10 / 11 / 12 adds 500 / 750 / 1,000 gold (`mergeReward`, `MERGE_RICH` 9), also when the nest then overflows ("So close!").
 - Drops `MERGE_DROP_STEPS` 3-4 from the Rainbow crystal, 4-5 with the Midnight egg, 4-6 with the Golden one; two 9s, two Midnight and two Golden eggs that lie apart find each other (`mergeCall`, `MERGE_TWIN`), a third one lies down again.
-- Smaller again the same day (user: "see that they are not very big, one alone takes so much of the space"): radii 20 ... 70, the dragon 76 (`EGGS`; were 84 and 93). A careless bot (half of the drops at random) then wins 18 of 18 runs (before 12 of 17), ~190 drops; 84 instead of 76 changes
-  nothing. If it becomes too easy for her sons, make the drops harder, not the eggs bigger.
+- SIZES START ANEW AT STEP 10 (same day, her idea, remembered from a game: "always smaller and they become dots, on a phone tiny; the main thing is that they are beautiful and every level is a wow"): 1-9 grow 22 ... 75, the Midnight egg packs itself together to 38 (`MERGE_SHRINK_S`), Golden egg 54,
+  dragon 78. So the nest is free again just when it was full, and more steps could follow without smaller eggs. Careless bot (half of the drops at random): lying 5 of 7 runs won, upright 5 of 5. All small (20 ... 76) had been too easy (18 of 18).
 - Atlas 4 x 4: `build-merge-eggs.py` (`eggs-89`, `eggs-1011`, `dragon-emerald`, `dragons.webp`) prints `MERGE_EGG_BODY` (13 rows); the step row has twelve places (sideways 2 x 6). Kept nests validate up to kind 11.
 - Noted, not changed: the AI scores of the event ranking and the Hall (1,500-6,000) are from the time of eight eggs; whoever reaches step 10 has 40,000 and more.
 
