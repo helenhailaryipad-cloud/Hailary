@@ -59,9 +59,9 @@ function prdGuests(n) {
 }
 function paradeView() {
   const now = Date.now(); if (!Vow.paradeOn(now)) { vowTab = 'witness'; showVow(); return; }
-  bagArtVars?.(); const v = S.vow;
+  bagArtVars?.(); const v = S.vow; FestQuiz.own = v.fs || 0; if (FestQuiz.begin(v, now)) save();   // a try-out day: the quiz of the day starts a minute after she has come
   $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The parade. Catch the lanterns with a finger."></canvas>
-   <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span id="prdQ"></span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}/${Vow.paradeCap}</u></span><div class="prd-got" id="prdG" hidden></div></div>
+   <div class="prd-top"><b>Evening Parade</b><span id="prdT">${prdClock(Vow.paradeLeft(now))}</span><span id="prdQ"></span><span class="prd-n"><i class="prd-ln"></i><u id="prdN">${v.venue}</u></span><div class="prd-got" id="prdG" hidden></div></div>
    <button data-back aria-label="Back" onclick="vowGo('witness')">‹</button>
    <div class="prd-low"><div class="prd-wish"><small id="prdW">Send a wish: lanterns fall for everybody</small><div>${Parade.wishes.map((t, i) => `<button class="fst-s" onclick="prdWish(${i})">${denPlain}<b>${t}</b></button>`).join('')}<button class="fst-s" onclick="prdOwn()">${denPlain}<b>My own words</b></button></div></div></div><div class="fq-box" id="fqBox"></div></section>`;
   prdScene(false);
@@ -136,7 +136,7 @@ function prdTouch(r, ax, ay, bx, by) {
   }
 }
 function prdGot(r, k, n) {
-  r.got[k] = (r.got[k] || 0) + n; const N = $('#prdN'); if (N) N.textContent = S.vow.venue + '/' + Vow.paradeCap; const box = $('#prdG'); if (!box?.append) return; let el = box.querySelector('[data-k="' + k + '"]');
+  r.got[k] = (r.got[k] || 0) + n; const N = $('#prdN'); if (N) N.textContent = S.vow.venue; const box = $('#prdG'); if (!box?.append) return; let el = box.querySelector('[data-k="' + k + '"]');
   if (!el) { el = document.createElement('span'); el.dataset.k = k; el.innerHTML = bagIcon(k) + '<b></b>'; el.title = WonderGear.bagItemById[k]?.name || ''; box.append(el); box.hidden = false; } el.querySelector('b').textContent = fmt(r.got[k]);
 }
 function prdWish(i, own) {
