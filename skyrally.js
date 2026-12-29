@@ -246,7 +246,7 @@ function rallyFight() {
 }
 function rallyDungeon() { return { id: 'rally', name: 'Sky Rally', label: 'SKY RALLY', boss: SkyRally.boss, enemy: [SkyRally.boss, SkyRally.boss, SkyRally.boss], recommended: level(), color: '#7fd3ff', art: 'rally-boss', gold: 0, wishes: 0, xp: 0 }; }
 function rallyEnemy(g) {
-  const R = SkyRally, a = R.byId(g.rallyRun.id), L = R.lv(S, a), st = WonderScale.foe(L, 1, 15), hp0 = R.hp0(S, a), hp = Math.max(1, Math.round(R.left(S, a)));
+  const R = SkyRally, a = R.byId(g.rallyRun.id), L = R.lv(S, a), st = { ...WonderScale.foe(L, 1, 15), attack: WonderScale.foe(WonderScale.levelFor(stats().power || 0, L), 1, 15).attack }, hp0 = R.hp0(S, a), hp = Math.max(1, Math.round(R.left(S, a)));
   g.enemy = { name: R.boss, maxhp: hp0, hp, attack: Math.round(st.attack * R.bossAtk), special: st.special, def: st.def, edef: st.edef, color: '#7fd3ff', boss: true, accuracy: 100, dodge: 0, crit: 6, critResistance: 10 };
   Object.assign(g, { ryA: a, ryU: R.unit(L), ryHp: hp, ryWall: Date.now(), ryHit: -9, ryCryCD: 0, ryCry: 0, ryMend: 0, ryMendT: 0, ryDown: 0, ryNext: 0 });
   g.enemyCD = 1.8; g.telegraph = 0; g.specialCD = 4.5; g.attackCD = .5; battleLog('The ' + R.boss + ' rises. Fight together!');

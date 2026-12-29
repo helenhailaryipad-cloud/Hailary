@@ -93,6 +93,9 @@ const HPK=[[1,0.771],[53,0.771],[169,0.781],[234,0.856],[309,0.761],[351,0.748],
 function hpK(L){L=Math.max(1,+L||1);let i=1;while(i<HPK.length-1&&HPK[i][0]<L)i++;const a=HPK[i-1],b=HPK[i]||a;if(L<=a[0])return a[1];if(L>=b[0])return b[1];return a[1]+(b[1]-a[1])*(L-a[0])/(b[0]-a[0])}
 const armour=L=>{const A=at(L,'atk');return {def:.25*A,edef:.03*A}};
 function foe(L,f=1,secs=12){const A=at(L,'atk'),H=at(L,'hp'),D=at(L,'def'),E=at(L,'edf');return {hp:Math.max(50,Math.round(dpsAt(L)*A*secs*f*hpK(L))),...armour(L),attack:Math.max(5,Math.round(blow*H*(100+D*.35)/100*f)),special:(100+E*.35)/100,power:Math.round(power(L)*f)}}
+// The level whose usual power is `p` (at most `max`): foes that belong to the SERVER's level (Cloud War, Sky Rally) meet a weaker hero at this level, so she needs longer, but
+// she is never struck down with one blow (user photo 2026-12-29: a Lv. 68 hero against a guard with 12 million health).
+function levelFor(p,max=1500){let a=1,b=Math.max(1,max);if(!(p<power(b)))return b;while(b-a>1){const m=a+b>>1;if(power(m)<=p)a=m;else b=m}return a}
 // Level gains grow with the level, like the reference's Aegis (T95: ATK +111 -> +114 a level): the n-th level adds
 // 1 + G x n of its base flat stats (G .015: a room / companion at Lv. 300 gives about 3.3x, at Lv. 800 7x the old linear sum).
 // Percent stats (dodge, crit, ...) stay linear. Placeholders.
@@ -125,7 +128,7 @@ function cpRaw(f){const p=cpParts(f);return Math.sqrt(p.dps*p.ehp)}
 const cp=f=>CP_C*Math.pow(cpRaw(f),CP_G);
 // The factor on the flat stats that gives power P (fighters are linear in them).
 const cpScale=(f,P)=>Math.pow(Math.max(0,P)/CP_C,1/CP_G)/Math.max(1e-9,cpRaw(f));
-return {mul,T,at,power,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd,cp,cpRaw,cpParts,cpScale,CP_C,CP_G,CP_RHO,CP_KAPPA,HPK,hpK,armour};
+return {mul,T,at,power,levelFor,foe,dps,dpsAt,DPS,blow,G,FLAT,grow,lvAdd,cp,cpRaw,cpParts,cpScale,CP_C,CP_G,CP_RHO,CP_KAPPA,HPK,hpK,armour};
 })();
 
 // How many of a material may be used now: 0 while she saves it for its Sky Cup day (`RankRush.held`), else what the bag holds.
