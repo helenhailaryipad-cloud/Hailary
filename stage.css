@@ -27418,3 +27418,5 @@ html body[data-screen=cityPet] #stage#stage #main .den[data-page=Formation]>.den
 html body[data-screen=cityPet] #stage#stage #main .den>.den-body>.den-strip{grid-row:12!important;margin-bottom:0!important}html body[data-screen=cityPet] #stage#stage #main .den>.den-body>.den-filter{grid-row:13!important}
 html body[data-screen=cityPet] #stage#stage #main .den :is(.den-panel h3,.den-panel p){font-size:19px!important}html body[data-screen=cityPet] #stage#stage #main .den .den-head h2{font-size:32px!important}html body[data-screen=cityPet] #stage#stage #main .den .den-head small{font-size:18px!important}
 }
+/* The line of entries in the halls stands apart from the cards and from the button (2026-12-29, user circled it) */
+html body #stage#stage #main .rl-v2 .rl-line{padding-top:5px!important;padding-bottom:5px!important;font-size:18px!important}
