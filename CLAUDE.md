@@ -7423,6 +7423,9 @@ User: "Emilio gets to the 10th without trouble; he would like something harder. 
 - SIZES START ANEW AT STEP 10 (same day, her idea, remembered from a game: "always smaller and they become dots, on a phone tiny; the main thing is that they are beautiful and every level is a wow"): 1-9 grow 22 ... 75, the Midnight egg packs itself together to 38 (`MERGE_SHRINK_S`), Golden egg 54,
   dragon 78. So the nest is free again just when it was full, and more steps could follow without smaller eggs. Careless bot (half of the drops at random): lying 5 of 7 runs won, upright 5 of 5. All small (20 ... 76) had been too easy (18 of 18).
 - Atlas 4 x 4: `build-merge-eggs.py` (`eggs-89`, `eggs-1011`, `dragon-emerald`, `dragons.webp`) prints `MERGE_EGG_BODY` (13 rows); the step row has twelve places (sideways 2 x 6). Kept nests validate up to kind 11.
+- FOURTEEN STEPS (same day, user: "of course, let us add them; perhaps it stays unfinished, but it is interesting when there is still somewhere to go"; REPLACES "twelve", the two dragons in turn, `mergeDragonPick`, cell 13 as a second look): 12 = Emerald Dragon
+  hatches: from here on the run is a WIN (`MERGE_BORN`), big words "You won! Can you go higher?" and the game goes on; 13 = Blossom Dragon (raspberry and snow white, flying), 14 = the white-gold Celestial Dragon, the finale. Radii from step 10: 38, 52, 74, 97, 112. Each dragon pays more
+  (+1,000 / 1,500 / 2,500 gold). Careless bot: lying it reaches 12 in 15 of 18 runs, 14 in 5; upright 14 always, ~250 drops. Refused by me: a blue storm dragon (sat like the emerald one).
 - Noted, not changed: the AI scores of the event ranking and the Hall (1,500-6,000) are from the time of eight eggs; whoever reaches step 10 has 40,000 and more.
 
 ## Skyling Rush: six worlds (2026-12-29)

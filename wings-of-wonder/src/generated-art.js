@@ -44,7 +44,7 @@ function bakeDraw(c,key,x,y,w,h,paint){
  c.drawImage(cv,x,y,w,h)}
 // Dragon Merge eggs: each egg's shell (alpha > 128) in the 2048 x 2048 atlas (cell 13 = the second dragon): centre x, centre y, equal-area diameter.
 // The physics circle is r, so the shell is drawn MERGE_EGG_FIT x 2r wide: eggs touch where their circles touch (no gap).
-const MERGE_EGG_BODY=[[276,254,387],[770,259,401],[1275,257,406],[1787,262,403],[267,773,416],[771,774,410],[1270,763,425],[1792,777,448],[257,1289,464],[767,1283,468],[1280,1314,403],[1791,1289,474],[256,1802,476]],MERGE_EGG_FIT=1.05;
+const MERGE_EGG_BODY=[[276,254,387],[770,259,401],[1275,257,406],[1787,262,403],[267,773,416],[771,774,410],[1270,763,425],[1792,777,448],[257,1289,464],[767,1283,468],[1280,1314,403],[1791,1289,474],[253,1790,489],[768,1802,476]],MERGE_EGG_FIT=1.05;
 // Eggs more vivid (2026-12-18, user: "the eggs are pale; less glow, more vibrant"): the atlas is boosted once in pixels (saturation, contrast),
 // no canvas filter (iPad Safari ignores it). MERGE_EGG_VIVID = [saturation, contrast].
 const MERGE_EGG_VIVID=[1.12,1.04];let mergeEggCache=null;

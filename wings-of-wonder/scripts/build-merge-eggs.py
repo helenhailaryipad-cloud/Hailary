@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Dragon Merge atlas, 12 steps, every step its own strong colour (2026-12-29). Eggs 1-7 come from the old 4 x 2 sheet (art-source/merge/
-eggs-v1.webp), 8 and 9 from eggs-89.webp, 10 = Midnight egg and 11 = Golden egg from eggs-1011.webp, 12 = the dragon: dragon-emerald.webp,
-and in cell 13 the white-gold serpent (right half of dragons.webp), which hatches every other time.
+"""Dragon Merge atlas, 14 steps, every step its own strong colour (2026-12-29). Eggs 1-7 come from the old 4 x 2 sheet (art-source/merge/
+eggs-v1.webp), 8 and 9 from eggs-89.webp, 10 = Midnight egg and 11 = Golden egg from eggs-1011.webp, 12 = dragon-emerald.webp, 13 = dragon-blossom.webp,
+14 = the white-gold Celestial Dragon (right half of dragons.webp).
 Writes merge-eggs.webp (4 x 4 cells of 512), its frames in art-meta.js and prints MERGE_EGG_BODY (generated-art.js)."""
 import json, re
 from pathlib import Path
@@ -16,7 +16,7 @@ def pair(name):
     im = Image.open(SRC / name).convert('RGBA'); a = np.array(im); a[a[..., 3] < (70 if name == 'eggs-1011.webp' else 20)] = 0; im = Image.fromarray(a)
     mid = im.width // 3; w = mid + int((a[:, mid:2 * mid, 3] > 40).sum(0).argmin())  # the empty column between the two
     return [im.crop((0, 0, w, im.height)), im.crop((w, 0, im.width, im.height))]
-eggs = cells[:7] + pair('eggs-89.webp') + pair('eggs-1011.webp') + [Image.open(SRC / 'dragon-emerald.webp').convert('RGBA'), pair('dragons.webp')[1]]
+eggs = cells[:7] + pair('eggs-89.webp') + pair('eggs-1011.webp') + [Image.open(SRC / f).convert('RGBA') for f in ('dragon-emerald.webp', 'dragon-blossom.webp')] + [pair('dragons.webp')[1]]
 sheet = Image.new('RGBA', (C * 4, C * 4), (0, 0, 0, 0)); frames = []
 for i, e in enumerate(eggs):
     al = e.getchannel('A'); bb = (al.point(lambda v: 255 if v > 90 else 0) if i > 6 else al).getbbox(); e = e.crop(bb);  # new ones: without their faint light
