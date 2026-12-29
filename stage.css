@@ -22979,8 +22979,8 @@ html body #main .city-hud.rush-slim .city-rush img{display:none}
  /* second look (same day, user: "now the edges are lit and the whole game looks darker; the eye goes to the edges"): the garden
     behind is blurred and a little DIMMER and less colourful than the game, and the game casts a soft shadow onto it, so the game is the
     brightest thing and its sides fade into the blur; no light halo, nothing laid over the game. */
- body::after{content:"";position:fixed;inset:0 0 -40px;z-index:0;pointer-events:none;background:var(--soft-garden) 0 0/100% 100% no-repeat}   /* blurred once in the picture, not by a filter: Safari cut the filtered layer at the edges */
- html body #stage{box-shadow:0 0 28px 6px #1a2a4a40,0 0 70px 20px #1a2a4a26}
+ body::after{content:"";position:fixed;inset:0 0 -40px;z-index:0;pointer-events:none;background:linear-gradient(90deg,#1a2a4a00 calc(var(--stl,0px) - 80px),#1a2a4a22 calc(var(--stl,0px) - 26px),#1a2a4a4d var(--stl,0px),#1a2a4a4d calc(100% - var(--str,0px)),#1a2a4a22 calc(100% - var(--str,0px) + 26px),#1a2a4a00 calc(100% - var(--str,0px) + 80px)),var(--soft-garden) 0 0/100% 100% no-repeat}   /* the game's soft shadow is part of this picture: cast by #stage it ended with the page, 20 px too early. Blurred once in the picture, not by a filter: Safari cut the filtered layer at the edges */
+ html body #stage{box-shadow:none}
  html body #stage #main .city-hud{--hlift:max(16px,env(safe-area-inset-bottom));height:calc(100% - var(--hlift))!important}
  html body #stage #main .city-hud::before{bottom:calc(-8px - var(--hlift))!important}
  html body #stage #main .city-hud .city-jobs{right:2.2%!important}
@@ -24467,7 +24467,7 @@ html body #modal .nb-acts .nb-block{flex-basis:100%;max-width:130px;min-height:3
 
 /* The home scene (2026-12-24, src/live.js + src/stroll.js): the place, the players, the pets and the hero are one canvas under the icons. */
 .city-hud.sc{touch-action:none}
-#main>.sc-cv{position:absolute;z-index:0;display:block;pointer-events:none}
+#main>.sc-cv{position:fixed;z-index:0;display:block;pointer-events:none}
 html body #stage #main>.city-hud.sc{background:none!important;z-index:1;transform:translateZ(0)}
 .city-hud.sc::before{content:none!important;display:none!important}
 html body[data-screen=home] #stage #main>.city-hud>button.sc-zoom{position:absolute!important;z-index:6;right:calc(17% + 14px);bottom:27%;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fffdf4e6;border:1px solid #d8bd7a;color:#6a4a1a;box-shadow:0 2px 6px #2a3a5a26}
