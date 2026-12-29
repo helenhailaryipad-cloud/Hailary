@@ -158,7 +158,7 @@ setInterval(() => { try { if (document.hidden) return; document.querySelectorAll
 // them). Keys per device: localStorage `wow-herald`; off in Settings (`herald`).
 const CALL_SHOW = 10000, CALL_AWAY = 3 * 6e4, CALL_WAIT = /^(title|heroes|heroNew|dash|glide|racers|swarm|jungle|burrow|cascade|petal|blocks|pairs)$/;
 // id -> [cell of the Day Plan pictures (mustdo.js), icon on the home screen]
-const CALL_ART = { cloud: ['carnage', 'cloud-war-citadel'], rally: ['rally', 'left-rally'], gather: ['gather', 'gather-icon'], realm: ['', 'titan-bosshead-f1'], vowc: ['', 'left-vow'], festq: ['', 'left-vow'], 'tl-beast': ['beast', 'guardian-t21'], 'tl-moon': ['moon', 'fishing-crowned-goldfish'], fish: ['moon', 'fishing-crowned-goldfish'] };
+const CALL_ART = { cloud: ['carnage', 'cloud-war-citadel'], rally: ['rally', 'left-rally'], gather: ['gather', 'gather-icon'], realm: ['', 'titan-bosshead-f1'], vowc: ['', 'parade-shiptall'], festq: ['', 'parade-shiptall'], 'tl-beast': ['beast', 'guardian-t21'], 'tl-moon': ['moon', 'fishing-crowned-goldfish'], fish: ['moon', 'fishing-crowned-goldfish'] };
 // one word for the home screen
 const callShort = r => ({ rally: 'Rally', realm: 'Realm', vowc: 'Parade', festq: 'Quiz', 'tl-beast': 'Beast', 'tl-moon': 'Fishing', gather: r.name.split(' ')[r.name.startsWith('Moonpool') ? 0 : r.name.split(' ').length - 1] })[r.k] || r.name;
 const callKind = id => Object.keys(CALL_ART).find(k => id === k || new RegExp('^' + k + '\\d$').test(id)) || '';

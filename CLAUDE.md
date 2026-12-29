@@ -7478,3 +7478,7 @@ User: "nobody ever looks at the daily; a big window with Enter must come out thr
 back after 3 minutes) = called once more to everything that is on and not visited yet; whoever has been there is not called again. Not during the beginner tips, not in games held by a finger (`CALL_WAIT`, afterwards), never for what is locked or already done (`callDone`). On home the running events (up to three) stand in the sky in golden light with
 the time left; AI adventurers then keep to the near islands (`callNow`). A new timed event: `CALL_ART` + its row in `Schedule.today`. RULE: nobody makes himself a timetable; the game says what can be done now.
 Treasure Gallop's entrance is exactly like every hall (same day): four boss cards (she picks who comes, `tglPick`, `S.gallop.bs`), rewards at the right, everything else behind "?"; no chest cards, no mount, no rider in the picture.
+
+## Home down to the glass (2026-12-29)
+Photo of the lying iPad without words: the painting of home broke off in a hard line ~40 px above the glass and the game's side shadow ended in a step. The scene canvas is `position:fixed` and goes on below the page (`sc.E`, live.js; where the painting is too short
+its last strip is mirrored), all geometry still uses the hud's height. The side shadow is part of `body::after`'s picture (`--stl`, `--str`), not a `box-shadow` of `#stage`. The Parade / Quiz have their own icon, the ship (`parade-shiptall`), so Two Wings does not stand on home twice.
