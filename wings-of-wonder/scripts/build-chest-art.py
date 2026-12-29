@@ -7,23 +7,28 @@ art-source/realms/chh-open.webp -> the golden star of the opening ring, written 
 from pathlib import Path
 from PIL import Image, ImageEnhance
 import numpy as np
+from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent; SRC = ROOT / 'scripts/art-source/realms'; OUT = ROOT / 'src/assets/generated'
 def clean(im):
     a = np.array(im); a[a[..., 3] < 8] = 0; return Image.fromarray(a)
 sheet = clean(Image.open(SRC / 'chh-chests.webp').convert('RGBA')); W, H = sheet.size
 al = np.array(sheet)[..., 3] > 40
 out = Image.new('RGBA', (1440, 1782)); cuts = [0, int(H * .322), int(H * .645), H]
+lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=3)); size = np.bincount(lab.ravel()); size[0] = 0; mids = ndimage.center_of_mass(al, lab, range(n + 1))
+arr = np.array(sheet)
 for r in range(3):
     for c in range(4):
-        x0, x1 = W * c // 4, W * (c + 1) // 4; sub = al[cuts[r]:cuts[r + 1], x0:x1]
-        ys = np.where(sub.sum(1) > 6)[0]; xs = np.where(sub.sum(0) > 6)[0]
-        box = (x0 + xs[0] - 3, cuts[r] + ys[0] - 3, x0 + xs[-1] + 4, cuts[r] + ys[-1] + 4)
-        k = .49; p = sheet.crop(box); p = p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS)
+        # the whole chest that has its middle in this cell (the wings of the big ones reach over the edge of their cell)
+        big = max((k for k in range(1, n + 1) if cuts[r] <= mids[k][0] < cuts[r + 1] and W * c // 4 <= mids[k][1] < W * (c + 1) // 4), key=lambda k: size[k]); m = lab == big
+        ys = np.where((m & al).sum(1) > 6)[0]; xs = np.where((m & al).sum(0) > 1)[0]
+        box = (max(0, xs[0] - 3), ys[0] - 3, min(W, xs[-1] + 4), ys[-1] + 4); one = arr.copy(); one[~m] = 0
+        k = min(.49, 356 / (box[2] - box[0])); p = Image.fromarray(one).crop(box); p = p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS)
         assert p.width <= 360 and p.height <= 330, p.size
         out.paste(p, (c * 360 + (360 - p.width) // 2, r * 330 + 330 - p.height))
 gate = clean(Image.open(SRC / 'chh-gate.webp').convert('RGBA')); GW = gate.width; box = (24, 160, 1417, 1692)   # the same place in both halves
 for i in (0, 1): out.paste(gate.crop((box[0] + i * GW // 2, box[1], box[2] + i * GW // 2, box[3])).resize((720, 792), Image.LANCZOS), (i * 720, 990))
 clean(out).save(OUT / 'chh-chests.webp', quality=95, method=6)
+Image.open(SRC / 'gallop-hub.webp').convert('RGB').save(OUT / 'gallop-hub.webp', quality=92, method=6)   # the entrance picture (lobby)
 f = ImageEnhance.Color(Image.open(SRC / 'chh-meadow.webp').convert('RGB')).enhance(.78); f.save(OUT / 'chh-meadow.webp', quality=90, method=6)
 # the hall of six arches (chh-arches.webp: floor and gates in one file) is built by build-arches-art.py
 

@@ -7445,3 +7445,8 @@ in starting gear on a 60-day server win every fight (lowest health 40%), strong 
 ## Halls: nothing lies on anything, no sharp strip below (2026-12-29)
 Two photos without words (Treasure Gallop, Guardian Hunt, upright iPad). The page is ~20 px longer than `<body>` there and the old sharp garden (`.world-depth`) showed as a strip: it is `--soft-garden` everywhere now, and under the halls (`.rl-v2`, upright) the page goes on in
 their last colour. Hall strip: tag top left, name, count bottom right; a locked hall has its level under the name. `SCR_ANY` = elements whose own CSS size holds on every device. The Forgotten Realm card showed Lv. 200; it takes the level of its rank now.
+
+## Treasure Gallop's entrance like Guardian Hunt (2026-12-29)
+User: "a picture like that one for the dungeon with the chests too: which rewards; it stands by levels as well, and a boss comes at the end". `showGallop`: a painting of its own (`gallop-hub`, `art-source/realms/gallop-hub.webp`, chat preview: STORE; also the card in the strip), the boss who
+comes in the NEXT ride with T and name, the rewards of his chest at the right, tiers T1-T31, three chest cards with what small and big ones hold (`tglLoot` = all of it), Mount at the left. The tier decides which boss comes (`tglFoeId(next, tier)`) and how much the chests hold (`tglLv`: her own tier = her level,
+so nothing changed there; a lower one = the last level of that tier); the ride keeps it in optional `S.gallop.tr`. Higher tiers can be looked at. RULE: every hall has this entrance: boss, level, rewards, tiers, one button.
