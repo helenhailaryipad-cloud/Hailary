@@ -7509,3 +7509,7 @@ everything to choose in golden frames, captions of the free pictures at the left
 instead of two rows of buttons; the Titans' three pages have the wing bar too (Shrine | Tomb | Realm). Side buttons are one word (Boss, Loot, Log, Prizes, Damage, Chest). CSS "Halls on the two plates", "Wayfarer Quests on one plate" (end of `stage.css`).
 Bounty (Wayfarer Quests) was wider than the other rooms on a lying iPad (user: "squashed out to the sides; a shop needs no such width"): stage `min(100%,86dvh)` like Hunting, its frame at most 680 px, the shop's frame only as high as its goods. Gear Hunt and Limited Editions had the same fault and got the same width.
 RULE: a new screen gets this stage width (measure `#stage` at 1376 x 946: 814 px); only maps, Pets, Companion, the upgrade rooms, Upgrade Hall and the album are wider.
+
+## The islands of Whisperwood Grove in clear light (2026-12-29)
+User (four islands circled): "well painted, but they melt into the background, it is motley; make them a little brighter". The grove's island is its own painting now (`art-source/places/isle-grove.png`, 2880 x 2160: the same island, cream stone, fresh moss) with a soft light around it (`grove()` in `build-isles.py`).
+The background was not touched. RULE: what people stand on is lighter than the scene behind it.
