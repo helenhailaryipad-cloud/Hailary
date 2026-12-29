@@ -5,7 +5,9 @@ glass-<n>.webp six glass animals on flat grey -> `glass-f<i>`: two cells side by
 alive-<n>.webp  the same six alive (transparent) -> `glass-a<i>`, laid over the glass one by its outline
 flowers.webp    three flower cups -> `glass-flowers`: 3 x 2 cells, top = glass, bottom = the room inside
 bird.webp       the hummingbird, four wing beats -> `glass-bird`: 4 x 1 cells, laid over each other by the tip of the beak
-garden.webp -> glass-box (window box), glass-leaves, the third sign; props.webp -> glass-pedestal, glass-rope, glass-signs (3 x 1); bg-wide / bg-tall; cover.
+flies-1/2.webp  nine fireflies resting / flying -> `glass-flies`: 9 x 2 cells of 2 x 1.8 body widths, the body in the middle (55% down)
+lanterns.webp   -> `glass-lanterns` (3 x 1 cells) and the fourth sign
+garden.webp -> glass-box (window box), glass-leaves, the third sign; props.webp -> glass-pedestal, glass-rope, glass-shelf (the beam of the lanterns), glass-signs (4 x 1); bg-wide / bg-tall; cover.
 Prints GFR_META (sizes, the cups' lip and inside, the beak) which stands in glassfriends.js."""
 import json, sys
 from multiprocessing import Pool
@@ -94,12 +96,21 @@ if want('bird'):
     w, h = l + r + 8, u + d + 8; im = Image.new('RGBA', (w * 4, h))
     for i, (p, t) in enumerate(zip(parts, tips)): im.alpha_composite(p[2], (int(i * w + 4 + l - t[0]), int(4 + u - t[1])))
     save(im.resize((w * 4 // 2, h // 2), Image.LANCZOS), 'glass-bird', 94); meta['bird'] = [w, h, round((l + 4) / w, 3), round((u + 4) / h, 3)]
+if want('flies'):
+    F = [Image.open(A/f'flies-{k}.webp').convert('RGBA') for k in (1, 2)]; a = np.array(F[0])[..., 3]; D0 = 160; im = Image.new('RGBA', (D0 * 2 * 9, round(D0 * 1.8) * 2))
+    for i in range(9):
+        x0, y0 = (i % 3) * 960, (i // 3) * 640; y, x = np.where(a[y0:y0+640, x0:x0+960] > 128); bot = y.max(); t = 44; row = x[y == bot - t]; c = row.max() - row.min() + 1; D = (c * c / 4 + t * t) / t; cx, cy = x0 + (row.max() + row.min()) / 2, y0 + bot - D / 2
+        for k in (0, 1): im.paste(F[k].crop((round(cx - D), round(cy - D * .99), round(cx + D), round(cy + D * .81))).resize((D0 * 2, round(D0 * 1.8)), Image.LANCZOS), (i * D0 * 2, k * round(D0 * 1.8)))
+    save(im, 'glass-flies', 94)
 if want('props'):
+    N = sorted(pieces(np.array(Image.open(A/'lanterns.webp').convert('RGBA'))), key=lambda p: p[0]); lw, lh = max(p[2].size[0] for p in N[:3]), max(p[2].size[1] for p in N[:3]); a = Image.new('RGBA', (lw * 3, lh))
+    for i, p in enumerate(N[:3]): a.alpha_composite(p[2], (i * lw + (lw - p[2].size[0]) // 2, 0))
+    save(a.resize((lw * 3 * 3 // 4, lh * 3 // 4), Image.LANCZOS), 'glass-lanterns'); meta['lamp'] = [lw, lh]; sign4 = N[3][2]
     parts = sorted(pieces(np.array(Image.open(A/'props.webp').convert('RGBA'))), key=lambda p: p[0]); wide = max(parts, key=lambda p: p[2].size[0]); rest = [p for p in parts if p is not wide]
     G = sorted(pieces(np.array(Image.open(A/'garden.webp').convert('RGBA'))), key=lambda p: -p[2].size[0]); boxp = G[0]; low = sorted([p for p in G[1:] if p[2].size[0] > 300], key=lambda p: p[0]); leaves, sign = low[0], low[1]
     print([(p[0], p[1], p[2].size) for p in G])
-    for p, nme in ((boxp, 'glass-box'), (leaves, 'glass-leaves'), (rest[0], 'glass-pedestal'), (rest[1], 'glass-rope')): save(p[2], nme); meta[nme[6:]] = list(p[2].size)
-    sg = [rest[2][2], rest[3][2]]; w, h, k = 600, 440, 440 / sign[2].size[1]; sg.append(sign[2].resize((round(sign[2].size[0] * k), round(sign[2].size[1] * k)), Image.LANCZOS)); a = Image.new('RGBA', (w * 3, h))
+    for p, nme in ((boxp, 'glass-box'), (leaves, 'glass-leaves'), (wide, 'glass-shelf'), (rest[0], 'glass-pedestal'), (rest[1], 'glass-rope')): save(p[2], nme); meta[nme[6:]] = list(p[2].size)
+    sg = [rest[2][2], rest[3][2]]; w, h, k = 600, 440, 440 / sign[2].size[1]; sg.append(sign[2].resize((round(sign[2].size[0] * k), round(sign[2].size[1] * k)), Image.LANCZOS)); k = 440 / sign4.size[1]; sg.append(sign4.resize((round(sign4.size[0] * k), 440), Image.LANCZOS)); a = Image.new('RGBA', (w * 4, h))
     for i, p in enumerate(sg): a.alpha_composite(p, (i * w + (w - p.size[0]) // 2, (h - p.size[1]) // 2))
     save(a, 'glass-signs')
 if want('bg'):

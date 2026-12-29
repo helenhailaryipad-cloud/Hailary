@@ -4186,6 +4186,7 @@ vm.runInContext(`{const G=GlassFriends;
   const g=G.create(n);let k=0;while(!G.won(g)&&k++<90){const h=G.hint(g);if(!h)throw Error('glass no way '+n);const r=G.move(g,...h);if(!r)throw Error('glass hint not allowed '+n);G.follow(g,...h);if(!G.runOk({n,v:g.v,f:g.f,x:g.x})&&!G.won(g))throw Error('glass run '+n)}if(!G.won(g)||g.v.some(s=>s))throw Error('hints lead to the end '+n+' '+k);
   while(G.undo(g));if(g.v.join()!==v.join()||g.f.length)throw Error('glass undo '+n)}
  if(G.fits(['01','1'],0,1)!==1||G.fits(['011','11'],0,1)!==2||G.fits(['0111','111'],0,1)!==1||G.fits(['01','0'],0,1)||G.fits(['01',''],1,0)||G.useful(['11',''],0,1))throw Error('glass pour');
+ if(G.level(1).fly||!G.level(4).fly||G.level(7).fly||!G.level(10).fly)throw Error('flowers and fireflies take turns every three levels');
  const r=G.pour(['011','11'],0,1);if(!r.full||r.v.join('|')!=='0|')throw Error('a full vase empties into the friend');
  const g=G.create(5);G.move(g,...G.hint(g));const c=g.v.length;if(!G.more(g)||G.more(g)||g.v.length!==c+1||!G.undo(g)||g.v.length!==c+1)throw Error('one more vase stays after a step back');
  const s=defaults();s.glass={lv:4,run:{n:5,v:g.v,f:g.f,x:1}};if(!valid(s))throw Error('glass save');for(const b of [{lv:-1},{lv:1,run:{n:1,v:['0'],f:[],x:0}},{lv:1,run:{n:1,v:['0000','111',''],f:[],x:0}}]){s.glass=b;if(valid(s))throw Error('bad glass save')}
