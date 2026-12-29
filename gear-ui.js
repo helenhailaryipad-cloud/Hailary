@@ -1369,7 +1369,7 @@ function duelRoom(){
 let petStripReset=false,petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
 // Open the Pets room on a page and pet from elsewhere (bag item cards, the home Power Up menu): openScreen reads both.
 // The golden wings of the home dock as the bottom bar of a room (2026-12-29, user crossed out the pale strip): put wingBar() first inside the bar and give the bar the class wing-bar.
-function wingBar(){return `<i class="wb-a" style="background-image:url('${artPath('dock-tip')}')"></i><i class="wb-b" style="background-image:url('${artPath('dock-band')}')"></i><i class="wb-c" style="background-image:url('${artPath('dock-tip')}')"></i>`}
+function wingBar(){return `<i class="wb-a" style="background-image:url('${artPath('dock-tip-plain')}')"></i><i class="wb-b" style="background-image:url('${artPath('dock-band-plain')}')"></i><i class="wb-c" style="background-image:url('${artPath('dock-tip-plain')}')"></i>`}
 function petStatsLine(id){if(typeof PetStats==='undefined')return '';const f=PetStats.of(S,id),R=PetStats.role(f.role);return '<div class="den-pstats">'+sgRoleTag(f.role)+'<span>HP <b>'+fmt(Math.round(f.hp))+'</b></span><span>DEF <b>'+fmt(Math.round(f.def))+'</b></span><span>Crit <b>'+Math.round(f.crit)+'%</b></span><span>Speed <b>'+Math.round(f.speed)+'</b></span></div>'}
 function petOpen(page,id){petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
 // Leaving the room: back to Wonders when it was opened from the Pets tab there, otherwise to the city.
