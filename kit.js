@@ -28,18 +28,21 @@ function kitBar(nav) {
 // One frame a page (2026-12-29, user: "one big frame is good, the bar with wings is good; the plain white strips in between are for nothing"): what belongs together moves into ONE golden frame, tabs on top.
 // [room, what stands outside (the picture, the bar)] or [room, 0, the parts in their order]
 const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
-  ['.satchel.vault', 0, '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'], ['.satchel.soc', 0, '.soc-tabs', '.satchel-scroll', '.soc-actions'],
+  ['.satchel.vault', 0, '.satchel-scroll', '.vault-hint', '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'], ['.satchel.soc', 0, '.soc-tabs', '.satchel-scroll', '.soc-actions'],
   ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.md-room', 0, '.md-cards', '.md-info', '.md-act', '.md-strip'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
-  ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', 0, '.rbw-panel', '.sd2-bar'],
-  ['.sup-room', 0, '.sup-stats', '.sup-sets'], ['.ssv-room', 0, '.ssv-panel', '.ssv-voy'],
+  ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', '.rbw-top,.rbw-stage', '.rbw-tiles'],
+  ['.sup-room', 0, '.sup-stats', '.sup-sets'], ['.ssv-room', '.ssv-top,.ssv-stage', '.ssv-panel'],
   ['.fx-room', 0, '.fx-tabs', '.fx-panel', '.fx-grid'], ['.tt2', 0, '.tt2-chips', '.tt2-grid'], ['.ra-room', 0, '.ra-tiers', '.ra-luck', '.ra-btns', '.ra-auto'], ['.ti-room', 0, '.ti-panel', '.ti-strip'], ['.gd2-room', 0, '.gd2-body'],
-  ['.satchel.ga-room', 0, '.ga-tabs', '.gv-bar', '.ga-list'], ['.satchel.gw', 0, '.gw-side', '.gw-panel'], ['.satchel.gld:not(.ga-room)', 0, '.gld-tabs', '.gi-panel', '.gld-card', '.gld-acdetail'], ['.gq-room', 0, '.gq-nav', '.gq-mine', '.gq-list']];
+  ['.satchel.ga-room', 0, '.ga-tabs', '.gv-bar', '.ga-list'], ['.satchel.gw', 0, '.gw-side', '.gw-panel'], ['.satchel.gld:not(.ga-room)', 0, '.gld-tabs', '.gi-panel', '.gld-card', '.gld-acdetail'], ['.gq-room', 0, '.gq-nav', '.gq-mine', '.gq-list'],
+  ['.den-body:has(>.den-modes)', 0, '.den-modes', '.den-plate', '.den-lineup'], ['.den-body:has(>.den-strip)', 0, '.den-plate', '.den-strip', '.den-filters'], ['.den-body:has(>.den-wares)', 0, '.den-slots', '.den-wares'], ['.den-body:has(>.den-primary)', 0, '.den-grow'], ['.den-body:has(>.den-synth)', 0, '.den-tiers', '.den-plate'], ['.ph-room', 0, '.ph-grid'],
+  ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room', '.rc-top', '.rc-panel'], ['.mi-room', '.mi-top,.mi-stage', '.mi-tabs'], ['.sl-room', '.sl-top,.sl-mid', '.sl-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], ['.cat-room', '.cat-top,.cat-stage', '.cat-tabs'],
+  ['.gl-altar', '.gl-top,.gl-lock,.gl-stage', '.gl-bagwrap'], ['.pc-pact', '.pc-top,.pc-stage', '.pc-sel'], ['.mu-room:has(>.mu-swfoot)', 0, '.mu-list', '.mu-swfoot'], ['.tw-lobby', '.satchel-top,.tw-stage,.satchel-nav', '.tw-preview']];
 function kitFrame(room, out, first, parts) {
   if (room.querySelector(':scope>.kit-one')) return; const kids = [...room.children];
-  const list = out ? [...kids.filter(e => e.matches(first)), ...kids.filter(e => !e.matches(first + ',' + out + ',.wing-bar,' + KIT_BARS))] : parts.map(q => kids.find(e => e.matches(q)) || room.querySelector(q)).filter(Boolean);
+  const list = out ? [...kids.filter(e => e.matches(first)), ...kids.filter(e => !e.matches(first + ',' + out + ',.wing-bar,[data-back],' + KIT_BARS))] : parts.map(q => kids.find(e => e.matches(q)) || room.querySelector(q)).filter(Boolean);
   if (list.length < 1) return; const at = kids.filter(e => list.includes(e))[0], keep = [];
   for (const e of list) for (const s of [e, ...e.querySelectorAll('*')]) if (s.scrollTop || s.scrollLeft) keep.push([s, s.scrollTop, s.scrollLeft]);   // moving an element puts its scroll back to 0
-  const box = document.createElement('div'); box.className = 'kit-one'; room.insertBefore(box, at); box.append(...list); for (const [s, y, x] of keep) { s.scrollTop = y; s.scrollLeft = x; }
+  const box = document.createElement('div'); box.className = 'kit-one'; const bar = out && kids.find(e => e.matches('.wing-bar,' + KIT_BARS)); if (out) room.insertBefore(box, bar || null); else room.insertBefore(box, at); box.append(...list); for (const [s, y, x] of keep) { s.scrollTop = y; s.scrollLeft = x; }
 }
 function kitPass() {
   document.querySelectorAll('#main :is(' + KIT_BARS + ')').forEach(n => { if (!n.classList.contains('wing-bar') && n.querySelectorAll('button:not([data-back])').length > 1) try { kitBar(n); } catch (e) { console.warn('kit', e); } });
@@ -50,6 +53,7 @@ function kitPass() {
     fg.querySelector('.wing-bar').before(box);
   }
   const el = document.querySelector('#main .elite-sale'); if (el && !el.querySelector('.kit-one')) { const cards = [...el.querySelectorAll('.el-card')]; if (cards.length) { const box = document.createElement('div'), row = document.createElement('div'); box.className = 'kit-one'; row.className = 'el-cards'; row.append(...cards); box.append(row); const full = el.querySelector('.el-full'); if (full) box.append(full); el.querySelector('.wing-bar').before(box); } }
+  const rails = document.querySelectorAll('#main .satchel-stage>.satchel-rail'); if (rails.length === 2) for (const [i, q] of [[0, '.bst-w'], [1, '.bst-p']]) { const b = document.querySelector('#main .satchel-actions>' + q); if (b) rails[i].append(b); }
   const best = document.querySelector('#main .satchel-model>.bag-best'), foot = document.querySelector('#main .satchel-foot'); if (best && foot) foot.prepend(best);
   const sky = document.querySelector('#main .fm-room>.fm-stage'), pic = sky && sky.style.backgroundImage; if (pic) { sky.parentNode.style.setProperty('--fmbg', pic); sky.parentNode.classList.add('has-sky'); }
   const wear = document.querySelector('#main .sup-stats>.sup-wear'); if (wear) { const m = document.createElement('div'); m.className = 'sup-more'; wear.before(m); m.append(wear); document.querySelectorAll('#main .sup-stage>.sup-round').forEach((b, i) => { const svg = b.querySelector('svg'); b.textContent = i ? 'Stars' : 'Preview'; if (svg) b.prepend(svg); m.append(b); }); }
