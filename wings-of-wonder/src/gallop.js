@@ -6,7 +6,7 @@
 // Everything happens on this one meadow (user: "the change of the picture is very abrupt; let him come onto this very field out of an arch"): the time is up, the boss walks
 // out of the stone arch of the painting, she shoots by herself (never lost), and ONE LAST CHEST stands where he stood; she opens it the same way. A boss not fought yet and a last chest not opened yet wait (`boss`, `last`). The run is used with the first chest.
 // Tiers like every hall (user 2026-12-29: "it stands by levels too, and a boss comes at the end"): the tier says which boss comes and how much the chests hold; her own tier counts with her level.
-// Optional save S.gallop {tr = tier of the ride, day, used, top: most chests in a ride, runs, boss: null | n = he waits, last?: 1 = the last chest waits, n}. All numbers are placeholders.
+// Optional save S.gallop {tr = tier of the ride, bs = the boss chosen for it, day, used, top: most chests in a ride, runs, boss: null | n = he waits, last?: 1 = the last chest waits, n}. All numbers are placeholders.
 const Gallop = {
   free: 2, ends: [16, 38, 60], keep: [3, 3, 3], life: 15, bigLife: 13, bigEvery: 11, stars: [4, 7],
   // seconds she stands by a chest until it opens, [small, big] by colour, and the last one (user: blue about 4 s, golden 8 to 10)
@@ -27,7 +27,7 @@ const Gallop = {
   },
   valid(v) {
     if (v === undefined) return true; const i = (x, b) => Number.isInteger(x) && x >= 0 && x <= b;
-    return !!v && typeof v === 'object' && i(v.day, 1e7) && i(v.used, 99) && (v.best === undefined || i(v.best, 9999)) && (v.top === undefined || i(v.top, 9999)) && (v.last === undefined || v.last === 1) && i(v.runs, 1e7) && (v.tr === undefined || i(v.tr, 99)) && (v.boss === null || i(v.boss, 9999)) && i(v.n, 1e7);
+    return !!v && typeof v === 'object' && i(v.day, 1e7) && i(v.used, 99) && (v.best === undefined || i(v.best, 9999)) && (v.top === undefined || i(v.top, 9999)) && (v.last === undefined || v.last === 1) && i(v.runs, 1e7) && (v.tr === undefined || i(v.tr, 99)) && (v.bs === undefined || typeof v.bs === 'string' && /^[a-z0-9-]{1,40}$/.test(v.bs)) && (v.boss === null || i(v.boss, 9999)) && i(v.n, 1e7);
   },
   // --- the ride, without pictures: a field of w x h, positions are the feet
   create(w, h, rng = Math.random) { const g = { w, h, t: 0, rng, box: [], cnt: [0, 0, 0], big: 0, next: [0, 0], x: w / 2, y: h * .5, vx: 0, vy: 0, dir: 1, tx: null, ty: null, sp: Math.sqrt(w * h) * .92, B: Math.min(h * .24, w * .35), ev: [] }; return g; },
@@ -97,28 +97,29 @@ function showGallop() {
   // the same lobby as every hall (user: "first one chooses Guardian Hunt, Treasure Gallop or Solo Sanctum, it must not throw her straight into it"): the strip below, one button that starts
   const go = wait ? `<button class="rl-go" onclick="${wait === 'boss' ? 'tglBoss()' : 'tglLast()'}">${denPlain}${wait === 'boss' ? 'Fight the boss' : 'The last chest'}</button>` : `<button class="rl-go" ${left ? '' : 'disabled'} onclick="tglStart()">${denPlain}${left ? 'Proceed Now' : `New rides in ${tglNext()}`}</button>`;
   const own = tglOwn(), t = wait ? Math.min(own, v.tr || own) : tglTier && tglLv0 === level() ? tglTier : own; tglTier = t; tglLv0 = level();
-  const lock = t > own, L = tglLv(t), id = tglFoeId(wait ? 0 : 1, t), d = DUNGEONS.find(x => x.id === id), last = Gallop.loot(L, 0, 2), rec = Math.max(24, WonderGear.bossLevel(t)), unit = ['stone', 'gold', 'shard'];
+  const lock = t > own, L = tglLv(t), list = tglBosses(t), id = wait ? tglFoeId() : list.some(x => x.id === tglPick) ? tglPick : (tglPick = tglFoeId(1, t)), d = DUNGEONS.find(x => x.id === id), last = Gallop.loot(L, 0, 2), rec = d.recommended, need = x => level() >= x.recommended;
   const tile = (icon, n, label, hue) => `<span class="rl-rt" style="--rarity:${hue}" title="${label}">${icon}<b>${n}</b></span>`, side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`;
   bagArtVars?.();
   $('#main').innerHTML = `<section class="rl-room rl-v2 rl-dg tgl-hall" style="--rlbg:url('${artPath('gallop-hub')}');--boss-glow:${d.color}">
    <div class="rl-top"><button data-back aria-label="Back" onclick="tglBack()">‹</button><div class="rl-ribbon">Treasure Gallop</div><span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span></div>
    <div class="rl-stage"><img class="rl-boss" src="${artPath(stgFoeArt(id))}" alt="${d.boss}">
-    <div class="rl-head"><h2>T${t} ${d.boss}</h2><p>Recommended level: <b class="${lock ? 'low' : 'ok'}">${rec}</b></p></div>
-    <div class="rl-side">${side(uiIcon('chest'), 'All loot', 'tglLoot()')}${side(`<img class="tgl-mi" src="${artPath('mount-icon-' + tglMount())}" alt="">`, 'Mount', "companionKeyNext='mount';go('cityCompanion')")}</div>
-    <aside class="rl-rew"><i class="rl-shared x2">Boss chest</i><h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('gold'), xpShort(last.gold), 'Gold', '#f0c060')}${tile(uiIcon('enhance'), last.stone, 'Crystals', '#5ac8c0')}${tile(uiIcon('star'), last.shard, 'Star shards', '#6a8ef0')}${Object.entries(last.items).map(([k, n]) => tile(bagIcon(k), n, WonderGear.bagItemById[k].name, bagHue(WonderGear.bagItemById[k].rarity))).join('')}</div></aside>
-    <p class="rl-place">One minute of chests, then the boss with the last one</p></div>
+    <div class="rl-head"><h2>T${t} ${d.boss}</h2><p>Recommended level: <b class="${need(d) ? 'ok' : 'low'}">${rec}</b></p></div>
+    <div class="rl-side">${side(uiIcon('quests'), 'Boss Info', `inspectBoss('${id}');huntPopLight()`)}</div>
+    <aside class="rl-rew"><i class="rl-shared" role="button" onclick="tglLoot()">Drops ›</i><h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('gold'), xpShort(last.gold), 'Gold', '#f0c060')}${tile(uiIcon('enhance'), last.stone, 'Crystals', '#5ac8c0')}${tile(uiIcon('star'), last.shard, 'Star shards', '#6a8ef0')}${Object.entries(last.items).map(([k, n]) => tile(bagIcon(k), n, WonderGear.bagItemById[k].name, bagHue(WonderGear.bagItemById[k].rarity))).join('')}</div></aside></div>
    <div class="rl-panel">
     <div class="rl-floors">${Array.from({ length: Math.min(WonderGear.maxTier || 31, 31) }, (_, i) => i + 1).map(n => `<button class="rl-ft ${n === t ? 'on' : ''} ${n > own ? 'lock' : ''}" ${wait ? 'disabled' : ''} onclick="tglTierPick(${n})">${denPlain}T${n}</button>`).join('')}</div>
-    <div class="tgl-kinds">${Gallop.kinds.map((n, k) => { const a = Gallop.loot(L, k, 0)[unit[k]], b = Gallop.loot(L, k, 1), it = Object.entries(b.items)[0]; return `<button onclick="tglLoot()">${denPlain}${tglChest(k, true, true)}<b>${n}</b><small>${Gallop.gives[k]} <u>${xpShort(a)} – ${xpShort(b[unit[k]])}</u></small><em>${bagIcon(it[0])}${it[1]}</em></button>`; }).join('')}</div>
-    <div class="rl-line"><span>◆ Rides left: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b></i></span><span>Best ride: <b>${v.top}</b>${v.top === 1 ? ' chest' : ' chests'}</span></div>
-    <div class="rl-act"><span></span>${lock ? `<button class="rl-go" disabled>${denPlain}Reach Lv. ${rec}</button>` : go}<span></span><button class="rl-help" onclick="tglRules()" aria-label="Rules">${denPlain}?</button></div>
+    <div class="rl-cards">${list.map(x => `<button class="rl-bc ${x.id === id ? 'on' : ''} ${need(x) ? '' : 'lock'}" ${wait ? 'disabled' : ''} onclick="tglPick='${x.id}';showGallop()">${denPlain}${need(x) ? '' : '<i class="rl-tag red">Locked</i>'}<span class="rl-dia"><img src="${artPath(stgFoeArt(x.id))}" alt=""></span><i class="rl-lv">T${t}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${need(x) ? '<em class="ready">Ready</em>' : `<em class="lk">Lv. ${x.recommended} needed</em>`}</button>`).join('')}</div>
+    <div class="rl-line"><span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b></i></span></div>
+    <div class="rl-act"><span></span>${lock || !wait && !need(d) ? `<button class="rl-go" disabled>${denPlain}Reach Lv. ${rec}</button>` : go}<span></span><button class="rl-help" onclick="tglRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>
    <div class="rl-strip">${rlStrip('gallop')}</div></section>`;
   const fl = document.querySelector('.rl-floors'), fo = fl?.querySelector?.('.on'); if (fl && fo) fl.scrollLeft = fo.offsetLeft - fl.clientWidth / 2 + fo.offsetWidth / 2;
   const st = document.querySelector('.rl-strip'), on = st?.querySelector?.('.on'); if (st && on) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2;
 }
 // tier: 0 = her own; the ride keeps its tier in S.gallop.tr (a boss or a last chest that waits belongs to it)
-let tglTier = 0, tglLv0 = 0;
+let tglTier = 0, tglLv0 = 0, tglPick = '';
+// the bosses of a tier; the one she taps comes in the next ride
+const tglBosses = t => DUNGEONS.filter(d => d.tier === t && !WonderGear.bossTryout(d.id));
 const tglOwn = () => WonderGear.bossTier(S);
 const tglLv = t => t === tglOwn() ? level() : t < tglOwn() ? WonderGear.bossLevel(t + 1) - 1 : WonderGear.bossLevel(t);
 const xpShort = n => n >= 1e4 ? Math.round(n / 100) / 10 + 'K' : fmt(n);
@@ -146,12 +147,12 @@ function tglBuild() {
   })().catch(() => { tglKey = ''; });
 }
 // --- the ride
-function tglStart() { if (Gallop.left(S) > 0 && !Gallop.waits(S) && (tglTier || 1) <= tglOwn()) { S.gallop.tr = tglTier || tglOwn(); tglRide(''); } }
+function tglStart() { if (Gallop.left(S) > 0 && !Gallop.waits(S) && (tglTier || 1) <= tglOwn()) { const t = tglTier || tglOwn(), b = tglBosses(t).find(x => x.id === tglPick && level() >= x.recommended); S.gallop.bs = b ? b.id : tglFoeId(1, t); S.gallop.tr = t; tglPick = ''; tglRide(''); } }
 function tglBoss() { if (S.gallop?.boss != null && !S.gallop.last) tglRide('boss'); }
 function tglLast() { if (S.gallop?.last) tglRide('chest'); }
 // mode: '' = the whole ride; 'boss', 'chest' = she comes back for the one that waited
 function tglRide(mode) {
-  if (tglG?.on) return; tglVars(); tglBuild(); if (!mode || mode === 'boss') artBitmap(stgFoeArt(tglFoeId(mode ? 0 : 1)));
+  if (tglG?.on) return; tglVars(); tglBuild(); if (!mode || mode === 'boss') artBitmap(stgFoeArt(tglFoeId()));
   $('#main').innerHTML = `<section class="tgl-room ride"><canvas id="tglCv" aria-label="Meadow. Hold a finger where you want to ride."></canvas>
     <div class="tgl-top"><button data-back aria-label="Back" onclick="tglLeave()">‹</button><div class="tgl-hud">${mode ? '' : `<b class="tgl-time" id="tglTime">${Gallop.length()}</b>`}${TGL_HUD.map(([k, i]) => `<span>${uiIcon(i)}<b id="tgl-${k}">0</b></span>`).join('')}</div></div>
     <div class="tgl-say" id="tglSay" hidden></div></section>`;
@@ -181,7 +182,11 @@ function tglStep(r, dt) {
   if (end && !r.end) { r.end = g.t; g.tx = null; if (r.used) tglKeep(r); else tglSay('No chest this time', '#ffb38a'); } if (r.end && g.t > r.end + (r.used ? .35 : 1.7)) { if (r.used) tglMeet(r); else { r.on = false; tglG = null; showGallop(); } }
 }
 // The boss: another one every ride (the run counter names him; next = the ride that has not opened a chest yet).
-function tglFoeId(next = 0, t = 0) { const v = Gallop.state(S), T = t || Math.min(tglOwn(), v.tr || tglOwn()), l = DUNGEONS.filter(d => d.tier === T && !WonderGear.bossTryout(d.id)); return l[((v.runs + next) * 7 + 3) % l.length].id; }
+// next = 0: the boss of this ride (the chosen one), 1: whose turn it would be if nobody is chosen
+function tglFoeId(next = 0, t = 0) {
+  const v = Gallop.state(S), T = t || Math.min(tglOwn(), v.tr || tglOwn()), all = tglBosses(T), ok = all.filter(d => level() >= d.recommended), l = ok.length ? ok : all;
+  return !next && !t && all.some(d => d.id === v.bs) ? v.bs : l[((v.runs + next) * 7 + 3) % l.length].id;
+}
 // The top bar steps aside while he walks out, so that the arch can be seen.
 function tglMeet(r) {
   const id = tglFoeId(), st = WonderGear.stats(S), e = WonderScale.foe(level(), 1, 10), q = { stats: st, enemy: { def: e.def, edef: e.edef } }; Gallop.meet(r.g, ...tglArch(r), id, Math.max(1, Math.round((st.attack * heroMitK(q) + heroElem(q)) * .64 * (1 + (st.damageBonus || 0) / 100))));
