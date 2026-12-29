@@ -7494,3 +7494,5 @@ edge, like the captions of home), side buttons are free painted `wico` pictures,
 Bottom bar = `wingBar()` + class `wing-bar` (gear-ui.js, CSS "The golden wing bar"): the wings of the home dock, buttons side by side in the middle, the open page bigger and in light; pictures `<span class="wb-ic">` + `wico` (with `denPlain`). Other rooms with the pale strip (Bag, Forge, Gameplay, Companion ...) take the same bar next.
 
 The halls' line of entries reads the same everywhere: "Entries: 2/2" without the rhombus, 18 px, with air above and below (2026-12-29, she circled it in Treasure Gallop).
+
+Wing bar, second look (same day, she: "reads badly, words hard to see; a plain white field inside, not so much moulding, and bigger"): `dock-tip-plain` / `dock-band-plain` (`build-dock.py`): the gold outline of the wings with an even ivory field, no feathers; 92 px high (phone 72), words 20 px dark brown (phone 15). The home dock still has feathers: asked her.

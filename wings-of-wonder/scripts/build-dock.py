@@ -12,3 +12,13 @@ low(top[80:420, 24:480]).resize((240, 298), Image.LANCZOS).save(O / 'dock-tip.we
 ring = Image.fromarray(im[440:]); ring = ring.crop(ring.getchannel('A').getbbox()); print(ring.size); ring.save(O / 'dock-ring.webp', quality=95, method=6)
 heart = Image.open(R / 'scripts/art-source/ui/dock-heart.png').convert('RGB'); w = heart.width; m = int(w * .035); d = int(w * .012)   # our winged emerald: the Upgrade Hall in the middle of the wings
 heart.crop((m, m - d, w - m, w - m - d)).resize((512, 512), Image.LANCZOS).save(O / 'dock-heart.webp', quality=95, method=6)
+# The same wings with a plain ivory field (2026-12-29, owner about the feathers: "too much moulding, the words read badly; simply a white field inside"): bottom bar of the rooms (wing-bar)
+from scipy import ndimage as nd
+for n in ('tip', 'band'):
+    a = np.array(Image.open(O / f'dock-{n}.webp').convert('RGBA')).astype(float); c = a[..., :3]; sat = c.max(-1) - c.min(-1)
+    gold = nd.binary_opening(sat > 92, iterations=2); lab, k = nd.label(gold); size = nd.sum(gold, lab, range(1, k + 1)); gold = np.isin(lab, 1 + np.flatnonzero(size > 1500))
+    gold = nd.binary_closing(np.pad(gold, 12), iterations=8)[12:-12, 12:-12]; yy = np.arange(a.shape[0])[:, None]; flat = np.broadcast_to((yy < 88) | (yy > 261), gold.shape)   # highlights belong to the rim; along the straight part the edge is a straight line
+    gold = np.where(np.arange(a.shape[1])[None] > (205 if n == 'tip' else -1), flat, gold)
+    keep = np.clip(nd.gaussian_filter(gold.astype(float), 1), 0, 1)[..., None]; y = np.linspace(0, 1, a.shape[0])[:, None, None]
+    field = np.array([255, 254, 249.]) * (1 - y) + np.array([252, 245, 228.]) * y; a[..., :3] = c * keep + field * (1 - keep)
+    Image.fromarray(a.round().astype('uint8')).save(O / f'dock-{n}-plain.webp', quality=95, method=6)
