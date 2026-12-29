@@ -7539,3 +7539,9 @@ RULE, two formats and no third: A = a picture in the middle, under it ONE golden
   of the hero (Bag, Forge, Pet Gear). A new grid uses `repeat(8,minmax(0,1fr))` and `--t`, never its own size.
 - CSS block "ONE FORMAT" (end of `stage.css`), sizes `--sw` / `--sh` of the stage are set by `stageLeftVar` (app.js); `KIT_ONE` puts a room's parts into the frame ([room, what stays outside, first part] or [room, 0, parts]). The files that made these blocks were scratch files: edit the blocks at the end of `stage.css` directly.
 - Not in the format yet: Star Talents (sky), Titan Tomb, Holiday Fair, gacha scenes (Star Rites, Summon, Gear Hunt keep their scene), Treasure Hunt, mini games, fights, pop-ups.
+
+## The cross really goes one step back; no button twice on a page (2026-12-30)
+Photo of the Bag with a line Bag -> Devour -> cross: the cross of Devour, Crafting, Warehouse (and of many rooms) threw her out to the main screen. `trail` in app.js (`trailStep` in `openScreen`, `trailBack` in `go('home')`) remembers the way here: a cross that would go
+home goes to the screen she came from; pages of one bottom bar (`TRAIL_BARS`) are one step. A new bar whose pages are screens of their own: add a row. A button inside a page never repeats one of the page's bar (gone: Devour in the Bag, Crown Boutique in Fashion, Starwatch in the Atlas).
+The cross could not be tapped at all on Character, Two Wings and Wishwell (their head line lay over it): a wing bar that carries the cross lies above everything (`:has(>[data-back])`, z-index 30). In Friends the chat stands on the bar, no longer over it.
+After every layout change check with `document.elementFromPoint` that the cross and all bar buttons are on top.

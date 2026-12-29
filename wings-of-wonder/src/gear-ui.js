@@ -414,7 +414,7 @@ function cityBag(){
  <div class="satchel-actions${typeof Grace!=='undefined'?' gr6':''}"><button class="bag-slottile bst-w" aria-label="Equipped wings" onclick="chooseSectionPage('wings')">${artImage(S.wings,'')}</button>${typeof Grace!=='undefined'?graceTile():''}${[['gem','Gem','gem'],['star','Star','star'],['equipment','Enhance','enhance']].map(([i,n,k])=>`<button class="gb-btn" onclick="gearBonusPop('${k}')">${uiIcon(i)}${n}<em>Lv. ${eqRules().gearBonusRow(S,k)}</em></button>`).join('')}<button class="bag-slottile bst-p" aria-label="Equipped pet" onclick="selectedPetId=S.dragon;chooseSectionPage('collection')">${dragonSVG(pet)}</button></div>
  <div class="satchel-tabs">${bagTabs.map(t=>`<button aria-pressed="${t===cityBagFilter}" onclick="cityBagFilter='${t}';cityBag()">${denPlain}${t}</button>`).join('')}</div>
  <div class="satchel-scroll"><div class="satchel-grid">${bagPad(things.map(t=>t.gear?equipmentCell(t.gear):bagTile(t,"bagOpen('"+t.key+"')")))}</div></div>
- <div class="satchel-foot"><button onclick="cityBagPick('Convert')">Convert</button><button onclick="go('cityDevour')">Devour</button><button onclick="bagSortOpen()">Sort</button></div>
+ <div class="satchel-foot"><button onclick="cityBagPick('Convert')">Convert</button><button onclick="bagSortOpen()">Sort</button></div>
  ${satchelNav('Bag')}</section>`;
 }
 // ---- Bag gear bonuses: Gem / Star / Enhance windows (summed over the WORN pieces; rules gearBonus* in gear-data.js) -----
