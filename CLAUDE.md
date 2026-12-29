@@ -7362,3 +7362,4 @@ time only breaks a tie; the last tap counts; her friend's answer is seen after t
 - ONE quiz a day (2026-12-29, user: "every 15 minutes, how many is that, sit and answer all day long?", "I do not see that there is a quiz"): Saturday 22:10; on a try-out day she begins it herself once (`FestQuiz.begin`, `S.vow.fs`, `own`). The Parade page is the ship picture with the
   winners (tap = Festival Pier, `prdPort`) and two doors: Catch lanterns | Festival Quiz. Buttons of the festival are PAINTED SIGNS (`.fst-b` winged, `.plum`; `.fst-s` slim; art `signs.webp`), words are letters. RULE (said for the third time): no pale pills, no white plates over a painting;
   a new button in a painted scene is a painted thing of that scene.
+- Picture questions of the Festival Quiz ask "What is this?" (a crab does not swim); the picture stands inside the silk beside the words, never over the flowers (`.fq-t.pic`).
