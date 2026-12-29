@@ -7,8 +7,8 @@ from PIL import ImageFilter
 import numpy as np
 
 
-def grove():   # its first island was as dark and violet as the wood behind it (user 2026-12-29: "they melt into the background"): repainted in clear light, with a soft light around it
-    im = Image.open(HERE / 'art-source/places/isle-grove.png').convert('RGBA'); a = np.array(im); a[a[..., 3] < 24] = 0; im = Image.fromarray(a)
+def bright(n):   # grove and fortress: their first islands had the colours of the scene behind them (user 2026-12-29: "they melt into the background"): repainted so that they stand out, with a soft light around
+    im = Image.open(HERE / f'art-source/places/isle-{n}.png').convert('RGBA'); a = np.array(im); a[a[..., 3] < 24] = 0; im = Image.fromarray(a)
     k = 116 / 648; w, h = 500, 364; im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)   # ring as wide as the others'
     c = Image.new('RGBA', (w, h)); c.paste(im, (250 - round(1445 * k), 158 - round(943 * k))); m = c.getchannel('A'); y, x = np.mgrid[:h, :w]
     g = np.maximum(np.array(m.filter(ImageFilter.GaussianBlur(2.5))) * .9, np.array(m.filter(ImageFilter.GaussianBlur(8))) * .75)
@@ -20,5 +20,5 @@ HERE = Path(__file__).parent; im = Image.open(HERE / 'art-source/places/isles.pn
 a[a[..., 3] < 24] = 0   # the model's faint haze
 im = Image.fromarray(a); W, H = 500, 364; out = Image.new('RGBA', (W * 3, H * 2))
 for i, (x, y) in enumerate([(265, 245), (770, 245), (1275, 245), (265, 715), (770, 715), (1275, 715)]):
-    c = im.crop((x - 250, y - 158, x + 250, y + 206)); c = grove() if i == 1 else c; out.paste(c, (W * (i % 3), H * (i // 3))); b = c.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox(); print(i, b)
+    c = im.crop((x - 250, y - 158, x + 250, y + 206)); c = bright({1: 'grove', 2: 'fortress'}[i]) if i in (1, 2) else c; out.paste(c, (W * (i % 3), H * (i // 3))); b = c.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox(); print(i, b)
 out.save(HERE.parent / 'src/assets/generated/place-isles.webp', quality=95, method=6); print(out.size)

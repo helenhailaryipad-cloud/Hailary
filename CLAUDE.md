@@ -7513,3 +7513,4 @@ RULE: a new screen gets this stage width (measure `#stage` at 1376 x 946: 814 px
 ## The islands of Whisperwood Grove in clear light (2026-12-29)
 User (four islands circled): "well painted, but they melt into the background, it is motley; make them a little brighter". The grove's island is its own painting now (`art-source/places/isle-grove.png`, 2880 x 2160: the same island, cream stone, fresh moss) with a soft light around it (`grove()` in `build-isles.py`).
 The background was not touched. RULE: what people stand on is lighter than the scene behind it.
+Amberwatch Fortress the same day (user: "yes, in colours in which they are seen; it is very important that a player is seen on the main screen"): white marble, fresh grass, crimson and golden leaves, slate rocks (`isle-fortress.png`, `bright()` in build-isles.py). Behind everybody who stands on an island there is a faint white light (`scFlyers`, .3), in all five places.
