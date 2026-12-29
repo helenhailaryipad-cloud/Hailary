@@ -4190,5 +4190,12 @@ vm.runInContext(`{const G=GlassFriends;
  const r=G.pour(['011','11'],0,1);if(!r.full||r.v.join('|')!=='0|')throw Error('a full vase empties into the friend');
  const g=G.create(5);G.move(g,...G.hint(g));const c=g.v.length;if(!G.more(g)||G.more(g)||g.v.length!==c+1||!G.undo(g)||g.v.length!==c+1)throw Error('one more vase stays after a step back');
  const s=defaults();s.glass={lv:4,run:{n:5,v:g.v,f:g.f,x:1}};if(!valid(s))throw Error('glass save');for(const b of [{lv:-1},{lv:1,run:{n:1,v:['0'],f:[],x:0}},{lv:1,run:{n:1,v:['0000','111',''],f:[],x:0}}]){s.glass=b;if(valid(s))throw Error('bad glass save')}
- if(/prism/.test(JSON.stringify([1,5,10,99].map(n=>G.reward(n))))||!runGames().includes('glass')||!MINI_GAMES.some(x=>x[0]==='glass')||GFR_META.f.length!==G.friends.length||typeof showGlass!=='function')throw Error('glass wired')}`,context);
+ if(/prism/.test(JSON.stringify([1,5,10,99].map(n=>G.reward(n))))||!runGames().includes('glass')||!MINI_GAMES.some(x=>x[0]==='glass')||GFR_META.f.length!==G.friends.length||typeof showGlass!=='function')throw Error('glass wired');
+ // touch: the nearest one takes the tap, the choice shows at once, a move with busy ones waits only in the picture
+ const clock=typeof performance==='undefined';if(clock)globalThis.performance={now:()=>5};const run=gfrRun,keep=gfrKeep,text=gfrText;gfrRun=gfrKeep=gfrText=()=>{};const t=G.create(4),n=t.v.length;t.v=t.v.map((_,i)=>['01','1','','0'][i]||'');
+ gfr={g:t,sel:-1,an:[],wait:[],fx:[],fill:[],L:G.level(4),pos:Array.from({length:n},(_,i)=>({x:100+i*100,y:400})),pitch:100,vh:200,vw:90,ch:200,cw:90,W:900,wide:true};
+ if(gfrAt(100,300)!==0||gfrAt(149,390)!==0||gfrAt(151,390)!==1||gfrAt(30,300)!==0||gfrAt(200,190)!==1||gfrAt(200,20)!==-1)throw Error('glass nearest');
+ gfrPick(0);if(gfr.sel!==0)throw Error('glass choice');gfrPick(0);if(gfr.sel!==0)throw Error('an accidental second tap keeps the choice');gfrPick(1);gfrPick(0);if(gfr.sel!==0||gfr.an.length!==1)throw Error('a busy one can be chosen at once');gfrPick(3);
+ if(gfr.an.length!==1||gfr.wait.length!==1||t.v.slice(0,4).join('|')!=='|11||00')throw Error('glass moves wait only in the picture '+t.v);gfr.an=[];gfrStart(5);if(gfr.an.length!==1||gfr.wait.length)throw Error('glass waiting move starts');
+ gfr=null;if(clock)delete globalThis.performance;gfrRun=run;gfrKeep=keep;gfrText=text}`,context);
 console.log('PASS: Glass Friends: every level can be done, hints lead to the end, nothing is lost');

@@ -27203,7 +27203,7 @@ body[data-screen=glass] #stage>#main{inset:0!important;width:100%;height:100%;pa
 .gfr-top{position:absolute;left:14px;right:calc(var(--xw,78px) + 24px);top:12px;display:flex;align-items:center;gap:18px;pointer-events:none}
 .gfr-top h2{font-size:30px;line-height:1;white-space:nowrap}
 .gfr-say{position:absolute;left:36%;right:8px;top:64px;text-align:center;font-size:21px!important;line-height:1.15;font-weight:700;pointer-events:none}
-.gfr-tools{position:absolute;right:2%;bottom:10px;width:60%;display:flex;justify-content:center;gap:26px}
+.gfr-tools{position:absolute;right:2%;bottom:10px;width:60%;display:flex;justify-content:center;gap:26px;pointer-events:none}.gfr-t{pointer-events:auto}
 html body #stage#stage #main .gfr-room button.gfr-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;width:112px;min-width:0;min-height:0;height:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;outline:0!important;border-radius:0}
 .gfr-t>svg,.gfr-c>svg{display:none!important}
 .gfr-t i{display:block;width:100px;aspect-ratio:600/440;background:var(--gfrs) 0 0/400% 100% no-repeat}
@@ -27226,7 +27226,7 @@ html body #stage#stage #main .gfr-room button.gfr-c{display:flex;flex-direction:
 @keyframes gfr-hop{25%{transform:translateY(-14%) rotate(-4deg)}50%{transform:none}70%{transform:translateY(-6%) rotate(3deg)}}
 @media (max-aspect-ratio:102/100){
 .gfr-say{left:8px;right:8px;top:76px}
-.gfr-tools{right:1%;bottom:22px;width:auto;flex-direction:column;gap:12px}
+.gfr-tools{right:14px;bottom:22px;width:auto;flex-direction:column;gap:12px}
 .gfr-end{left:0;bottom:36%;top:8%}
 .gfr-list{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:560px){
