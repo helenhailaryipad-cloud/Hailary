@@ -2637,7 +2637,7 @@ console.log('PASS: Cloud War fights in a hall: painted defenders, fight clock, l
 
 vm.runInContext(`
 {S=defaults();go('siege');let h=$('#main').innerHTML;if(!h.includes('Dragon Keep')||!S.siege||!valid(S))throw Error('Pet Siege map');
- siegeOpen(1);if(!$('#main').innerHTML.includes('castellan'))throw Error('City hall');siegeLineup(1,2);siegeForm(1,2);siegeQuick();
+ siegeOpen(1);if(!$('#main').innerHTML.includes('Castellan'))throw Error('City hall');siegeLineup(1,2);siegeForm(1,2);siegeQuick();
  if(!siegeTeam.includes('d0'))throw Error('Quick deploy');const pts=S.siege.points;siegeGo();if(!(S.siege.points>pts)||!S.siege.used.includes('d0')||!valid(S))throw Error('Siege attack');
  siegeResult();siegeRules();siegeReport();siegePoints();siegeQuests();siegeQuest('attack');siegeRanks();siegePreview();if(!(S.bag.exp1>0))throw Error('Quest reward');
  if(valid({...S,siege:{...S.siege,points:-1}}))throw Error('Invalid siege save accepted');}
