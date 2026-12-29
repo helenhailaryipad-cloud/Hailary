@@ -19,7 +19,7 @@ vm.runInContext(fs.readFileSync('src/game-polish.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/minigame-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/wardrobe-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/party.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/dash.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);vm.runInContext(fs.readFileSync('src/swarm.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/burrow.js','utf8'),context);vm.runInContext(fs.readFileSync('src/family.js','utf8'),context);vm.runInContext(fs.readFileSync('src/blocks.js','utf8'),context);vm.runInContext(fs.readFileSync('src/petal.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/dash.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bakery.js','utf8'),context);vm.runInContext(fs.readFileSync('src/racers.js','utf8'),context);vm.runInContext(fs.readFileSync('src/swarm.js','utf8'),context);vm.runInContext(fs.readFileSync('src/glassfriends.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/talents.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skills.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/petstats.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/siege.js','utf8'),context);
@@ -4181,3 +4181,13 @@ for(const d of MatDun.list)for(const k of [0,3]){const s=defaults();s.xp=WonderP
 vm.runInContext(String.raw`{const it=WonderGear.bagItemById.stam;if(it.name!=='Sundrop'||!it.art||!uiIcon('energy').includes('icon-energy')||!energyChip().includes('icon-energy'))throw Error('Energy has its own emblem');
  for(const f of [energyShop,energyMerchant,energyDeal,dungeonRules,dungeonLobby,sweepPop,dungeonVictory])if(/Vigor|Tonic|⚡/.test(String(f)))throw Error('Old energy name or sign in '+f.name)}`,context);
 console.log('PASS: no leftovers: texts and dungeon lists say what is really paid');
+vm.runInContext(`{const G=GlassFriends;
+ for(let n=1;n<=60;n++){const L=G.level(n),v=G.deal(n);if(!v||v.length!==L.k+L.empty||v.join('').length!==4*L.k||v.some(s=>G.full(s))||G.deal(n).join()!==v.join())throw Error('glass deal '+n);
+  const g=G.create(n);let k=0;while(!G.won(g)&&k++<90){const h=G.hint(g);if(!h)throw Error('glass no way '+n);const r=G.move(g,...h);if(!r)throw Error('glass hint not allowed '+n);G.follow(g,...h);if(!G.runOk({n,v:g.v,f:g.f,x:g.x})&&!G.won(g))throw Error('glass run '+n)}if(!G.won(g)||g.v.some(s=>s))throw Error('hints lead to the end '+n+' '+k);
+  while(G.undo(g));if(g.v.join()!==v.join()||g.f.length)throw Error('glass undo '+n)}
+ if(G.fits(['01','1'],0,1)!==1||G.fits(['011','11'],0,1)!==2||G.fits(['0111','111'],0,1)!==1||G.fits(['01','0'],0,1)||G.fits(['01',''],1,0)||G.useful(['11',''],0,1))throw Error('glass pour');
+ const r=G.pour(['011','11'],0,1);if(!r.full||r.v.join('|')!=='0|')throw Error('a full vase empties into the friend');
+ const g=G.create(5);G.move(g,...G.hint(g));const c=g.v.length;if(!G.more(g)||G.more(g)||g.v.length!==c+1||!G.undo(g)||g.v.length!==c+1)throw Error('one more vase stays after a step back');
+ const s=defaults();s.glass={lv:4,run:{n:5,v:g.v,f:g.f,x:1}};if(!valid(s))throw Error('glass save');for(const b of [{lv:-1},{lv:1,run:{n:1,v:['0'],f:[],x:0}},{lv:1,run:{n:1,v:['0000','111',''],f:[],x:0}}]){s.glass=b;if(valid(s))throw Error('bad glass save')}
+ if(/prism/.test(JSON.stringify([1,5,10,99].map(n=>G.reward(n))))||!runGames().includes('glass')||!MINI_GAMES.some(x=>x[0]==='glass')||GFR_META.f.length!==G.friends.length||typeof showGlass!=='function')throw Error('glass wired')}`,context);
+console.log('PASS: Glass Friends: every level can be done, hints lead to the end, nothing is lost');

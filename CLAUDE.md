@@ -7393,3 +7393,11 @@ User: "Explore starts it, then she goes on to the next stage by herself, no wind
 
 ## The chat is wider (2026-12-29)
 She outlined on two photos how wide the chat should be: window 732 px (was 540; same place, height and form everywhere), the line in a fight 688 px (was 488; narrower only where there is no room). While the window is open the line under it is hidden (its text shone through). Older numbers above (540, 488) are outdated.
+
+## Glass Friends (2026-12-29)
+User sent an advert of a colour sorting game: "Emilio would like such a mini game too ... put it into the mini games, but with our own ideas". Only the thought of pouring colours is taken. `src/glassfriends.js` (`GlassFriends` rules, pure; UI below `GLASS_UI`,
+functions `gfr*`, CSS `.gfr-*`), screen `glass`, Mini Games tile. A glass baby animal with wings sleeps on a pedestal; a vase that holds ONE colour flies over, pours itself into the animal and comes back EMPTY; full to the brim it wakes, hops and flies away. 24 friends
+(one a level, page "Friends"), then they come to visit again. No clock, nothing can be lost: step back without end, hint (glove), one more vase a level. Levels are the same for everybody (`deal(n)`, always solvable, `solve`); the level being played is kept (`S.glass.run`).
+Two rewarded levels a day (`runTake('glass')`), a chest every 5th level.
+- Everything is painted on one canvas; it stands still (no frames) when nothing moves. Glass = light and shade cut out of a painting on flat grey (`scripts/build-glass-art.py`, sources `art-source/pour/`), so any colour shines through; a tilted vase keeps its surface level (`gfrLevels`, `gfrTilt`).
+  A new friend: glass on #808080 + the same alive, six to a sheet, a name in `friends`, the numbers the builder prints into `GFR_META`.
