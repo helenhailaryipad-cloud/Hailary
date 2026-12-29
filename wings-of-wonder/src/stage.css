@@ -7398,12 +7398,6 @@ body:is([data-screen=citySummon],[data-screen=cityContest],[data-screen=citySoci
 .cloud-steps em{font:700 12px/1 Arial,sans-serif;font-style:normal;color:#cfe0ff}
 .cloud-steps .got{opacity:.6}.cloud-steps .ready{outline:2px solid #ffe27a}
 #stage #modal.den-pop .cloud-steps .den-gold{min-height:32px;padding:4px 14px;font-size:14px}
-.cloud-wallet{display:flex;align-items:center;justify-content:center;gap:6px}
-.cloud-wares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
-#stage #modal.den-pop .cloud-wares button{display:grid;justify-items:center;gap:2px;min-height:0;padding:6px 2px;border-radius:10px;border:2px solid var(--rarity);background:linear-gradient(160deg,color-mix(in srgb,var(--rarity) 45%,#1c2244),#1c2244);color:#fff}
-#stage #modal.den-pop .cloud-wares .bag-ico{width:44px}
-.cloud-wares b{font:700 11px/1.15 Arial,sans-serif}.cloud-wares span{display:flex;align-items:center;gap:2px;font:700 13px/1 Arial,sans-serif;color:#ffe27a}
-.cloud-wares .shut{filter:saturate(.4) brightness(.8)}
 .cloud-table{display:grid;gap:3px;margin:8px 0;text-align:left}
 .cloud-table>div{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:#ffffff12;font:700 14px/1.2 Arial,sans-serif}
 .cloud-table>div:first-child{background:transparent;font-size:12px;color:#cfe0ff}
@@ -10618,15 +10612,6 @@ html body #stage #main .cloud-war .cloud-carnage .cloud-open b{color:#1a8a3a!imp
 html body #stage #main .cloud-war .cloud-carnage button.cloud-plus{width:22px;height:22px;min-height:0;margin-left:6px;padding:0;border-radius:50%;border:1.5px solid #e9c46f;background:linear-gradient(#ffe47a,#f2b83a);color:#5a3406;font:900 15px/1 Arial,sans-serif;box-shadow:none;display:inline-grid;place-items:center;flex:none}
 html body #stage #main .cloud-war .cloud-carnage button.cloud-plus::before,html body #stage #main .cloud-war .cloud-carnage button.cloud-plus::after{display:none}
 html body #stage #main .cloud-war .cloud-carnage button.cloud-plus>svg:first-child{display:none}
-#modal button.cloud-flask-row{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;align-items:center;width:100%;margin:6px 0 10px;padding:8px 12px;border-radius:12px;border:2px solid #e9c46f;background:linear-gradient(#fffaf0,#ffe9bd);color:#5a3406;text-align:left;min-height:0;height:auto;box-shadow:none}
-#modal button.cloud-flask-row::before,#modal button.cloud-flask-row::after{display:none}
-#modal button.cloud-flask-row>svg:first-child{display:none}
-#modal .cloud-flask-row span{grid-row:span 2;font-size:28px}
-#modal .cloud-flask-row b{font:800 15px Arial,sans-serif;color:#5a3406}
-#modal .cloud-flask-row small{font:600 12px Arial,sans-serif;color:#6a4a20}
-#modal .cloud-flask{text-align:center}#modal .cloud-flask .cf-art{font-size:54px;line-height:1.2}
-#modal .cloud-flask p{margin:4px 0}
-#modal .cloud-flask p{font-size:14px!important;line-height:1.35}#modal .cloud-flask .cf-art{font-size:46px}
 /* Cloud War fight, second look (user: "the fight is very small again and everything in black frames"): the arena art
    fills the screen under a soft light veil, the canvas spans the width (drawn at 2x), HP / clock / status float on the
    picture, painted gold / violet plates, the hall is an ivory card with light rows. */
@@ -11369,17 +11354,6 @@ body[data-screen=dungeons] #stage>#main{inset:0!important;width:100%;height:100%
 /* Shop specialities and weekly limits (2026-11-27) */
 #stage .shop-card.sig{box-shadow:0 0 0 2px #ffd56a,0 4px 12px #c08a2033}
 #stage .shop-card.sig small{color:#a85a06;font-weight:900}
-#modal .cloud-wares button .cloud-left{display:block;font:800 10.5px/1.2 Arial,sans-serif;color:#6a7a9a}
-#modal .cloud-wares button.sig{box-shadow:0 0 0 2px #ffd56a}
-#modal .cloud-wares button.sig .cloud-left{color:#a85a06}
-/* Cloud Shop: light card (no dark frames) */
-#stage #modal.cl-shop h2{color:#7a4a0e;font:900 22px/1.1 Georgia,serif}
-#stage #modal.cl-shop .cloud-wallet{color:#5a4320}
-#stage #modal.den-pop.cl-shop .cloud-wares button{background:linear-gradient(#ffffff,color-mix(in srgb,var(--rarity) 14%,#fff8ec));color:#3a2a10;border:2px solid color-mix(in srgb,var(--rarity) 70%,#fff)}
-#stage #modal.cl-shop .cloud-wares span{color:#8a5a10}
-#stage #modal.cl-shop .cloud-wares .shut{filter:saturate(.5);opacity:.7}
-#stage #modal.cl-shop .cloud-wares .cloud-left{color:#7a8aa0}
-#stage #modal.cl-shop .cloud-wares b,#stage #modal.cl-shop .cloud-wallet b{color:#3a2a10!important;-webkit-text-fill-color:currentColor;text-shadow:none}
 /* ===== Prism Bazaar: top-up store (2026-11-27) ===== */
 body[data-screen=topup] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=topup] #stage>:is(header,nav,footer),body[data-screen=topup] .return-to-menu{display:none!important}
@@ -16026,16 +16000,6 @@ html body[data-screen=patron] #stage .pt-ware .tp-tile{width:min(17cqw,9cqh,110p
 html body[data-screen=patron] #stage .pt-ware small{font-size:min(2.8cqw,1.5cqh)}
 html body[data-screen=patron] #stage .pt-ware em{font-size:min(2.6cqw,1.4cqh)}
 }
-/* Cloud Shop / Carnage Flask, short of currency (QA 2026-12-03): a ware or flask she cannot afford is disabled and says
-   why ("Need N more", "Sold out", a line where tokens / prisms come from) instead of a toast. The flask card is light too
-   (`bw-pop cf-pop`; it was the dark brown default pop-up). */
-html body #stage #modal.cl-shop p.cloud-why,html body #stage #modal.cf-pop p.cf-why{margin:4px 0 8px!important;padding:6px 10px;border-radius:10px;background:#fff4e6;border:1px solid #f0c8a0;color:#9a3a1a!important;font:700 12.5px/1.35 Arial,sans-serif!important;text-shadow:none!important;text-align:center}
-html body #stage #modal.cl-shop .cloud-wares button:disabled{cursor:default}
-html body #stage #modal.cl-shop .cloud-wares em.cloud-need{display:block;margin-top:2px;color:#b0402a!important;font:800 11px/1.2 Arial,sans-serif!important;font-style:normal!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
-html body #stage #modal.cf-pop .cloud-flask h2{color:#7a4a0e!important;font:900 22px/1.1 Georgia,serif;text-shadow:none!important}
-html body #stage #modal.cf-pop .cloud-flask p{color:#4a3a20!important;text-shadow:none!important}
-html body #stage #modal.cf-pop .cloud-flask p b{color:#7a4a12!important;-webkit-text-fill-color:currentColor;text-shadow:none!important}
-html body #stage #modal.cf-pop .cloud-flask .den-actions button:disabled{background:#f1ece2!important;border:1px solid #e0d6c0!important;color:#a08e70!important;text-shadow:none!important;filter:none!important;box-shadow:none!important}
 /* Home drawer (QA 2026-12-03): the six stubs without a screen are hidden (see `cityDrawerItems` in app.js), so ten items
    fill two rows of the six-column grid; the panel is two rows tall instead of three. */
 html body[data-screen=home] #stage .city-hud .city-drawer{grid-template-rows:repeat(2,minmax(0,1fr));height:17%}
@@ -24916,8 +24880,6 @@ html body #stage #modal .rt-coll .rt-pick small{overflow-wrap:normal;word-break:
 #stage #modal.bw-pop .ch-cell{flex-wrap:wrap}
 #stage #modal.bw-pop .ch-cell::before{content:'Free';width:100%;text-align:center;font:800 13px/1 Arial,sans-serif;color:#7a6a50}
 #stage #modal.bw-pop .ch-cell.pass::before{content:'Pass';color:#7a4ab0}
-.cloud-wares{grid-template-columns:repeat(3,minmax(0,1fr))}
-#stage #modal.den-pop .cloud-wares button{padding:8px 3px}
 html body #stage #modal .hw-modes:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
 .ap-coll{grid-template-columns:1fr 1fr}#stage #modal .ap-coll>div{justify-content:space-between}#stage #modal .ap-coll>div>span{min-width:0}#stage #modal .ap-coll b{white-space:nowrap}
 @media (max-width:600px){
@@ -27348,22 +27310,41 @@ html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-nm{position
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-hp{top:calc(100% + 1cqh)}
 html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-nm{top:calc(100% + 4.2cqh);margin:0}
 /* Cloud Shop and the map's bottom bar (2026-12-29, two photos): short words, full colours, the price turns red when the tokens are not enough; War Modes stands in the bar, nothing floats over the city names */
-html body #stage #modal.cl-shop p.cloud-why{margin:2px 0 10px!important;padding:0!important;border:0!important;background:none!important;color:#6a5030!important;font:600 15px/1.3 Arial,sans-serif!important}
-html body #stage #modal.cl-shop .cloud-wallet{font:700 17px/1.2 Arial,sans-serif!important}
-html body #stage#stage #modal.cl-shop button.cloud-flask-row{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:7px 14px 7px 8px;text-align:left}
-html body #stage#stage #modal .cloud-flask-row .bag-ico{width:46px;flex:none}
-html body #stage#stage #modal .cloud-flask-row>span{flex:1;display:grid;gap:2px;font-size:16px}
-html body #stage#stage #modal .cloud-flask-row em{display:flex;align-items:center;gap:4px;font:800 18px/1 Arial,sans-serif;font-style:normal;color:#5a3406}html body #stage#stage #modal .cloud-flask-row em>*{width:24px;height:24px}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares{gap:9px}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares button{align-content:start;gap:4px;padding:10px 4px 9px;filter:none!important;opacity:1!important}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .bag-ico{width:58px}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares b{min-height:34px;display:grid;place-items:center;font:800 15px/1.1 Arial,sans-serif;color:#4a2f10!important}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares button>span{font:800 17px/1 Arial,sans-serif;color:#2f7a3a!important;gap:4px}html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .poor>span{color:#c23a28!important}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .cloud-left{font:600 14px/1.1 Arial,sans-serif;color:#8a7250!important}
-html body #stage#stage #modal.den-pop.cl-shop .cloud-wares .out>*{opacity:.5}
-#modal .cf-art .bag-ico{width:84px;margin:0 auto}
 html body[data-screen] #stage#stage #main .cl-bar .ch2-count{left:calc(50% - var(--ib)/2 - 4px);right:auto;width:auto}
 html body[data-screen] #stage#stage #main .cl-bar{--ib:min(12.5cqw,8.4cqh,78px)}
 html body[data-screen] #stage#stage #main .cl-bar button>i>img{display:block;width:100%;height:100%;object-fit:contain}
 @media (max-width:560px){html body[data-screen] #stage#stage #main .cl-bar{--ib:min(11.5cqw,44px);padding-left:4px;padding-right:4px}html body[data-screen] #stage#stage #main .cl-bar button>small{padding:2px 4px!important;font-size:11.5px!important}}
 html body #stage #main .gg-chest .bag-ico{width:34px;margin:0}
+
+/* Cloud Shop, picture and price (2026-12-29): her balance big on top, no other words */
+html body #stage#stage #modal.den-pop.cls-pop:not(.cls-one):not(.set-pop){width:min(620px,calc(100vw - 24px))!important;max-width:none!important;max-height:min(94%,860px)!important}
+html body #stage#stage #modal #toast#toast.toast{position:absolute!important;top:var(--tt,40%)!important;bottom:auto!important;z-index:5}
+#modal .cls-bal{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;margin:6px auto 14px;padding:6px 26px 6px 14px;border-radius:999px;background:linear-gradient(#fff6d2,#ffe193);border:2px solid #d9a441}
+html body #stage#stage #modal .cls-bal>:first-child{width:52px!important;height:52px!important;margin:0;flex:none;object-fit:contain}
+html body #stage #modal .cls-bal b{font:900 38px/1 Arial,sans-serif!important;color:#4a2a08!important}
+#modal .cls-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+html body #stage#stage #modal button.cls-w{display:grid;justify-items:center;align-content:center;gap:8px;min-width:0;margin:0;padding:12px 4px 10px;border-radius:16px;border:2px solid #ecd9a8;background:linear-gradient(#fff,#fff4dc);box-shadow:0 2px 6px #6a4a1a22}
+html body #stage#stage #modal .cls-w .bag-ico{width:78px;margin:0}
+html body #stage#stage #modal .cls-w>span{display:flex;align-items:center;justify-content:center;gap:5px;font:900 20px/1 Arial,sans-serif!important;color:#2f7a3a!important}
+html body #stage#stage #modal .cls-w>span>*{width:26px!important;height:26px!important;margin:0;object-fit:contain}
+html body #stage#stage #modal .cls-w.poor>span{color:#b5331f!important}
+html body #stage#stage #modal .cls-w.out .bag-ico{opacity:.45}html body #stage#stage #modal .cls-w.out>span{font-size:16px!important;color:#7a6a50!important}
+#modal .cls-card{display:grid;justify-items:center;gap:8px;text-align:center}
+html body #stage#stage #modal .cls-card .bag-ico{width:112px;margin:0}
+#modal .cls-card h2{margin:0}html body #stage #modal .cls-card p{margin:0;color:#4a3a20}
+html body #stage#stage #modal .cls-card button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:140px;padding:12px 20px;font:900 20px/1 Arial,sans-serif!important}
+html body #stage#stage #modal .cls-card button>img,html body #stage#stage #modal .cls-card button>.gpt-icon{width:26px;height:26px;margin:0;object-fit:contain}
+html body #stage#stage #modal .cls-card .poor{color:#b5331f!important}
+html body #stage #modal .cls-card small{color:#7a6a50}
+@media (max-width:560px){#modal .cls-grid{grid-template-columns:repeat(4,1fr);gap:6px}html body #stage#stage #modal .cls-w .bag-ico{width:58px}html body #stage#stage #modal .cls-w>span{font-size:16px!important;gap:3px}html body #stage#stage #modal .cls-w>span>*{width:20px!important;height:20px!important}}
+/* War Modes, few words (2026-12-29) */
+#main .cwm-head{position:absolute;top:92px;left:0;right:0;display:grid;gap:8px;justify-items:center;text-align:center}
+html body #stage #main#main .cwm-head .cwm-title{position:static}
+html body #stage #main .cwm-head p{margin:0;padding:0 14px;font:700 24px/1.25 Georgia,serif;color:#fff6dc!important;-webkit-text-stroke:0;text-shadow:0 0 3px #3d2a55,0 0 3px #3d2a55,0 2px 5px #3d2a55}
+html body #stage #main .cwm-card{width:min(440px,100%);text-align:center;gap:10px}
+html body #stage #main .cwm-card p.cwm-goal{font-size:20px}html body #stage #main .cwm-card p.cwm-goal b{font-size:22px;margin-left:6px}
+html body #stage #main .cwm-card p.cwm-laurel{font-size:17px}
+html body #stage#stage #main .cwm-chip>span{font:900 18px/1 Arial,sans-serif!important}
+@media (max-width:560px){html body #stage #main .cwm-head p{font-size:19px}html body #stage #main .cwm-head{top:74px}}
+html body #stage#stage #main .cwm-card .cwm-gifts{display:flex;justify-content:center}.cwm-room{--foot-tone:#d9b7d3}
+html body #stage#stage #main .cwm-chip{justify-content:flex-start;padding:4px 0 6px}

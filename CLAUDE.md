@@ -7461,3 +7461,8 @@ The strip below `<body>` on her iPad (~20 px): `footTone()` (marks.js) puts `#pa
 ## Bag pictures read by name; Cloud War's Modes in the bar (2026-12-29)
 Two photos. The atlas `comp-bag-items` was read by an item's place in `bagItems`; since the EXP potions joined that list (2026-12-14) Wish Ticket, Pet Egg, Seal Satchel and Star Shard Pouch showed other pictures everywhere. `BAG_CELLS` (gear-ui.js) names the sixteen cells; test.mjs fails when an item has no picture of its own.
 War Modes and Sanctums floated over the names of the cities: they stand in the map's bottom bar ("Modes", "Sanctums"). Cloud Shop: two short lines, wares in full colour, the price red when tokens are missing, "n left". RULE: nothing floats over a map that can be moved.
+
+## Cloud Shop = a picture and its price; War Modes in few words (2026-12-29)
+User: "there is only a picture and what it costs, and above all how much you have; nobody needs the text; if you cannot buy, it simply says not enough; we write for grown-ups". `cloudShopShow` (CSS `.cls-*`): her tokens big on top, tiles with picture + price (green / red), nothing else;
+a tap = the ware's small card (`cloudWare`: name, one line, Buy), its cross goes back to the shop; Carnage Flask the same. No greyed-out wares, no "need N more". RULE for shops: balance big, picture, price; the refusal is one short message. The other shops still have their names and limits: ask her before changing them all.
+War Modes: name, "3 factions · This week", goal, gifts, five signs with the number of factions. Messages (`toast`) go INTO an open pop-up (`toastHome`): before they stood blurred behind it, everywhere.

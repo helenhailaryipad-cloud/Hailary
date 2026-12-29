@@ -2316,7 +2316,7 @@ vm.runInContext(`
  cloudTerritory(1);if(!$('#modalBody').innerHTML.includes('cloudOwnClaim(1)'))throw Error('Ownership Reward in the city window');
  cloudPointsShow();if(!$('#modalBody').innerHTML.includes('Point Rewards'))throw Error('Point Rewards window');
  r.cloudGain(S,170);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
- cloudShopShow();if(!$('#modalBody').innerHTML.includes("cloudBuy('wish')"))throw Error('Shop window');
+ cloudShopShow();if(!$('#modalBody').innerHTML.includes("cloudShopTo(cloudWare,'wish')"))throw Error('Shop window');cloudWare('wish');if(!$('#modalBody').innerHTML.includes("cloudBuy('wish')"))throw Error('Ware card');
  cloudStatusShow();if(!$('#modalBody').innerHTML.includes('Galewing (you)'))throw Error('Status window');
  cloudRankShow();if(!$('#modalBody').innerHTML.includes('Together')||!cloudTeamList(Date.UTC(2026,11,26,15)).some(x=>!x.me&&x.pts>0))throw Error('Rankings window');
  cloudTerritory(6);if(!$('#modalBody').innerHTML.includes('Killing Rewards')||!$('#modalBody').innerHTML.includes('Moon Chest'))throw Error('Territory window');

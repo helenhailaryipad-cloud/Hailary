@@ -2323,9 +2323,11 @@ const cloudToolIcon=n=>'<i class="cloud-ti" style="background-image:url(\''+artP
 const cloudCarnageLeft=()=>{const v=WonderGear.cloudState(S);return Math.max(0,WonderGear.cloudRules.carnageCap-v.carnage)+v.extra};
 // Carnage Flask card (user: weekly stock in the shop, `flaskWeek` flasks); the "+" on the map opens it.
 // QA 2026-12-03: a Buy the player cannot afford is disabled and the card says why and where prisms come from (no toast).
-function cloudFlaskShow(){const r=WonderGear.cloudRules,v=WonderGear.cloudState(S),left=r.flaskWeek-v.fw.n,have=S.scales||0,can1=have>=r.flaskPrice,can10=have>=10*r.flaskPrice;
- const why=left<1?'<p class="cf-why">Weekly limit reached. New flasks on Monday 00:00 UTC.</p>':!can1?'<p class="cf-why">Not enough prisms (you have '+fmt(have)+'). Prisms come from the Boss Roulette, daily quests, Blessings and the Prism Bazaar.</p>':'';
- popup('<div class="cloud-flask"><h2>Carnage Flask</h2><div class="cf-art">'+bagIcon('potion')+'</div><p>+<b>'+r.flaskPoints+'</b> Carnage Points each · <b>'+r.flaskPrice+'</b> prisms</p><p>This week: <b>'+left+' / '+r.flaskWeek+'</b> left · resets on Monday</p><p>Points left now: <b>'+cloudCarnageLeft()+'</b>'+(v.extra?' (bought '+v.extra+')':'')+'</p>'+why+'<div class="den-actions"><button class="den-gold" '+(left<1||!can1?'disabled':'')+' onclick="cloudFlaskBuy(1)">'+denPlain+'Buy 1</button><button class="den-gold" '+(left<10||!can10?'disabled':'')+' onclick="cloudFlaskBuy(10)">'+denPlain+'Buy 10</button></div></div>');document.getElementById('modal').classList.add('bw-pop','cf-pop')}
+function cloudFlaskShow(){
+ const r=WonderGear.cloudRules,left=r.flaskWeek-WonderGear.cloudState(S).fw.n,have=S.scales||0,b=n=>'<button class="den-gold'+(have<n*r.flaskPrice?' poor':'')+'" '+(left<n?'disabled':'')+' onclick="cloudFlaskBuy('+n+')">'+denPlain+'×'+n+' '+uiIcon('prism')+n*r.flaskPrice+'</button>';bagArtVars();
+ popup('<div class="cls-bal">'+uiIcon('prism')+'<b>'+fmt(have)+'</b></div><div class="cls-card">'+bagIcon('potion')+'<h2>Carnage Flask</h2><p>+'+r.flaskPoints+' Carnage Points each</p><div class="den-actions">'+(left<1?'<button class="den-gold" disabled>'+denPlain+'Sold out until Monday</button>':b(1)+b(10))+'</div>'+(left>0?'<small>'+left+' left this week</small>':'')+'</div>');
+ $('#modal').classList.add('cls-pop','cls-one');
+}
 function cloudFlaskBuy(n){const r=WonderGear.cloudFlask(S,n);if(!r.ok){toast(r.why);return}save();toast('+'+r.points+' Carnage Points');cloudFlaskShow();const pts=document.querySelector('[data-carnage]');if(pts)pts.textContent=cloudCarnageLeft()+' / '+WonderGear.cloudRules.carnageCap}
 const cloudClaimable=()=>{const v=WonderGear.cloudState(S);return WonderGear.cloudPointRewards.some((r,n)=>v.carnage>=r.at&&!v.claimed.includes(n))};
 // Possible drops of a defeated defender (user: "the city window shows the POSSIBLE rewards; they are not guaranteed"):
@@ -2341,11 +2343,27 @@ function cloudPointsShow(){
   return '<div class="'+(got?'got':ok?'ready':'')+'"><b>'+x.at+'</b><span class="bag-gains">'+cloudItems(x.items)+'</span>'+(got?'<em>Claimed</em>':ok?'<button class="den-gold" onclick="cloudTake('+n+')">'+denPlain+'Claim</button>':'<em>'+v.carnage+'/'+x.at+'</em>')+'</div>'}).join('')+'</div><p>Resets at 00:00 UTC.</p>');
 }
 function cloudTake(n){if(WonderGear.cloudClaim(S,n)){save();cloudPointsShow();cloudHud()}}
+// Cloud Shop (2026-12-29, user: "a picture and what it costs, and above all how much you have"): her tokens big on top, a picture and a price
+// per ware, no other words. A tap opens the ware's small card (name, one line, Buy); its cross goes back to the shop.
+let cloudShopBack='';
 function cloudShopShow(){
- const r=WonderGear,v=r.cloudState(S),left0=r.cloudRules.flaskWeek-v.fw.n;bagArtVars();
- popup('<h2>Cloud Shop</h2><p class="cloud-wallet">'+cloudTokenIcon()+'<b>'+fmt(v.tokens)+'</b> Cloud Tokens</p><p class="cloud-why">Every defender and every Cloud Hunt beast you defeat brings tokens.</p><button class="cloud-flask-row" onclick="cloudFlaskShow()">'+denPlain+bagIcon('potion')+'<span><b>Carnage Flask</b><small>+'+r.cloudRules.flaskPoints+' Carnage · '+left0+' left this week</small></span><em>'+uiIcon('prism')+r.cloudRules.flaskPrice+'</em></button><div class="cloud-wares">'+r.cloudShop.map(w=>{const i=r.bagItemById[w.id],left=r.wareLeft(S,'cloud',w),poor=v.tokens<w.price,out=left<1;return '<button class="'+(out?'out':poor?'poor':'')+'" style="--rarity:'+bagHue(i.rarity)+'" '+(poor||out?'disabled ':'')+'onclick="cloudBuy(\''+w.id+'\')">'+denPlain+bagIcon(w.id)+'<b>'+i.name+'</b><span>'+cloudTokenIcon()+w.price+'</span><small class="cloud-left">'+(out?'Sold out':left+' left')+'</small></button>'}).join('')+'</div>');$('#modal').classList.add('bw-pop','cl-shop');
+ const r=WonderGear,v=r.cloudState(S);bagArtVars();cloudShopBack='';
+ const tile=(id,price,ico,poor,out,act)=>'<button class="cls-w'+(out?' out':poor?' poor':'')+'" aria-label="'+(r.bagItemById[id]?.name||'Carnage Flask')+'" onclick="'+act+'">'+denPlain+bagIcon(id)+'<span>'+(out?'Sold out':ico+fmt(price))+'</span></button>';
+ popup('<h2>Cloud Shop</h2><div class="cls-bal">'+cloudTokenIcon()+'<b>'+fmt(v.tokens)+'</b></div><div class="cls-grid">'
+  +tile('potion',r.cloudRules.flaskPrice,uiIcon('prism'),(S.scales||0)<r.cloudRules.flaskPrice,v.fw.n>=r.cloudRules.flaskWeek,'cloudShopTo(cloudFlaskShow)')
+  +r.cloudShop.map(w=>tile(w.id,w.price,cloudTokenIcon(),v.tokens<w.price,r.wareLeft(S,'cloud',w)<1,"cloudShopTo(cloudWare,'"+w.id+"')")).join('')+'</div>');
+ $('#modal').classList.add('cls-pop');
 }
-function cloudBuy(id){const r=WonderGear;if(!r.buyCloud(S,id)){const w=r.cloudShop.find(x=>x.id===id);toast(w&&r.wareLeft(S,'cloud',w)<1?'Sold out this week.':'Not enough Cloud Tokens.');return}save();cloudShopShow();toast(r.bagItemById[id].name+' sent to the bag')}
+function cloudShopTo(f,id){
+ f(id);cloudShopBack=screen;
+ $('#modal')?.addEventListener?.('close',()=>{if(cloudShopBack&&cloudShopBack===screen)cloudShopShow();cloudShopBack=''},{once:true});
+}
+function cloudWare(id){
+ const r=WonderGear,w=r.cloudShop.find(x=>x.id===id),i=r.bagItemById[id];if(!w)return;const left=r.wareLeft(S,'cloud',w),poor=r.cloudState(S).tokens<w.price;
+ popup('<div class="cls-card">'+bagIcon(id)+'<h2>'+i.name+'</h2><p>'+i.text+'</p><button class="den-gold'+(poor?' poor':'')+'" '+(left<1?'disabled':'')+' onclick="cloudBuy(\''+id+'\')">'+denPlain+(left<1?'Sold out until Monday':'Buy '+cloudTokenIcon()+fmt(w.price))+'</button>'+(left>0?'<small>'+left+' left this week</small>':'')+'</div>');
+ $('#modal').classList.add('cls-pop','cls-one');
+}
+function cloudBuy(id){const r=WonderGear;if(!r.buyCloud(S,id)){const w=r.cloudShop.find(x=>x.id===id);toast(w&&r.wareLeft(S,'cloud',w)<1?'Sold out until Monday':'Not enough Cloud Tokens');return}save();cloudShopShow();toast(r.bagItemById[id].name+' sent to the bag')}
 function cloudStatusShow(){
  const rows=cloudActive().map((f,i)=>{let held=0,pts=0;for(let t=0;t<WonderGear.cloudRules.territories;t++){if(cloudOwner(t)===i)held++;pts+=cloudFactionScores(t)[i]||0}return {f,i,held,pts}}).sort((a,b)=>b.held-a.held||b.pts-a.pts);
  popup('<h2>Faction Battle Status</h2><p>Defenders return in <b>'+cloudClock()+'</b> (the next Cloud War window). A territory goes to the first faction with '+WonderGear.cloudRules.openAt+' points in it this round, and stays with it after the round.</p><div class="cloud-table"><div><b>Faction</b><b>Territories</b><b>Points this round</b></div>'+rows.map(x=>'<div class="'+(x.i===cloudMine?'me':'')+'"><span style="color:'+x.f[3]+'">'+x.f[0]+(x.i===cloudMine?' (you)':'')+'</span><b>'+x.held+'</b><b>'+x.pts+'</b></div>').join('')+'</div>');

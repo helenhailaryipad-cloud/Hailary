@@ -31,7 +31,9 @@ function storedIntroStyle(){return '2d'}
 let screen=globalThis.location?.search==='?screen=cloudWar'?'cloudWar':globalThis.location?.search==='?screen=games'?'games':storedIntroStyle()==='2d'?'home':'intro',filter='dragon',loop=0,game=null,saveTimer=0,cloudReady=false,cloudBlocked=false,cloudStatus='Connecting…',cloudRevision=0,cloudBusy=false,gamePaused=false;
 const item=id=>ITEMS.find(i=>i.id===id),level=()=>globalThis.WonderProgress.level(S.xp),gearLevel=id=>S.upgrades[id]||0;
 function stats(){return globalThis.WonderGear.stats(S)}
-function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
+// An open pop-up lies over the whole page, so the message goes into it while it is open (it stood blurred behind the veil).
+function toastHome(){const e=$('#toast'),m=$('#modal'),to=m?.open?m:$('#stage');if(to?.append&&e?.parentElement&&e.parentElement!==to){to.append(e);if(to===m)m.addEventListener('close',toastHome,{once:true})}if(to&&to===m)e.style.setProperty('--tt',(m.scrollTop||0)+(m.clientHeight||0)*.4+'px')}
+function toast(t){toastHome();$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),3000)}
 // Durable copy in the artifact's own database (user: "where did my game go, start all over?" - the chat viewer's browser
 // storage can come back empty). Only in the claude.ai preview (window.claude with the `db` + `user` capabilities); one
 // private document data/users/<id>/save holding the save as a JSON string. The newer of local / stored wins on load.

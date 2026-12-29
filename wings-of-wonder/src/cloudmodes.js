@@ -74,18 +74,14 @@ function cloudSanctumsShow(){
  $('#modal').classList.add('bw-pop','cwm-pop');
 }
 function showCloudModes(){
- const now=cloudModeNow(),day=Math.floor(cloudServerDay()),m=cloudModeBy(cloudModeView??now.code),open=day>=m.day||m===CLOUD_MODES[0];
- cloudModeTrack();const g=CLOUD_GOALS[m.code],have=cloudModeHave(m),done=cloudModeDone(m),ready=cloudModeReady(m),got=(S.cloud?.mc||[]).length;
- const next=(()=>{const o=cloudModesOpen();return o[(o.indexOf(now)+1)%o.length]})();
- const chips=CLOUD_MODES.map((x,i)=>{const op=day>=x.day||i===0;return '<button class="cwm-chip'+(op?' op':'')+'" aria-pressed="'+(x===m)+'" onclick="cloudModeView='+x.code+';showCloudModes()">'+denPlain+'<img src="'+artPath('cwm-e-'+x.id)+'" alt="">'+(cloudModeReady(x)?'<i class="cloud-dot"></i>':'')+'<span>'+x.name+'</span></button>'}).join('');
- const state=x=>x===now?'<em class="cwm-live">Running this week</em>':(day>=x.day||x===CLOUD_MODES[0])?'<em class="cwm-open">Open · takes its turn on a Monday</em>':'<em class="cwm-lock">Opens in '+Math.ceil(x.day-cloudServerDay())+' days</em>';
- $('#main').innerHTML='<section class="cwm-room" style="--cwm-bg:url(\''+artPath(m.art)+'\')"><div class="cwm-top"><button data-back aria-label="Back to Cloud War" onclick="go(\'cloudWar\')">‹</button><b class="cwm-tag">Cloud War</b></div>'
-  +'<h1 class="cwm-title">'+m.name+'</h1>'
-  +'<div class="cwm-card"><p><b>About:</b> '+m.brief+'</p><p><b>Opens:</b> server day '+m.day+' · your server: day '+day+' '+state(m)+'</p>'
-  +'<p><b>Goal:</b> '+g.text+' while this war runs <span class="'+(have>=g.need?'ok':'')+'">('+Math.min(have,g.need)+'/'+g.need+')</span></p>'
-  +'<p><b>Prize:</b> '+CLOUD_LAURELS[m.code].name+' · '+laurelLine(m.code)+' for good</p>'
-  +'<div class="bag-gains cwm-gifts">'+cmGiftTiles()+'</div>'
-  +'<p class="cwm-small">Laurels won: '+got+'/'+CLOUD_MODES.length+' · all five add All Stats +1% · next Monday: '+next.name+'</p>'
-  +'<button class="den-gold cwm-claim" onclick="cloudModeClaim('+m.code+')" '+(ready?'':'disabled')+'>'+denPlain+(done?'Claimed':ready?'Claim':open?'Not reached':'Locked')+'</button></div>'
+ const now=cloudModeNow(),day=Math.floor(cloudServerDay()),m=cloudModeBy(cloudModeView??now.code);
+ cloudModeTrack();const g=CLOUD_GOALS[m.code],have=cloudModeHave(m),done=cloudModeDone(m),ready=cloudModeReady(m);
+ const sides=x=>x.n+' factions'+(x.s?' · '+x.s+' sanctums':''),when=x=>x===now?'This week':(day>=x.day||x===CLOUD_MODES[0])?'Its turn comes on a Monday':'Opens in '+Math.ceil(x.day-cloudServerDay())+' days';
+ const chips=CLOUD_MODES.map((x,i)=>{const op=day>=x.day||i===0;return '<button class="cwm-chip'+(op?' op':'')+'" aria-pressed="'+(x===m)+'" aria-label="'+x.name+'" onclick="cloudModeView='+x.code+';showCloudModes()">'+denPlain+'<img src="'+artPath('cwm-e-'+x.id)+'" alt="">'+(cloudModeReady(x)?'<i class="cloud-dot"></i>':'')+'<span>'+x.n+(x.s?' + '+x.s:'')+'</span></button>'}).join('');
+ $('#main').innerHTML='<section class="cwm-room" style="--cwm-bg:url(\''+artPath(m.art)+'\')"><button data-back aria-label="Back to Cloud War" onclick="go(\'cloudWar\')">‹</button>'
+  +'<div class="cwm-head"><h1 class="cwm-title">'+m.name+'</h1><p>'+sides(m)+' · '+when(m)+'</p></div>'
+  +'<div class="cwm-card"><p class="cwm-goal">'+g.text+' <b class="'+(have>=g.need?'ok':'')+'">'+Math.min(have,g.need)+'/'+g.need+'</b></p>'
+  +'<div class="bag-gains cwm-gifts">'+cmGiftTiles()+'</div><p class="cwm-laurel">'+laurelLine(m.code)+' for good</p>'
+  +(done?'<p class="cwm-goal"><b class="ok">✓ Claimed</b></p>':ready?'<button class="den-gold cwm-claim" onclick="cloudModeClaim('+m.code+')">'+denPlain+'Claim</button>':'')+'</div>'
   +'<div class="cwm-chips">'+chips+'</div></section>';
 }
