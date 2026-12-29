@@ -145,12 +145,11 @@ function petEvoView(p, strip) {
   const reqs = nx ? PetEvo.reqs(S, id).map(r => '<li class="' + (r.ok ? 'ok' : 'no') + '"><i>' + (r.ok ? '✓' : '✕') + '</i>' + r.label + ' <b>' + r.have + '</b> / ' + r.need + '</li>').join('') : '<li class="ok"><i>✓</i>Highest stage reached</li>';
   const stats = '<li>ATK <b>' + fmt(atk) + '</b>' + (nx ? ' → <b class="up">' + fmt(nextAtk) + '</b>' : '') + '</li><li>ATK bonus <b>+' + pct(st.atk) + '%</b>' + (nx ? ' → <b class="up">+' + pct(nx.atk) + '%</b>' : '') + '</li><li>Bolt power <b>+' + pct(st.bolt) + '%</b>' + (nx ? ' → <b class="up">+' + pct(nx.bolt) + '%</b>' : '') + '</li>';
   const next = nx ? '<div class="pe-next" style="--pe:' + nx.col + '">' + petEvoAura(id, 'pe-mini', n + 1) + '<img src="' + petPicture(p) + '" alt=""><small>Next · ' + nx.name + '</small></div>' : '';
-  return '<div class="den-head"><em class="den-rarity den-' + key + '">' + tag + '</em><div><h2>' + esc(p.name) + '</h2><small>' + (owned ? st.name + (nx ? ' ▸ ' + nx.name : ' · fully evolved') : 'Not collected yet') + '</small></div><button class="pe-help" aria-label="How evolution works" onclick="petEvoHelp()">' + denPlain + '?</button></div>'
-    + '<div class="den-stage den-solo pe-stage"><span class="den-glow"></span>' + petEvoAura(id) + '<img class="den-main" src="' + petPicture(p) + '" alt="' + esc(p.name) + '" draggable="false">' + next + '</div>'
-    + track
+  const head = '<div class="den-head"><em class="den-rarity den-' + key + '">' + tag + '</em><div><h2>' + esc(p.name) + '</h2><small>' + (owned ? st.name + (nx ? ' ▸ ' + nx.name : ' · fully evolved') : 'Not collected yet') + '</small></div><button class="pe-help" aria-label="How evolution works" onclick="petEvoHelp()">' + denPlain + '?</button></div>';
+  return '<div class="den-stage den-solo pe-stage"><span class="den-glow"></span>' + petEvoAura(id) + '<img class="den-main" src="' + petPicture(p) + '" alt="' + esc(p.name) + '" draggable="false">' + next + '</div><div class="kit-plate den-plate">' + head + track
     + '<section class="pe-card"><ul class="pe-req">' + reqs + '</ul><ul class="pe-stats">' + stats + '</ul></section>'
     + (nx ? '<div class="pe-buy"><div class="pe-tiles">' + PetEvo.cost(S, id).map(petEvoTile).join('') + '</div><button class="pe-shop" onclick="petEvoShop()">' + denPlain + 'Shop</button></div>'
-      + '<div class="pe-go">' + (why && owned ? '<small>' + why + '</small>' : '') + '<button class="den-gold" onclick="petEvoGo()" ' + (why ? 'disabled' : '') + '>' + denPlain + 'Evolve</button></div>' : '')
+      + '<div class="pe-go">' + (why && owned ? '<small>' + why + '</small>' : '') + '<button class="den-gold" onclick="petEvoGo()" ' + (why ? 'disabled' : '') + '>' + denPlain + 'Evolve</button></div>' : '') + '</div>'
     + strip;
 }
 function petEvoGo() {

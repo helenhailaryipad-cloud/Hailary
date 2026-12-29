@@ -7496,3 +7496,9 @@ Bottom bar = `wingBar()` + class `wing-bar` (gear-ui.js, CSS "The golden wing ba
 The halls' line of entries reads the same everywhere: "Entries: 2/2" without the rhombus, 18 px, with air above and below (2026-12-29, she circled it in Treasure Gallop).
 
 Wing bar, second look (same day, she: "reads badly, words hard to see; a plain white field inside, not so much moulding, and bigger"): `dock-tip-plain` / `dock-band-plain` (`build-dock.py`): the gold outline of the wings with an even ivory field, no feathers; 92 px high (phone 72), words 20 px dark brown (phone 15). The home dock still has feathers: asked her.
+
+## The kit of plates (2026-12-29)
+She about the stats hanging free on the painting: "not take the ground away, but give them a beautiful one, not white rectangles or ovals; our game is beautiful. Do not draw many different ones: draw a few, use the same everywhere, only fitted in size." REPLACES "words are letters on the painting" above (only captions of free pictures stay letters).
+TWO plates for the whole game (`scripts/build-kit.py`, `--kit-frame`, `--kit-bar` set by `roomArtVars`, CSS "The two plates of the game"): `.kit-plate` = golden frame with winged corners and an ivory field, nine-slice, for everything that is read (dark brown text, no shadow); `.kit-tag` = the slim wing bar for one name or number (`--ph` height).
+RULE: no other panel is drawn or styled; a room gets these two. What belongs together (name, stats, cost, button) stands in ONE plate. Pets are done (`.den-plate`); the other rooms follow.
+Wing bar and home dock (also in fights): plain field, higher plate (112 px, phone 84; home `--wdh` 10.4cqh), pictures keep their size; picture, flame and word stand inside the rim with air. Pale pictures on an ivory plate are lost: Pet, Companion, Skin repainted in deep colours (`art-source/ui/dock-*.png`). RULE: a picture for a plate has strong colours and a dark outline.
