@@ -85,7 +85,7 @@ function setBody() {
     <h4 class="set-h">Sound</h4>${setVolRow('music', 'Music', 'A calm tune in the background')}${setVolRow('sound', 'Sound effects', 'Taps, hits, rewards, victories')}
     <h4 class="set-h">Power saving</h4><p class="set-note">Dims the screen when nobody touches it.</p>
     <div class="set-chips">${WowSettings.idles.map(m => `<button aria-pressed="${v.idle === m}" onclick="setPut('idle',${m})">${m ? 'After ' + m + 'm' : 'Never'}</button>`).join('')}</div>
-    <h4 class="set-h">Game settings</h4>${setRow('Hide chat strip', setSw(v.rumors === 1, `setPut('rumors',${v.rumors === 1 ? 0 : 1})`, 'Hide chat strip'), 'The chat lines on the home screen and under fights')}${setRow('Other players', setSw(v.others !== 0, `setPut('others',${v.others !== 0 ? 0 : 1})`, 'Other players'), 'People who are in the same place as you, on the home screen')}${setRow('Event reminders', setSw(v.herald !== 0, `setPut('herald',${v.herald !== 0 ? 0 : 1})`, 'Event reminders'), 'A small banner on the home screen when a timed event is about to start')}`;
+    <h4 class="set-h">Game settings</h4>${setRow('Hide chat strip', setSw(v.rumors === 1, `setPut('rumors',${v.rumors === 1 ? 0 : 1})`, 'Hide chat strip'), 'The chat lines on the home screen and under fights')}${setRow('Other players', setSw(v.others !== 0, `setPut('others',${v.others !== 0 ? 0 : 1})`, 'Other players'), 'People who are in the same place as you, on the home screen')}${setRow('Event reminders', setSw(v.herald !== 0, `setPut('herald',${v.herald !== 0 ? 0 : 1})`, 'Event reminders'), 'A big card when a timed event starts, whatever you are doing')}`;
 }
 function setDraw() {
   const tabs = [['basic', 'Basic'], ['visual', 'Visual quality'], ['auto', 'Autoplay']];

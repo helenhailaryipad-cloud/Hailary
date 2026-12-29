@@ -23909,22 +23909,6 @@ html body #modal .sp-pop .sp-rock{width:124px;height:100px;
 html body #modal .sp-pop .sp-isl.fog .sp-rock{background:radial-gradient(58% 34% at 50% 62%,#ffffff 0,#eef2fa 55%,#fff0 74%),radial-gradient(40% 26% at 30% 58%,#fff 0,#fff0 70%),radial-gradient(40% 26% at 72% 58%,#fff 0,#fff0 70%)!important}
 html body #modal .sp-pop .sp-isl.on .sp-name{color:#8a5a10}
 html body #modal .sp-pop .sp-rock img{margin-bottom:30px}
-/* Herald: event reminder banner on the home screen (2026-12-21) */
-#stage>.herald{position:absolute;z-index:60;left:0;right:0;margin-inline:auto;top:calc(env(safe-area-inset-top,0px) + 9.5%);width:min(86%,440px);display:flex;align-items:center;gap:10px;
-  padding:7px 8px 7px 10px;border-radius:16px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fff1d4f2);box-shadow:0 6px 18px #2a4a7a33;
-  font-family:Arial,sans-serif;color:#4a3410;transform:translateY(-14px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s ease;pointer-events:none}
-#stage>.herald.in{transform:none;opacity:1}
-#stage>.herald.out{transform:translateY(-10px);opacity:0;transition:transform .4s ease,opacity .4s ease}
-#stage>.herald.live{border-color:#7fbf6c;background:linear-gradient(#fbfff4f2,#e6f6d8f2)}
-#stage>.herald img{flex:none;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #2a4a7a33)}
-#stage>.herald .hd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-#stage>.herald .hd-tx b{font-size:15px;font-weight:800;color:#3a2a10;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#stage>.herald .hd-tx small{font-size:12px;font-weight:700;color:#7a5a2a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#stage>.herald.live .hd-tx small{color:#2f7a3c}
-#stage>.herald .hd-go{pointer-events:auto;flex:none;min-height:0;min-width:56px;padding:7px 12px;border-radius:999px;border:1px solid #c79a3a;background:linear-gradient(#fff4c6,#f3d47e);
-  color:#4a2e08;font:800 14px Arial,sans-serif;text-shadow:none;box-shadow:none;transform:none}
-#stage>.herald .hd-go::before,#stage>.herald .hd-go::after{display:none}
-body:not([data-screen=home]) #stage>.herald{display:none}
 /* Rule lists in pop-ups read from the left (2026-12-21, user circled the ragged gaps in the Castle Defense rules: centred lines
    left uneven holes between the number and the text). Every numbered / bulleted list in a pop-up is left-aligned, numbers in one column. */
 html body #modal ol,html body #modal ul:not([class]){text-align:left!important}
@@ -26891,7 +26875,7 @@ body[data-screen=gallop] #stage>#main{inset:0!important;width:100%;height:100%;p
 #stage .tgl-room{position:absolute;inset:0;overflow:hidden;background:#8fa86a var(--tgl-bg) 50% 38%/cover no-repeat;font-family:Arial,sans-serif;color:#4a3010;user-select:none}
 #stage .tgl-room .tgl-top{position:absolute;z-index:4;inset:0 0 auto 0;min-height:calc(var(--xh) + 10px);padding:10px var(--xr) 0 12px;display:flex;align-items:flex-start;pointer-events:none}
 #stage .tgl-room .tgl-top button{pointer-events:auto}
-#stage#stage .tgl-room .tgl-card b{color:#4a2c10;text-shadow:none}#stage .tgl-room .tgl-kinds b{font-size:18px}#stage .tgl-room .tgl-kinds small{font-size:16px;color:#7a5a34}
+#stage#stage .tgl-room .tgl-card b{color:#4a2c10;text-shadow:none}
 #stage .tgl-room.ride{background-size:cover}
 #stage .tgl-room #tglCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:var(--tgl-bg) no-repeat;border-radius:0}
 #stage .tgl-room .tgl-hud{flex:1;max-width:560px;margin:4px auto 0;display:flex;align-items:center;gap:12px;padding:7px 14px 7px 8px;border-radius:99px;border:1.5px solid #e2bf6e;background:linear-gradient(#fffdf6f2,#fbf1dcf2)}
@@ -27021,10 +27005,7 @@ html body #stage#stage #main .rl-sc.lock em.lk{display:flex;align-items:center;g
 html body #stage#stage #main .rl-sc.lock em.lk :is(i,svg,img){position:static;flex:none;width:13px;height:13px;margin:0}
 /* Treasure Gallop's lobby = the lobby of every hall (2026-12-28) */
 #stage .tgl-hall .rl-boss{height:60%;max-width:80%;bottom:7%}
-#stage .tgl-hall .tgl-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 2px}
-#stage .tgl-hall .tgl-kinds span{display:grid;justify-items:center;gap:1px;padding:6px 4px 9px;border-radius:14px;border:2px solid #cfe2f3;background:linear-gradient(#fff,#eef6fd)}
-#stage .tgl-hall .tgl-kinds .tgl-c{width:min(112px,24vw,13vh)}
-#stage .tgl-hall .tgl-kinds b{font:800 18px/1.15 Arial,sans-serif;color:#4a2c10}#stage .tgl-hall .tgl-kinds small{font:700 16px/1.15 Arial,sans-serif;color:#5a6a8a}
+
 /* Two Wings (2026-12-28, the former couple event): lilac and cream, no hearts, petals or red carpet */
 html body #stage#stage#stage #main#main#main .vw-room .vw-ribbon{background:linear-gradient(90deg,#fff0,#fff6e6ee 18%,#fff6e6ee 82%,#fff0)!important;color:#5a3f74!important;text-shadow:none!important;clip-path:none!important}
 html body #stage#stage#stage #main#main#main .vw-room .vw-bhead{background:linear-gradient(#7d7396,#665c80)!important}
@@ -27238,21 +27219,13 @@ html body #stage#stage #main .rl-dg .rl-side .rl-ic>span{font-size:14px!importan
 /* Treasure Gallop's entrance (2026-12-29, user: "draw one like that too: the rewards, the levels, and a boss comes at the end"): the same page as Guardian Hunt */
 #stage#stage .tgl-hall .rl-boss{height:66%;max-width:64%;bottom:7%}
 #stage#stage .tgl-hall .rl-stage{background-position:center 42%}
-#stage .tgl-hall .tgl-mi{width:100%;height:100%;object-fit:cover;border-radius:50%}
-html body #stage#stage #main .tgl-hall .tgl-kinds button{position:relative;display:grid;justify-items:center;gap:2px;margin:0;padding:8px 4px 9px;min-height:0;border-radius:14px;border:2px solid #cfe2f3!important;background:linear-gradient(#fff,#eef6fd)!important;box-shadow:none!important}
-html body #stage#stage #main .tgl-hall .tgl-kinds .tgl-c{width:min(100px,22vw,11vh)}
-html body #stage#stage #main .tgl-hall .tgl-kinds b{font:800 17px/1.1 Arial,sans-serif;color:#4a2c10;text-shadow:none}
-html body #stage#stage #main .tgl-hall .tgl-kinds small{font:700 15px/1.15 Arial,sans-serif;color:#5a6a8a}
-html body #stage#stage #main .tgl-hall .tgl-kinds u{text-decoration:none;color:#24963a;white-space:nowrap}
-html body #stage#stage #main .tgl-hall .tgl-kinds em{position:absolute;top:7px;right:7px;display:flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:99px;background:#fffaf0;border:1.5px solid #ecd9a6;font:800 14px/1 Arial,sans-serif;font-style:normal;color:#5a3412}
-html body #stage#stage #main .tgl-hall .tgl-kinds em>:first-child{width:26px!important;height:26px!important;margin:0}
 .tgl-loot ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
 .tgl-loot li{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:12px;border:1.5px solid #ecd9a6;background:#fffaf0}
 .tgl-loot li .tgl-c{width:58px}
 #stage #modal .tgl-loot li b{color:#4a2c10}
 .tgl-loot li p{display:flex;flex-wrap:wrap;gap:3px 12px;margin:3px 0 0}
 .tgl-loot li p span{display:flex;align-items:center;gap:4px}.tgl-loot li p span>:first-child{width:26px!important;height:26px!important;margin:0;flex:none}
-@media (max-width:560px){html body #stage#stage #main .tgl-hall .tgl-kinds em{top:4px;right:4px;font-size:12px;padding-right:6px}html body #stage#stage #main .tgl-hall .tgl-kinds em>:first-child{width:20px!important;height:20px!important}html body #stage#stage #main .tgl-hall .tgl-kinds small{font-size:13px;text-align:center}html body #stage#stage #main .tgl-hall .tgl-kinds u{display:block}html body #stage#stage #main .tgl-hall .rl-head h2{font-size:19px!important}}
+@media (max-width:560px){html body #stage#stage #main .tgl-hall .rl-head h2{font-size:19px!important}}
 @media (max-aspect-ratio:1/1) and (min-width:561px){html body #stage#stage #main .tgl-hall .rl-rscroll{max-height:none}}
 @media (max-width:560px){html body #stage#stage #main .tgl-hall .rl-help{position:absolute;right:14px;top:auto;bottom:6px;margin:0}html body #stage#stage #main .tgl-hall .rl-act{position:relative}}
 /* Pet Siege, the arena (2026-12-29, user circled the white plates on the pedestals and the flames far from their pictures): the painting is as wide as the screen, health hangs on the
@@ -27360,3 +27333,32 @@ html body #stage#stage #main .mu-rw b{position:static;font:800 16px/1 Arial,sans
 html body #stage#stage #main .mu-rw :is(.bag-ico,.ui-icon,.gpt-icon,.pearl-ico){width:min(5.6cqw,3.7cqh);height:min(5.6cqw,3.7cqh)}
 html body #stage#stage #main .mu-rtb button{width:100%;justify-content:center}
 @media (max-width:560px){html body #stage#stage #main .mu-rw b{font-size:12.5px!important}html body #stage#stage #main .mu-rw>span{padding:3px 4px 4px;min-width:38px}html body #stage#stage #main .mu-rw :is(.bag-ico,.ui-icon,.gpt-icon,.pearl-ico){width:26px;height:26px}}
+
+/* The call: an event has started (2026-12-29, schedule.js). A big card over every screen, only the card itself takes taps */
+#stage>.evc{position:absolute;z-index:9000;left:0;right:0;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 11%);width:min(94%,560px);padding:14px 16px 20px;border-radius:24px;overflow:hidden;background:linear-gradient(#fffdf6,#fff1cf);border:3px solid #e0ad4a;box-shadow:0 0 0 3px #fffaf0,0 0 34px 8px #ffdf8ecc,0 14px 40px #3a254f88;animation:evc-in .45s cubic-bezier(.2,1.3,.4,1) both}
+#stage>.evc.out{opacity:0;translate:0 -18px;transition:.32s ease}
+@keyframes evc-in{from{opacity:0;translate:0 -40px;scale:.92}}
+#stage>.evc h3{margin:0 60px 10px 4px;font:italic 800 30px/1 Georgia,serif;color:#9a4a12;text-shadow:none}
+#stage>.evc .evc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:10px}
+#stage>.evc .mu-pic{height:92px;margin:0}
+#stage>.evc.one .mu-pic{height:150px}
+#stage>.evc .evc-own{background:radial-gradient(#fff,#e6dcf6)}#stage>.evc .evc-own img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+#stage>.evc .evc-row b{display:block;font:800 25px/1.1 Arial,sans-serif;color:#4a2a08}
+#stage>.evc.one .evc-row b{font-size:32px}
+#stage>.evc .evc-row span:not(.mu-pic){display:block;margin-top:7px;font:800 20px/1 Arial,sans-serif;color:#2c7a3a}
+#stage#stage>.evc button.evc-go{min-height:56px;min-width:112px;padding:0 20px;border-radius:99px;border:2px solid #c78f2c;background:linear-gradient(#fff3b8,#f6c64e);color:#5a3206;font:900 22px/1 Arial,sans-serif;text-shadow:none;box-shadow:0 3px 0 #b9812a}
+#stage#stage>.evc button.evc-go::before,#stage#stage>.evc button.evc-go::after{display:none}
+#stage#stage>.evc button.evc-x{position:absolute;right:10px;top:9px;width:50px;height:46px;min-height:0;padding:0;border:0;background:url("assets/generated/ui-close.webp") center/contain no-repeat!important;box-shadow:none!important;outline:0!important;border:0!important}
+#stage>.evc .evc-bar{position:absolute;left:0;bottom:0;height:7px;width:100%;background:#e9a83a;transform-origin:0 50%;animation:evc-bar var(--evc,10s) linear both}
+@keyframes evc-bar{to{transform:scaleX(0)}}
+@media (max-width:560px){#stage>.evc{padding:11px 11px 16px}#stage>.evc h3{font-size:24px}#stage>.evc .evc-row{gap:10px}#stage>.evc .mu-pic{height:66px}#stage>.evc.one .mu-pic{height:92px}#stage>.evc .evc-row b,#stage>.evc.one .evc-row b{font-size:20px}#stage>.evc .evc-row span:not(.mu-pic){font-size:16px}#stage#stage>.evc button.evc-go{min-width:82px;min-height:48px;padding:0 12px;font-size:18px}}
+/* on right now, on the home screen: the same free icons as the others, bigger and in golden light */
+html body #stage#stage #main .city-now{position:absolute;z-index:4;left:50%;top:9%;translate:-50% 0;display:flex;justify-content:center;gap:min(3cqw,26px);pointer-events:none}
+html body #stage#stage #main .city-now button.evn{pointer-events:auto;position:relative;display:grid;justify-items:center;gap:1px;margin:0;padding:0;min-height:0;width:max-content;max-width:120px;border:0;background:none;box-shadow:none}
+html body #stage#stage #main .evn::before,html body #stage#stage #main .evn::after{display:none}
+#main .evn i{position:relative;display:block;width:min(10cqw,82px);aspect-ratio:1}
+#main .evn i::before{content:"";position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(closest-side,#fff0b4f2,#ffd766a6 52%,#ffcf5000)}
+#main .evn i img{position:relative;width:100%;height:100%;object-fit:contain;filter:saturate(1.2) drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffd45a)}
+html body #stage#stage #main .evn b{font:800 calc(var(--hcap) + 2px)/1.1 WonderRound,Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #2b1b45,0 0 4px #2b1b45,0 0 6px #2b1b45aa}
+html body #stage#stage #main .evn small{font:800 calc(var(--hcap) + 1px)/1.1 WonderRound,Arial,sans-serif;color:#b9ff9a;text-shadow:0 1px 2px #17300f,0 0 4px #17300f}
+@media (max-width:560px){html body #stage#stage #main .city-now{left:60.5%;top:8.2%;width:118px;flex-wrap:wrap;gap:4px 8px}html body #stage#stage #main .city-now button.evn{max-width:55px}#main .evn i{width:42px}html body #stage#stage #main .evn b{font-size:11px;white-space:nowrap}html body #stage#stage #main .evn small{font-size:11px;white-space:nowrap}}

@@ -151,53 +151,68 @@ function schTick() {
 function scheduleHome() { return `<button class="city-clock" onclick="scheduleOpen('home')" aria-label="Schedule, server time"><img src="${artPath('drawer-schedule')}" alt=""><b data-sch-clock>${Schedule.clock()}</b></button>`; }
 setInterval(() => { try { if (document.hidden) return; document.querySelectorAll('[data-sch-clock]').forEach(e => { e.textContent = Schedule.clock(); }); } catch { } }, 15e3);
 
-// Herald (2026-12-21, user: "each event pops up on the main window for 5-10 seconds to remind that it is there / the next one comes"):
-// a slim banner slides in under the power plate on the HOME screen 5 minutes before a timed event and when it starts, once per
-// window and phase, then leaves by itself after HERALD_SHOW ms; never blocks taps, waits while a pop-up, a fight, a game or the
-// beginner tips are on, shows events one at a time. Timed events come from Schedule.today (Cloud War, Sky Rally, the evening
-// Gathering, Forgotten Realm, the Evening Parade, Fishing hours), plus a new Star Rite. Locked systems never herald. Seen keys per
-// device (localStorage `wow-herald`), off in Settings (`herald`). Red dots on the icons stay as they are.
-const HERALD_SHOW = 6500, HERALD_SOON = 5 * 6e4, HERALD_LATE = 10 * 6e4, HERALD_IDS = /^(cloud\d|rally\d|gather|realm|vowd|vowc|festq|fish\d)$/;
-let heraldQ = [], heraldBusy = false, heraldTimer = 0;
-function heraldSeen() { try { return JSON.parse(localStorage.getItem('wow-herald') || '{}') || {}; } catch { return {}; } }
-function heraldMark(k) { const v = heraldSeen(), now = Date.now(); for (const key of Object.keys(v)) if (now - v[key] > 2 * 864e5) delete v[key]; v[k] = now; try { localStorage.setItem('wow-herald', JSON.stringify(v)); } catch { } }
-function heraldDue(now = Date.now()) {
-  const out = [], seen = heraldSeen();
-  for (const r of Schedule.today(now)) {
-    if (!HERALD_IDS.test(r.id) || (r.screen && schLock(r.screen))) continue;
-    const day = Schedule.dayStart(now);
-    if (now >= r.s - HERALD_SOON && now < r.s) { const k = r.id + '@' + day + ':soon'; if (!seen[k]) out.push({ k, art: r.art, name: r.name, line: 'Starts in ' + Schedule.left(r.s - now) + ' · ' + r.line, go: r.go }); }
-    else if (now >= r.s && now < Math.min(r.e, r.s + HERALD_LATE)) { const k = r.id + '@' + day + ':live'; if (!seen[k]) out.push({ k, art: r.art, name: r.name, line: 'Live now · ' + r.line, go: r.go, live: 1 }); }
-  }
-  if (typeof Rites !== 'undefined') try {
-    const p = Rites.period(now), st = Rites.ends(p) - Rites.eventDays * 864e5, k = 'rite@' + p;
-    if (now - st < 6 * 36e5 && !seen[k]) out.push({ k, art: 'left-rites', name: 'New Star Rite: ' + Rites.rite(p).name, line: 'New prizes on the altar · a free pull is waiting', go: "go('rites')", live: 1 });
+// The call (2026-12-29, user: "a big window with Enter, through everything I am doing, 10 seconds, it interrupts nothing; and if I come later and Cloud War is
+// still on, it calls again; nobody makes himself a timetable"): when a timed event starts, a big card comes over ANY screen, fights too, and leaves by itself after
+// CALL_SHOW ms. Whoever comes into the game (or back to it) later is called once more to everything that is on and not visited yet. While an event runs it also
+// stands on the home screen (`callHome`). Not called: locked systems, what is already done, during the beginner tips and in games held by a finger (CALL_WAIT: after
+// them). Keys per device: localStorage `wow-herald`; off in Settings (`herald`).
+const CALL_SHOW = 10000, CALL_AWAY = 3 * 6e4, CALL_WAIT = /^(title|heroes|heroNew|dash|glide|racers|swarm|jungle|burrow|cascade|petal|blocks|pairs)$/;
+// id -> [cell of the Day Plan pictures (mustdo.js), icon on the home screen]
+const CALL_ART = { cloud: ['carnage', 'cloud-war-citadel'], rally: ['rally', 'left-rally'], gather: ['gather', 'gather-icon'], realm: ['', 'titan-bosshead-f1'], vowc: ['', 'left-vow'], festq: ['', 'left-vow'], 'tl-beast': ['beast', 'guardian-t21'], 'tl-moon': ['moon', 'fishing-crowned-goldfish'], fish: ['moon', 'fishing-crowned-goldfish'] };
+// one word for the home screen
+const callShort = r => ({ rally: 'Rally', realm: 'Realm', vowc: 'Parade', festq: 'Quiz', 'tl-beast': 'Beast', 'tl-moon': 'Fishing', gather: r.name.split(' ')[r.name.startsWith('Moonpool') ? 0 : r.name.split(' ').length - 1] })[r.k] || r.name;
+const callKind = id => Object.keys(CALL_ART).find(k => id === k || new RegExp('^' + k + '\\d$').test(id)) || '';
+// nothing left to do there
+function callDone(k, now) {
+  try {
+    if (k === 'rally') { const a = SkyRally.live(now); return !a || !['rally', 'fight'].includes(SkyRally.phase(S, a, now)); }
+    if (k === 'gather') return S.gather?.day === Gathering.day(now) && S.gather.chest === 1;
+    if (k === 'tl-beast') { const g = WonderGear.guildState(S, now); return !g || g.hits >= WonderGear.guildRules.bossHits; }
+    if (k === 'realm') return Titans.realmLeft(S, now) < 1;
   } catch { }
-  return out;
+  return false;
 }
-function heraldCan() {
-  if (typeof S === 'undefined' || window.WOW_NO_GATE || document.hidden) return false;
+function callLive(now = Date.now()) {
+  if (typeof S === 'undefined') return [];
+  return Schedule.today(now).filter(r => callKind(r.id) && now >= r.s && now < r.e && !(r.screen && schLock(r.screen)) && !callDone(callKind(r.id), now) && (callKind(r.id) !== 'tl-beast' || !schLock('cityGuild')))
+    .map(r => ({ ...r, k: callKind(r.id), key: r.id + '@' + r.s })).sort((a, b) => a.e - b.e);
+}
+function callSeen() { try { return JSON.parse(localStorage.getItem('wow-herald') || '{}') || {}; } catch { return {}; } }
+function callMark(keys, v = 1) { const o = callSeen(), now = Date.now(); for (const k of Object.keys(o)) if (!(o[k]?.[0] > now - 2 * 864e5)) delete o[k]; for (const k of keys) o[k] = [now, Math.max(v, o[k]?.[1] || 0)]; try { localStorage.setItem('wow-herald', JSON.stringify(o)); } catch { } }
+let callNow = 0, callBack = true, callAway = 0, callTimer = 0;   // callBack: she has just come into the game
+function callCan() {
+  if (typeof S === 'undefined' || typeof screen === 'undefined' || window.WOW_NO_GATE || document.hidden || document.getElementById('boot') || document.getElementById('wowIdle') || document.querySelector('.evc')) return false;
   if (typeof WowSettings !== 'undefined' && WowSettings.get().herald === 0) return false;
-  if (typeof screen === 'undefined' || screen !== 'home') return false;
-  const m = document.getElementById('modal'); if (m && m.open) return false;
-  if (typeof tutActive === 'function' && tutActive()) return false;
-  return true;
+  if (CALL_WAIT.test(screen) || (typeof tglG !== 'undefined' && tglG?.on) || document.getElementById('modal')?.open) return false;
+  return !(typeof tutActive === 'function' && tutActive());
 }
-function heraldTick() {
-  if (heraldBusy || !heraldCan()) return;
-  for (const h of heraldDue()) if (!heraldQ.some(x => x.k === h.k)) heraldQ.push(h);
-  const h = heraldQ.shift(); if (!h) return;
-  heraldMark(h.k); heraldBusy = true;
-  const st = document.getElementById('stage') || document.body, el = document.createElement('div');
-  el.className = 'herald' + (h.live ? ' live' : '');
-  el.innerHTML = `<img src="${artPath(h.art)}" alt="" onerror="this.remove()"><span class="hd-tx"><b>${esc(h.name)}</b><small>${esc(h.line)}</small></span><button class="hd-go">Go</button>`;
-  el.querySelector('.hd-go').onclick = () => { heraldHide(el); schGo(h.go); };
-  st.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
-  clearTimeout(heraldTimer); heraldTimer = setTimeout(() => heraldHide(el), HERALD_SHOW);
+function callTick() {
+  try {
+    const live = callLive(), here = typeof screen === 'undefined' ? '' : screen, on = live.filter(r => r.screen === here && here !== 'home');
+    if (on.length) callMark(on.map(r => r.key), 2);          // she is there: no more calls to it
+    const box = document.getElementById('cityNow'); if (box) { const h = callHome(live); if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; } }
+    if (!callCan()) return;
+    const seen = callSeen(), list = live.filter(r => (seen[r.key]?.[1] || 0) < (callBack ? 2 : 1)); callBack = false;
+    if (list.length) callShow(list.slice(0, 3));
+  } catch (e) { console.warn(e); }
 }
-function heraldHide(el) {
-  if (!el || !el.isConnected) { heraldBusy = false; return; }
-  el.classList.remove('in'); el.classList.add('out');
-  setTimeout(() => { el.remove(); heraldBusy = false; if (heraldQ.length) setTimeout(heraldTick, 600); }, 450);
+const callPic = r => { const c = CALL_ART[r.k]; return c[0] && typeof muPic === 'function' ? muPic(c[0]) : `<span class="mu-pic evc-own"><img src="${artPath(r.k === 'realm' ? 'titan-boss-f1' : c[1])}" alt=""></span>`; };
+function callShow(list) {
+  callMark(list.map(r => r.key)); const el = document.createElement('div'), one = list.length === 1; el.className = 'evc' + (one ? ' one' : '');
+  el.innerHTML = `<button class="evc-x" aria-label="Close"></button><h3>Now on!</h3>${list.map((r, i) => `<div class="evc-row">${callPic(r)}<div><b>${esc(r.name)}</b><span>${Schedule.left(r.e - Date.now())} left</span></div><button class="evc-go" data-i="${i}">Enter</button></div>`).join('')}<i class="evc-bar"></i>`;
+  const off = () => { clearTimeout(callTimer); el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+  el.querySelector('.evc-x').onclick = off;
+  el.querySelectorAll('.evc-go').forEach(b => b.onclick = () => { const r = list[+b.dataset.i]; callMark([r.key], 2); off(); schGo(r.go); });
+  (document.getElementById('stage') || document.body).appendChild(el); el.style.setProperty('--evc', CALL_SHOW + 'ms');
+  clearTimeout(callTimer); callTimer = setTimeout(off, CALL_SHOW); if (typeof wowSfx === 'function') wowSfx('open');
 }
-if (typeof window !== 'undefined' && typeof document !== 'undefined') { setInterval(heraldTick, 10000); setTimeout(heraldTick, 4000); }
+// what is on right now, on the home screen: picture, name, time left; a tap enters
+function callHome(live = callLive()) {
+  callNow = live.length;
+  return live.slice(0, 3).map(r => `<button class="evn" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now">${denPlain}<i><img src="${artPath(CALL_ART[r.k][1])}" alt=""></i><b>${esc(callShort(r))}</b><small>${Schedule.left(r.e - Date.now())}</small></button>`).join('');
+}
+function callHomeBox() { try { return `<div class="city-now" id="cityNow">${callHome()}</div>`; } catch { return ''; } }
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
+  setInterval(callTick, 5000); setTimeout(callTick, 2500);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) callAway = Date.now(); else if (callAway && Date.now() - callAway > CALL_AWAY) { callBack = true; setTimeout(callTick, 1200); } });
+}
