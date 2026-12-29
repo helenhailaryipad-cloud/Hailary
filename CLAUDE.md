@@ -7441,3 +7441,7 @@ Lantern Forest, Snowy Peaks, Dragon Mountain; a new one every `worldEvery` 3 lev
 User photo without words: Lv. 68, "Retreat", a blue guard with 12.4M health, one blow took 18,716 of her 18,208. Defenders stood at the SERVER's level, so a hero behind it had no chance at all (leaving the hall won the same fight by the background clock).
 Now a defender meets her at the level of her own power (`WonderScale.levelFor(power, server level)`, never above the server) and tires along its fight clock (`foeTire`); `cloudFightSecs` still makes her need up to four times as long (guard 3 min, golden boss 5). Measured: Lv. 35 / 68 / 150
 in starting gear on a 60-day server win every fight (lowest health 40%), strong heroes exactly as before. The Sky Rally boss strikes her at that level too. RULE: a foe that belongs to the server takes the hero's own strength for its blows; slower is fine, hopeless is not.
+
+## Halls: nothing lies on anything, no sharp strip below (2026-12-29)
+Two photos without words (Treasure Gallop, Guardian Hunt, upright iPad). The page is ~20 px longer than `<body>` there and the old sharp garden (`.world-depth`) showed as a strip: it is `--soft-garden` everywhere now, and under the halls (`.rl-v2`, upright) the page goes on in
+their last colour. Hall strip: tag top left, name, count bottom right; a locked hall has its level under the name. `SCR_ANY` = elements whose own CSS size holds on every device. The Forgotten Realm card showed Lv. 200; it takes the level of its rank now.
