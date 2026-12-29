@@ -7363,3 +7363,5 @@ time only breaks a tie; the last tap counts; her friend's answer is seen after t
   winners (tap = Festival Pier, `prdPort`) and two doors: Catch lanterns | Festival Quiz. Buttons of the festival are PAINTED SIGNS (`.fst-b` winged, `.plum`; `.fst-s` slim; art `signs.webp`), words are letters. RULE (said for the third time): no pale pills, no white plates over a painting;
   a new button in a painted scene is a painted thing of that scene.
 - Picture questions of the Festival Quiz ask "What is this?" (a crab does not swim); the picture stands inside the silk beside the words, never over the flowers (`.fq-t.pic`).
+- One evening, one door (2026-12-29, user: "the quiz is a part of the parade, the lanterns too, all together"): the Parade page has ONE sign "To the parade", no small print ("who cares how many lamps; what you caught is yours"); on a try-out day the quiz starts by itself a minute after
+  she has come. RULE: words and pictures stand in the true middle of their painted board (measure the plank in the picture, not the whole sign: banner 42-88%, answer boards 42-88%, signs 38-84% of the height).
