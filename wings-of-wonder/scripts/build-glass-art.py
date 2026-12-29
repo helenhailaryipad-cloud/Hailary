@@ -3,9 +3,10 @@
 glass-<n>.webp six glass animals on flat grey -> `glass-f<i>`: two cells side by side, 1 = the glass as light and shade
                (white / dark with alpha, so any colour shines through it), 2 = the silhouette the colours are cut with
 alive-<n>.webp  the same six alive (transparent) -> `glass-a<i>`, laid over the glass one by its outline
-vases.webp      three vases -> `glass-vases`: 3 x 2 cells, top = glass, bottom = the room inside
-props.webp -> glass-shelf, glass-pedestal, glass-rope, glass-signs (3 x 1); bg-wide / bg-tall; cover.
-Prints GFR_META (sizes, the vases' lip and inside) which stands in glassfriends.js."""
+flowers.webp    three flower cups -> `glass-flowers`: 3 x 2 cells, top = glass, bottom = the room inside
+bird.webp       the hummingbird, four wing beats -> `glass-bird`: 4 x 1 cells, laid over each other by the tip of the beak
+garden.webp -> glass-box (window box), glass-leaves, the third sign; props.webp -> glass-pedestal, glass-rope, glass-signs (3 x 1); bg-wide / bg-tall; cover.
+Prints GFR_META (sizes, the cups' lip and inside, the beak) which stands in glassfriends.js."""
 import json, sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -54,42 +55,52 @@ def friends(s):
 if want('friends'):
     with Pool(4) as p: fm = sum(p.map(friends, range(4)), [])
     meta['f'] = fm
-if want('vases'):
-    V = np.array(Image.open(A/'vases.webp').convert('RGB')); V = np.pad(V, ((0, 0), (300, 300), (0, 0)), mode='edge'); vm = []
-    lab, n = nd.label(nd.binary_closing(np.abs(V.astype(float) - np.median(V[:8].reshape(-1, 3), 0)).max(2) > 9, iterations=5))
+if want('flowers'):
+    V = np.array(Image.open(A/'flowers.webp').convert('RGB')); V = np.pad(V, ((0, 0), (300, 300), (0, 0)), mode='edge'); vm = []; grey = np.median(V[:8].reshape(-1, 3), 0)
+    lab, n = nd.label(nd.binary_closing(np.abs(V.astype(float) - grey).max(2) > 9, iterations=5))
     big = sorted([k + 1 for k in range(n) if (lab == k + 1).sum() > 40000], key=lambda k: np.where(lab == k)[1].min())[:3]
     boxes = [(np.where(lab == k)[1].min()-6, np.where(lab == k)[0].min()-6, np.where(lab == k)[1].max()+6, np.where(lab == k)[0].max()+6) for k in big]
     top = min(b[1] for b in boxes); bot = max(b[3] for b in boxes); VH = bot - top; VW = max(b[2]-b[0] for b in boxes)
     sheet = np.zeros((VH * 2, VW * 3, 4), np.uint8)
     for k, b in enumerate(boxes):
         cx = (b[0] + b[2]) // 2; x0 = cx - VW // 2; x1 = x0 + VW; pad = V[top:bot, x0:x1]
-        # only this vase
-        mask = np.zeros(VW, bool); mask[max(0, b[0]-x0):b[2]-x0] = True; pad = pad.copy(); pad[:, ~mask] = np.median(V[:8].reshape(-1, 3), 0)
+        # only this flower
+        mask = np.zeros(VW, bool); mask[max(0, b[0]-x0):b[2]-x0] = True; pad = pad.copy(); pad[:, ~mask] = grey
         o, m, sat, g = glass(pad)
+        # gold edge and green calyx stay solid
         gold = nd.gaussian_filter((sat > 62).astype(float), 1); gold = np.clip((gold - .3) * 2.5, 0, 1) * (m > .4)
         o[..., :3] = o[..., :3] * (1 - gold[..., None]) + pad * gold[..., None]; o[..., 3] = np.maximum(o[..., 3], gold * 255)
-        # less white over the colours: the thick glass at the bottom hid the lowest one
-        yy0 = np.where((m > .5).any(1))[0]; low = np.clip((np.arange(VH) - (yy0[-1] - VH * .26)) / (VH * .1), 0, 1); o[..., 3] = np.where(gold > .3, o[..., 3], o[..., 3] * (.86 - .4 * low)[:, None])
         solid = m > .5; wid = solid.sum(1); rows = np.where(wid > 0)[0]
-        goldrow = (sat > 62).sum(1) / np.maximum(1, wid); foot = [y for y in rows if y > rows[-1] - VH * .2 and goldrow[y] > .5]
-        base = min(foot) if foot else rows[-1] - int(VH * .035)
-        inn = nd.binary_erosion(solid, iterations=9); inn[base - 8:] = False
-        # round the inside's bottom a little
-        yy, xx = np.where(inn); by = yy.max(); 
+        green = ((pad[..., 1].astype(int) - pad[..., 2] > 60) & (pad[..., 1] >= pad[..., 0]) & solid); gy = np.where(green.sum(1) > VW * .06)[0]; gy = gy[gy > rows[-1] - VH * .3]; base = gy.min() + int(VH * .012)
+        # less white over the colours: the thick glass at the bottom hid the lowest one
+        low = np.clip((np.arange(VH) - (base - VH * .2)) / (VH * .1), 0, 1); o[..., 3] = np.where(gold > .3, o[..., 3], o[..., 3] * (.86 - .4 * low)[:, None])
+        inn = nd.binary_erosion(solid, iterations=9); inn[base - 14:] = False; yy, xx = np.where(inn); by = yy.max()
         sheet[:VH, k*VW:(k+1)*VW] = np.clip(o, 0, 255); sheet[VH:, k*VW:(k+1)*VW, :3] = 255; sheet[VH:, k*VW:(k+1)*VW, 3] = np.clip(nd.gaussian_filter(inn.astype(float), 1) * 255, 0, 255)
-        lipy = rows[0] + int(VH * .045); xs = np.where(solid[lipy])[0]
-        vm.append([round(float(v), 3) for v in ((xs.max()+1)/VW, lipy/VH, yy.min()/VH, by/VH, wid.max()/VW)])
-    im = Image.fromarray(sheet, 'RGBA'); save(im.resize((VW * 3 // 2, VH), Image.LANCZOS), 'glass-vases', 95); meta['v'] = dict(w=VW, h=VH, k=vm)
-if want('props'):
-    P = np.array(Image.open(A/'props.webp').convert('RGBA')); lab, n = nd.label(nd.binary_dilation(P[..., 3] > 30, iterations=6)); big = [k + 1 for k in range(n) if (lab == k + 1).sum() > 9000]
-    parts = []
-    for k in big:
+        # the lip = the outermost point of the rim
+        rim = [(np.where(solid[y])[0].max(), y) for y in range(rows[0], rows[0] + int(VH * .22)) if solid[y].any()]; lx, ly = max(rim, key=lambda q: (q[0], -q[1]))
+        vm.append([round(float(v), 3) for v in ((lx+1)/VW, ly/VH, yy.min()/VH, by/VH, wid.max()/VW)])
+    im = Image.fromarray(sheet, 'RGBA'); save(im, 'glass-flowers', 95); meta['v'] = dict(w=VW, h=VH, k=vm)
+def pieces(P, least=9000, grow=6):
+    lab, n = nd.label(nd.binary_dilation(P[..., 3] > 30, iterations=grow)); parts = []
+    for k in [k + 1 for k in range(n) if (lab == k + 1).sum() > least]:
         m = lab == k; y, x = np.where(m & (P[..., 3] > 8)); c = P.copy(); c[~m] = 0; parts.append((x.min(), y.min(), Image.fromarray(c[y.min():y.max()+1, x.min():x.max()+1], 'RGBA')))
-    print([(p[0], p[1], p[2].size) for p in parts])
-    shelf = max(parts, key=lambda p: p[2].size[0]); rest = sorted([p for p in parts if p is not shelf], key=lambda p: p[0])
-    for p, nme in ((shelf, 'glass-shelf'), (rest[0], 'glass-pedestal'), (rest[1], 'glass-rope')): save(p[2], nme); meta[nme[6:]] = list(p[2].size)
-    sg = rest[2:5]; w = max(p[2].size[0] for p in sg); h = max(p[2].size[1] for p in sg); a = Image.new('RGBA', (w * 3, h))
-    for i, p in enumerate(sg): a.alpha_composite(p[2], (i * w + (w - p[2].size[0]) // 2, (h - p[2].size[1]) // 2))
+    return parts
+if want('bird'):
+    P = np.array(Image.open(A/'bird.webp').convert('RGBA')); parts = sorted(pieces(P, 30000), key=lambda p: (p[1] > P.shape[0] / 2 - 200, p[0])); print([(p[0], p[1], p[2].size) for p in parts])
+    tips = []
+    for p in parts:
+        a = np.array(p[2]); dark = (a[..., 3] > 120) & (a[..., :3].max(2) < 130); y, x = np.where(dark); i = int(np.argmax(x * .75 + y * .66 - (np.abs(x - a.shape[1] * .8) > a.shape[1] * .4) * 1e4)); tips.append((x[i], y[i]))
+    l = max(t[0] for t in tips); u = max(t[1] for t in tips); r = max(p[2].size[0] - t[0] for p, t in zip(parts, tips)); d = max(p[2].size[1] - t[1] for p, t in zip(parts, tips))
+    w, h = l + r + 8, u + d + 8; im = Image.new('RGBA', (w * 4, h))
+    for i, (p, t) in enumerate(zip(parts, tips)): im.alpha_composite(p[2], (int(i * w + 4 + l - t[0]), int(4 + u - t[1])))
+    save(im.resize((w * 4 // 2, h // 2), Image.LANCZOS), 'glass-bird', 94); meta['bird'] = [w, h, round((l + 4) / w, 3), round((u + 4) / h, 3)]
+if want('props'):
+    parts = sorted(pieces(np.array(Image.open(A/'props.webp').convert('RGBA'))), key=lambda p: p[0]); wide = max(parts, key=lambda p: p[2].size[0]); rest = [p for p in parts if p is not wide]
+    G = sorted(pieces(np.array(Image.open(A/'garden.webp').convert('RGBA'))), key=lambda p: -p[2].size[0]); boxp = G[0]; low = sorted([p for p in G[1:] if p[2].size[0] > 300], key=lambda p: p[0]); leaves, sign = low[0], low[1]
+    print([(p[0], p[1], p[2].size) for p in G])
+    for p, nme in ((boxp, 'glass-box'), (leaves, 'glass-leaves'), (rest[0], 'glass-pedestal'), (rest[1], 'glass-rope')): save(p[2], nme); meta[nme[6:]] = list(p[2].size)
+    sg = [rest[2][2], rest[3][2]]; w, h, k = 600, 440, 440 / sign[2].size[1]; sg.append(sign[2].resize((round(sign[2].size[0] * k), round(sign[2].size[1] * k)), Image.LANCZOS)); a = Image.new('RGBA', (w * 3, h))
+    for i, p in enumerate(sg): a.alpha_composite(p, (i * w + (w - p.size[0]) // 2, (h - p.size[1]) // 2))
     save(a, 'glass-signs')
 if want('bg'):
     save(Image.open(A/'bg-wide.webp').convert('RGB'), 'glass-bg-wide', 90); save(Image.open(A/'bg-tall.webp').convert('RGB'), 'glass-bg-tall', 90); save(Image.open(A/'cover.webp').convert('RGB'), 'glass-cover', 92)

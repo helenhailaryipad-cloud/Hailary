@@ -1,8 +1,9 @@
 // Glass Friends (2026-12-29, user about an advert for a colour sorting game: "Emilio would like such a mini game too", "you can put it
 // into the mini games, but with our own ideas"). Only the thought of pouring colours is taken; the rest is ours: a glass baby animal
-// with wings sleeps on a pedestal. A vase that holds only one colour flies over and pours itself into the animal, and comes back empty.
+// with wings sleeps on a pedestal. Glass flowers full of nectar bend on their stems and pour into each other ("perhaps no bottles at all?",
+// she chose the flowers of three pictures); a flower that holds only one colour is emptied by a hummingbird, which carries it to the animal.
 // When the animal is full to the brim it wakes up and flies away. 24 friends; the woken ones stand in "Friends".
-// Nothing can be lost: no clock, one step back as often as wanted, a hint, one more vase per level.
+// Nothing can be lost: no clock, one step back as often as wanted, a hint, one more flower per level (the code still says vase for a flower).
 // Rules in `GlassFriends` (pure, tested in scripts/test.mjs); screen below the GLASS_UI marker. Placeholders.
 const GlassFriends = {
   cap: 4,
@@ -11,10 +12,10 @@ const GlassFriends = {
   // red, sky blue, yellow, green, violet, orange, pink, night blue, cream: told apart at a glance
   colours: ['#d8363f', '#46a6ea', '#f9c92f', '#54aa38', '#8a4cc6', '#f08222', '#f27fae', '#2c3f94', '#fbeed2'],
   hash(n, salt) { let h = 2166136261 ^ salt; h = Math.imul(h ^ n, 16777619); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; },
-  // Level n: how many colours (= how many full vases), empty vases, the friend, the shape of the vases
+  // Level n: how many colours (= how many full vases), empty vases, the friend, the kind of the flowers (tulip, bellflower, poppy; the slim tulip where there are many)
   level(n) {
     const k = n <= 1 ? 2 : n <= 3 ? 3 : n <= 6 ? 4 : n <= 11 ? 5 : n <= 18 ? 6 : n <= 28 ? 7 : n <= 42 ? 8 : 9, tricky = n > 8 && n % 5 === 0;
-    return { n, k, empty: n <= 1 || tricky ? 1 : 2, friend: (n - 1) % this.friends.length, vase: k <= 5 ? Math.floor((n - 1) / 3) % 3 : [0, 2][Math.floor(n / 3) % 2] };
+    return { n, k, empty: n <= 1 || tricky ? 1 : 2, friend: (n - 1) % this.friends.length, vase: k <= 5 ? Math.floor((n - 1) / 3) % 3 : 0 };
   },
   run(s) { const c = s[s.length - 1]; let n = 0; while (n < s.length && s[s.length - 1 - n] === c) n++; return n; },
   full(s) { return s.length === this.cap && this.run(s) === this.cap; },
@@ -89,9 +90,9 @@ if (typeof module !== 'undefined') module.exports = { GlassFriends };
 
 /* GLASS_UI */
 // sizes of the pictures (scripts/build-glass-art.py prints them): f = glass box w, h and where the living one lies over it;
-// v = vase cell and per shape [lip x, lip y, inside top, inside bottom, width], all in shares of the cell
-const GFR_META = {f:[[674,769,-.114,-.021,1.116,1.04],[738,743,-.051,-.039,1.046,1.083],[783,698,-.018,.001,1.063,1.054],[776,746,-.036,-.087,1.03,1.123],[710,723,-.131,-.083,1.185,1.108],[643,822,-.137,-.06,1.128,1.073],[730,804,-.07,-.016,1.099,1.061],[698,727,-.093,-.006,1.112,1.062],[722,739,-.1,-.012,1.107,1.06],[740,800,-.07,-.049,1.095,1.076],[742,748,-.125,-.079,1.158,1.108],[646,837,-.065,-.045,1.121,1.068],[670,727,-.125,-.054,1.169,1.066],[683,733,-.117,-.057,1.1,1.085],[660,646,-.124,-.04,1.164,1.071],[712,658,-.087,-.111,1.108,1.128],[702,762,-.138,-.102,1.168,1.101],[746,730,-.105,-.107,1.122,1.11],[641,738,-.147,-.033,1.226,1.118],[716,760,-.151,-.036,1.194,1.118],[678,721,-.136,-.029,1.168,1.133],[637,740,-.151,-.055,1.182,1.126],[696,765,-.149,-.047,1.204,1.124],[772,788,-.113,-.06,1.165,1.129]],v:{w:962,h:1398,k:[[.8,.049,.011,.856,.716],[.81,.057,.019,.947,.989],[.745,.049,.011,.89,.68]]},shelf:[2655,416],pedestal:[837,553]};
-const GFR_FILL = [.255, .27, .24], GFR_LOW = [.045, .03, .035];       // where the full vase's surface stands, and how far above the glass floor counting begins (shares of the cell)
+// v = flower cell and per kind [lip x, lip y, inside top, inside bottom, width], all in shares of the cell; bird = cell and the tip of its beak
+const GFR_META = {f:[[674,769,-.114,-.021,1.116,1.04],[738,743,-.051,-.039,1.046,1.083],[783,698,-.018,.001,1.063,1.054],[776,746,-.036,-.087,1.03,1.123],[710,723,-.131,-.083,1.185,1.108],[643,822,-.137,-.06,1.128,1.073],[730,804,-.07,-.016,1.099,1.061],[698,727,-.093,-.006,1.112,1.062],[722,739,-.1,-.012,1.107,1.06],[740,800,-.07,-.049,1.095,1.076],[742,748,-.125,-.079,1.158,1.108],[646,837,-.065,-.045,1.121,1.068],[670,727,-.125,-.054,1.169,1.066],[683,733,-.117,-.057,1.1,1.085],[660,646,-.124,-.04,1.164,1.071],[712,658,-.087,-.111,1.108,1.128],[702,762,-.138,-.102,1.168,1.101],[746,730,-.105,-.107,1.122,1.11],[641,738,-.147,-.033,1.226,1.118],[716,760,-.151,-.036,1.194,1.118],[678,721,-.136,-.029,1.168,1.133],[637,740,-.151,-.055,1.182,1.126],[696,765,-.149,-.047,1.204,1.124],[772,788,-.113,-.06,1.165,1.129]],v:{w:887,h:1042,k:[[.852,.063,.014,.875,.709],[.994,.119,.028,.873,.986],[.993,.187,.022,.875,.986]]},bird:[1089,891,.815,.723],box:[2742,508],leaves:[1007,360],pedestal:[837,553]};
+const GFR_FILL = [.19, .25, .3], GFR_LOW = [.045, .035, .045], GFR_STEM = .24;       // where the full vase's surface stands, and how far above the glass floor counting begins (shares of the cell); the stem under the flower
 let gfr = null, gfrArtOk = false;
 const gfrSnd = k => { if (typeof WowAudio !== 'undefined') WowAudio.sfx(k); };
 const gfrMix = (hex, to, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = p(hex), b = p(to); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; };
@@ -99,7 +100,7 @@ const gfrEase = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 function gfrState() { if (!GlassFriends.valid(S.glass) || !S.glass) S.glass = { lv: 0 }; return S.glass; }
 function gfrKeep() { const v = gfrState(), g = gfr?.g; if (!g) return; if (GlassFriends.won(g) || !g.hist.length && !g.x) delete v.run; else v.run = { n: g.n, v: g.v.slice(), f: g.f.slice(), x: g.x }; save(); }
 function gfrStop() { if (!gfr) return; cancelAnimationFrame(gfr.raf); gfr.ro?.disconnect(); gfr = null; }
-function gfrIds(n) { const L = GlassFriends.level(n); return ['glass-vases', 'glass-shelf', 'glass-pedestal', 'glass-rope', 'glass-bg-wide', 'glass-bg-tall', 'tut-hand', 'glass-f' + (L.friend + 1), 'glass-a' + (L.friend + 1)]; }
+function gfrIds(n) { const L = GlassFriends.level(n); return ['glass-flowers', 'glass-box', 'glass-leaves', 'glass-bird', 'glass-pedestal', 'glass-rope', 'glass-bg-wide', 'glass-bg-tall', 'tut-hand', 'glass-f' + (L.friend + 1), 'glass-a' + (L.friend + 1)]; }
 
 function showGlass() {
   const v = gfrState(); gfrStop(); if (typeof vowArtVars === 'function') vowArtVars();
@@ -111,7 +112,7 @@ function showGlass() {
     <button data-back onclick="go('games')" aria-label="Back">‹</button>
     <div class="gfr-top"><button class="fst-s" onclick="gfrFriends()">${denPlain}<b id="gfrN"></b></button><h2 id="gfrL"></h2></div>
     <p class="gfr-say" id="gfrSay"></p>
-    <div class="gfr-tools">${[['gfrUndo()', 'Step back'], ['gfrHint()', 'Hint'], ['gfrMore()', 'New vase']].map(([f, t], i) => `<button class="gfr-t t${i}" id="gfrT${i}" onclick="${f}">${denPlain}<i style="background-position:${i * 50}% 0"></i><span>${t}</span></button>`).join('')}</div>
+    <div class="gfr-tools">${[['gfrUndo()', 'Step back'], ['gfrHint()', 'Hint'], ['gfrMore()', 'New flower']].map(([f, t], i) => `<button class="gfr-t t${i}" id="gfrT${i}" onclick="${f}">${denPlain}<i style="background-position:${i * 50}% 0"></i><span>${t}</span></button>`).join('')}</div>
     <div class="gfr-end" id="gfrEnd"></div></section>`;
   const cv = $('#gfrC'); cv.addEventListener('pointerdown', gfrTap);
   gfr.ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (gfr) { gfrLayout(); gfrRun(); } }); gfr.ro?.observe(cv);
@@ -124,10 +125,10 @@ function gfrText() {
   $('#gfrT0').classList.toggle('off', !g.hist.length); $('#gfrT2').classList.toggle('off', !!g.x);
   const stuck = !gfr.an.length && GlassFriends.stuck(g), name = GlassFriends.friends[GlassFriends.level(g.n).friend];
   $('#gfrT0').classList.toggle('call', stuck); $('#gfrT2').classList.toggle('call', stuck && !g.x);
-  $('#gfrSay').textContent = gfr.end ? '' : stuck ? (g.x ? 'Nothing fits here: take a step back' : 'Nothing fits: take a new vase or a step back') : g.n === 1 ? (g.f.length ? 'One more colour!' : 'Tap a vase, then the vase to pour into') : g.n <= 3 && !g.f.length ? `Fill the ${name} and it wakes up` : '';
+  $('#gfrSay').textContent = gfr.end ? '' : stuck ? (g.x ? 'Nothing fits here: take a step back' : 'Nothing fits: take a new flower or a step back') : g.n === 1 ? (g.f.length ? 'One more colour!' : 'Tap a flower, then the flower to pour into') : g.n <= 3 && !g.f.length ? `Fill the ${name} and it wakes up` : '';
 }
 
-// ---- layout: everything in device pixels; the still part (garden, ropes, shelves, pedestal) is painted once
+// ---- layout: everything in device pixels; the still part (garden, ropes, flower boxes, pedestal) is painted once
 function gfrLayout() {
   const cv = $('#gfrC'); if (!cv || !gfr) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
   const d = Math.min(2, devicePixelRatio || 1), W = cv.width = Math.round(w * d), H = cv.height = Math.round(h * d), wide = w / h > 1.02, small = w < 560, g = gfr.g, L = GlassFriends.level(g.n), M = GFR_META;
@@ -136,9 +137,9 @@ function gfrLayout() {
   if (wide) { const pw = Math.min(W * .27, H * .46); ped = { w: pw, h: pw * M.pedestal[1] / M.pedestal[0], cx: W * .185, by: H * .975 }; zone = { x0: W * .365, x1: W * .985, y0: top, y1: H - tools }; }
   else { const pw = Math.min(W * .44, H * .2); ped = { w: pw, h: pw * M.pedestal[1] / M.pedestal[0], cx: small ? W * .31 : W * .36, by: H * .985 }; zone = { x0: W * .02, x1: W * .98, y0: top, y1: H * (small ? .63 : .59) }; }
   let best = null;
-  for (let r = 1; r <= 4; r++) { const c = Math.ceil(N / r), vh = Math.min(H * (wide ? .36 : .25), (zone.y1 - zone.y0) / (r * 1.24 + .3), (zone.x1 - zone.x0) / c / (vm[4] * asp * 1.13)); if (!best || vh > best.vh * 1.04) best = { r, c, vh }; }
-  const vh = best.vh, vw = vh * asp, real = vw * vm[4], pitch = Math.min((zone.x1 - zone.x0) / best.c, real * 1.5), rowH = Math.min((zone.y1 - zone.y0 - vh * .3) / best.r, vh * 1.62);
-  const y00 = zone.y0 + vh * .3 + Math.max(0, (zone.y1 - zone.y0 - vh * .3 - rowH * best.r) * .55), pos = [], rows = [];
+  for (let r = 1; r <= 4; r++) { const c = Math.ceil(N / r), vh = Math.min(H * (wide ? .36 : .25), (zone.y1 - zone.y0) / (r * 1.5 + .2), (zone.x1 - zone.x0) / c / (vm[4] * asp * 1.13)); if (!best || vh > best.vh * 1.04) best = { r, c, vh }; }
+  const vh = best.vh, vw = vh * asp, real = vw * vm[4], pitch = Math.min((zone.x1 - zone.x0) / best.c, real * 1.5), rowH = Math.min((zone.y1 - zone.y0 - vh * .2) / best.r, vh * 1.8);
+  const y00 = zone.y0 + vh * .2 + Math.max(0, (zone.y1 - zone.y0 - vh * .2 - rowH * best.r) * .55), pos = [], rows = [];
   for (let r = 0, i = 0; r < best.r; r++) { const c = Math.floor(N / best.r) + (r >= best.r - N % best.r ? 1 : 0), y = y00 + rowH * (r + 1) - vh * .26, mid = (zone.x0 + zone.x1) / 2; rows.push({ y, x0: mid - pitch * c / 2, x1: mid + pitch * c / 2 }); for (let k = 0; k < c; k++, i++) pos[i] = { x: mid + (k - (c - 1) / 2) * pitch, y }; }
   // the friend
   const fm = M.f[L.friend], pt = ped.by - ped.h * .9, room = wide ? { w: W * .31, h: pt - top * .95 } : { w: W * (small ? .56 : .5), h: pt - zone.y1 - vh * .12 }, k = Math.min(room.w / fm[0], room.h / fm[1]), fw = fm[0] * k, fh = fm[1] * k;
@@ -151,23 +152,23 @@ function gfrCanvas(w, h) { const c = document.createElement('canvas'); c.width =
 function gfrStill(bare) {
   const { W, H, wide, rows, ped, vh, d } = gfr, [c, x] = gfrCanvas(W, H), bg = artBitmap(wide ? 'glass-bg-wide' : 'glass-bg-tall'), k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), bw = bg.naturalWidth * k, bh = bg.naturalHeight * k;
   x.drawImage(bg, (W - bw) / 2, H - bh, bw, bh);
-  const wx0 = Math.min(...rows.map(r => r.x0)), wx1 = Math.max(...rows.map(r => r.x1)), sh = artBitmap('glass-shelf'), rope = artBitmap('glass-rope'), hS = vh * .3, sc = hS / 416, up = hS * .2, ew = 600 * sc, rw = Math.max(8 * d, 120 * sc);
+  const wx0 = Math.min(...rows.map(r => r.x0)), wx1 = Math.max(...rows.map(r => r.x1)), sh = artBitmap('glass-box'), rope = artBitmap('glass-rope'), hS = vh * .4, sc = hS / GFR_META.box[1], up = hS * .27, ew = 430 * sc, rw = Math.max(8 * d, 150 * sc), foot = hS * .72;
   let prev = [-20, -20];
   if (!bare) rows.forEach(r => {
-    const L = Math.max(-ew * .2, wx0 - ew * .55), R = Math.min(W + ew * .2, wx1 + ew * .55), y = r.y - up, sides = [Math.max(rw * .7, L + ew * .42), Math.min(W - rw * .7, R - ew * .42)];
-    sides.forEach((rx, s) => { const seg = rw * 900 / 163; x.save(); x.beginPath(); x.rect(rx - rw, prev[s], rw * 2, y + hS * .3 - prev[s]); x.clip(); for (let yy = prev[s]; yy < y + hS * .3; yy += seg) x.drawImage(rope, 0, 120, 163, 900, rx - rw / 2, yy, rw, seg + 1); x.restore(); });
-    prev = [y + hS * .4, y + hS * .4];
-    const mid = 500 * sc, mx = (L + R) / 2;
-    // ends, the ornament in the middle, plain wood stretched between them
-    x.drawImage(sh, 600, 0, 480, 416, L + ew - 1, y, mx - mid / 2 - L - ew + 2, hS); x.drawImage(sh, 1575, 0, 480, 416, mx + mid / 2 - 1, y, R - ew - mx - mid / 2 + 2, hS);
-    x.drawImage(sh, 1078, 0, 500, 416, mx - mid / 2, y, mid, hS); x.drawImage(sh, 0, 0, 600, 416, L, y, ew, hS); x.drawImage(sh, 2055, 0, 600, 416, R - ew, y, ew, hS);
+    const L = Math.max(-ew * .2, wx0 - ew * .35), R = Math.min(W + ew * .2, wx1 + ew * .35), y = r.y - up, sides = [Math.max(rw * .7, L + ew * .5), Math.min(W - rw * .7, R - ew * .5)], part = (sx, sw, dx, dw, flip) => { x.save(); x.translate(dx + (flip ? dw : 0), y); if (flip) x.scale(-1, 1); x.drawImage(sh, sx, 0, sw, GFR_META.box[1], -.5, 0, dw + 1, hS); x.restore(); };
+    sides.forEach((rx, s) => { const seg = rw * 900 / 163; x.save(); x.beginPath(); x.rect(rx - rw, prev[s], rw * 2, y + hS * .4 - prev[s]); x.clip(); for (let yy = prev[s]; yy < y + hS * .4; yy += seg) x.drawImage(rope, 0, 120, 163, 900, rx - rw / 2, yy, rw, seg + 1); x.restore(); });
+    prev = [y + foot * .98, y + foot * .98];
+    // the ornament in the middle, moss and wood between it and the ends: laid in turned pieces, never stretched much
+    const mid = 690 * sc, mx = (L + R) / 2, len = mx - mid / 2 - L - ew, k = Math.max(1, Math.round(len / (600 * sc))), w = len / k;
+    for (let i = 0; i < k; i++) { part(430, 600, L + ew + i * w, w, i % 2 === 1); part(1720, 592, mx + mid / 2 + i * w, w, i % 2 === 1); }
+    part(1030, 690, mx - mid / 2, mid); part(0, 430, L, ew); part(2312, 430, R - ew, ew);
   });
   x.drawImage(artBitmap('glass-pedestal'), ped.cx - ped.w / 2, ped.by - ped.h, ped.w, ped.h);
   return c;
 }
-// one vase shape at screen size: glass, inside, and grains of its room to find where a tilted surface stands
+// one kind of flower at screen size: glass, inside, and grains of its room to find where a tilted surface stands
 function gfrVases() {
-  const im = artBitmap('glass-vases'), cw = im.naturalWidth / 3, ch = im.naturalHeight / 2, s = gfr.shape, w = Math.round(gfr.vw), h = Math.round(gfr.vh);
+  const im = artBitmap('glass-flowers'), cw = im.naturalWidth / 3, ch = im.naturalHeight / 2, s = gfr.shape, w = Math.round(gfr.vw), h = Math.round(gfr.vh);
   const [o, ox] = gfrCanvas(w, h), [m, mx] = gfrCanvas(w, h); ox.drawImage(im, s * cw, 0, cw, ch, 0, 0, w, h); mx.drawImage(im, s * cw, ch, cw, ch, 0, 0, w, h);
   const [t, tx] = gfrCanvas(w, h); Object.assign(gfr, { ovl: o, msk: m, tmp: t, tx, cw: w, ch: h });
   if (gfr.grain?.s !== s || gfr.grain?.h !== h) {
@@ -207,7 +208,25 @@ function gfrVase(x, layers, ang) {
 }
 function gfrRest(i) { const id = gfr.show[i].map(l => l[0]).join('') + '|' + gfr.show[i].length; let c = gfr.cache[i]; if (!c || c.id !== id) { if (!c) { const [cv, x] = gfrCanvas(gfr.cw, gfr.ch); c = gfr.cache[i] = { cv, x }; } gfrVase(c.x, gfr.show[i], 0); c.id = id; } return c.cv; }
 function gfrPut(x, cv, px, py, ang, sc = 1) { x.save(); x.translate(px, py); if (ang) x.rotate(ang); x.drawImage(cv, -gfr.cw * sc / 2, -gfr.ch * sc / 2, gfr.cw * sc, gfr.ch * sc); x.restore(); }
-const gfrHome = i => [gfr.pos[i].x, gfr.pos[i].y - gfr.ch / 2 + gfr.ch * .012];
+const gfrHome = i => [gfr.pos[i].x, gfr.pos[i].y - gfr.vh * GFR_STEM - gfr.ch / 2 + gfr.ch * .03];
+// where the stem holds a flower that stands at (px, py) and leans by `ang`
+function gfrHold(px, py, ang, sc = 1) { const r = gfr.ch * .47 * sc; return [px - Math.sin(ang) * r, py + Math.cos(ang) * r]; }
+function gfrStem(x, i, p) {
+  const G = gfr, b = G.pos[i], [ex, ey] = gfrHold(p.px, p.py, p.ang, p.sc), dist = Math.hypot(ex - b.x, ey - b.y), L = Math.max(G.vh * .12, dist * .55), w = G.vh * .058 * Math.min(1, p.sc + .2), s = Math.sin(p.ang), c = Math.cos(p.ang), turn = (i % 2 ? 1 : -1) * G.vh * .05;
+  const path = o => { x.beginPath(); x.moveTo(b.x + o, b.y + G.vh * .05); x.bezierCurveTo(b.x + turn + o, b.y - L, ex - s * L + o, ey + c * L, ex + o, ey); };
+  x.lineCap = 'round'; x.strokeStyle = '#4c7420'; x.lineWidth = w * 1.18; path(0); x.stroke(); x.strokeStyle = '#7ba834'; x.lineWidth = w * .86; path(0); x.stroke(); x.strokeStyle = '#c6de7a'; x.lineWidth = w * .24; path(-w * .2); x.stroke();
+}
+function gfrLeaves(x, i, k = 1) { const G = gfr, im = artBitmap('glass-leaves'), w = Math.min(G.vh * .74, G.pitch * .98) * k, h = w * GFR_META.leaves[1] / GFR_META.leaves[0], b = G.pos[i]; x.drawImage(im, b.x - w / 2, b.y + G.vh * .05 - h, w, h); }
+// the hummingbird with the tip of its beak at (tx, ty); f = 1 looks to the right, -1 to the left
+function gfrBird(x, tx, ty, f, lean, now) {
+  const im = artBitmap('glass-bird'), m = GFR_META.bird, cw = im.naturalWidth / 4, w = Math.max(gfr.vh * 1.08, 92 * gfr.d), h = w * m[1] / m[0], k = [0, 1, 2, 3, 2, 1][Math.floor(now / 34) % 6];
+  x.save(); x.translate(tx, ty); x.scale(f, 1); x.rotate(lean); x.drawImage(im, k * cw, 0, cw, im.naturalHeight, -m[2] * w, -m[3] * h, w, h); x.restore();
+}
+function gfrDrop(x, px, py, r, c) {
+  if (r < 1) return; const col = GlassFriends.colours[c], g = x.createRadialGradient(px - r * .3, py - r * .35, r * .1, px, py, r * 1.05); g.addColorStop(0, gfrMix(col, '#ffffff', .55)); g.addColorStop(.45, col); g.addColorStop(1, gfrMix(col, '#2a1040', .28));
+  x.fillStyle = g; x.beginPath(); x.moveTo(px, py - r * 1.5); x.bezierCurveTo(px + r * .35, py - r * .95, px + r, py - r * .55, px + r, py); x.arc(px, py, r, 0, Math.PI); x.bezierCurveTo(px - r, py - r * .55, px - r * .35, py - r * .95, px, py - r * 1.5); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(px - r * .38, py - r * .3, r * .17, r * .28, .5, 0, 7); x.fill();
+}
 
 // ---- the friend
 function gfrFriend() {
@@ -228,26 +247,26 @@ function gfrFriendDraw(x) {
 // ---- playing
 function gfrTap(e) {
   if (!gfr || !gfrArtOk || gfr.end) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) * gfr.d, py = (e.clientY - r.top) * gfr.d;
-  const i = gfr.pos.findIndex(p => Math.abs(px - p.x) < gfr.pitch / 2 && py > p.y - gfr.vh * 1.16 && py < p.y + gfr.vh * .22);
+  const i = gfr.pos.findIndex(p => Math.abs(px - p.x) < gfr.pitch / 2 && py > p.y - gfr.vh * (1.1 + GFR_STEM) && py < p.y + gfr.vh * .25);
   if (i < 0) { if (gfr.sel >= 0) { gfr.sel = -1; gfrRun(); } return; }
   gfrPick(i);
 }
 function gfrBusy(i) { return gfr.an.some(a => a.a === i || a.b === i); }
 function gfrPick(i) {
   const g = gfr.g, s = gfr.sel;
-  if (gfrBusy(i) || s >= 0 && gfrBusy(s)) { gfr.q = i; return; }     // a tap on a vase still in the air waits for it
+  if (gfrBusy(i) || s >= 0 && gfrBusy(s)) { gfr.q = i; return; }     // a tap on a flower that is still busy waits for it
   if (s < 0) { if (g.v[i]) { gfr.sel = i; gfr.selAt = performance.now(); gfrSnd('tap'); } else gfr.an.push({ k: 'no', a: -1, i, t: performance.now(), len: 260 }); return gfrRun(); }
   if (s === i) { gfr.sel = -1; gfrSnd('tap'); return gfrRun(); }
   if (!GlassFriends.fits(g.v, s, i)) { gfr.sel = g.v[i] ? i : s; gfr.selAt = performance.now(); gfr.an.push({ k: 'no', a: -1, i: s, t: performance.now(), len: 260 }); gfrSnd('tap'); return gfrRun(); }
   const from = g.v[s].length, to = g.v[i].length, m = GlassFriends.move(g, s, i); GlassFriends.follow(g, s, i); gfr.sel = -1; gfr.hint = null;
-  const [ax] = gfrHome(s), [bx] = gfrHome(i), dir = Math.abs(ax - bx) < gfr.vw * .3 ? (bx > gfr.W * (gfr.wide ? .67 : .5) ? 1 : -1) : bx > ax ? 1 : -1;
+  const [ax] = gfrHome(s), [bx] = gfrHome(i), dir = Math.abs(ax - bx) < gfr.pitch * .6 ? (bx > gfr.W * (gfr.wide ? .67 : .5) ? 1 : -1) : bx > ax ? 1 : -1;
   gfr.an.push({ k: 'pour', a: s, b: i, c: m.c, n: m.n, from, to, dir, full: m.full, t: performance.now(), go: 260, len: 520 + 190 * m.n + 260, pour: 260 + 190 * m.n }); gfrText(); gfrKeep(); gfrRun();
 }
 function gfrUndo() { if (!gfr || gfr.end || gfr.an.length || !GlassFriends.undo(gfr.g)) return; gfr.sel = -1; gfr.hint = null; gfr.fill.length = gfr.g.f.length; gfr.show = null; gfrSnd('flap'); gfrText(); gfrKeep(); gfrRun(); }
 function gfrMore() { if (!gfr || gfr.end || gfr.an.length || !GlassFriends.more(gfr.g)) return; gfr.sel = -1; gfr.hint = null; gfr.show = null; gfrSnd('star'); gfrLayout(); gfrText(); gfrKeep(); gfrRun(); const [x, y] = gfrHome(gfr.g.v.length - 1); gfrStars(x, y, 16, gfr.vw * .5); }
 function gfrHint() {
   if (!gfr || gfr.end || gfr.an.length) return; const h = GlassFriends.hint(gfr.g); gfr.sel = -1;
-  if (h) { gfr.hint = { m: h, t: performance.now() }; gfrSnd('tap'); gfrRun(); } else { $('#gfrSay').textContent = gfr.g.x ? 'No way on from here: take a step back' : 'Take a new vase or a step back'; $('#gfrT0').classList.toggle('call', !!gfr.g.hist.length); $('#gfrT2').classList.toggle('call', !gfr.g.x); }
+  if (h) { gfr.hint = { m: h, t: performance.now() }; gfrSnd('tap'); gfrRun(); } else { $('#gfrSay').textContent = gfr.g.x ? 'No way on from here: take a step back' : 'Take a new flower or a step back'; $('#gfrT0').classList.toggle('call', !!gfr.g.hist.length); $('#gfrT2').classList.toggle('call', !gfr.g.x); }
 }
 function gfrStars(x, y, n, r) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = (.5 + Math.random()) * r * 2.2; gfr.fx.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - r, t: 0, life: .5 + Math.random() * .6, s: r * (.08 + Math.random() * .12), c: ['#fff6c8', '#ffd766', '#ffffff', '#ffb8dc', '#bfe6ff'][i % 5] }); } }
 
@@ -262,20 +281,27 @@ function gfrFrame(now) {
   // finished movements first, so what follows starts in this picture
   for (const a of G.an.slice()) if (now - a.t >= a.len) { G.an.splice(G.an.indexOf(a), 1); gfrDone(a, now); }
   if (!G.end || G.end.t < .55) gfrFriendDraw(x); 
-  const lift = i => G.sel === i ? gfrEase((now - G.selAt) / 140) : 0, inAir = [];
-  if (!G.end || G.end.t < .6) for (let i = 0; i < G.show.length; i++) {
-    let [px, py] = gfrHome(i), ang = 0; const di = (now - G.drop) / 1000 - i * .055; if (di < .5) { live = true; if (di <= 0) continue; const q = di / .5; py -= G.H * .5 * (1 - q) * (1 - q) - Math.abs(Math.sin(q * 6.3)) * -G.vh * .05 * (1 - q); }
-    if (G.an.some(a => (a.k === 'pour' && a.a === i) || (a.k === 'feed' && a.b === i))) continue;
-    const no = G.an.find(a => a.k === 'no' && a.i === i); if (no) ang = Math.sin((now - no.t) / 26) * .05 * (1 - (now - no.t) / no.len);
-    const L = lift(i), pour = G.an.find(a => a.k === 'pour' && a.b === i); if (L > 0 && L < 1) live = true;
-    if (L) { x.save(); x.globalAlpha = L * .9; const r = G.vw * 1.05, gl = x.createRadialGradient(px, py, r * .1, px, py, r); gl.addColorStop(0, 'rgba(255,238,170,.85)'); gl.addColorStop(1, 'rgba(255,225,140,0)'); x.fillStyle = gl; x.fillRect(px - r, py - r, r * 2, r * 2); x.restore(); }
-    if (pour) { inAir.push(pour); continue; }
-    if (G.end) x.globalAlpha = Math.max(0, 1 - G.end.t / .6);
-    gfrPut(x, gfrRest(i), px, py - L * G.vh * .1, ang); x.globalAlpha = 1;
+  // first where every flower stands now, then all stems, then leaves and flowers
+  if (!G.end || G.end.t < .6) {
+    const at = []; if (G.end) x.globalAlpha = Math.max(0, 1 - G.end.t / .6);
+    for (let i = 0; i < G.show.length; i++) {
+      let [px, py] = gfrHome(i), ang = 0, sc = 1; const di = (now - G.drop) / 1000 - i * .055;
+      if (di < .5) { live = true; const q = Math.max(0, di / .5); sc = q ? gfrEase(q) * (1 + .12 * Math.sin(q * Math.PI)) : 0; py += (G.pos[i].y - py) * (1 - sc); }
+      const p = G.an.find(a => a.k === 'pour' && a.a === i); if (p) { at[i] = p.at = gfrPourAt(p, now); continue; }
+      const no = G.an.find(a => a.k === 'no' && a.i === i); if (no) { ang = Math.sin((now - no.t) / 26) * .07 * (1 - (now - no.t) / no.len); px += Math.sin(ang) * G.vh * .5; }
+      const L = G.sel === i ? gfrEase((now - G.selAt) / 140) : 0; if (L > 0 && L < 1) live = true; at[i] = { px, py: py - L * G.vh * .1, ang, sc, L };
+    }
+    at.forEach((p, i) => { if (p.sc > .02) gfrStem(x, i, p); }); at.forEach((p, i) => { if (p.sc > .02) gfrLeaves(x, i, Math.min(1, p.sc)); });
+    at.forEach((p, i) => {
+      if (p.sc <= .02 || G.an.some(a => a.k === 'pour' && (a.a === i || a.b === i) || a.k === 'feed' && a.b === i)) return; const { px, py, L } = p;
+      if (L) { x.save(); x.globalAlpha = L * .9; const r = G.vh * .8, gl = x.createRadialGradient(px, py, r * .1, px, py, r); gl.addColorStop(0, 'rgba(255,238,170,.85)'); gl.addColorStop(1, 'rgba(255,225,140,0)'); x.fillStyle = gl; x.fillRect(px - r, py - r, r * 2, r * 2); x.restore(); }
+      gfrPut(x, gfrRest(i), px, py, p.ang, p.sc);
+    }); x.globalAlpha = 1;
   }
   for (const a of G.an) { live = true; if (a.k === 'pour') gfrPourDraw(x, a, now); } for (const a of G.an) if (a.k === 'feed') gfrFeedDraw(x, a, now);
   if (G.hint) { live = true; gfrHand(x, now); } else if (g.n === 1 && !g.f.length && !G.an.length && !G.end) { live = true; const h = now - G.drop > 1200 && GlassFriends.hint(g); if (h) { G.hintIdle = { m: G.sel >= 0 ? [G.sel, h[0] === G.sel ? h[1] : -1] : h, t: G.drop }; gfrHand(x, now, G.hintIdle); } }
   if (G.end) { live = true; gfrWake(x, dt, now); }
+  G.away = (G.away || []).filter(b => now - b.t < 1100); for (const b of G.away) { live = true; const q = (now - b.t) / 1100, u = q * q; gfrBird(x, b.x + b.f * G.W * .55 * (q * .3 + u * .7), b.y - G.H * .9 * (q * .35 + u * .65), b.f, -.35 * Math.min(1, q * 3), now); }
   for (const p of G.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += G.vh * 1.3 * dt; const k = 1 - p.t / p.life; if (k > 0) gfrStar(x, p.x, p.y, p.s * (.4 + k), p.c, k); } G.fx = G.fx.filter(p => p.t < p.life); if (G.fx.length) live = true;
   if (live || G.an.length) G.raf = requestAnimationFrame(gfrFrame);
 }
@@ -284,39 +310,46 @@ function gfrStream(x, x0, y0, mx, y1, w, c, now) {
   const col = GlassFriends.colours[c], wob = Math.sin(now / 45) * w * .1, path = () => { x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(mx + wob * .3, y0 - w * .1, mx + wob, y0 + Math.abs(mx - x0) + w); x.lineTo(mx - wob * .5, y1); };
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = gfrMix(col, '#2a1040', .16); x.lineWidth = w; path(); x.stroke(); x.strokeStyle = col; x.lineWidth = w * .82; path(); x.stroke(); x.strokeStyle = gfrMix(col, '#ffffff', .5); x.lineWidth = w * .2; x.save(); x.translate(-w * .16, 0); path(); x.stroke(); x.restore();
 }
-function gfrPourDraw(x, a, now) {
+// a flower bends over its neighbour: where it stands and leans now
+function gfrPourAt(a, now) {
   const G = gfr, t = now - a.t, [hx, hy] = gfrHome(a.a), [bx, by] = gfrHome(a.b), lip = gfrLip(), done = Math.max(0, Math.min(1, (t - a.go) / a.pour)), gone = a.n * done;
-  const mouth = by - G.ch / 2 + G.ch * G.vm[1], tx = bx - a.dir * G.cw * .07, ty = mouth - G.vh * .07;
-  const ang0 = gfrTilt(a.from), ang = (t < a.go ? ang0 * gfrEase(t / a.go) : t < a.go + a.pour ? gfrTilt(a.from - gone) : gfrTilt(a.from - a.n) * (1 - gfrEase((t - a.go - a.pour) / 260))) * a.dir;
-  const s = Math.sin(ang), c = Math.cos(ang), lx = lip[0] * a.dir, cx = tx - (lx * c - lip[1] * s), cy = ty - (lx * s + lip[1] * c), k = t < a.go ? gfrEase(t / a.go) : t < a.go + a.pour ? 1 : 1 - gfrEase((t - a.go - a.pour) / 260);
-  const px = hx + (cx - hx) * k, py = hy - G.vh * .1 * (t < a.go ? 1 - k : 0) + (cy - hy) * k, src = G.show[a.a], dst = G.show[a.b];
+  const tx = bx - a.dir * G.cw * .05, ty = by - G.ch / 2 - G.vh * .05, end = t - a.go - a.pour;
+  const ang = (t < a.go ? gfrTilt(a.from) * gfrEase(t / a.go) : end < 0 ? gfrTilt(a.from - gone) : gfrTilt(a.from - a.n) * (1 - gfrEase(end / 260))) * a.dir, s = Math.sin(ang), c = Math.cos(ang), lx = lip[0] * a.dir, k = t < a.go ? gfrEase(t / a.go) : end < 0 ? 1 : 1 - gfrEase(end / 260);
+  return { px: hx + (tx - (lx * c - lip[1] * s) - hx) * k, py: hy - G.vh * .1 * (t < a.go ? 1 - k : 0) + (ty - (lx * s + lip[1] * c) - hy) * k, ang, sc: 1, tx, ty, gone, t };
+}
+function gfrPourDraw(x, a, now) {
+  const G = gfr, { px, py, ang, tx, ty, gone, t } = a.at || gfrPourAt(a, now), [bx, by] = gfrHome(a.b), src = G.show[a.a], dst = G.show[a.b];
   // the target with its rising surface
-  const base = dst.slice(0, a.to), got = [...base]; if (gone > .01) got.push([a.c, gone]); gfrVase(G.tx, got, 0); gfrPut(x, G.tmp, bx, by, 0);
-  if (t > a.go * .92 && t < a.go + a.pour) { const surf = by + gfrLevels([Math.max(.02, a.to + gone)], 0)[0], w = G.cw * .085 * Math.min(1, (a.go + a.pour - t) / 90 + .15);
-    gfrStream(x, tx, ty, bx, surf, w, a.c, now); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(1, G.d); for (let i = 0; i < 2; i++) { const q = (now / 520 + i * .5) % 1; x.globalAlpha = 1 - q; x.beginPath(); x.ellipse(bx, surf, G.cw * (.06 + .2 * q), G.cw * (.012 + .035 * q), 0, 0, 7); x.stroke(); } x.globalAlpha = 1; x.globalAlpha = .55; gfrPut(x, G.ovl, bx, by, 0); x.globalAlpha = 1; }
+  const got = dst.slice(0, a.to); if (gone > .01) got.push([a.c, gone]); gfrVase(G.tx, got, 0); gfrPut(x, G.tmp, bx, by, 0);
+  if (t > a.go * .92 && t < a.go + a.pour) { const surf = by + gfrLevels([Math.max(.02, a.to + gone)], 0)[0], w = G.cw * .1 * Math.min(1, (a.go + a.pour - t) / 90 + .15);
+    gfrStream(x, tx, ty, bx, surf, w, a.c, now); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(1, G.d); for (let i = 0; i < 2; i++) { const q = (now / 520 + i * .5) % 1; x.globalAlpha = 1 - q; x.beginPath(); x.ellipse(bx, surf, G.cw * (.06 + .2 * q), G.cw * (.012 + .035 * q), 0, 0, 7); x.stroke(); } x.globalAlpha = .55; gfrPut(x, G.ovl, bx, by, 0); x.globalAlpha = 1; }
   if (!a.snd && t > a.go) { a.snd = 1; gfrSnd('pour'); }
   let left = a.from - gone; const lay = []; for (const l of src) { const u = Math.min(l[1], left); if (u > .01) lay.push([l[0], u]); left -= u; if (left <= .01) break; }
   gfrVase(G.tx, lay, ang); gfrPut(x, G.tmp, px, py, ang);
 }
-// a finished vase flies to the friend, pours everything in and comes back empty
+// a flower of one colour: the hummingbird comes, drinks it up into one big drop, carries the drop to the friend and lets it run in
+const GFR_FEED = [380, 940, 1480, 2060];
 function gfrFeedDraw(x, a, now) {
-  const G = gfr, t = now - a.t, [hx, hy] = gfrHome(a.b), F = G.friend, lip = gfrLip(), T1 = 240, T2 = T1 + 460, T3 = T2 + 820, T4 = a.len, done = Math.max(0, Math.min(1, (t - T2) / (T3 - T2))), dir = -1;
-  const mx = G.fr.x + F.cx, tx = mx + G.cw * .06, ty = G.fr.y + F.ty - G.vh * .1, u = 4 * (1 - done), a0 = gfrTilt(4);
-  const ang = (t < T1 ? 0 : t < T2 ? a0 * gfrEase((t - T1 - 160) / (T2 - T1 - 160)) : t < T3 ? gfrTilt(u) : gfrTilt(0) * (1 - gfrEase((t - T3) / (T4 - T3)))) * dir, s = Math.sin(ang), c = Math.cos(ang), lx = lip[0] * dir;
-  const cx = tx - (lx * c - lip[1] * s), cy = Math.max(G.vh * .28, ty - (lx * s + lip[1] * c)), k = t < T1 ? 0 : t < T2 ? gfrEase((t - T1) / (T2 - T1)) : t < T3 ? 1 : 1 - gfrEase((t - T3) / (T4 - T3)), arc = Math.sin(k * Math.PI) * G.vh * .5;
-  const px = hx + (cx - hx) * k, py = hy + (cy - hy) * k - arc * (G.wide ? 1 : .2) - (t < T1 ? Math.sin(t / T1 * Math.PI) * G.vh * .08 : 0);
+  const G = gfr, t = now - a.t, [T1, T2, T3, T4] = GFR_FEED, [hx, hy] = gfrHome(a.b), F = G.friend, f = G.fr.x + F.cx < hx ? -1 : 1, R = G.vh * .2, sip = Math.max(0, Math.min(1, (t - T1) / (T2 - T1))), run = Math.max(0, Math.min(1, (t - T3) / (T4 - T3)));
+  const sx = hx, sy = hy - G.ch / 2 - G.vh * .1, mx = G.fr.x + F.cx, my = Math.max(G.vh * .85, G.fr.y + F.ty - R * 2.6), bob = Math.sin(now / 95) * G.vh * .012;
   if (!a.s1) { a.s1 = 1; gfrSnd('star'); gfrStars(hx, hy, 14, G.vw * .5); }
-  if (t >= T2) { let l = G.fill.find(l => l.c === a.c); if (!l) G.fill.push(l = { c: a.c, u: 0 }); l.u = done; if (!a.s2) { a.s2 = 1; gfrSnd('pour'); } gfrStillFriend(x); if (t < T3) { const lipY = py + lx * s + lip[1] * c, lipX = px + lx * c - lip[1] * s; gfrStream(x, lipX, lipY, mx, G.fr.y + Math.min(F.o.height * .97, F.sy + 3), G.cw * .085 * Math.min(1, (T3 - t) / 90 + .15), a.c, now); x.globalAlpha = .7; x.drawImage(F.o, G.fr.x, G.fr.y); x.globalAlpha = 1; } }
-  gfrVase(G.tx, done < 1 ? [[a.c, u]] : [], ang); gfrPut(x, G.tmp, px, py, ang);
+  gfrVase(G.tx, sip < 1 ? [[a.c, 4 * (1 - sip)]] : [], 0); const glow = G.vh * .8, gl = x.createRadialGradient(hx, hy, glow * .1, hx, hy, glow); gl.addColorStop(0, `rgba(255,238,170,${.8 * (1 - sip)})`); gl.addColorStop(1, 'rgba(255,225,140,0)'); x.fillStyle = gl; x.fillRect(hx - glow, hy - glow, glow * 2, glow * 2); gfrPut(x, G.tmp, hx, hy, 0);
+  let bx = sx, by = sy, lean = 0;
+  if (t < T1) { const q = 1 - gfrEase(t / T1); bx = sx - f * G.W * .3 * q; by = sy - (sy + G.vh) * q * q; lean = .3 * q; }
+  else if (t >= T2) { const q = gfrEase((t - T2) / (T3 - T2)); bx = sx + (mx - sx) * q; by = sy + (my - sy) * q - Math.sin(q * Math.PI) * G.vh * (G.wide ? .45 : .15); lean = Math.sin(q * Math.PI) * .16; }
+  by += bob; const r = R * Math.cbrt(t < T3 ? sip : 1 - run);
+  if (t > T1 && t < T2) { gfrStream(x, bx, by + r * 1.6, bx, hy + gfrLevels([Math.max(.05, 4 * (1 - sip))], 0)[0], G.cw * .05, a.c, now); x.globalAlpha = .55; gfrPut(x, G.ovl, hx, hy, 0); x.globalAlpha = 1; }
+  if (t >= T3) { let l = G.fill.find(l => l.c === a.c); if (!l) G.fill.push(l = { c: a.c, u: 0 }); l.u = run; if (!a.s2) { a.s2 = 1; gfrSnd('pour'); } gfrStillFriend(x); gfrStream(x, bx, by + r * 1.7, mx, G.fr.y + Math.min(F.o.height * .97, F.sy + 3), G.cw * .1 * Math.min(1, (T4 - t) / 90 + .15), a.c, now); x.globalAlpha = .7; x.drawImage(F.o, G.fr.x, G.fr.y); x.globalAlpha = 1; }
+  gfrDrop(x, bx, by + r * 1.2, r, a.c); gfrBird(x, bx, by, f, lean, now); a.bird = { x: bx, y: by, f };
 }
 function gfrStillFriend(x) { const f = gfr.fr; x.drawImage(gfr.still, f.x, f.y, f.w, f.h, f.x, f.y, f.w, f.h); gfrFriendDraw(x); }
 function gfrDone(a, now) {
   if (a.k === 'no') return; const G = gfr;
-  if (a.k === 'pour') { const s = G.show[a.a], d = G.show[a.b]; s.splice(s.length - a.n, a.n); for (let i = 0; i < a.n; i++) d.push([a.c, 1]); if (a.full) { G.an.push({ k: 'feed', a: -1, b: a.b, c: a.c, t: now, len: 240 + 460 + 820 + 420 }); return; } }
-  if (a.k === 'feed') { G.show[a.b] = []; let l = G.fill.find(l => l.c === a.c); if (l) l.u = 1; if (GlassFriends.won(G.g) && !G.an.length) return gfrWon(); }
+  if (a.k === 'pour') { const s = G.show[a.a], d = G.show[a.b]; s.splice(s.length - a.n, a.n); for (let i = 0; i < a.n; i++) d.push([a.c, 1]); if (a.full) { G.an.push({ k: 'feed', a: -1, b: a.b, c: a.c, t: now, len: GFR_FEED[3] }); return; } }
+  if (a.k === 'feed') { if (a.bird) (G.away ||= []).push({ ...a.bird, t: now }); G.show[a.b] = []; let l = G.fill.find(l => l.c === a.c); if (l) l.u = 1; if (GlassFriends.won(G.g) && !G.an.length) return gfrWon(); }
   gfrText(); if (G.q !== null && !G.an.length) { const q = G.q; G.q = null; gfrPick(q); } else if (G.q !== null && !gfrBusy(G.q) && !(G.sel >= 0 && gfrBusy(G.sel))) { const q = G.q; G.q = null; gfrPick(q); }
 }
-// the glove shows which vase to tap, then where to
+// the glove shows which flower to tap, then where to
 function gfrHand(x, now, h = gfr.hint) {
   const im = artBitmap('tut-hand'); if (!im?.naturalWidth || !h) return; const G = gfr, step = G.sel >= 0 ? 1 : 0; if (G.hint && G.sel >= 0 && G.sel !== h.m[0]) { G.hint = null; return; } const i = h.m[step]; if (i < 0 || i === undefined) return;
   const [px, py] = gfrHome(i), w = Math.max(54 * G.d, G.vw * .62), hh = w * im.naturalHeight / im.naturalWidth, b = Math.abs(Math.sin(now / 300)) * w * .14; x.drawImage(im, px + b * .6, py + b, w, hh);
