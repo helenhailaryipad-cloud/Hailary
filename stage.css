@@ -27255,3 +27255,6 @@ html body #stage#stage #main .gfr-top button{pointer-events:auto;flex:none}
 @media (min-aspect-ratio:9/10) and (min-width:900px){#stage #main .sw2-lobby{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto 1fr;align-content:start;gap:10px 14px;padding:84px 18px 22px}#stage #main .sw2-lobby>.sw2-card{grid-row:1/3;width:auto;align-self:start}#stage #main .sw2-lobby>.sw2-tabs,#stage #main .sw2-lobby>.sw2-panel{width:auto;align-self:start}#stage #main .sw2-tab{padding:12px 2px;font-size:14px}#stage #main .sw2-w.road{flex-direction:column;gap:2px}#stage #main .sw2-worlds{grid-template-columns:repeat(2,1fr)}#stage #main .sw2-play{min-width:0;width:100%}}
 @container (min-width:700px) and (min-height:1051px){#stage #main .sw2-lobby>:is(.sw2-card,.sw2-tabs,.sw2-panel){width:min(100%,680px)}#stage #main .sw2-tab,#stage #main .sw2-w b{font-size:17px}}
 @container (max-width:520px){#stage #main .sw2-stats span:last-child{display:none}}
+/* a piece that is sold for two currencies (pinatas: Moon Pearls or prisms) */
+#stage #main .yd-two{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;align-items:center}
+#stage #main .yd-whole .yd-two{gap:8px}
