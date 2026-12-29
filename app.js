@@ -1697,6 +1697,7 @@ function home(){
  if(typeof Unlocks!=='undefined')Unlocks.st(S);
  if(typeof titlesCheck==='function')titlesCheck();
  if(S.guild&&WonderGear.guildVisit(S))save();
+ if(typeof vowInvitation==='function')vowInvitation();
  if(typeof titansRealmState==='function')titansRealmState();
  const mount=currentMount(),st=stats(),scene=typeof sceneOn==='function'&&sceneOn();// the hero, pets and the place are drawn by src/live.js on one canvas; without WebGL the old still pictures below
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.

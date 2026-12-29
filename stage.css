@@ -27164,3 +27164,10 @@ html body #stage#stage #main .prd-pic{position:absolute;left:50%;top:26cqh;trans
 #stage#stage #main .vw-room .fst-t{margin:0;text-align:center;font:700 21px/1.4 Georgia,serif!important;color:#fff3d6!important;-webkit-text-stroke:4px #3b2358;paint-order:stroke fill}
 html body #stage#stage#stage #main#main#main .vw-room.vw-tab-witness :is(.vw-ribbon,.vw-count){background:none!important;box-shadow:none!important;border:0!important;color:#fff3d6!important;font-family:Georgia,serif!important;-webkit-text-stroke:3.5px #3b2358;paint-order:stroke fill}
 @media (max-width:560px){html body #stage#stage #main button.fst-s{width:46%;max-width:170px}html body #stage#stage #main button.fst-s>b{font-size:15px}html body #stage#stage #main button.fst-b{width:min(86cqw,350px)}html body #stage#stage #main button.fst-b>b{font-size:22px}#stage#stage #main .vw-room .fst-t{font-size:18px!important}}
+
+/* Festival Pinatas (2026-12-29, pinata.js): after the quiz, under the ship; only the name, the row of the day and one line are html, letters on the sky */
+.pn-box{position:absolute;inset:0;pointer-events:none;font-family:Georgia,serif;-webkit-text-stroke:3.5px #3b2358;paint-order:stroke fill}.prd-room.pn-on :is(.prd-low,.prd-top){visibility:hidden}
+#main .pn-box h3{position:absolute;left:22px;top:20px;margin:0;font:700 25px/1.2 Georgia,serif;color:#ffdf8f}.pn-box>div{position:absolute;left:20px;top:58px;display:flex;align-items:center;gap:6px}
+.pn-box i{width:46px;height:46px;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px #2a184088)}.pn-box i.big{width:60px;height:60px}.pn-box i.done{filter:saturate(.25) opacity(.45)}
+#stage#stage #main .pn-box p{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));margin:0;text-align:center;font:700 24px/1.2 Georgia,serif!important;color:#fff3d6!important}#main .pn-box p[hidden]{display:none}
+@media (max-width:560px){#main .pn-box h3{left:12px;top:12px;font-size:19px}.pn-box>div{left:10px;top:38px;gap:3px}.pn-box i{width:32px;height:32px}.pn-box i.big{width:42px;height:42px}}

@@ -20,7 +20,7 @@ const Schedule = {
     if (typeof Vow !== 'undefined' && Vow.open(now)) {
       add(0, 24 * 60, { id: 'vowd', name: 'Two Wings', line: 'Dungeons bring treats for a friend', art: 'left-vow', go: "go('vow')", screen: 'vow' });
       add(Vow.closeHour * 60, Vow.closeHour * 60 + 1, { id: 'vow', name: 'Two Wings ranking closes', line: 'The pairs of the day are paid', art: 'left-vow', go: "go('vow')", screen: 'vow', mark: true });
-      add(...(Vow.extra.includes(Vow.day(now)) ? [0, 24 * 60] : Vow.parade), { id: 'vowc', name: 'Evening Parade', line: 'Catch the lanterns of the ship', art: 'left-vow', go: "go('vow')", screen: 'vow' });
+      add(...(Vow.extra.includes(Vow.day(now)) ? [0, 24 * 60] : Vow.parade), { id: 'vowc', name: 'Evening Parade', line: 'Lanterns, quiz and piñatas', art: 'left-vow', go: "go('vow')", screen: 'vow' });
       if (typeof FestQuiz !== 'undefined' && !(FestQuiz.own && Vow.day(FestQuiz.own * 1000) === Vow.day(now))) add(FestQuiz.start, FestQuiz.start + 9, { id: 'festq', name: 'Festival Quiz', line: '20 questions with your friend', art: 'left-vow', go: "go('vow');vowGo('witness')", screen: 'vow' });
     }
     if (typeof Ladder !== 'undefined') add(Ladder.settleHour * 60, Ladder.settleHour * 60 + 1, { id: 'arena', name: 'Sky Arena rewards', line: 'Your Arena place pays', art: 'arena-bg', go: "go('cityGameplay');playSection=3;cityGameplay()", screen: 'cityGameplay', mark: true });
