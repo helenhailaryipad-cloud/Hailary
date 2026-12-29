@@ -268,12 +268,12 @@ function showRealm(id) {
     <span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span><span class="rl-chip"><img src="${artPath('ui-pearl')}" alt="">${fmt(S.pearls || 0)}</span><span class="rl-chip"><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales || 0)}</span></div>
    <div class="rl-stage">
     <img class="rl-boss" src="${artPath(B.art)}" alt="">
-    <div class="rl-head"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${typeof gldPower === 'function' ? gldPower(B.need) : fmt(B.need)}</b>`}</p></div>
-    <div class="rl-side">${side(uiIcon('quests'), 'Boss Stats', `realmStats('${id}')`)}${side(uiIcon('equipment'), 'Loot Records', `realmLoot('${id}')`)}${side(uiIcon('attack'), 'Killing Log', `realmLog('${id}')`)}</div>
+    <div class="rl-head kit-tag"><h2>${gear ? 'T' + f + ' ' : ''}${B.name}</h2><p>${gear ? `Recommended Level: <b class="${ok ? 'ok' : 'low'}">${B.lv}</b>` : `Recommended Power: <b class="${ok ? 'ok' : 'low'}">${typeof gldPower === 'function' ? gldPower(B.need) : fmt(B.need)}</b>`}</p></div>
+    <div class="rl-side">${side(uiIcon('quests'), 'Boss', `realmStats('${id}')`)}${side(uiIcon('equipment'), 'Loot', `realmLoot('${id}')`)}${side(uiIcon('attack'), 'Log', `realmLog('${id}')`)}</div>
     <aside class="rl-rew"><i class="rl-shared ${rooms ? '' : beat ? '' : 'x2'}">${rooms ? 'One run' : R.personal ? (beat ? 'Guaranteed' : 'First ×2') : beat ? 'Per defeat' : 'First ×2'}</i><h3>Rewards</h3>${rlLines(rooms ? ChestHall.total(S, id, f, Math.max(1, ChestHall.open(S, f))) : part).map(x => `<span class="rl-rt" style="--rarity:${x.hue}" title="${x.name}">${x.icon}<b>${fmt(x.n)}</b></span>`).join('')}</aside>
     ${lock || rooms || R.arches ? '' : `<label class="rl-focus"><input type="checkbox" ${foc ? 'checked' : ''} onchange="realmFocus('${id}')"><span>Focus</span></label>`}
    </div>
-   <div class="rl-panel">
+   <div class="rl-panel kit-plate">
     <div class="rl-floors">${floors}</div>
     <div class="rl-cards ${rooms ? 'three' : ''}">${cards}</div>
     <div class="rl-line"><span>${rooms ? 'Beat the boss, collect the chests, run on' : R.arches ? 'Six portals, five bosses jump out' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>

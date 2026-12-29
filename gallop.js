@@ -103,10 +103,10 @@ function showGallop() {
   $('#main').innerHTML = `<section class="rl-room rl-v2 rl-dg tgl-hall" style="--rlbg:url('${artPath('gallop-hub')}');--boss-glow:${d.color}">
    <div class="rl-top"><button data-back aria-label="Back" onclick="tglBack()">‹</button><div class="rl-ribbon">Treasure Gallop</div><span class="rl-chip">${uiIcon('gold')}${fmt(S.gold)}</span></div>
    <div class="rl-stage"><img class="rl-boss" src="${artPath(stgFoeArt(id))}" alt="${d.boss}">
-    <div class="rl-head"><h2>T${t} ${d.boss}</h2><p>Recommended level: <b class="${need(d) ? 'ok' : 'low'}">${rec}</b></p></div>
+    <div class="rl-head kit-tag"><h2>T${t} ${d.boss}</h2><p>Recommended level: <b class="${need(d) ? 'ok' : 'low'}">${rec}</b></p></div>
     <div class="rl-side">${side(uiIcon('quests'), 'Boss Info', `inspectBoss('${id}');huntPopLight()`)}</div>
     <aside class="rl-rew"><i class="rl-shared" role="button" onclick="tglLoot()">Drops ›</i><h3>Rewards</h3><div class="rl-rscroll">${tile(uiIcon('gold'), xpShort(last.gold), 'Gold', '#f0c060')}${tile(uiIcon('enhance'), last.stone, 'Crystals', '#5ac8c0')}${tile(uiIcon('star'), last.shard, 'Star shards', '#6a8ef0')}${Object.entries(last.items).map(([k, n]) => tile(bagIcon(k), n, WonderGear.bagItemById[k].name, bagHue(WonderGear.bagItemById[k].rarity))).join('')}</div></aside></div>
-   <div class="rl-panel">
+   <div class="rl-panel kit-plate">
     <div class="rl-floors">${Array.from({ length: Math.min(WonderGear.maxTier || 31, 31) }, (_, i) => i + 1).map(n => `<button class="rl-ft ${n === t ? 'on' : ''} ${n > own ? 'lock' : ''}" ${wait ? 'disabled' : ''} onclick="tglTierPick(${n})">${denPlain}T${n}</button>`).join('')}</div>
     <div class="rl-cards">${list.map(x => `<button class="rl-bc ${x.id === id ? 'on' : ''} ${need(x) ? '' : 'lock'}" ${wait ? 'disabled' : ''} onclick="tglPick='${x.id}';showGallop()">${denPlain}${need(x) ? '' : '<i class="rl-tag red">Locked</i>'}<span class="rl-dia"><img src="${artPath(stgFoeArt(x.id))}" alt=""></span><i class="rl-lv">T${t}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${need(x) ? '<em class="ready">Ready</em>' : `<em class="lk">Lv. ${x.recommended} needed</em>`}</button>`).join('')}</div>
     <div class="rl-line"><span>Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${Gallop.total(S)}</i></span></div>

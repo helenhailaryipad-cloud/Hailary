@@ -151,7 +151,10 @@ function trailSpend() {
 // TRAIL_UI ------------------------------------------------------------------------------------------------------
 let trailTab = 's', trailPage = 'quests';
 function trailCoin(cls = '') { return `<img class="tq-coin ${cls}" src="${artPath('comp-trail-coin')}" alt="Wayfarer Coin">`; }
-function trailNav() { return `<div class="tq-nav">${[['quests', 'Quests'], ['shop', 'Wayfarer Shop']].map(([id, name]) => `<button class="${trailPage === id ? 'on' : ''}" onclick="trailPage='${id}';cityTrail()">${denPlain}${name}</button>`).join('')}</div>`; }
+function trailNav() {   // one bar for everything: the three kinds of quests and the shop
+  const b = (on, act, icon, name, r) => `<button aria-pressed="${on}" onclick="${act}">${denPlain}<span class="wb-ic">${wico(icon)}</span>${name}${r ? '<i class="mk"></i>' : ''}</button>`, q = trailPage !== 'shop';
+  return `<div class="wing-bar tq-bar">${wingBar()}${Trail.tiers.map((t, k) => b(q && t.id === trailTab, `trailPage='quests';trailTab='${t.id}';cityTrail()`, ['medal', 'cup', 'crown'][k], t.name, Trail.readyIn(S, t.id))).join('')}${b(!q, "trailPage='shop';cityTrail()", 'purse', 'Shop', 0)}</div>`;
+}
 function trailWareArt(w) {
   if (w.kind === 'frame') return typeof frameArt === 'function' ? frameArt(w.id, true, 'tq-ware-frame') : '';
   if (w.kind === 'bubble') return typeof bubbleArt === 'function' ? bubbleArt(w.id, 'Hi!') : '';
@@ -171,10 +174,9 @@ function trailWareNote(w) {
 function trailShopPage() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Trail.state(S), shop = Trail.shop(S);
-  return `<div class="tq-shop"><div class="tq-shop-head"><h2>Wayfarer Shop</h2><span class="tq-wallet">${trailCoin()}<b>${fmt(v.coins)}</b></span><button class="tq-obtain" onclick="trailObtain()">${denPlain}Obtain</button></div>
-   <p class="tq-shop-note">Daily tasks pay Wayfarer Coins · spend them here</p>
+  return `<div class="tq-shop"><div class="tq-shop-head"><h2>Shop</h2><span class="tq-wallet">${trailCoin()}<b>${fmt(v.coins)}</b></span><button class="tq-obtain" onclick="trailObtain()">${denPlain}Obtain</button></div>
    <div class="tq-wares">${shop.map((w, i) => `<button class="tq-ware r-${w.rar || w.kind} ${w.sold ? 'sold' : ''}" ${w.sold ? 'disabled' : ''} onclick="trailBuy(${i})">${denPlain}<b class="nm">${trailWareName(w)}</b>${w.off ? `<em class="off">-${Math.round(Trail.shopOff * 100)}%</em>` : ''}<span class="art">${trailWareArt(w)}</span><small>${trailWareNote(w)}</small>${w.sold ? '<i class="stamp">Sold out</i>' : ''}<span class="price">${trailCoin()}${fmt(w.price)}</span></button>`).join('')}</div>
-   <div class="tq-refresh"><span>Automatically refreshes when all items are sold out</span><button onclick="trailRefresh()">${denPlain}${trailCoin()}${Trail.shopRefresh} ⟳</button></div></div>`;
+   <div class="tq-refresh"><span>New goods when all are sold</span><button onclick="trailRefresh()">${denPlain}${trailCoin()}${Trail.shopRefresh} ⟳</button></div></div>`;
 }
 function trailBuy(i) {
   const v = Trail.state(S), w = Trail.shop(S)[i]; if (!w || w.sold) return;
@@ -209,9 +211,8 @@ function cityTrail() {
   $('#main').innerHTML = `<section class="tq-room tq-${tier.id} ${body ? 'tq-on-shop' : ''}" style="--tqbg:url('${artPath('comp-trail-banner')}')">
    <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <div class="tq-banner"><h1>Wayfarer Quests</h1><p>New tasks and chests in ${riteClock(Trail.nextDay() - Date.now())}</p></div>
-   ${body ? body + trailNav() + '</section>' : `<div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>Wayfarer EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
-   <div class="tq-list">${rows}</div>
-   <div class="tq-tabs">${Trail.tiers.map(t => { const r = Trail.readyIn(S, t.id); return `<button class="${t.id === trailTab ? 'on' : ''} ${t.id}" onclick="trailTab='${t.id}';cityTrail()">${denPlain}${t.name} Quests${r ? `<em>${r}</em>` : ''}</button>`; }).join('')}</div>
+   ${body ? '<div class="kit-plate tq-plate">' + body + '</div>' + trailNav() + '</section>' : `<div class="kit-plate tq-plate"><div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
+   <div class="tq-list">${rows}</div></div>
    ${trailNav()}</section>`}`;
   const nx = document.querySelector('.tq-ms .next'); if (nx?.scrollIntoView) nx.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
