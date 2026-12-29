@@ -4088,6 +4088,11 @@ vm.runInContext(`{
   if(!game.won||t<9||t>19||boss<2||boss>7)throw Error('Stage fight takes '+t.toFixed(1)+' s, boss at '+boss.toFixed(1));
   if(S.exploreCleared!==(again?cl:cl+1)&&!(again&&!game.stageRun.pay))throw Error('Stage paid');const s1=S.exploreCleared,g1=S.gold;endBattle(true);stgLeave();if(S.exploreCleared!==s1||S.gold!==g1||screen!=='cityExplore'||!again&&g1<=g0||!valid(S))throw Error('Paid once')}
  stopGame();S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(60);screen='cityExplore';stgStart(0,false,true);updateBattle(.1);stgLeave();if(S.exploreCleared||screen!=='cityExplore')throw Error('Leaving in the middle clears nothing');stopGame();
+ // one stage after another without a window in between, until the next one needs more power than she has (user 2026-12-29); then one window with the sum
+ {const st0=setTimeout,rs=resultShow;let shown=null;stopGame();S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(40);screen='cityExplore';resultShow=o=>{shown=o};let q=[];setTimeout=(f,ms)=>{q.push(f);return 0};stgStart(0,false,true);const g0=S.gold;let n=0;
+  while(!shown&&n<60){n++;let t=0;while(!game.ended&&t<40){updateBattle(1/30);t+=1/30}const l=q;q=[];l.forEach(f=>f())}
+  if(!shown||S.exploreCleared<3||S.exploreCleared!==n||stats().power>=Challenge.power(S.exploreCleared)||screen!=='cityExplore'||!shown.title.startsWith(n+' stages')||!shown.buttons[0][2].includes('powerHall')||S.gold<=g0||!valid(S))throw Error('The walk goes on: '+n+' '+S.exploreCleared+' '+shown?.title);
+  shown=null;stopGame();S.exploreCleared=0;screen='cityExplore';stgStart(0,false,true);q=[];while(!game.ended)updateBattle(1/30);q.forEach(f=>f());if(game.stageRun.idx!==1||shown)throw Error('The second stage begins');updateBattle(.1);stgLeave();if(!shown||S.exploreCleared!==1||screen!=='cityExplore')throw Error('The cross ends the walk with what it brought');setTimeout=st0;resultShow=rs;stopGame()}
 }`,context);console.log('PASS Challenge stages are fought: guard, boss, paid once');
 // The guardian fight goes on while she is in another room (bgfight.js): one outline in the save, paid once, never two at a time.
 vm.runInContext(`{const keep=[S,screen,Date.now];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(120);S.dungeonWins=3;let T=Date.parse('2026-12-28T10:00:00Z');Date.now=()=>T;

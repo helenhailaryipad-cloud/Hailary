@@ -161,10 +161,12 @@ function chExplore() {
 }
 // Pay a stage that has been won (null = nothing to pay), then show it over the map.
 function chPay(idx, again) { const r = again ? Challenge.replay(S, stats().power) : Challenge.win(S, idx); if (r) { save(); if (again) wallet(); } return r; }
-function chShow(idx, again, r) {
-  const n = Math.min(Challenge.replayMax, Challenge.state(S).day.clears);
-  resultShow({ title: 'Stage cleared!', kicker: again ? chLabel(idx) + ' again · today ' + n + ' / ' + Challenge.replayMax : 'Stage ' + chLabel(idx), stars: 3, win: true, body: `<div class="bag-gains">${chGains(r)}</div>`,
-    buttons: again ? [...(Challenge.canReplay(S, stats().power) ? [['Once more', 'gold', 'chExplore()']] : []), ['Continue', 'violet', '']] : [['Continue', 'gold', '']] });
+// The walk is over (stagefight.js): everything it has brought, and what the next stage needs.
+function chShow(run) {
+  const c = run.chain, cl = S.exploreCleared || 0, need = Challenge.power(cl), power = stats().power, low = power < need, n = Math.min(Challenge.replayMax, Challenge.state(S).day.clears), sh = x => ($('#stage')?.clientWidth || 900) <= 560 ? WonderProgress.fmtBig(x) : fmt(x);
+  resultShow({ title: c.n > 1 ? c.n + ' stages cleared!' : 'Stage cleared!', kicker: run.again ? chLabel(cl - 1) + ' again · today ' + n + ' / ' + Challenge.replayMax : c.n > 1 ? chLabel(c.from) + ' → ' + chLabel(cl - 1) : 'Stage ' + chLabel(cl - 1), stars: 3, win: true,
+    body: `<div class="bag-gains">${chGains(c.sum)}</div>${low ? `<p class="ch-next">Stage ${chLabel(cl)} needs power <b>${sh(need)}</b><br>You have ${sh(power)}</p>` : ''}`,
+    buttons: low ? [['Upgrade', 'gold', "go('powerHall')"], ['Map', 'violet', '']] : [['Go on', 'gold', 'chExplore()'], ['Map', 'violet', '']] });
 }
 function chIdle() {
   const g = Challenge.idle(S), r = Challenge.rate(Challenge.benefitStage(S.exploreCleared || 0));

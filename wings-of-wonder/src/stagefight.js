@@ -32,10 +32,22 @@ function stgBegin(idx, again, easy) {
   const go2 = () => { if (me !== stgWait || screen !== from) return; if (pics.some(i => !i.complete) && Date.now() - t0 < 2500) { setTimeout(go2, 60); return; } stgStart(idx, again, easy); };
   go2();
 }
-function stgStart(idx, again, easy) {
+// One stage after another (user 2026-12-29: "Explore starts it, then she goes on by herself; the more stages the better, until the bosses are stronger than she is"): `chain` = what this walk has brought so far. It ends when the next stage
+// needs more power than she has, when the day's three replays are done, or with the cross; only then the map and ONE window with everything come.
+const STG_NEXT = 1900;                                                 // ms after a boss has fallen until the next stage begins
+function stgMore(r) {
+  const cl = S.exploreCleared || 0, power = stats().power; if (r.md) return null; if (r.again) return Challenge.canReplay(S, power) ? { idx: cl - 1, again: true, easy: true } : null;
+  const need = Challenge.power(cl); return power >= need ? { idx: cl, again: false, easy: power >= need * Challenge.easy } : null;
+}
+function stgSum(chain, pay) { chain.n++; for (const k of ['gold', 'xp', 'prisms', 'gem', 'essence', 'stone']) if (pay[k]) chain.sum[k] = (chain.sum[k] || 0) + pay[k]; for (const [k, n] of Object.entries(pay.items || {})) (chain.sum.items ||= {})[k] = (chain.sum.items[k] || 0) + n; }
+function stgCap(r, pay) {
+  const w = document.querySelector('.stage-fight .canvas-wrap'); if (!w?.append) return; let e = w.querySelector('.stg-cap'); if (!e) { e = document.createElement('div'); e.className = 'stg-cap'; w.append(e); }
+  e.innerHTML = `<b>Stage ${chLabel(r.idx)}${pay ? ' cleared!' : ''}</b>${pay ? `<span>${[pay.gold && '+' + fmt(pay.gold) + ' gold', pay.xp && '+' + xpFmt(pay.xp) + ' EXP'].filter(Boolean).join(' · ')}</span>` : ''}`;
+}
+function stgStart(idx, again, easy, chain) {
   if ($('#modal')?.open) $('#modal').close();
   clearInterval(chTimer); stopGame(); screen = 'dungeon'; document.body.dataset.screen = screen; nav(); $('#main').scrollTop = 0;
-  startBattle('stage', 'stage', typeof idx === 'object' ? idx : { idx, again: !!again, row: STG_LOOK[chTheme(idx).id][0], secs: STG_SECS[easy ? 'easy' : 'full'], t0: STG_START });
+  startBattle('stage', 'stage', typeof idx === 'object' ? idx : { idx, again: !!again, row: STG_LOOK[chTheme(idx).id][0], secs: STG_SECS[easy ? 'easy' : 'full'], t0: STG_START, chain: chain || { from: idx, n: 0, sum: {} } }); if (typeof idx !== 'object') stgCap(game.stageRun);
 }
 // The foes' health is made from what she really deals, so the numbers over them are her own; their blows only scratch her.
 function stgEnemy(g) {
@@ -68,11 +80,12 @@ function stgScene(c, g, LW, LH, OY) {
 function stgEnd(g, won) {
   const r = g.stageRun; if (!won) { stgLeave(); return; }
   r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); if (r.md && r.pay) vowWin(); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  setTimeout(() => { if (game === g) stgShow(g); }, DUNGEON_WIN_SHOW);
+  let more = null; if (!r.md && r.pay) { stgSum(r.chain, r.pay); stgCap(r, r.pay); more = stgMore(r); if (more) stgPreload(more.idx); }
+  setTimeout(() => { if (game === g) stgShow(g, true); }, more ? STG_NEXT : DUNGEON_WIN_SHOW);
 }
-function stgShow(g) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } openScreen('cityExplore'); if (r.pay) chShow(r.idx, r.again, r.pay); }
+function stgShow(g, on) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } const more = on && r.pay && stgMore(r); if (more) { stgStart(more.idx, more.again, more.easy, r.chain); return; } openScreen('cityExplore'); if (r.chain.n) chShow(r); }
 function stgMatBack(r) { matPick = r.md.id; matDiff = r.md.diff; openScreen('cityGameplay'); playSection = 0; cityGameplay(); }
 function stgLeave() {
   const g = game; gamePaused = false; if (g?.stageRun?.pay) { stgShow(g); return; }
-  if (g) { g.running = false; g.ended = true; } if (g?.stageRun?.md) { stgMatBack(g.stageRun); return; } openScreen('cityExplore');
+  if (g) { g.running = false; g.ended = true; } if (g?.stageRun?.md) { stgMatBack(g.stageRun); return; } openScreen('cityExplore'); if (g?.stageRun?.chain?.n) chShow(g.stageRun);
 }
