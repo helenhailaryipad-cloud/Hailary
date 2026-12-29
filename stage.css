@@ -27343,16 +27343,18 @@ html body #stage#stage #main .mu-rtb button{width:100%;justify-content:center}
 #stage>.evc .evc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px 11px}
 #stage>.evc:not(.one) .evc-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px}
 #stage>.evc .mu-pic{height:52px;margin:0}
-#stage>.evc.one .mu-pic{height:88px}
+#stage>.evc.one{width:244px;padding:10px 10px 15px}#stage>.evc.one h3{display:none}#stage>.evc.one .evc-row{gap:8px 10px}#stage>.evc.one .evc-row b{padding-right:30px}
+#stage>.evc.one .mu-pic{height:70px}
 #stage>.evc .evc-own{background:radial-gradient(#fff,#e6dcf6)}#stage>.evc .evc-own img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
 #stage>.evc .evc-row b{display:block;font:800 16px/1.1 Arial,sans-serif;color:#4a2a08}
-#stage>.evc.one .evc-row b{font-size:21px}
+#stage>.evc.one .evc-row b{font-size:18px}
 #stage>.evc .evc-row span:not(.mu-pic){display:block;margin-top:4px;font:800 14px/1 Arial,sans-serif;color:#2c7a3a}
-#stage>.evc.one .evc-row span:not(.mu-pic){margin-top:6px;font-size:17px}
+#stage>.evc.one .evc-row span:not(.mu-pic){margin-top:5px;font-size:15px}
 #stage#stage>.evc button.evc-go{min-height:44px;min-width:0;margin:0;padding:0 12px;border-radius:99px;border:2px solid #c78f2c;background:linear-gradient(#fff3b8,#f6c64e);color:#5a3206;font:900 15px/1 Arial,sans-serif;text-shadow:none;box-shadow:0 2px 0 #b9812a}
-#stage#stage>.evc.one button.evc-go{grid-column:1/-1;font-size:20px}
+#stage#stage>.evc.one button.evc-go{grid-column:1/-1;min-height:38px;font-size:17px}
 #stage#stage>.evc button.evc-go::before,#stage#stage>.evc button.evc-go::after{display:none}
 #stage#stage>.evc button.evc-x{position:absolute;right:6px;top:6px;width:44px;height:40px;min-height:0;padding:0;border:0;background:url("assets/generated/ui-close.webp") center/contain no-repeat!important;box-shadow:none!important;outline:0!important;border:0!important}
+#stage#stage>.evc.one button.evc-x{width:36px;height:33px;right:5px;top:5px}
 #stage>.evc .evc-bar{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#e9a83a;transform-origin:0 50%;animation:evc-bar var(--evc,10s) linear both}
 @keyframes evc-bar{to{transform:scaleX(0)}}
 /* on right now, on the home screen: ordinary icons in the right column beside Games, only with the time left (user: "no need to stress them so much"); Rally and Moonpool come over from the left while they run */
