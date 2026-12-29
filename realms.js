@@ -233,7 +233,7 @@ function rlPick(id) {
 function realmsFree() { const p = stats().power; return Realms.list.filter(r => !r.gear && !r.paid && Realms.can(S, r.id, p)); }
 function realmsToday() { const free = realmsFree(); if (free.length && !free.some(r => r.id === realmPick)) rlPick(free[0].id); go('realms'); }
 // Treasure Gallop (gallop.js) stands right beside Guardian Hunt
-function rlGallop(on) { if (typeof Gallop === 'undefined') return ''; const u = Unlocks.get('gallop'), o = Unlocks.open(S, u), l = o ? Gallop.left(S) : 0; return `<button class="rl-sc ${on === 'gallop' ? 'on' : ''} ${o ? '' : 'lock'}" style="--art:url('${artPath('chh-meadow')}')" onclick="gallopOpen('dungeons')">${denPlain}<i class="rl-red">Chests</i><b>Treasure Gallop</b>${o ? (l > 0 ? `<em>${l}</em>` : '') : `<em class="lk">${wico('lock')}Lv.${u.lv}</em>`}</button>`; }
+function rlGallop(on) { if (typeof Gallop === 'undefined') return ''; const u = Unlocks.get('gallop'), o = Unlocks.open(S, u), l = o ? Gallop.left(S) : 0; return `<button class="rl-sc ${on === 'gallop' ? 'on' : ''} ${o ? '' : 'lock'}" style="--art:url('${artPath('gallop-hub')}')" onclick="gallopOpen('dungeons')">${denPlain}<i class="rl-red">Chests</i><b>Treasure Gallop</b>${o ? (l > 0 ? `<em>${l}</em>` : '') : `<em class="lk">${wico('lock')}Lv.${u.lv}</em>`}</button>`; }
 function rlStrip(on) {
   // the Forgotten Realm (Ancient Titans, three evenings a week) stands among the halls at the Titans' level
   const frLv = typeof Unlocks !== 'undefined' ? (u => u?.lv || (u?.rank && typeof Advance !== 'undefined' && Advance.levels[u.rank - 1]) || 200)(Unlocks.get?.('titans')) : 200, frOpen = typeof Unlocks === 'undefined' || !Unlocks.why?.(S, 'titans');
