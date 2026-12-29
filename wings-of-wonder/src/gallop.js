@@ -109,7 +109,7 @@ function showGallop() {
    <div class="rl-panel">
     <div class="rl-floors">${Array.from({ length: Math.min(WonderGear.maxTier || 31, 31) }, (_, i) => i + 1).map(n => `<button class="rl-ft ${n === t ? 'on' : ''} ${n > own ? 'lock' : ''}" ${wait ? 'disabled' : ''} onclick="tglTierPick(${n})">${denPlain}T${n}</button>`).join('')}</div>
     <div class="rl-cards">${list.map(x => `<button class="rl-bc ${x.id === id ? 'on' : ''} ${need(x) ? '' : 'lock'}" ${wait ? 'disabled' : ''} onclick="tglPick='${x.id}';showGallop()">${denPlain}${need(x) ? '' : '<i class="rl-tag red">Locked</i>'}<span class="rl-dia"><img src="${artPath(stgFoeArt(x.id))}" alt=""></span><i class="rl-lv">T${t}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${need(x) ? '<em class="ready">Ready</em>' : `<em class="lk">Lv. ${x.recommended} needed</em>`}</button>`).join('')}</div>
-    <div class="rl-line"><span>◆ Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b></i></span></div>
+    <div class="rl-line"><span>Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${Gallop.total(S)}</i></span></div>
     <div class="rl-act"><span></span>${lock || !wait && !need(d) ? `<button class="rl-go" disabled>${denPlain}Reach Lv. ${rec}</button>` : go}<span></span><button class="rl-help" onclick="tglRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>
    <div class="rl-strip">${rlStrip('gallop')}</div></section>`;
