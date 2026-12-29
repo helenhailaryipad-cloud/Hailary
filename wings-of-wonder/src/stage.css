@@ -27260,7 +27260,7 @@ html body #stage#stage #main .gfr-top button{pointer-events:auto;flex:none}
 #stage #main .yd-whole .yd-two{gap:8px}
 /* Under every room (2026-12-29, user photos of two halls on an upright iPad): the page is ~20 px longer than <body>, and a sharp piece of the garden stood there. The garden behind
    the game is the soft one everywhere now (.world-depth), and under the halls the page goes on in the colour of their last line. */
-@media (max-aspect-ratio:9/10){body:has(.rl-v2) .world-atmosphere::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:#f7fbff}}
+/* the strip below the room: #pageFoot, footTone in marks.js */
 /* Hall strip and reward column: the count, the padlock and the words beside each other, nothing on anything else */
 html body #stage#stage #main .rl-sc{flex-basis:178px}
 html body #stage#stage #main .rl-sc .rl-red{font-size:13px!important;line-height:1.15;padding:4px 8px;right:auto;max-width:84%;white-space:nowrap;border-radius:0 0 9px 0;background:#d9584a}
@@ -27297,3 +27297,26 @@ html body #stage#stage #main .tgl-hall .tgl-kinds em>:first-child{width:26px!imp
 @media (max-width:560px){html body #stage#stage #main .tgl-hall .tgl-kinds em{top:4px;right:4px;font-size:12px;padding-right:6px}html body #stage#stage #main .tgl-hall .tgl-kinds em>:first-child{width:20px!important;height:20px!important}html body #stage#stage #main .tgl-hall .tgl-kinds small{font-size:13px;text-align:center}html body #stage#stage #main .tgl-hall .tgl-kinds u{display:block}html body #stage#stage #main .tgl-hall .rl-head h2{font-size:19px!important}}
 @media (max-aspect-ratio:1/1) and (min-width:561px){html body #stage#stage #main .tgl-hall .rl-rscroll{max-height:none}}
 @media (max-width:560px){html body #stage#stage #main .tgl-hall .rl-help{position:absolute;right:14px;top:auto;bottom:6px;margin:0}html body #stage#stage #main .tgl-hall .rl-act{position:relative}}
+/* Pet Siege, the arena (2026-12-29, user circled the white plates on the pedestals and the flames far from their pictures): the painting is as wide as the screen, health hangs on the
+   pedestal as a small gold-rimmed bar, the name stands on the floor under it as painted letters; the bottom bar's words are letters too. */
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:0;margin-top:max(2.7cqh,14px);background:none!important;box-shadow:none!important;white-space:nowrap}
+html body[data-screen=siege] #stage#stage #main .sg-hall :is(.sg-nm b,.sg-nm u,.sg-nm small),html body[data-screen=siege] #stage#stage #main .sg-hall .sg-title,html body[data-screen=siege] #stage#stage #main .sg-room .sg-bar button>small{font-family:Georgia,serif!important;font-weight:800!important;text-decoration:none;color:#fff3d2!important;-webkit-text-stroke:4px #4a2350;paint-order:stroke fill;background:none!important;box-shadow:none!important;text-shadow:none!important}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm b{font-size:clamp(16px,2.3cqw,22px)!important;line-height:1.1}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm u{font-size:clamp(13px,1.8cqw,17px)!important;color:#ffd98a!important}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm small{font:800 12px/1 Arial,sans-serif!important;-webkit-text-stroke-width:3px}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped .sg-hp{width:min(19cqw,118px);height:17px;margin:max(.9cqh,6px) 0 0;border-radius:9px;background:#4a2a2a;box-shadow:0 0 0 2px #e8c070,0 2px 5px #3a201066;overflow:hidden}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-ped.boss .sg-nm{margin-top:max(2.6cqh,16px)}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-title{padding:0!important;font-size:clamp(22px,3.4cqw,32px)!important;-webkit-text-stroke-width:5px}
+html body[data-screen=siege] #stage#stage #main .sg-room .sg-bar button>small{font-size:clamp(14px,2.3cqw,18px)!important;padding:2px 0!important;letter-spacing:0}
+/* Secret Shop (same day, user circled the squashed button at the end): the rows are one narrow column, the button is a whole button, the banner reaches every edge */
+html body #stage#stage #main .ss-room{padding-top:0;gap:0}
+html body #stage#stage #main .ss-room .ss-banner{margin:0}
+html body #stage#stage #main .ss-room .ss-list>*{width:100%;max-width:600px;margin-inline:auto;box-sizing:border-box}
+html body #stage#stage #main .ss-room .ss-banner h1{left:min(27cqw,250px);top:auto;bottom:12%;max-width:none;font:italic 900 clamp(26px,5.4cqw,50px)/1.05 Georgia,serif;white-space:nowrap;background:none;color:#fff3d2;-webkit-text-fill-color:#fff3d2;-webkit-text-stroke:7px #4a2350;paint-order:stroke fill;filter:none;text-shadow:none}
+html body #stage#stage #main .ra-room button.ss-more{flex:none;width:auto;height:auto;min-height:48px;margin:14px auto 18px;padding:12px 26px;border-radius:99px;background:linear-gradient(#fff6dc,#f4d98e)!important;box-shadow:0 0 0 1.5px #d9b45a,0 3px 8px #8a6a3a33!important;color:#5a3410!important;font:800 17px/1.2 Arial,sans-serif!important;text-shadow:none}
+html body #stage#stage #main .ra-room .ra-nav{justify-content:center}
+@media (max-width:560px){html body #stage#stage #main .ss-room .ss-banner h1{left:26cqw;font-size:25px;-webkit-text-stroke-width:5px}html body #stage#stage #main .ra-room button.ss-more{font-size:15px!important;padding:12px 18px}}
+html body[data-screen=siege] #stage#stage #main .sg-hall .sg-nm u{-webkit-text-stroke-width:3px}
+.sg-hall{--foot-tone:#b98f68}.sg-map{--foot-tone:#8f9a5c}
+html body #stage#stage #main .ss-room .ss-tile b{left:auto;right:3px;bottom:3px;padding:2px 6px;border-radius:99px;background:#fffdf6;border:1px solid #e2c47a;color:#4a3010!important;font:800 13px/1 Arial,sans-serif!important;text-shadow:none!important;-webkit-text-stroke:0}
+html body #stage#stage #main .ss-room .ss-list>*{max-width:560px}
