@@ -1,10 +1,10 @@
 // Festival Quiz of Two Wings (2026-12-28). User: "they all stand there in a crowd and the quiz goes on for some minutes"; "both answer right, 1 + 1, that is two points"; of the picture she was shown: "yes, I like it".
-// During the Evening Parade (parade.js), on the same terrace under the same ship: 20 questions of 10 seconds, 3 more show the right answer. A pair = she and her friend of the day (nobody chosen: whoever stands
+// During the Evening Parade (parade.js), on the same terrace under the same ship: 20 questions of 20 seconds, 5 more show the right answer (10 and 3 at first; user 2026-12-29: "I do not even manage to read them"). A pair = she and her friend of the day (nobody chosen: whoever stands
 // beside her). Both right 2 points, one right 1, nobody 0; nothing is ever taken away; the quicker pair stands higher when the points are equal. Her friend's answer is seen only after the time.
 // Everybody who answers `least` questions gets the presents, the best three pairs more; things that are used up only. The clock decides everything (`at`), so all players see the same question at the same moment.
 // The other pairs are simulated (labelled AI) until the live server. Optional save `S.vow.fq` {id, c[20] chosen answer, m[20] tenths of a second, w = name of a friend for this quiz, p = paid}, `fd` = day of the last presents.
 const FestQuiz = {
-  n: 20, ask: 10, show: 3, pre: 20, start: 22 * 60 + 10, tryEvery: 10, least: 10, rivals: 11, pictures: [3, 8, 13, 18],   // start = minutes of the day; on the try-out days one every `tryEvery` minutes
+  n: 20, ask: 20, show: 5, pre: 20, start: 22 * 60 + 10, tryEvery: 15, least: 10, rivals: 11, pictures: [3, 8, 13, 18],   // start = minutes of the day; on the try-out days one every `tryEvery` minutes
   give: { all: { evoOre: 4, petTreat: 8, badgeOre: 3, awakenCore: 3 }, top: { ascendShard: 1, enchantScroll: 2 }, first: { ascendShard: 3, enchantScroll: 2, wonderCard: 3 } },
   len() { return this.n * (this.ask + this.show) * 1000; },
   // the quiz that is running or comes next (ms); its id = minutes since 1970
@@ -26,7 +26,7 @@ const FestQuiz = {
   },
   // somebody who is simulated: does he know it, how long does he think (seconds)
   knows(id, name, i) { const h = Vow.hash(name); return Vow.mix(id * 3 + h % 9973, i) < .5 + .34 * Vow.mix(h % 9973, 77); },
-  thinks(id, name, i) { return 2.4 + 6 * Vow.mix(id * 5 + Vow.hash(name) % 9973, i + 50); },
+  thinks(id, name, i) { return 4 + 13 * Vow.mix(id * 5 + Vow.hash(name) % 9973, i + 50); },
   pick(id, name, i, q) { return this.knows(id, name, i) ? q.right : (q.right + 1 + Math.floor(Vow.mix(id + Vow.hash(name) % 997, i + 9) * 2)) % 3; },
   fresh(id, w) { return { id, c: Array(this.n).fill(-1), m: Array(this.n).fill(0), ...(w ? { w } : {}) }; },
   // her answer: she may change it until the time is over; the last tap counts, its moment too
@@ -91,15 +91,15 @@ function fqPaint(r, a, first) {
   const rows = FestQuiz.table(a.id, done, { names: [heroNm(), mate], ...FestQuiz.mine(f, mate, done, pool) }), at = rows.findIndex(x => x.me), top = ph ? [] : rows.slice(0, 3); if (at > 2 || ph) top.push(rows[at]);
   const list = done ? top.map(x => `<div class="${x.me ? 'me' : ''}"><i>${rows.indexOf(x) + 1}</i>${x.names.map(esc).join(' \u2726 ')}${x.ai ? ' <s>AI</s>' : ''}<u>${x.pts}</u></div>`).join('') : '';
   const mp = q && shown ? FestQuiz.pick(a.id, mate, a.i, q) : -1, mc = q ? f.c[a.i] : -1;
-  const fs = o.w * (ph ? .046 : .0405), pic = q?.pic ? `<em class="${q.pic.fish ? 'sea' : ''}" style="${q.pic.fish ? mzFishStyle(q.pic.fish, false) : `background-image:url('${artPath(q.pic.art)}')`}"></em>` : '';
+  const fs = o.w * (ph ? .046 : .045), pic = q?.pic ? `<em class="${q.pic.fish ? 'sea' : ''}" style="${q.pic.fish ? mzFishStyle(q.pic.fish, false) : `background-image:url('${artPath(q.pic.art)}')`}"></em>` : '';
   const text = q ? `<div class="fq-t">${pic}<div><small>Question ${a.i + 1} of ${FestQuiz.n}</small><b>${esc(q.q)}</b></div></div>${shown ? `<span class="fq-plus"><b>${mc === q.right && mp === q.right ? '+2</b> both right' : mc === q.right ? '+1</b> you were right' : mp === q.right ? `+1</b> ${esc(mate)} was right` : '0</b> nothing is lost'}</span>` : `<span class="fq-time"><i style="animation:fq-t ${FestQuiz.ask}s linear ${-a.t / 1000}s both"></i></span>`}` : `<div class="fq-t"><div><small>Festival Quiz with ${esc(mate)}</small><b>We begin in <span id="fqIn">${Math.ceil(a.left / 1000)}</span></b><small>Both right: 2 points. One right: 1. Nothing is ever lost.</small></div></div>`;
-  const boards = q ? q.a.map((t, i) => { const x = ph ? (r.W - o.bw) / 2 : r.W / 2 + (i - 1) * (o.bw + 4) - o.bw / 2, y = o.by + i * o.step, z = o.bw * (t.length < 13 ? .06 : t.length < 19 ? .05 : .043), who = shown ? [mc === i ? 'You' : '', mp === i ? mate : ''].filter(Boolean).join(' and ') : '';
-    return `<button class="fq-a ${shown ? i === q.right ? 'ok' : 'off' : mc === i ? 'on' : ''}" ${shown ? 'disabled' : ''} style="left:${x}px;top:${y}px;width:${o.bw}px;height:${o.bh}px;--i:${i}" onclick="fqPick(${i})">${denPlain}<b style="font-size:${Math.max(13, z)}px">${esc(t)}</b>${who ? `<span>${esc(who)}</span>` : ''}</button>`; }).join('') : '';
+  const boards = q ? q.a.map((t, i) => { const x = ph ? (r.W - o.bw) / 2 : r.W / 2 + (i - 1) * (o.bw + 4) - o.bw / 2, y = o.by + i * o.step, z = o.bw * (t.length < 13 ? .066 : t.length < 19 ? .057 : .05), who = shown ? [mc === i ? 'You' : '', mp === i ? mate : ''].filter(Boolean).join(' and ') : 'Your answer';
+    return `<button class="fq-a ${shown ? i === q.right ? 'ok' : 'off' : mc === i ? 'on' : mc >= 0 ? 'dim' : ''}" ${shown ? 'disabled' : ''} style="left:${x}px;top:${y}px;width:${o.bw}px;height:${o.bh}px;--i:${i}" onclick="fqPick(${i})">${denPlain}<b style="font-size:${Math.max(13, z)}px">${esc(t)}</b>${who ? `<span${shown ? '' : ' class="fq-you"'}>${esc(who)}</span>` : ''}</button>`; }).join('') : '';
   box.innerHTML = `<div class="fq-list"><h3>Festival Quiz</h3>${list}</div><div class="fq-ban ${first && a.mode === 'pre' ? 'in' : ''}" style="left:${(r.W - o.w) / 2}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;font-size:${fs}px">${text}</div>${boards}`;
   if (shown) { const mine = mc === q.right, his = mp === q.right; if (mine) { r.hop = 0; Quiz.know(S); wowSfx?.(his ? 'prism' : 'star'); } else wowSfx?.('pass'); if (mine || his) prdSparks(r, r.W / 2, o.feet - o.fig * .6, 8 * (mine + his), 170); r.dirty = 1; if (a.i % 5 === 4) { save(); r.dirty = 0; } }
 }
 function fqPick(i) {
-  const r = prdR, f = S.vow?.fq; if (!r || !FestQuiz.answer(f, i)) return; r.dirty = 1; document.querySelectorAll('.fq-a').forEach((b, k) => b.classList.toggle('on', k === i)); wowSfx?.('tap');
+  const r = prdR, f = S.vow?.fq; if (!r || !FestQuiz.answer(f, i)) return; r.dirty = 1; document.querySelectorAll('.fq-a').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('dim', k !== i); }); wowSfx?.('tap');
 }
 function fqEnd(r, now = Date.now()) {
   const mate = fqMate(r).name, x = FestQuiz.settle(S.vow, heroNm(), mate, fqPics(), now); r.fm = null; if (!x) { save(); return; }
