@@ -1373,6 +1373,15 @@ function setPetTeam(team){
  S.dragon=team[0];S.petPartners=team.slice(1,3);S.petAssist=team.slice(3);
  save();cityPet();
 }
+// The three places beside the hero are never empty while she has pets (2026-12-30, user: "I have only two, but I cannot place the second"): the strongest free pet steps in, else the strongest of Assist.
+function petFill(){
+ const team=WonderGear.petTeam(S);let ch=false;
+ for(let i=1;i<3;i++){if(team[i])continue;
+  const own=ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id)).map(p=>p.id),best=l=>l.sort((a,b)=>WonderGear.petAttack(S,b)-WonderGear.petAttack(S,a))[0],id=best(own.filter(x=>!team.includes(x)))||best(team.slice(3).filter(Boolean));
+  if(!id)break;const k=team.indexOf(id);if(k>=0)team[k]=null;team[i]=id;ch=true}
+ if(ch){S.petPartners=team.slice(1,3);S.petAssist=team.slice(3);save()}
+ return ch;
+}
 function assignPet(slot,id){
  const team=WonderGear.petTeam(S);
  if(!Number.isInteger(slot)||slot<0||slot>=team.length)return;
@@ -1490,7 +1499,7 @@ function pickList(slot){
 function pickPet(slot){
  const team=WonderGear.petTeam(S),l=pickList(slot),say=(i,id)=>i<0?'Lv. '+WonderGear.petLevel(S,id):i<3?'Team '+(i+1):'Assist '+(i-2);
  popup('<h2>'+(slot<3?'Team':'Assist')+'</h2>'+(l.length?'<div class="den-picker">'+l.map(p=>petCard(p.id,"assignPet("+slot+",'"+p.id+"')",say(team.indexOf(p.id),p.id))).join('')+'</div>':'<p class="den-none">All your pets already help.</p>')
-  +'<div class="den-pickgo">'+(slot&&team[slot]?'<button onclick="assignPet('+slot+',null)">'+denPlain+'Take out</button>':'')+(l.length?'':'<button class="primary" onclick="$(\'#modal\').close();petTab(\'Summon\')">'+denPlain+'New pet</button>')+'</div>');
+  +'<div class="den-pickgo">'+(slot>2&&team[slot]?'<button onclick="assignPet('+slot+',null)">'+denPlain+'Take out</button>':'')+(l.length?'':'<button class="primary" onclick="$(\'#modal\').close();petTab(\'Summon\')">'+denPlain+'New pet</button>')+'</div>');
 }
 // Assist pages and the Synthesize room.
 let assistPage=0,synthTier='Rare',synthPicks=[];
@@ -1553,7 +1562,7 @@ function petRebirthGo(){
  save();const n=WonderGear.petRebirth(S,petFocus);cityPet();
  resultShow({title:'Reborn!',kicker:item(petFocus).name,win:true,stars:Math.min(3,n),body:'<p class="pr-note">Rebirth '+n+' · level cap <b>'+WonderGear.petCapOf(S,petFocus)+'</b> · ATK <b>+'+Math.round(n*WonderGear.petRebirthAtk*100)+'%</b></p>',buttons:[['Confirm','gold','']]});
 }
-function cityPet(){
+function cityPet(){petFill();
  petArtVars();
  const stripBefore=document.querySelector('.spirit-room.den .den-strip'),stripX=stripBefore?stripBefore.scrollLeft:0,stripPage=document.querySelector('.spirit-room.den')?.dataset?.page;
  const rules=WonderGear,team=rules.petTeam(S),pets=petOrder(ITEMS.filter(p=>p.type==='dragon'));
