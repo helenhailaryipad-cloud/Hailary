@@ -152,7 +152,7 @@ def build_hand():
     return save('fit-control-hand', img(out))
 
 # ---------- outfits painted on the fixed base body ----------
-def painted_layer(P, Bb, allow=None):
+def painted_layer(P, Bb, allow=None, free=None):
     """Split a full-figure painting made on the base body into the garment
     layer and the body pixels it hides.
 
@@ -165,6 +165,7 @@ def painted_layer(P, Bb, allow=None):
     H, W = P.shape[:2]; k = W/500; r = lambda v: max(1, round(v*k))
     yy = np.mgrid[0:H, 0:W][0]
     head = (Bb[..., 3] > 40) & (yy < (148-BODY_Y)*H/750 + (BODY_Y if H == 800 else 0))
+    if free is not None: head &= ~free     # shooting pose: the raised forearm lies as high as the chin, its sleeve is cloth, not head
     ok = ~head if allow is None else (allow & ~head)
     d = diff(P, Bb)
     core = keep_big(dilate(erode((d > 20) & ok, 1), 1), int(150*k*k))

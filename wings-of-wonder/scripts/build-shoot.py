@@ -44,6 +44,17 @@ Bb = fit.arr(base)
 CHEEK = [(352, 165), (448, 162), (474, 188), (474, 252), (452, 270), (366, 270), (346, 215)]
 GRIP = (880, 215, 1024, 360)
 
+# Her raised forearm up to the knuckles (2026-12-30: the head rule had cut every long sleeve off in a straight line, a strip of bare arm showed above it), and the gap between forearm and shoulder,
+# where one painting had kept a scrap of its background.
+ARM = [(0, 150), (330, 176), (392, 168), (430, 172), (452, 196), (452, 230), (430, 252), (0, 330)]
+GAP = [(265, 236), (440, 246), (420, 282), (330, 262), (255, 262)]
+def garment(P, dress=''):
+    H, W = P.shape[:2]
+    m, erase = fit.painted_layer(P, Bb, free=fit.poly_mask(ARM, (W, H)))
+    if dress == 'grove': m &= ~(fit.poly_mask(GAP, (W, H)) & (Bb[..., 3] < 60) & (P[..., :3].min(-1) > 150))
+    lay = P.copy(); lay[..., 3] = np.where(m, P[..., 3], 0)
+    save('fit-shoot-'+dress, frame2(fit.img(lay))); return erase
+
 def hands(P):
     H, W = P.shape[:2]
     cheek = fit.poly_mask(CHEEK, (W, H)) & (fit.diff(P, stand) > 22) & (P[..., 3] > 0)
@@ -68,9 +79,7 @@ def hands(P):
 
 def build(dress):
     P = fit.arr(Image.open(SRC/f'dress-{dress}.webp'))
-    m, erase = fit.painted_layer(P, Bb)
-    lay = P.copy(); lay[..., 3] = np.where(m, P[..., 3], 0)
-    save('fit-shoot-'+dress, frame2(fit.img(lay)))
+    erase = garment(P, dress)
     e = np.zeros_like(P); e[..., 3] = np.where(erase, 255, 0)
     save('fit-shoot-'+dress+'-erase', frame2(fit.img(e)), lossless=True)
     hand, meta = hands(P)
