@@ -26405,7 +26405,7 @@ html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;m
 /* ---- One round font for the home screen (2026-12-26, user with a photo of the reference: "the white is another font, clearer"): Nunito, OFL; white with a soft dark shadow. */
 @font-face{font-family:WonderRound;src:url(assets/fonts/wonder-round.woff2) format("woff2");font-weight:100 900;font-display:swap}
 html body #stage#stage #main .city-hud :is(button,span,small,b,strong,em,i,p,div):not(.pf2 *):not(.pf2){font-family:WonderRound,Arial,Helvetica,sans-serif!important}
-html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#fff!important;text-shadow:0 1px 1px #2c1d55,0 0 3px #2c1d55d8,0 1px 4px #2c1d5599!important}
+html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#fff!important;text-shadow:0 1px 1px #2c1d55,0 0 2px #2c1d55,0 0 3px #2c1d55,0 1px 5px #2c1d55b0!important}
 html body #stage#stage #main .city-hud .city-left-events.cols3 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 9px)!important}
 @media (max-width:560px){.wd-side.l{padding-left:calc(var(--wdh) * .3)}.wd-side.r{padding-right:calc(var(--wdh) * .36)}html body[data-screen=home] #stage#stage #main .city-hud .city-dock .city-caption{letter-spacing:-.03em!important}}
 html body[data-screen=home] #stage#stage #main .city-hud .city-dock .wd-side .city-caption{letter-spacing:-.025em!important;font-size:calc(var(--dcap)*.95)!important}
