@@ -97,6 +97,12 @@ for f in filter(None, tracked):
   + 'const sized=(st.getPropertyValue("background-size")||"auto")!=="auto";for(let i=0;i<st.length;i++){const p=st[i];'
   + 'if(p.startsWith("--")||/mask/.test(p)||(sized&&p==="background-image"))one(st,p)}}};'
   + 'for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}}')
+# Pictures that stage.css names itself and that live only in the asset store: point the rules at the store, else the
+# background never loads (2026-12-30: Crown Boutique's hall was a flat violet for weeks).
+css = files/'stage.css'
+css.write_text(re.sub(r'assets/generated/[\w-]+\.(?:webp|avif|png)', lambda x: store_map.get(x.group(0), x.group(0)), css.read_text()))
+lost = sorted(x for x in set(re.findall(r'url\([\'"]?(assets/[\w/.-]+)', css.read_text())) if not (files/x).exists())
+if lost: print('MISSING IN CSS:', lost)
 (out/'assets-todo.json').write_text(json.dumps(store_todo, indent=0))
 if store_todo: print(f'ASSET STORE: {len(store_todo)} files to upload (assets-todo.json); their art is missing until then')
 for k, m in packed.items():

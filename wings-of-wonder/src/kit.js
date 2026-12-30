@@ -27,7 +27,7 @@ function kitBar(nav) {
 }
 // One frame a page (2026-12-29, user: "one big frame is good, the bar with wings is good; the plain white strips in between are for nothing"): what belongs together moves into ONE golden frame, tabs on top.
 // [room, what stands outside (the picture, the bar)] or [room, 0, the parts in their order]
-const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
+const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage,.cu-eq', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
   ['.satchel.vault', 0, '.satchel-scroll', '.vault-hint', '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'], ['.satchel.soc', 0, '.soc-tabs', '.satchel-scroll', '.soc-actions'],
   ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.md-room', 0, '.md-cards', '.md-info', '.md-act', '.md-strip'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
   ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', '.rbw-top,.rbw-stage', '.rbw-tiles'],
@@ -52,7 +52,6 @@ function kitPass() {
     if (mid) { const work = document.createElement('div'), l = document.createElement('div'); work.className = 'fg-work'; l.className = 'fg-l'; l.append(...[...mid.children].slice(1)); work.append(l); if (body) work.append(body); box.append(work); } else if (body) box.append(body);
     fg.querySelector('.wing-bar').before(box);
   }
-  const el = document.querySelector('#main .elite-sale'); if (el && !el.querySelector('.kit-one')) { const cards = [...el.querySelectorAll('.el-card')]; if (cards.length) { const box = document.createElement('div'), row = document.createElement('div'); box.className = 'kit-one'; row.className = 'el-cards'; row.append(...cards); box.append(row); const full = el.querySelector('.el-full'); if (full) box.append(full); el.querySelector('.wing-bar').before(box); } }
   const rails = document.querySelectorAll('#main .satchel-stage>.satchel-rail'); if (rails.length === 2) for (const [i, q] of [[0, '.bst-w'], [1, '.bst-p']]) { const b = document.querySelector('#main .satchel-actions>' + q); if (b) rails[i].append(b); }
   const best = document.querySelector('#main .satchel-model>.bag-best'), foot = document.querySelector('#main .satchel-foot'); if (best && foot) foot.prepend(best);
   const sky = document.querySelector('#main .fm-room>.fm-stage'), pic = sky && sky.style.backgroundImage; if (pic) { sky.parentNode.style.setProperty('--fmbg', pic); sky.parentNode.classList.add('has-sky'); }

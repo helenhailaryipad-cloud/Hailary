@@ -237,14 +237,14 @@ function rankRushHome() {
 }
 if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); }, 1000);
 
-// The switch under a room's essence: "Save for the Cup · Thu"; on the day itself a line says to use everything.
+// The switch under a room's essence: "For the Cup · Thu"; on the day itself a line says to use everything.
 function rushKeepRow() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || typeof Unlocks !== 'undefined' && !globalThis.WOW_NO_GATE && !Unlocks.open(S, 'rush')) return;
   if (document.querySelector('#main .rk-keep')) return;
   for (const b of document.querySelectorAll('#main .wg-ess, #main .cu-ess')) {
     const id = /bagOpen\('i:(\w+)'\)/.exec(b.getAttribute('onclick') || '')?.[1], d = id ? RankRush.daysTo(S, id) : -1; if (d < 0) continue;
     const at = b.closest('.wg-up, .cu-act'); if (!at) continue; const on = !!S.rkeep?.[id];
-    at.insertAdjacentHTML('afterend', d ? `<button class="rk-keep${on ? ' on' : ''}" aria-pressed="${on}" onclick="rushKeepSet('${id}',${!on})">${denPlain}<i></i><span>Save for the Cup · ${RR_DAYS[(RankRush.day() + d) % 7]}</span></button>`
+    at.insertAdjacentHTML('afterend', d ? `<button class="rk-keep${on ? ' on' : ''}" aria-pressed="${on}" onclick="rushKeepSet('${id}',${!on})">${denPlain}<i></i><span>For the Cup · ${RR_DAYS[(RankRush.day() + d) % 7]}</span></button>`
       : '<span class="rk-keep now">Cup day: use it!</span>');
     return;
   }
