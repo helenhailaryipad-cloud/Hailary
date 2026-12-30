@@ -27834,3 +27834,9 @@ html body #stage#stage#stage #main#main#main .satchel-stage>.satchel-rail,html b
 html body #stage#stage#stage #main#main#main .wing-bar:has(>[data-back]){z-index:30!important}
 html body[data-screen=citySocial] #stage#stage#stage #main .chat-sheet.over{bottom:142px!important}
 @media (max-width:560px){html body[data-screen=citySocial] #stage#stage#stage #main .chat-sheet.over{bottom:110px!important}}
+
+/* Skyling Rush: the boss's face in the lobby and at the end of the progress bar */
+html body #stage#stage#stage #main#main#main .sw2-boss{flex:none;display:inline-block;width:44px;height:44px;border-radius:50%;background:var(--bs) 9.6% 21%/570% auto no-repeat}
+html body #stage#stage#stage #main#main#main .sw2-castle .sw2-boss{width:58px;height:58px;margin:-6px 4px -6px 0}
+html body #stage#stage#stage #main#main#main .sw2-pic .sw2-boss{width:64px;height:64px;border-radius:0;background:var(--bs) 0 50%/300% auto no-repeat}
+html body #stage#stage#stage #main#main#main .sw2-prog>.sw2-boss{overflow:hidden!important;height:40px!important;width:40px!important;flex:none!important;border-radius:50%!important}

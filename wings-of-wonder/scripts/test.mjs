@@ -2996,7 +2996,7 @@ vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(50);
 console.log('PASS: Skill page: Combat Skill bar of four slots (the 4th at Lv. 120), swap, Auto order left to right');
 vm.runInContext(`{const P=WonderProgress,D=864e5,t0=Date.UTC(2026,11,14,12);const r=defaults();r.xp=P.xpAt(500);let v=P.server(r,t0);if(Math.abs(v.mul-1)>.001||Math.abs(v.level-500)>2)throw Error('Server starts at her level '+JSON.stringify(v));
 v=P.server(r,t0+40*D);if(!(v.mul>2&&v.level>700))throw Error('Behind the server earns more '+JSON.stringify(v));
-r.srv=t0;v=P.server(r,t0);if(v.mul!==.2)throw Error('Far ahead earns x0.2 '+v.mul);const x0=r.xp,got=P.award(r,1000);if(got!==200||r.xp!==x0+200)throw Error('Award uses the server rate '+got);
+r.srv=t0;v=P.server(r,t0);if(v.mul!==.2)throw Error('Far ahead earns x0.2 '+v.mul);r.srv=Date.now();const x0=r.xp,got=P.award(r,1000);if(got!==200||r.xp!==x0+200)throw Error('Award uses the server rate '+got);
 r.srv=undefined;r.xp=P.xpAt(300);v=P.server(r,t0);if(v.mul!==1)throw Error('Re-anchored');if(!P.validSrv(r.srv)||P.validSrv(-1)||P.validSrv('x'))throw Error('validSrv');
 const S0=S;S=defaults();S.xp=P.xpAt(800);S.srv=t0-90*D;reinaCharacter();if($('#main').innerHTML.includes('Server Lv.'))throw Error('server level must stay hidden');S=S0;}`,context);
 console.log('PASS: Server level: EXP slower far above it, faster behind it, every save is its own server');
@@ -3352,9 +3352,11 @@ vm.runInContext(`{const W=Swarm,l1=W.level(4),l2=W.level(4);if(JSON.stringify(l1
  const s=defaults();s.swarm={lv:3,coins:10,up:{crowd:2},own:['classic','flower'],wear:'flower',runs:4};if(!valid(s))throw Error('swarm save');
  for(const bad of [{lv:-1,coins:0,up:{},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{crowd:21},own:['classic'],wear:'classic',runs:0},{lv:1,coins:0,up:{},own:['classic'],wear:'golden',runs:0},{lv:1,coins:0,up:{nope:1},own:['classic'],wear:'classic',runs:0}]){s.swarm=bad;if(valid(s))throw Error('bad swarm save '+JSON.stringify(bad))}
  for(const n of [1,2,3,4,5]){const p=W.play(n,{});if(!p.won)throw Error('the pilot clears level '+n+' ('+p.count+' vs '+p.def+')')}
- const d30=W.play(30,{}),m30=W.play(30,{up:{crowd:20,shield:20,attack:20,power:20,range:20,rate:20,coin:20}});if(d30.won||!m30.won)throw Error('level 30 needs upgrades');
+ for(const n of [10,20,30,40]){const l=W.level(n),gates=l.items.filter(i=>i.k==='gate');if(gates.some(i=>W.gateGood(i.a)===W.gateGood(i.b)||i.a.op==='-'&&i.a.v<4))throw Error('a gate has one good and one bad side, level '+n);
+  if(l.items.reduce((t,i)=>t+(i.k==='coin'?i.v:0),0)<120||l.def>=l.ideal*.8)throw Error('coins all the way, a boss that can be beaten, level '+n);const p=W.play(n,{up:{crowd:9,shield:9,attack:9,power:9,range:9,rate:9}});if(!p.won)throw Error('the pilot beats the boss of level '+n+' '+p.count+' vs '+p.def)}
+ for(const w of W.worlds)if(!w.boss)throw Error('every world has its boss');
  if([1,3,4,7,10,13,16,18,19].map(n=>W.worldOf(n))+''!=='0,0,1,2,3,4,5,5,0'||W.worldOpen({lv:2},1)||!W.worldOpen({lv:3},1))throw Error('a new world every three levels');
- for(const [w,k] of [[1,'jelly'],[2,'wave'],[3,'fork'],[4,'ice'],[5,'vent']]){if(!W.level(9,w).items.some(i=>i.k===k)||W.level(9,0).items.some(i=>i.k===k))throw Error('own surprise '+k);for(const n of [4,9,18]){const p=W.play(n,{up:{crowd:4,shield:4}},7,1/40,w);if(!p.won)throw Error('the pilot clears level '+n+' in world '+w+' '+p.count+' vs '+p.def)}}
+ for(const [w,k] of [[1,'jelly'],[2,'wave'],[3,'fork'],[4,'ice'],[5,'vent']]){if(!W.level(9,w).items.some(i=>i.k===k)||W.level(9,0).items.some(i=>i.k===k))throw Error('own surprise '+k);for(const n of [4,9,18]){const p=W.play(n,{up:{crowd:5,shield:5,attack:5,power:5,range:5,rate:5}},7,1/40,w);if(!p.won)throw Error('the pilot clears level '+n+' in world '+w+' '+p.count+' vs '+p.def)}}
  {const mk=(it,x)=>{const g=W.create(4,{},3,1);g.started=true;g.range=0;g.lvl.items=[].concat(it);g.cx=g.tx=x;return g},run=(g,s)=>{for(let i=0;i<s*40;i++)W.step(g,1/40);return g};
   const j=()=>({k:'jelly',x:0,y:120,y1:350,hw:90});if(run(mk(j(),0),2.4).count!==10||run(mk(j(),190),2.4).count!==0)throw Error('jelly: over the gap, beside it down');
   const f=run(mk({k:'fork',y:80,y1:600,hw:66},-20),1.6);f.tx=200;run(f,.5);if(f.cx>-66||f.count!==10)throw Error('fork: stays on the chosen way');
