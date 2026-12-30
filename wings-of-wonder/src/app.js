@@ -2128,7 +2128,7 @@ let SCR_MIN=14,SCR_MIN_B=15,SCR_MIN_S=12;function scrMins(){const w=(document.ge
 const SCR_SKIP=new Set(['home','title','heroes','heroNew','dungeon']),scrSeen=new WeakSet();
 // labels whose own CSS size is meant (round tool captions, packed bottom bars): the block "Rooms on a phone" sizes them
 // SCR_ANY: the same on every device
-const SCR_ANY='.ra-orb em,.rl-sc *,.rl-dg .rl-side .rl-ic span,.rl-rew h3,.rl-rew .rl-shared',SCR_OWN='.wing-bar button,.cu-sks b,.ti-tool span,.ti-slots,.th-tools span,.th-dice small,.gld-nav button,.al-head span,.al-tab,.ssv-part *,.ra-rowtag,.tp-gift,.sch-st,.sch-time *,.fm-btns button,.pl-pin *,.zc-sb small,.sk2-tab span,.rl-rew h3,.fx-tabs span,.equipment-cell span,.cu-room .comp-stats *,.loom .satchel-stack>b,.md-loot b,.md-raid';
+const SCR_ANY='.gml-tiles em,.kr-node small,.ra-orb em,.rl-sc *,.rl-dg .rl-side .rl-ic span,.rl-rew h3,.rl-rew .rl-shared',SCR_OWN='.wing-bar button,.cu-sks b,.ti-tool span,.ti-slots,.th-tools span,.th-dice small,.gld-nav button,.al-head span,.al-tab,.ssv-part *,.ra-rowtag,.tp-gift,.sch-st,.sch-time *,.fm-btns button,.pl-pin *,.zc-sb small,.sk2-tab span,.rl-rew h3,.fx-tabs span,.equipment-cell span,.cu-room .comp-stats *,.loom .satchel-stack>b,.md-loot b,.md-raid';
 // Wallets on a phone (2026-12-25): 9,000,000 -> 9M, 900,000 -> 900K, so the top bar stays inside the screen; the full number is in the tooltip.
 function phoneNum(n){for(const [d,u] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=d){const v=n/d;return (v>=100?Math.floor(v):Math.floor(v*10)/10)+u}return ''+n}
 function phoneWallets(m){const st=document.getElementById('stage');if(!st||st.clientWidth>560)return;

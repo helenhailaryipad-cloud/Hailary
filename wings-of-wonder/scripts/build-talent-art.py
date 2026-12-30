@@ -28,5 +28,4 @@ for sheet in ('icons1', 'icons2', 'icons3'):
 atlas = Image.new('RGBA', (7*T, 6*T))
 for n in range(42): atlas.alpha_composite(cells[n], ((n % 7)*T, (n//7)*T))
 save(atlas, 'talent-icons', 95, 40)
-for b in ('off', 'def', 'uni', 'mas'):
-    save(Image.open(SRC/f'{b}.webp').convert('RGB').resize((1024, 1536), Image.Resampling.LANCZOS), f'talent-sky-{b}', 93, 30)
+# the four constellations are wide paintings now (2160 x 1440): art-source/onestyle/talent-sky-<branch>.webp, scripts/build-onestyle.py

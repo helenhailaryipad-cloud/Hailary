@@ -1360,7 +1360,7 @@ vm.runInContext(`{
  const B=JSON.parse(JSON.stringify(S));B.titans.g={tortoise:[[B.titans.p[0].i,4,7,0]]};if(valid(B))throw Error('valid() checks titan placements');
  // ways in and the room
  if(!homePowers().some(([n])=>n==='Ancient Titans')||!hallEntries().some(x=>x.name==='Ancient Titans'))throw Error('Power Up row and hall card');
- titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('ti-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
+ titanOpen('shrine','home');if(screen!=='titans'||!$('#main').innerHTML.includes('gml-titan')||!$('#main').innerHTML.includes('data-back'))throw Error('Titan Shrine');
  for(const pg of ['synth','tomb','realm'])tiGo(pg);if(!$('#main').innerHTML.includes('rl-v2')||!$('#main').innerHTML.includes('titan-bosshead-w3'))throw Error('Forgotten Realm hall');tiRankPop();tiRankRewards('wraith');tiRetrievePop();tiBossStats('w2');tiLootPop();tiRealmRules();
  tiPreview();tiSmeltPop();tiEnhance();tiSlotPop();
  tiGo('tomb');if(!$('#main').innerHTML.includes('tz-map')||!$('#main').innerHTML.includes('Open all'))throw Error('Tomb Searching map');tzPreview();tzRules();tzItem('titanKey');tzItem('titanTorch');tzLvPop();tzChamber(2);g.bagAdd(S,'titanKey',2);tzOpenAll();if(T.keys(S))throw Error('Open all from the room');
@@ -2845,7 +2845,7 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
  s.scales=0;if(HuntHall.draw(s,'gear',2))throw Error('no keys, no prisms');
  v.marks=100;if(!HuntHall.buy(s,0)||WonderGear.bagCount(s,'huntKey')!==1||v.marks!==70)throw Error('mark shop');
  if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');if(HuntHall.grandOf('supreme',12)[1]!==6||HuntHall.grandOf('supreme',14)[1]!==8||HuntHall.grandOf('gear',19)[1]!==7||HuntHall.grandOf('gear',5)[1]!==5)throw Error('grand by tier');
- huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('hh-room'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Royal Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
+ huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('gml-hunt'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Royal Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
 vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
 if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;
 if(G.gearBonusTotals(s).enhance!==40||G.gearBonusRow(s,'enhance')!==2)throw Error('enhance row 2');if(G.stats(s).attack-a0<60)throw Error('bonus in stats');
@@ -4102,7 +4102,7 @@ vm.runInContext(`{
  // every holiday of the calendar but the sale week has its set; every material of a recipe or a build says where it comes from
  for(const e of Season.events)if(e.id!=='friday'&&!Object.values(Y.sets).some(x=>x.hol===e.id))throw Error('No furniture for '+e.id);for(const k in Y.sets)if(Y.sets[k].hol&&!Season.events.some(e=>e.id===Y.sets[k].hol))throw Error('Unknown holiday '+k);
  for(const g of new Set([...Object.values(Y.furn),...Y.builds,...Garden.shopsList.flatMap(x=>x.recipes)].flatMap(x=>Object.keys(x.need||{})))){const w=ydWhence(g);if(!w.length||w.some(x=>!x[1]||!x[2]||/undefined|NaN/.test(x.join())))throw Error('Where is '+g+' from: '+JSON.stringify(w))}
- if(!ssFurniture(Season.events.find(e=>e.id==='xmas')).includes('Christmas furniture')&&!unlockOfCall("yardOpen('shop')"))throw Error('On the fair');
+ if(ssFurniture(Season.events.find(e=>e.id==='xmas'))!=='xmas'&&!unlockOfCall("yardOpen('shop')"))throw Error('On the fair');
  S=defaults();v=Y.state(S,Date.now(),['nyra','kael','pip','vesper']);v.own={armchair:1,lamp:1,rug:1};for(const id of ['armchair','lamp','rug'])Y.place(S,id,500,700);screen='yard';ydEnter();if(!ydGuestOn||!$('#main').innerHTML.includes('yd-guest'))throw Error('Guest comes');
  const g=S.gold;ydGreet();ydGreet();if(S.gold<=g||S.yard.g!==1)throw Error('Greeted once');ydGuestOn=0;ydGuestGone=true;showYard();if($('#main').innerHTML.includes('yd-guest'))throw Error('Guest gone');ydEnter();if($('#main').innerHTML.includes('yd-guest'))throw Error('Not twice a day');ydLeave();S=defaults();
 }`,context);console.log('PASS Holiday furniture, and the guest who goes home');

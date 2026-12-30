@@ -7594,3 +7594,10 @@ button, one line of results), the golden wing bar (Duo = play together, Ranking,
 Harvest Pairs, Burrow Blitz, Jungle Trek (a page of its own now, `trekEnter()` starts the run), Castle Defense + Grove Gifts, Sky Quiz. Glass Friends opens straight into the game and has no lobby.
 - Kid mode is a word beside the other modes (Kids | Normal, `gmlKids`), no switch. Rules = the same steps with one line each (`gmlRules`). A flame on a bar button: `data-mk`.
 - RULE: a new mini game calls `gmLobby`; it never draws a card, pill or round button of its own. Look at it at 1376 x 946, 1032 x 1290 and 390 x 844.
+
+## Star Talents, Titans, Holiday Fair, Treasure Hunt, Gear Hunt in the one format (2026-12-30)
+User: "yes, of course" (same style as the mini game lobbies). `gmLobby` (kit.js) draws ROOMS too: `rib` = the name on the gold ribbon, `barHtml` = a bar of its own, `wide` = a picture behind the top part. What stands in them is `.kr-*` (last block of `stage.css`), never with a ground of its own.
+- Talents: no overview and no dark card any more: ONE constellation a page (its painting, repainted wide: `onestyle/talent-sky-*`, `build-onestyle.py`), its talents on it, in the frame the four names, the chosen talent (now / next) and Learn, +5 levels, Reset. `starInfo`, `starTabs`; one talent is always chosen.
+- Skill: the four places of the battle stand big on top, the skills as squares in the frame. Tap a skill, then a place.
+- Titans: Shrine, Tomb, Synthesize. The tomb's map is as wide as the room, slides under the finger and follows her walk (`tzLook`); Summon / Dismiss is the painted button in the frame (grey = a tap says why). Synthesize: qualities, kinds, T1-T3 and only the places that are needed.
+- Holiday Fair: the fair's picture on top (`.kr-wide`; lights keep their place in % of the whole picture), bar The fair | Shop | For home | Calendar | Album | Rules; shop = squares with a price, a tap says what it is and gives. Treasure Hunt: Roll stands in the frame in the middle, everything else on the bar. Gear Hunt: prizes on the scene, one price a button (key if she has one, else prisms).

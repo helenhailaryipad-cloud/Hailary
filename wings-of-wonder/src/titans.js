@@ -772,11 +772,6 @@ function showTitans() {
   if (tiPage === 'synth') return tiSynth();
   tiShrine();
 }
-function tiTop(title) {
-  const v = Titans.data(S);
-  return `<div class="ti-top"><button class="ti-back" data-back aria-label="Back" onclick="${tiPage === 'synth' ? "tiGo('shrine')" : 'titanBack()'}">‹</button><div class="ti-ribbon">${title}</div>
-   <div class="ti-wallet"><span title="Titan Dust">${tiItem(0)}${tiShort(v.dust)}</span><span title="Rune Essence (Enhancement EXP)">${tiItem(1)}${tiShort(v.ch)}</span><span title="Rose Shards">${tiItem(2)}${tiShort(v.rs)}</span></div></div>`;
-}
 function tiNav() {
   const lv = tiLv(), t = Titans.compasses(S), rl = Titans.realmLeft(S);
   const b = (p, icon, label, dot) => `<button aria-pressed="${tiPage === p || (p === 'shrine' && tiPage === 'synth')}" onclick="tiGo('${p}')">${denPlain}<span class="wb-ic">${wico(icon)}</span>${label}${dot ? '<i class="mk"></i>' : ''}</button>`;
@@ -814,18 +809,14 @@ function tiShrine() {
   const stat = `<div class="ti-stat"><ul>${view.map(r => `<li><span>${tiLabel(r.k)}</span><b>${tiVal(r.k, r.base)}</b>${r.add ? `<em>+${tiVal(r.k, r.add)}</em>` : ''}</li>`).join('')}</ul>
     <div class="ti-pasrow">${pasList.map(([ic, name], j) => `<button class="ti-pb" onclick="tiPasCard('${t.id}',${j})" aria-label="${esc(name)}">${denPlain}${tiPas(ic)}<small>Lv.${plv}</small></button>`).join('')}</div></div>`;
   const strip = Titans.list.map(x => `<button class="ti-card${x.id === t.id ? ' on' : ''}${x.gold ? ' gold' : ''}" onclick="tiPickTitan('${x.id}')" aria-label="${esc(x.name)}">${denPlain}<img src="${artPath('titan-' + x.id)}" alt="" loading="lazy"><small>${esc(x.name.split(',')[0])}</small>${Titans.isOn(S, x.id) ? '<em class="ti-assist">Assist</em>' : Titans.meets(S, x.id) ? '<em class="ti-ready">Ready</em>' : ''}${Titans.dueOf(S, x.id, lv) ? '<i class="ti-dot"></i>' : ''}</button>`).join('');
-  $('#main').innerHTML = `<section class="ti-room">${tiTop('Titan Shrine')}
-   <div class="ti-stage">
-    <div class="ti-side l">${tool(0, 'Preview', 'tiPreview()')}${tool(1, 'Enhance', 'tiEnhance()', free.concat(Titans.placed(S, t.id)).some(p => Titans.canLevel(S, p)))}${tool(2, 'Synthesize', "tiGo('synth')")}</div>
-    <div class="ti-mid"><div class="ti-name"><b>${esc(t.name)}</b><small>${t.gold ? 'Elder Titan' : 'Titan'} · No. ${t.i + 1}</small></div>${tiTablet(t)}
-     <p class="ti-need">${on ? meets ? '<b class="ok">Assisting ' + esc(heroNm()) + '</b> · ' : '<b class="low">Mix broken: complete it or Restore</b> · ' : meets ? '<b class="ok">Ready to summon</b> · ' : 'Place at least '}${tiNeedLine(t)}</p></div>
-    <div class="ti-side r">${tool(3, 'Smelt', 'tiSmeltPop()')}${tool(4, 'Restore', `tiRestoreAsk('${t.id}')`, false, !on)}${tool(5, 'Quick Unequip', `tiClearAsk('${t.id}')`, false, !Titans.placed(S, t.id).length)}
-     <button class="ti-tool sum${on ? ' off' : ''}" onclick="${on ? `tiCancel('${t.id}')` : `tiSummon('${t.id}')`}">${denPlain}${tiTool(6)}<span>${on ? 'Cancel Summon' : 'Summon'}</span>${!on && !why ? '<i class="ti-dot"></i>' : ''}</button>
-     <button class="ti-slots" onclick="tiSlotPop()">${denPlain}Summoned <b>${v.on.length}/${Titans.slots(S)}</b>${Titans.slots(S) < Titans.slotLv.length ? '<i class="ti-plus">+</i>' : ''}${Titans.canUnlock(S, lv) ? '<i class="ti-dot"></i>' : ''}</button></div>
-   </div>
-   <div class="ti-panel"><div class="ti-tabs"><button class="${tiTab === 'bag' ? 'on' : ''}" onclick="tiTab='bag';showTitans()">${denPlain}Bag</button><button class="${tiTab === 'stat' ? 'on' : ''}" onclick="tiTab='stat';showTitans()">${denPlain}Stat</button></div>
-    <div class="ti-body">${tiTab === 'stat' ? stat : bag}</div></div>
-   <div class="ti-strip">${strip}</div>${tiNav()}</section>`;
+  const count = `${v.on.length}/${Titans.slots(S)}`;
+  gmLobby({ id: 'titan', title: 'Titans', rib: 1, back: 'titanBack()', bg: 'room-hall', cover: 'room-hall', css: '--cp:50% 22%', top: [[tiItem(1), tiShort(v.ch)]], barHtml: tiNav(),
+    pic: `<div class="kr-titan"><div>${tool(0, 'Preview', 'tiPreview()')}${tool(1, 'Enhance', 'tiEnhance()', free.concat(Titans.placed(S, t.id)).some(p => Titans.canLevel(S, p)))}${tool(2, 'Synthesize', "tiGo('synth')")}</div>
+     <div><b class="kit-tag ti-who">${esc(t.name)}</b>${tiTablet(t)}</div>
+     <div>${tool(3, 'Smelt', 'tiSmeltPop()')}${on ? tool(4, 'Restore', `tiRestoreAsk('${t.id}')`) : tool(5, 'Clear', `tiClearAsk('${t.id}')`, false, !Titans.placed(S, t.id).length)}${tool(6, `Summoned ${count}`, 'tiSlotPop()', Titans.canUnlock(S, lv))}</div></div>`,
+    frame: [gmlLine(`${on ? meets ? '<b class="ok">Assisting ' + esc(heroNm()) + '</b> · ' : '<b class="low">Mix broken: complete it or Restore</b> · ' : meets ? '<b class="ok">Ready to summon</b> · ' : 'Needs '}${tiNeedLine(t)}`),
+      `<div class="gml-go kr-half">${gmlTabs([['Bag', "tiTab='bag';showTitans()", tiTab !== 'stat'], ['Stat', "tiTab='stat';showTitans()", tiTab === 'stat']])}<button class="gml-play"${on || !why ? '' : ' data-off="1"'} onclick="${on ? `tiCancel('${t.id}')` : `tiSummon('${t.id}')`}">${denPlain}<b>${on ? 'Dismiss' : 'Summon'}</b></button></div>`,
+      `<div class="ti-body">${tiTab === 'stat' ? stat : bag}</div>`, `<div class="ti-strip">${strip}</div>`] });
   const st = document.querySelector?.('.ti-strip'), o = st?.querySelector?.('.on'); if (st && o) st.scrollLeft = o.offsetLeft - st.clientWidth / 2 + o.offsetWidth / 2;
 }
 function tiPickTitan(id) { tiSel = id; tiPick = 0; showTitans(); }
@@ -923,7 +914,7 @@ function tiEnhance(id, flash) {
 }
 // a short power flash over the room: "Power +N" (one-shot)
 function tiFlash(gain) {
-  if (!(gain > 0)) return; const room = document.querySelector?.('.ti-room') || document.body; const e = document.createElement('div');
+  if (!(gain > 0)) return; const room = document.querySelector?.('#main .gml') || document.body; const e = document.createElement('div');
   e.className = 'ti-flash'; e.innerHTML = `<span>Power</span><b>+${fmt(Math.round(gain))}</b>`; room.appendChild(e); setTimeout(() => e.remove(), 1700);
 }
 function tiEnh(id, n) {
@@ -961,36 +952,26 @@ function tiSmRules() {
 function tiSmeltGo() { const n = tiSmSel.length, got = Titans.smelt(S, tiSmSel); if (!got) return; if (tiSmSel.includes(tiPick)) tiPick = 0; tiSmSel = []; save(); showTitans(); tiSmeltPop(); toast(n + ' stones smelted · +' + fmt(got) + ' Rune Essence'); }
 function tiSmeltOne(id) { tiSmSel = [id]; tiSmeltPop(); }
 // Synthesize: quality list (with tiers), target in a rune circle, ten places (the needed ones open), kinds grid
-const TI_SYN_STONES = 6; // stone places on the Synthesize page (the needed ones open)
 function tiSynth() {
   const sp = Titans.synth(tiSq), v = Titans.data(S), cand = Titans.synthInputs(S, tiSq, tiSt);
   tiIn = tiIn.filter(id => cand.some(p => p.i === id)).slice(0, sp.n);
   const autoIn = [...tiIn, ...cand.map(p => p.i).filter(i => !tiIn.includes(i))].slice(0, sp.n);   // Synthesize fills empty places itself
   const why = Titans.synthWhy(S, tiSq, tiSt, autoIn, tiSk, tiCore), core = sp.core != null ? Titans.synthCore(S, tiSq, tiSt, tiCore) : null;
-  const dot = '<i class="ti-dot"></i>', can = (q, t) => Titans.synthCount(S, q, t) > 0;
-  const qlist = Titans.quals.map((Q, q) => q ? `<button class="ti-ql${q === tiSq ? ' on' : ''}" style="--qc:${Q.col}" onclick="tiSq=${q};tiIn=[];showTitans()">${denPlain}<span>${Q.name}</span>${[1, 2, 3].some(t => can(q, t)) ? dot : ''}</button>${q === tiSq ? `<div class="ti-tiers">${[1, 2, 3].map(t => `<button class="${t === tiSt ? 'on' : ''}" onclick="tiSt=${t};tiIn=[];showTitans()">${denPlain}T${t}${can(q, t) ? dot : ''}</button>`).join('')}</div>` : ''}` : '').join('');
-  const crafts = Titans.synthCount(S, tiSq, tiSt), kindN = () => cand.length;   // the reference's number on each kind = filler stones in the bag
-  const lockPl = `<b class="ti-pl lock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg></b>`;
-  // material row (4 places: Rose Shards when needed, the core stone from Moonlit on (tap = Select stone), the rest locked)
-  // over the stone row (6 places, the needed ones open)
-  const coreN = sp.core != null ? Titans.synthCores(S, tiSq, tiSt).length : 0;
+  const can = (q, t) => Titans.synthCount(S, q, t) > 0;
+  const qlist = `<div class="kr-quals">${Titans.quals.map((Q, q) => q ? `<button class="${q === tiSq ? 'on' : ''}" style="--qc:${Q.col}" aria-label="${Q.name}" ${[1, 2, 3].some(t => can(q, t)) ? ' data-mk="1"' : ''} onclick="tiSq=${q};tiIn=[];showTitans()">${denPlain}${tiIco(tiSk, q)}</button>` : '').join('')}</div>`;
+  // what goes in: Rose Shards when needed, the core stone from Moonlit on (tap = Select stone), then the stones
   const corePl = sp.core == null ? '' : core ? `<button class="ti-pl full mat" style="--qc:${Titans.quals[sp.core].col}" title="${esc(Titans.name(core))} · tap to choose another" onclick="tiCorePick()">${denPlain}${tiIco(core.k, core.q)}<em>Lv.${core.l}</em></button>` : `<button class="ti-pl" title="${Titans.quals[sp.core].name} T${tiSt} stone" onclick="tiCorePick()">${denPlain}+</button>`;
-  const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards · only from Star Rites pulls (Rose Shard Bundle)">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + corePl + lockPl.repeat(corePl ? 2 : 3) : '';
-  const places = Array.from({ length: TI_SYN_STONES }, (_, k) => {
-    if (k >= sp.n) return lockPl;
+  const mats = sp.shard ? `<b class="ti-pl full mat${v.rs >= sp.shard ? '' : ' short'}" title="Rose Shards · only from Star Rites pulls (Rose Shard Bundle)">${tiItem(2)}<em>${tiN(v.rs)}/${sp.shard}</em></b>` + corePl : '';
+  const places = Array.from({ length: sp.n }, (_, k) => {
     const id = tiIn[k], p = id && Titans.piece(S, id);
     return p ? `<button class="ti-pl full" style="--qc:${Titans.quals[p.q].col}" onclick="tiIn.splice(${k},1);showTitans()">${denPlain}${tiIco(p.k, p.q)}</button>` : `<button class="ti-pl" title="Select stone" onclick="tiFillPick()">${denPlain}+</button>`;
   }).join('');
-  const kinds = Titans.kinds.map((K, k) => `<button class="ti-kd${k === tiSk ? ' on' : ''}" style="--qc:${Titans.quals[tiSq].col}" title="${kindN(k)} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag" onclick="tiSk=${k};showTitans();tiSynCard(${k})">${denPlain}${tiIco(k, tiSq)}<small>${K.name}</small><b class="${crafts ? 'ok' : ''}">${kindN(k)}</b></button>`).join('');
-  $('#main').innerHTML = `<section class="ti-room syn">${tiTop('Synthesize')}
-   <div class="ti-syn"><div class="ti-qcol">${qlist}</div>
-    <div class="ti-work"><button class="ti-circle" style="--qc:${Titans.quals[tiSq].col}" aria-label="Result details" onclick="tiSynCard(${tiSk})">${denPlain}${tiIco(tiSk, tiSq, 'big')}</button>
-     <b class="ti-tname ti-qn" style="--qc:${Titans.quals[tiSq].col}">${Titans.quals[tiSq].name} ${Titans.kinds[tiSk].name} Rune · T${tiSt}</b>
-     <p class="ti-rate">${sp.core != null ? `<span class="${core ? 'ok' : 'low'}">1 ${Titans.quals[sp.core].name} of any kind (${Math.min(1, coreN)}/1)</span> + ` : ''}<span class="${tiIn.length >= sp.n ? 'ok' : 'low'}">${sp.core != null ? '' : 'At least '}${sp.n} ${Titans.quals[sp.from].name} T${tiSt}${sp.core != null ? ' of any kind' : ' stones'} (${tiIn.length}/${sp.n})</span> · Success rate <b>100%</b></p>
-     ${mats ? `<div class="ti-places mats">${mats}</div>` : ''}<div class="ti-places stones">${places}</div>
-     <div class="ti-acts"><button class="ti-btn" onclick="tiAdd(true)">${denPlain}Add</button><button class="ti-btn gold${why ? ' pale' : ''}" ${why ? 'disabled' : ''} onclick="tiSyn()">${denPlain}Synthesize</button></div>
-     ${why ? `<p class="ti-why">${why}</p>` : ''}
-     <h4>Choose the kind <small>${cand.length} ${Titans.quals[sp.from].name} T${tiSt} stones in the bag · taken automatically, any kind${crafts ? ' · enough for ' + crafts + '×' : ''}</small></h4><div class="ti-kinds">${kinds}</div></div></div>${tiNav()}</section>`;
+  const kinds = `<div class="kr-kinds">${Titans.kinds.map((K, k) => `<button class="${k === tiSk ? 'on' : ''}" style="--qc:${Titans.quals[tiSq].col}" onclick="tiSk=${k};showTitans()">${denPlain}${tiIco(k, tiSq)}<small>${K.name}</small></button>`).join('')}</div>`, Q = Titans.quals[tiSq];
+  gmLobby({ id: 'synth', title: 'Synthesize', rib: 1, back: "tiGo('shrine')", bg: 'room-hall', cover: 'room-hall', css: '--cp:50% 22%', top: [[tiItem(2), tiShort(v.rs)]], barHtml: tiNav(),
+    pic: `<button class="kr-won" style="--qc:${Q.col}" aria-label="What you get" onclick="tiSynCard(${tiSk})">${denPlain}${tiIco(tiSk, tiSq, 'big')}</button><b class="kit-tag">${Q.name} ${Titans.kinds[tiSk].name} Rune · T${tiSt}</b>`,
+    frame: [qlist, kinds, `<div class="kr-put"><div class="gml-tabs">${[1, 2, 3].map(t => `<button class="${t === tiSt ? 'on' : ''}"${can(tiSq, t) ? ' data-mk="1"' : ''} onclick="tiSt=${t};tiIn=[];showTitans()">${denPlain}T${t}</button>`).join('')}</div><div class="kr-places">${mats}${mats ? '<s></s>' : ''}${places}</div></div>`,
+      gmlLine(why ? `<b class="low">${why}</b>` : `Takes ${sp.core != null ? `1 ${Titans.quals[sp.core].name} + ` : ''}${sp.n} ${Titans.quals[sp.from].name} stones · you have <b>${cand.length}</b>`),
+      gmlPlay('Synthesize', 'tiSyn()', gmlSide(wico('casket'), 'Fill', 'tiAdd(true)')).replace('class="gml-play"', 'class="gml-play"' + (why ? ' disabled' : ''))] });
 }
 // the stone a synthesis would make (Lv.1): base stats, Star Line, the forms it can take; tap a kind or the circle
 function tiSynCard(k) {
@@ -1036,33 +1017,25 @@ function tiTomb() {
   const c = Titans.tc(S), L = Titans.tombLv(S), tor = Titans.torches(S), comp = Titans.compasses(S), free = Titans.freeLeft(S), top = Titans.quals[Titans.tombTop(S)];
   const auto = Titans.opt(S, 'auto'), skip = Titans.opt(S, 'skip'), canJump = c.a < Titans.jumpTo, why = Titans.jumpWhy(S);
   const here = c.h < 0 ? Titans.tombEntry : Titans.chambers[c.h];
-  const plates = Titans.chambers.map((x, i) => `<button class="tz-ch${i === c.a ? ' lit' : ''}" style="left:${x.x}%;top:${tzY(x.y) + 5.2}%" onclick="tzChamber(${i})" aria-label="${x.name}">${denPlain}${i === c.a ? '<em>Lit now</em>' : ''}<b>${x.name}</b></button>`).join('');
-  const route = Titans.route(c.h, c.a);
-  $('#main').innerHTML = `<section class="ti-room tz">${tiTop('Tomb Searching')}
-   <div class="tz-stage" style="--tzbg:url('${artPath('titan-tomb2')}')"><div class="tz-map" id="tzMap"><img src="${artPath('titan-tomb2')}" alt="">
+  const plates = Titans.chambers.map((x, i) => `<button class="tz-ch${i === c.a ? ' lit' : ''}" style="left:${x.x}%;top:${tzY(x.y) + 5.2}%" onclick="tzChamber(${i})" aria-label="${x.name}">${denPlain}<b>${x.name}</b></button>`).join('');
+  const route = Titans.route(c.h, c.a), wal = [[tiItem(3), comp], [tiItem(5), tor]];
+  gmLobby({ id: 'tomb', title: 'Tomb', rib: 1, back: 'titanBack()', bg: 'room-hall', top: wal, barHtml: tiNav(),
+    pic: `<div class="kr-view" id="tzView"><div class="tz-map" id="tzMap"><img src="${artPath('titan-tomb2')}" alt="">
      <svg class="tz-path" viewBox="0 0 100 100" preserveAspectRatio="none">${tzPath(route)}</svg>
      <i class="tz-ring" style="left:${Titans.chambers[c.a].x}%;top:${tzY(Titans.chambers[c.a].y)}%"></i>${plates}
-     <i class="tz-me" id="tzMe" style="left:${here.x}%;top:${tzY(here.y)}%">${tzFace()}</i></div>
-    <div class="tz-hud"><button class="tz-lv" onclick="tzLvPop()" aria-label="Exploration level">${denPlain}<b>${L.lv}</b><small>Level</small></button>
-     <div class="tz-info"><p>${Titans.lit(S).name} can yield up to <b class="tz-q" style="--qc:${top.col}">${top.name}</b> runes</p>
-      <div class="tz-bar"><i style="width:${L.need ? L.exp / L.need * 100 : 100}%"></i><span>${L.need ? tiN(L.exp) + ' / ' + tiN(L.need) + ' EXP' : 'Max level'}</span></div></div></div>
-    <div class="tz-side"><button class="tz-pill" onclick="tzPreview()">${denPlain}${tiTool(0)}<span>Preview</span></button><button class="tz-pill" onclick="tiShopPop()">${denPlain}${tiItem(0)}<span>Dust Shop</span></button></div>
-    <button class="tz-help" onclick="tzRules()" aria-label="Rules">${denPlain}?</button></div>
-   <p class="tz-hint">Tap Open: each compass opens a chest of runes</p>
-   <div class="tz-ctl">
-    <div class="tz-col"><button class="tz-cnt" onclick="tzItem('titanTorch')" aria-label="Ember Torch">${denPlain}${tiItem(5)}<b class="${tor ? '' : 'none'}">${tor}</b>/1</button>
-     <button class="tz-btn" ${canJump && !why ? '' : 'disabled'} onclick="tzJump()">${denPlain}<span>Exploring</span><small>${canJump ? (tor ? '1 torch' : Titans.jumpPrice + ' prisms') + ' → Grand Hall' : 'Grand Hall or further'}</small></button>
-     <label class="tz-box"><input type="checkbox" ${auto ? 'checked' : ''} onchange="Titans.setOpt(S,'auto',this.checked);save()"><span>Auto to Grand Hall</span></label></div>
-    <div class="tz-col mid"><button class="tz-all" ${comp ? '' : 'disabled'} onclick="tzOpenAll()">${denPlain}<span>Open all (${comp})</span>${comp ? '<i class="tz-dot"></i>' : ''}</button>
-     <small class="tz-sub">${auto ? `Torches first, then ${Titans.jumpPrice} prisms a jump` : 'No jumps: chests where the light is'}</small></div>
-    <div class="tz-col"><button class="tz-cnt" onclick="tzItem('titanKey')" aria-label="Seeker's Compass">${denPlain}${tiItem(3)}<b class="${comp ? 'ok' : 'none'}">${comp}</b>/1${free ? `<em>${free} free</em>` : ''}</button>
-     <button class="tz-btn gold" ${comp ? '' : 'disabled'} onclick="tzOpen()">${denPlain}<span>Tomb Chamber</span><small>open 1 chest</small></button>
-     <label class="tz-box"><input type="checkbox" ${skip ? 'checked' : ''} onchange="Titans.setOpt(S,'skip',this.checked);save()"><span>Skip</span></label></div>
-   </div>${tiNav()}</section>`;
+     <i class="tz-me" id="tzMe" style="left:${here.x}%;top:${tzY(here.y)}%">${tzFace()}</i></div></div>`,
+    frame: [`<button class="kr-level" onclick="tzLvPop()" aria-label="Exploration level">${denPlain}<b>Level ${L.lv}</b><i><u style="width:${L.need ? L.exp / L.need * 100 : 100}%"></u><em>${L.need ? tiN(L.exp) + ' / ' + tiN(L.need) : 'Highest level'}</em></i></button>`,
+      gmlLine(`<b>${Titans.lit(S).name}</b> is lit: runes up to <b style="color:color-mix(in srgb,${top.col} 60%,#2a1804)!important">${top.name}</b>`),
+      gmlPlay(`Open all ×${comp}`, 'tzOpenAll()', gmlSide(tiItem(3), 'Open one', 'tzOpen()'), gmlSide(tor ? tiItem(5) : uiIcon('prism'), canJump ? (tor ? 'Grand Hall' : `Grand Hall · ${Titans.jumpPrice}`) : 'Already far', 'tzJump()')).replace('class="gml-play"', 'class="gml-play"' + (comp ? '' : ' disabled')).replace('class="gml-2 "', 'class="gml-2"' + (comp ? '' : ' disabled')).replace('class="gml-2 "', 'class="gml-2"' + (canJump && !why ? '' : ' disabled')),
+      `<div class="kr-row"><label class="kr-check"><input type="checkbox" ${auto ? 'checked' : ''} onchange="Titans.setOpt(S,'auto',this.checked);save()"><span>Auto to Grand Hall</span></label><label class="kr-check"><input type="checkbox" ${skip ? 'checked' : ''} onchange="Titans.setOpt(S,'skip',this.checked);save()"><span>Skip</span></label></div>`,
+      `<div class="kr-row">${gmlSide(wico('gift'), 'Preview', 'tzPreview()')}${gmlSide(tiItem(0), 'Dust Shop', 'tiShopPop()')}${gmlSide(wico('scroll'), 'Rules', 'tzRules()')}</div>`] });
+  tzLook((here.y + Titans.chambers[c.a].y) / 2);
 }
-// the hero walks the walkway point by point (Skip off)
+// the map is as wide as the room and slides under the finger; the lit chamber stands in the middle
+function tzLook(y, slow) { const v = document.querySelector?.('#tzView'); if (v?.clientHeight) v.scrollTo?.({ top: tzY(y) / 100 * v.scrollHeight - v.clientHeight * .5, behavior: slow ? 'smooth' : 'instant' }); }
 function tzWalk(pts, done) {
   const me = document.getElementById?.('tzMe'); if (!me || pts.length < 2) return done();
+  tzLook(pts[pts.length - 1][1], true);   // the map follows her
   let i = 1; const step = () => {
     if (i >= pts.length || !me.isConnected) return done();
     const [x0, y0] = pts[i - 1], [x, y] = pts[i], ms = Math.max(120, Math.hypot(x - x0, y - y0) * TZ_STEP);

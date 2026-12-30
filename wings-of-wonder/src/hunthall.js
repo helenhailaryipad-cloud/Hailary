@@ -95,24 +95,18 @@ function huntGear(slot, rank, tier, cls = '') {
 }
 function showHuntHall() {
   if (typeof bagArtVars === 'function') bagArtVars();
-  const H = HuntHall, v = H.data(S), P = H.pools[huntTab], tier = WonderGear.unlockedTier(S), keys = WonderGear.bagCount(S, P.key), packs = WonderGear.bagCount(S, 'keyPack'), gp = H.grandOf(huntTab, tier);
-  const orb = (o, i) => `<button class="hh-orb hh-o${i}" onclick="huntPiece('${o[0]}',${o[1]})">${denPlain}${huntGear(o[0], o[1], tier)}</button>`;
-  const btn = i => { const [n, k, p] = H.draws[i], c = H.cost(S, huntTab, i); return `<div class="hh-dw"><button class="hh-draw" ${H.why(S, huntTab, i) ? 'disabled' : ''} onclick="huntDraw(${i})">${denPlain}${i === 2 ? '<em>-10%</em>' : ''}Draw ×${n}</button><small>${huntPrism()}${p} or ${bagIcon(P.key)}${k}${c.key ? ' ✓' : ''}</small></div>`; };
-  const wallet = `<span>${huntPrism()}${fmt(S.scales || 0)}</span><span>${bagIcon(P.key)}${fmt(keys)}</span>`;
-  $('#main').innerHTML = `<section class="hh-room" style="--hh-bg:url('${artPath('hunt-bg')}')">
-    <div class="hh-top"><button class="hh-back" data-back aria-label="Back" onclick="huntBack()">‹</button><div class="hh-wallet">${wallet}</div></div>
-    <h1 class="hh-title">${P.name}</h1>
-    <div class="hh-side"><button onclick="huntHistory()">${denPlain}<i>${wico('scroll')}</i>History</button><button onclick="huntShop()">${denPlain}<i>🏷</i>Shop<b>${fmt(v.marks || 0)}</b></button><button onclick="hhRules()">${denPlain}<i>?</i>Rules</button></div>
-    <div class="hh-stage"><button class="hh-grand" onclick="huntPiece('${gp[0]}',${gp[1]})">${denPlain}${huntGear(gp[0], gp[1], tier, 'big')}<em>Grand prize · ${esc(eqRules().gearRanks[gp[1]].name)}</em></button>${P.orbs.map(orb).join('')}</div>
-    <div class="hh-low">
-      <div class="hh-pill">Grand prize in draw ×${H.left(S, huntTab)}</div>
-      <div class="hh-common">${P.common.map(c => `<button onclick="bagOpen('i:${c[0]}')">${denPlain}${bagIcon(c[0])}<b>${c[1]}</b></button>`).join('')}</div>
-      <div class="hh-luck"><span>Luck</span><i><u style="width:${Math.min(100, (v.luck[huntTab] || 0) / H.luckMax * 100)}%"></u><b>${v.luck[huntTab] || 0}/${H.luckMax}</b></i><button class="hh-skip ${v.skip ? 'on' : ''}" onclick="hhSkip()">${denPlain}<i>${v.skip ? '✓' : ''}</i>Skip</button></div>
-      <p class="hh-note">The grand prize is certain when Luck is full. Keys owned: <b>${fmt(keys)}</b>${packs ? ` · <button class="hh-pack" onclick="bagOpen('i:keyPack')">${denPlain}${bagIcon('keyPack')}Key packs ×${packs}</button>` : ''}</p>
-      <div class="hh-draws">${[0, 1, 2].map(btn).join('')}</div>
-    </div>
-    <div class="hh-nav">${[['rune', 'Rune Hunt', "titansOpenTomb()"], ['cloud', 'Cloud Hunt', "go('cityCloudWar')"], ['gear', 'Gear Hunt', "huntTab='gear';showHuntHall()"], ['supreme', 'Royal Hunt', "huntTab='supreme';showHuntHall()"]].map(([k, n, js]) => `<button class="${huntTab === k ? 'on' : ''}" onclick="${js}">${denPlain}${n}${['gear', 'supreme'].includes(k) && WonderGear.bagCount(S, H.pools[k].key) ? '<em class="mu-dot"></em>' : ''}</button>`).join('')}</div>
-  </section>`;
+  const H = HuntHall, v = H.data(S), P = H.pools[huntTab], tier = WonderGear.unlockedTier(S), keys = WonderGear.bagCount(S, P.key), packs = WonderGear.bagCount(S, 'keyPack'), gp = H.grandOf(huntTab, tier), luck = v.luck[huntTab] || 0;
+  const orb = o => `<button class="kr-orb" onclick="huntPiece('${o[0]}',${o[1]})">${denPlain}${huntGear(o[0], o[1], tier)}</button>`, O = P.orbs, half = Math.ceil(O.length / 2);
+  const btn = i => { const [n, k, p] = H.draws[i], c = H.cost(S, huntTab, i); return `<button class="kr-buy" ${H.why(S, huntTab, i) ? 'disabled' : ''} onclick="huntDraw(${i})">${denPlain}<b>Draw ×${n}</b><small>${c.key ? bagIcon(P.key) + k : huntPrism() + p}</small></button>`; };
+  gmLobby({ id: 'hunt', title: P.name, cover: 'hunt-bg', bg: 'hunt-bg', css: '--cp:50% 34%', back: 'huntBack()', top: [[huntPrism(), fmt(S.scales || 0)], [bagIcon(P.key), fmt(keys)]],
+    pic: `<div class="kr-orbs">${O.slice(0, half).map(orb).join('')}<button class="kr-orb big" onclick="huntPiece('${gp[0]}',${gp[1]})">${denPlain}${huntGear(gp[0], gp[1], tier, 'big')}</button>${O.slice(half).map(orb).join('')}</div>`,
+    steps: [[howPic('forge-huntKey'), 'Gear Hunt', 'Treasure Keys draw weapons and jewellery.'], [howPic('forge-supremeKey'), 'Royal Hunt', 'Royal Keys draw armour and finer weapons.'], [uiIcon('star'), 'Luck fills up', `At ${H.luckMax} the next draw is the grand weapon.`]], foot: `Keys come from Sky Cup packs · ${H.prism} prisms a draw without one.`,
+    frame: [`<div class="kr-luck"><span>Luck</span><i><u style="width:${Math.min(100, luck / H.luckMax * 100)}%"></u><b>${luck}/${H.luckMax}</b></i></div>`,
+      gmlLine(`<b style="color:color-mix(in srgb,${eqRules().gearRanks[gp[1]].color} 62%,#3a1d06)!important">${esc(eqRules().gearRanks[gp[1]].name)}</b> weapon for sure in <b>${H.left(S, huntTab)}</b> draws`),
+      gmlTiles(P.common.map(c => [bagIcon(c[0]), WonderGear.bagItemById[c[0]]?.name || c[0], `bagOpen('i:${c[0]}')`, 0, '×' + c[1]])),
+      `<div class="kr-buys">${[0, 1, 2].map(btn).join('')}</div>`,
+      `<div class="kr-row">${gmlSide(wico('book'), 'History', 'huntHistory()')}${gmlSide(wico('purse'), `Shop · ${fmt(v.marks || 0)}`, 'huntShop()')}${packs ? gmlSide(bagIcon('keyPack'), 'Packs ×' + packs, "bagOpen('i:keyPack')") : ''}<label class="kr-check"><input type="checkbox" ${v.skip ? 'checked' : ''} onchange="hhSkip()"><span>Skip</span></label></div>`],
+    bar: [['lantern', 'Rune Hunt', 'titansOpenTomb()'], ['flag', 'Cloud Hunt', "go('cityCloudWar')"], ['swords', 'Gear Hunt', "huntTab='gear';showHuntHall()", WonderGear.bagCount(S, H.pools.gear.key) > 0, huntTab === 'gear'], ['shield', 'Royal Hunt', "huntTab='supreme';showHuntHall()", WonderGear.bagCount(S, H.pools.supreme.key) > 0, huntTab === 'supreme']] });
 }
 function titansOpenTomb() { go('titans'); if (typeof tiGo === 'function') tiGo('tomb'); }
 function huntPrism() { return `<img class="hh-prism" src="${artPath('ui-prism')}" alt="prisms">`; }

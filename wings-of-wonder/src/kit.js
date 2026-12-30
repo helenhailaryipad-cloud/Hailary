@@ -32,7 +32,7 @@ const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage', '.comp-modes'], ['.wg-r
   ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.md-room', 0, '.md-cards', '.md-info', '.md-act', '.md-strip'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
   ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', '.rbw-top,.rbw-stage', '.rbw-tiles'],
   ['.sup-room', 0, '.sup-stats', '.sup-sets'], ['.ssv-room', '.ssv-top,.ssv-stage', '.ssv-panel'],
-  ['.fx-room', 0, '.fx-tabs', '.fx-panel', '.fx-grid'], ['.tt2', 0, '.tt2-chips', '.tt2-grid'], ['.ra-room', 0, '.ra-tiers', '.ra-luck', '.ra-btns', '.ra-auto'], ['.ti-room', 0, '.ti-panel', '.ti-strip'], ['.gd2-room', 0, '.gd2-body'],
+  ['.fx-room', 0, '.fx-tabs', '.fx-panel', '.fx-grid'], ['.tt2', 0, '.tt2-chips', '.tt2-grid'], ['.ra-room', 0, '.ra-tiers', '.ra-luck', '.ra-btns', '.ra-auto'], ['.gd2-room', 0, '.gd2-body'],
   ['.satchel.ga-room', 0, '.ga-tabs', '.gv-bar', '.ga-list'], ['.satchel.gw', 0, '.gw-side', '.gw-panel'], ['.satchel.gld:not(.ga-room)', 0, '.gld-tabs', '.gi-panel', '.gld-card', '.gld-acdetail'], ['.gq-room', 0, '.gq-nav', '.gq-mine', '.gq-list'],
   ['.den-body:has(>.den-modes)', 0, '.den-modes', '.den-plate', '.den-lineup'], ['.den-body:has(>.den-strip)', 0, '.den-plate', '.den-strip', '.den-filters'], ['.den-body:has(>.den-wares)', 0, '.den-slots', '.den-wares'], ['.den-body:has(>.den-primary)', 0, '.den-grow'], ['.den-body:has(>.den-synth)', 0, '.den-tiers', '.den-plate'], ['.ph-room', 0, '.ph-grid'],
   ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room:has(>.rc-panel)', '.rc-top', '.rc-panel'], ['.mi-room', '.mi-top,.mi-stage', '.mi-tabs'], ['.sl-room', '.sl-top,.sl-mid', '.sl-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], ['.cat-room', '.cat-top,.cat-stage', '.cat-tabs'],
@@ -61,16 +61,17 @@ function kitPass() {
   document.querySelectorAll('#main .cu-why').forEach(e => { if (/^Each /.test(e.textContent.trim())) e.hidden = true; });
 }
 // The lobby of every mini game (2026-12-30, user: "everything in one style"): one painting with the name on it, ONE golden frame, the golden wing bar. Styles .gml-* at the end of stage.css; Pet Merge (party.js) has the same parts by hand.
+// Rooms use it too (Star Talents, Skill, Tomb, Synthesize, Holiday Fair, Gear Hunt): rib = the name on the gold ribbon instead of the big letters, barHtml = a bar of its own, wide = a picture that lies behind the top part.
 // o = { id, title, cover (painting on top, 3:2), bg (what goes on below it), top: [[icon, text]], pic (figures instead of a cover), steps: [[picture, two or three words, one line for Rules]], foot, frame: [html], bar: [[wico, word, onclick, mark, open]], ranked }
 let gmlHow = null;
 function gmLobby(o) {
   gmlHow = { t: o.title, s: (o.steps || []).map(([p, h, l]) => [`<span class="gml-pict" style="${o.css || ''}">${p}</span>`, h, l]), f: o.foot || '' };
   const bar = [...(o.bar || [])]; if (o.ranked) bar.push(['cup', 'Ranking', `gmlRanking('${o.ranked}')`]); if (o.steps && !o.noRules) bar.push(['scroll', 'Rules', 'gmlRules()']);
-  $('#main').innerHTML = `<section class="gml gml-${o.id}${o.top ? '' : ' no-top'}" style="--ppbg:url('${artPath(o.bg)}');${o.css || ''}">
-   ${o.cover ? `<div class="gml-cov" style="background-image:url('${artPath(o.cover)}')"></div>` : ''}<div class="gml-top"><button data-back aria-label="Back to Mini Games" onclick="${o.back || "go('games')"}">‹</button>${(o.top || []).map(([i, t]) => `<span class="gml-w">${i}<b>${t}</b></span>`).join('')}</div>
-   <div class="gml-pic"><h1 class="gml-title">${o.title}</h1>${o.pic || ''}</div>
+  $('#main').innerHTML = `<section class="gml gml-${o.id}${o.top ? '' : ' no-top'}${o.rib ? ' has-rib' : ''}" style="--ppbg:url('${artPath(o.bg)}');${o.css || ''}">
+   ${o.cover ? `<div class="gml-cov" style="background-image:url('${artPath(o.cover)}')"></div>` : ''}${o.wide || ''}<div class="gml-top">${o.rib ? `<div class="gml-rib">${o.title}</div>` : ''}<button data-back aria-label="Back" onclick="${o.back || "go('games')"}">‹</button>${(o.top || []).map(([i, t]) => `<span class="gml-w">${i}<b>${t}</b></span>`).join('')}</div>
+   <div class="gml-pic">${o.rib ? '' : `<h1 class="gml-title">${o.title}</h1>`}${o.pic || ''}</div>
    <div class="gml-f">${(o.frame || []).filter(Boolean).join('')}</div>
-   ${bar.length ? `<div class="pp-bar ico-bar">${bar.map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small></button>`).join('')}</div>` : ''}</section>`;
+   ${o.barHtml || ''}${bar.length && !o.barHtml ? `<div class="pp-bar ico-bar">${bar.map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}<i>${i.startsWith('<') ? i : wico(i)}</i><small>${t}</small></button>`).join('')}</div>` : ''}</section>`;
 }
 function gmlSteps(list) { return `<ol class="gml-steps n${list.length}">${list.map(([p, t]) => `<li><span>${p}</span><b>${t}</b></li>`).join('')}</ol>`; }
 function gmlTabs(list) { return `<div class="gml-tabs">${list.map(([t, f, on]) => `<button class="${on ? 'on' : ''}" onclick="${f}" aria-pressed="${!!on}">${denPlain}${t}</button>`).join('')}</div>`; }
