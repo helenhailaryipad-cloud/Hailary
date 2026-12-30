@@ -22025,7 +22025,7 @@ html body #stage #main .city-hud .city-left-events .city-fold .city-fold-disc{wi
 html body #stage #main .city-hud .city-time,html body #stage #main .city-hud .city-extra :is(em.fish-open,em.fish-shut){
  position:static!important;display:block;transform:none!important;margin:1px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
  font:700 calc(var(--hcap) * .82)/1.05 Arial,Helvetica,sans-serif!important;font-style:normal!important;letter-spacing:0;color:#c6f5b0!important;white-space:nowrap!important;pointer-events:none;
- text-shadow:1px 0 0 #1f4a2a,-1px 0 0 #1f4a2a,0 1px 0 #1f4a2a,0 -1px 0 #1f4a2a!important;-webkit-text-stroke:0!important}
+ text-shadow:1px 0 0 #143d20,-1px 0 0 #143d20,0 1px 0 #143d20,0 -1px 0 #143d20,0 0 3px #143d20!important;-webkit-text-stroke:0!important}
 html body #stage #main .city-hud .city-extra em.fish-shut{color:#f0e6c8!important}
 html body #stage #main .city-hud .city-extra{grid-auto-rows:calc(var(--hglyph) + var(--hcap) * 2.2 + 6px)!important}
 html body #stage #main .city-hud .city-extra .city-icon{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
@@ -26405,7 +26405,9 @@ html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;m
 /* ---- One round font for the home screen (2026-12-26, user with a photo of the reference: "the white is another font, clearer"): Nunito, OFL; white with a soft dark shadow. */
 @font-face{font-family:WonderRound;src:url(assets/fonts/wonder-round.woff2) format("woff2");font-weight:100 900;font-display:swap}
 html body #stage#stage #main .city-hud :is(button,span,small,b,strong,em,i,p,div):not(.pf2 *):not(.pf2){font-family:WonderRound,Arial,Helvetica,sans-serif!important}
-html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#fff!important;text-shadow:0 1px 1px #2c1d55,0 0 2px #2c1d55,0 0 3px #2c1d55,0 1px 5px #2c1d55b0!important}
+html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#fff!important;text-shadow:1px 0 0 #33215f,-1px 0 0 #33215f,0 1px 0 #33215f,0 -1px 0 #33215f,0 0 3px #33215f,0 1px 5px #33215fb0!important}
+/* words lie above the white light of the next icon */html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon{z-index:auto!important}html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon :is(.city-caption,small.city-time,em.fish-open){position:relative!important;inset:auto!important;z-index:2!important}
+html body #stage#stage #main .city-hud .city-extra em.fish-open.fish-open{text-shadow:1px 0 0 #143d20,-1px 0 0 #143d20,0 1px 0 #143d20,0 -1px 0 #143d20,0 0 3px #143d20!important}
 html body #stage#stage #main .city-hud .city-left-events.cols3 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 9px)!important}
 @media (max-width:560px){.wd-side.l{padding-left:calc(var(--wdh) * .3)}.wd-side.r{padding-right:calc(var(--wdh) * .36)}html body[data-screen=home] #stage#stage #main .city-hud .city-dock .city-caption{letter-spacing:-.03em!important}}
 html body[data-screen=home] #stage#stage #main .city-hud .city-dock .wd-side .city-caption{letter-spacing:-.025em!important;font-size:calc(var(--dcap)*.95)!important}
