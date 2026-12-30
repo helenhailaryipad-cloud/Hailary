@@ -1,0 +1,46 @@
+/* jewel tiles */
+html body #stage#stage#stage#stage #main#main#main :is(.equipment-cell,.satchel-stack.bag-tile,.loom-face){background:radial-gradient(120% 105% at 50% 22%,color-mix(in srgb,var(--rarity) 58%,#fff) 0,color-mix(in srgb,var(--rarity) 88%,#fff) 34%,color-mix(in srgb,var(--rarity) 74%,#3a1450) 100%)!important;border:0!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px #fff3c4,inset 0 0 0 3.5px color-mix(in srgb,var(--rarity) 60%,#5a2c10),0 0 0 1.5px #a8741f,0 2px 4px #4a2a0855!important;overflow:hidden!important}
+html body #stage#stage#stage#stage #main#main#main :is(.equipment-cell,.loom-face) .gear-illustration{filter:drop-shadow(0 0 1px #2a1036) drop-shadow(0 2px 2px #2a103688)!important;inset:auto!important;width:86%!important;height:86%!important;position:absolute!important;left:7%!important;top:9%!important}
+html body #stage#stage#stage#stage #main#main#main .satchel-stack.bag-tile>:is(.bag-ico,.equipment-art,img){filter:drop-shadow(0 0 1px #2a1036) drop-shadow(0 2px 2px #2a103688)!important;transform:scale(1.12)}
+html body #stage#stage#stage#stage #main#main#main :is(.gear-tier,.loom-face>b){background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font:900 17px/1 WonderRound,Arial,sans-serif!important;text-shadow:none!important;-webkit-text-stroke:3.5px #2e1240!important;paint-order:stroke fill!important;top:6px!important;right:7px!important;left:auto!important;bottom:auto!important;padding:0!important;min-width:0!important;width:auto!important;height:auto!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main .satchel-stack.bag-tile>b{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font:900 17px/1 WonderRound,Arial,sans-serif!important;-webkit-text-stroke:3.5px #2e1240!important;paint-order:stroke fill!important;right:7px!important;bottom:6px!important;left:auto!important;top:auto!important;padding:0!important;width:auto!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main .equipment-cell .gear-stars{display:none!important}
+html body #stage#stage#stage#stage #main#main#main .equipment-cell .worn-dot{display:none!important}
+html body #stage#stage#stage#stage #main#main#main :is(.equipment-cell,.loom-face)>.pips{position:absolute!important;left:6px!important;top:7px!important;height:74%!important;width:16px!important;z-index:3;background:none!important}
+html body #stage#stage#stage#stage #main#main#main .pips-svg path{fill:#ffd84a!important;stroke:#5a2410!important;stroke-width:3px!important;paint-order:stroke!important}
+/* bag stage: she is big */
+html body #stage#stage#stage#stage #main#main#main .bst-w,html body #stage#stage#stage#stage #main#main#main .satchel-rail .bag-slottile{--rarity:#e9b64a}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-model>img{height:236px!important;max-height:none!important;top:0!important;object-fit:contain!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-model .satchel-wings{transform:scale(1.18) translateY(4%)}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions{left:182px!important;right:182px!important;width:auto!important;display:flex!important;justify-content:space-between!important;gap:0!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions>:nth-child(2){margin-right:auto!important;margin-left:8px!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions>:nth-child(4){margin-left:8px!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .gb-btn em{display:none!important}
+html body #stage#stage#stage#stage #main#main#main :is(.equipment-cell,.bag-tile,.loom-face) :is(b,.gear-tier){-webkit-text-fill-color:#fff!important;text-shadow:0 0 0 #0000!important;letter-spacing:0!important;opacity:1!important}
+html body #stage#stage#stage#stage #main#main#main :is(.equipment-cell,.bag-tile,.loom-face)>:is(b,.gear-tier){text-shadow:-1.5px 0 #2e1240,1.5px 0 #2e1240,0 -1.5px #2e1240,0 1.5px #2e1240,1.2px 1.2px #2e1240,-1.2px 1.2px #2e1240,1.2px -1.2px #2e1240,-1.2px -1.2px #2e1240!important;-webkit-text-stroke:0!important}
+html body #stage#stage#stage#stage #main#main#main .bag-tile>b.low{-webkit-text-fill-color:#ffd0c8!important}
+/* bag stage */
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions>:nth-child(2){margin:0!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions{justify-content:flex-start!important;gap:6px!important;left:180px!important;right:178px!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions>:nth-child(3){margin-left:auto!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .satchel-actions>:nth-child(4){margin:0!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .gb-btn{width:58px!important}
+html body[data-screen=cityBag] #stage#stage#stage#stage #main#main#main .gr-bagtile{transform:scale(.86)}
+/* crafting */
+html body #stage#stage#stage#stage #main#main#main .loom-body aside{display:flex!important;flex-direction:column;gap:6px!important;padding:2px 6px 2px 2px!important}
+html body #stage#stage#stage#stage #main#main#main .loom-body aside button{flex:none;border-radius:10px!important;min-height:44px!important;margin:0!important;padding:4px 6px!important;width:100%!important;font:900 15px/1.15 Arial,sans-serif!important}
+html body #stage#stage#stage#stage #main#main#main .loom-body aside button:not(.loom-tier){background:linear-gradient(180deg,color-mix(in srgb,var(--q) 72%,#fff),color-mix(in srgb,var(--q) 88%,#3a1450))!important;color:#2e0f28!important;box-shadow:inset 0 0 0 1.5px #fff3c4,0 0 0 1.5px #a8741f!important;border:0!important}
+html body #stage#stage#stage#stage #main#main#main .loom-body aside button:not(.loom-tier)[aria-pressed=true]{position:sticky!important;top:0;z-index:4}
+html body #stage#stage#stage#stage #main#main#main .loom-body aside .loom-tier{min-height:38px!important;background:none!important;color:#6b4a1a!important;font-size:17px!important;border:0!important;box-shadow:none!important}
+html body #stage#stage#stage#stage #main#main#main .loom-body aside .loom-tier[aria-pressed=true]{background:linear-gradient(#ffe9a8,#f2c95e)!important;color:#4a2a08!important;box-shadow:0 0 0 1.5px #a8741f!important}
+html body #stage#stage#stage#stage #main#main#main .loom-orbit{width:136px!important;height:136px!important;background:radial-gradient(circle,#ffe6a0 30%,#ffe6a000 70%)!important;margin:2px auto 0!important;--t:112px!important}
+html body #stage#stage#stage#stage #main#main#main .loom-orbit .loom-face{--t:112px!important;width:112px!important;height:112px!important;border-radius:16px!important}
+html body #stage#stage#stage#stage #main#main#main .loom-orbit .loom-face>b{font-size:26px!important;top:9px!important;right:10px!important}
+html body #stage#stage#stage#stage #main#main#main .loom-orbit .loom-face>.pips{width:22px!important;height:90%!important;left:9px!important;top:10px!important}
+html body #stage#stage#stage#stage #main#main#main :is(.loom-info strong,.loom-info em,.loom-info span,.loom-rate){background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding:0!important}
+html body #stage#stage#stage#stage #main#main#main .loom-info strong{font:900 21px/1.2 Arial,sans-serif!important}
+html body #stage#stage#stage#stage #main#main#main .loom-rate{font-size:18px!important}
+html body #stage#stage#stage#stage #main#main#main .loom-buttons button:disabled{background:#efe4cc!important;color:#a08a66!important}
+html body #stage#stage#stage#stage #main#main#main .loom-slot{background:none!important;border:0!important;box-shadow:none!important}
+html body #stage#stage#stage#stage #main#main#main .loom-slot[aria-pressed=true] .loom-face{outline:3px solid #ffd84a!important;outline-offset:1px}
+html body #stage#stage#stage#stage #main#main#main .loom-slot em{position:static!important;background:none!important;border:0!important;box-shadow:none!important;font:900 17px/1.2 Arial!important}
