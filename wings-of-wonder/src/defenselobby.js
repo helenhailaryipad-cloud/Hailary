@@ -174,7 +174,7 @@ function dflClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.f
 function dflDebug() { return typeof wowTestPay === 'function' && wowTestPay(); }
 let dflQty = 1, dflPause = false;
 function dflRank() { return typeof arcadeMine === 'function' && ARCADE.game(ARCADE.slot()) === 'defense' ? (arcadeMine().rank || 0) : 0; }
-function showDefenseLobby() {
+function showDefenseLobby() { if (typeof defensePreload === 'function' && typeof setTimeout === 'function' && !(typeof window !== 'undefined' && window.WOW_NO_GATE)) setTimeout(defensePreload, 300);
   const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now), c = v.c;
   const best = S.defenseClear ? clockText(S.defenseClear) : '—', rank = dflRank();
   const md = tdMode();
