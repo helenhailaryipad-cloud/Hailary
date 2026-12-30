@@ -423,7 +423,7 @@ function marksPass() {
   const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.rl-for,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
     if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';

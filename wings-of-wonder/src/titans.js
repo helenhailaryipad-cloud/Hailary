@@ -1135,10 +1135,10 @@ const tiBossShort = b => b.name.replace(/^(Fallen Titan|Rune Wraith) /, '');
 // one boss's state line: [class, html] (countdowns carry data-ti-until, HP carries data-ti-hp)
 function tiBossState(b, now) {
   const st = Titans.realmBoss(b.id, now);
-  if (st.st === 'alive') return ['ready', `Alive · <span data-ti-hp="${b.id}">${Math.ceil(st.hp * 100)}%</span>`];
-  if (st.st === 'dead' && st.pre) return ['lk', `Rises in <span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`];
-  if (st.st === 'dead') return st.back ? ['wait', `Returns in <span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`] : ['wait', 'Rests till next window'];
-  return ['lk', 'Not risen'];
+  if (st.st === 'alive') return ['ready', `Alive <span data-ti-hp="${b.id}">${Math.ceil(st.hp * 100)}%</span>`];
+  if (st.st === 'dead' && st.pre) return ['lk', `<span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`];
+  if (st.st === 'dead') return st.back ? ['wait', `<span data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</span>`] : ['wait', 'Fallen'];
+  return ['lk', 'Asleep'];
 }
 function tiRealmDays() { const T = Titans, hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); return T.realmDays.map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(' · ') + ', ' + hm(T.realmFrom) + '-' + hm(T.realmTo) + ' UTC'; }
 function tiRealmSig(now) { return Titans.bosses.map(b => { const s = Titans.realmBoss(b.id, now); return s.st + s.life; }).join() + Titans.realmWin(now).open; }
@@ -1148,8 +1148,8 @@ function tiRealm() {
   const hp = st.st === 'alive' ? Math.ceil(st.hp * 100) : st.st === 'dead' ? 0 : 100, why = Titans.realmWhy(S, B.id, now);
   const side = (icon, label, act, dot) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span>${dot ? '<em class="ti-dot"></em>' : ''}</button>`;
   const cards = Titans.bosses.map(b => { const [cls, txt] = tiBossState(b, now);
-    return `<button class="rl-bc lr-bc ${b.id === B.id ? 'on' : ''}" onclick="tiBoss='${b.id}';showTitans()">${denPlain}<i class="rl-tag ${b.tier === 'fallen' ? 'red' : 'vio'}">${tiTierName(b)}</i>${b.tier === 'wraith' ? '<i class="lr-peace" title="Peaceful: every hunter who hit it shares its drop">Peace</i>' : ''}
-    <span class="lr-head"><img src="${artPath('titan-bosshead-' + b.id)}" alt=""></span><i class="rl-lv">Lv.${b.lv}</i><b>${esc(tiBossShort(b))}</b><em class="${cls}">${txt}</em></button>`; }).join('');
+    const st = Titans.realmBoss(b.id, now);
+    return bossCard({ face: `<span class="rl-dia full"><img src="${artPath('titan-bosshead-' + b.id)}" alt=""></span>`, name: esc(tiBossShort(b)), on: b.id === B.id, dead: st.st === 'dead', off: st.st === 'closed', act: `tiBoss='${b.id}';showTitans()`, st: [cls === 'lk' ? 'far' : cls, txt], tag: b.tier === 'wraith' ? '<i class="rl-x2" title="Peaceful: every hunter who hit it shares its drop">Peace</i>' : '' }); }).join('');
   const rt = (icon, n, title, col) => `<span class="rl-rt"${col ? ` style="--rarity:${col}"` : ''} title="${title}">${icon}${n !== '' ? `<b>${n}</b>` : ''}</span>`;
   const rew = L.odds.map(([q]) => rt(tiIco(B.tier === 'fallen' ? 0 : 1, q), 'T1', Titans.quals[q].name + ' rune stone', Titans.quals[q].col)).join('') + rt(tiItem(1), tiShort(L.ch), 'Rune Essence')
     + (L.rs ? rt(tiItem(2), L.rs, 'Rose Shards') : '') + rt(`<img src="${artPath('forge-titanTorch')}" alt="">`, '', 'Ember Torch') + rt(`<img src="${artPath('forge-titanKey')}" alt="">`, '', "Seeker's Compass") + rt(`<img src="${artPath('forge-titanCard')}" alt="">`, '', 'Titan Summon Card');
@@ -1158,18 +1158,14 @@ function tiRealm() {
    <div class="rl-top"><button data-back aria-label="Back" onclick="titanBack()">‹</button><div class="rl-ribbon">Forgotten Realm</div>
     <span class="rl-chip">${tiItem(1)}${tiShort(Titans.data(S).ch)}</span><span class="rl-chip">${tiItem(2)}${tiShort(Titans.data(S).rs)}</span></div>
    <div class="rl-stage"><img class="rl-boss lr-boss ${st.st === 'dead' ? 'gone' : ''}" src="${artPath('titan-boss-' + B.id)}" alt="">
-    <div class="lr-top kit-plate"><img class="lr-face" src="${artPath('titan-bosshead-' + B.id)}" alt="">
-     <div class="lr-meta"><p class="lr-name"><b>Lv.${B.lv}</b> ${esc(tiBossShort(B))} <i class="lr-tier ${B.tier}">${tiTierName(B)}</i></p>
-      <div class="lr-hp"><i data-ti-bar="${B.id}" style="width:${hp}%"></i><span data-ti-hp="${B.id}">${hp}%</span></div>
-      <p class="lr-need">Power needed: <b class="${pw >= need ? 'ok' : 'low'}">${Pvp.short(need)}</b></p></div></div>
-    ${st.st === 'dead' ? `<p class="lr-fell">${st.pre ? `Rising · <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : st.back ? `Fallen · returns in <b data-ti-until="${st.back}">${tiRealmClock(st.back - now)}</b>` : 'Fallen · rests till the next window'}</p>` : ''}
+    <div class="rl-head kit-tag"><h2>${esc(tiBossShort(B))}</h2><p>Recommended Power: <b class="${pw >= need ? 'ok' : 'low'}">${Pvp.short(need)}</b></p></div>
     <div class="rl-side lr-side">${side(`<img src="${artPath('forge-titanSeal')}" alt="">`, 'Chest', 'tiRetrievePop()', retr)}${side(uiIcon('gift'), 'Prizes', 'tiRankRewards()')}${side(uiIcon('ranking'), 'Damage', 'tiRankPop()')}${side(uiIcon('quests'), 'Boss', `tiBossStats('${B.id}')`)}${side(uiIcon('equipment'), 'Loot', 'tiLootPop()')}</div>
-    <aside class="rl-rew lr-rew"><h3>Rewards</h3><div class="lr-rlist">${rew}</div></aside></div>
+    <aside class="rl-rew"><i class="rl-shared">Rewards</i>${rew}</aside></div>
    <div class="rl-panel kit-plate">
-    <div class="lr-cards">${cards}</div>
-    <p class="lr-sched">Bosses rise ${tiRealmDays()} · ${w.open ? `closes in <b data-ti-until="${w.end}">${tiRealmClock(w.end - now)}</b>` : `opens in <b data-ti-until="${w.start}">${tiRealmClock(w.start - now)}</b>`}</p>
-    <div class="rl-line lr-line"><span>${wico('friends')} Hunters entered: <b>${Titans.realmHuntersIn(now) + (f.used ? 1 : 0)}</b></span>${guild ? `<span>Entries: <b class="${guild && w.open && left ? '' : 'none'}">${guild && w.open ? left : guild ? Titans.realmEntries : 0}/${Titans.realmEntries}</b></span>` : `<span class="lr-guild">Join a guild to enter <button onclick="go('cityGuild')">${denPlain}Guild</button></span>`}${f.dmg ? `<span>Damage: <b>${tiShort(f.dmg)}</b></span>` : ''}</div>
-    <div class="rl-act"><span></span><button class="rl-go" ${why ? 'disabled' : ''} title="${esc(why)}" onclick="tiChallenge()">${denPlain}${!guild ? 'Needs a guild' : !w.open ? 'Sealed' : !left ? 'No entries left' : st.st !== 'alive' ? 'Boss has fallen' : 'Challenge'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
+    <p class="rl-days">${tiRealmDays()}</p>
+    <div class="rl-cards">${cards}</div>
+    <div class="rl-line">${hallFor('realm')}<span>${w.open ? 'Closes' : 'Opens'} in <b data-ti-until="${w.open ? w.end : w.start}">${tiRealmClock((w.open ? w.end : w.start) - now)}</b></span><span>Entries: <i class="rl-cnt"><b class="${guild && w.open && left ? '' : 'none'}">${guild && w.open ? left : guild ? Titans.realmEntries : 0}</b>/${Titans.realmEntries}</i></span></div>
+    <div class="rl-act"><span></span><button class="rl-go" ${why && guild ? 'disabled' : ''} title="${esc(why)}" onclick="${guild ? 'tiChallenge()' : "go('cityGuild')"}">${denPlain}${!guild ? 'Join a guild' : !w.open ? 'Sealed' : !left ? 'No entries left' : st.st !== 'alive' ? 'Boss has fallen' : 'Challenge'}</button><button class="rl-help" onclick="tiRealmRules()" aria-label="Rules">${denPlain}?</button></div>
    </div>${tiNav()}</section>`;
   let sig = tiRealmSig(now);
   tiTimer = setInterval(() => { if (screen !== 'titans' || tiPage !== 'realm') return clearInterval(tiTimer); const t = Date.now(); let again = tiRealmSig(t) !== sig;
