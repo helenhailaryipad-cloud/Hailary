@@ -73,10 +73,10 @@ function titleGrant(id) {
   if (typeof S === 'undefined') return null;
   const t = Titles.grant(S, id); if (!t) return null;
   titleLetter(t); if (WonderGear.socialNote) WonderGear.socialNote(S, 'New title: ' + t.name + '!');
-  if (typeof toast === 'function') setTimeout(() => toast('New title: ' + t.name + ' · activate it in Titles'), 600);
   return t;
 }
-function titlesCheck() { if (typeof S === 'undefined') return; const got = Titles.check(S); for (const t of got) { titleLetter(t); if (typeof toast === 'function') setTimeout(() => toast('New title: ' + t.name), 600); } if (got.length) save(); }
+function titlesCheck() { if (typeof S === 'undefined') return; const got = Titles.check(S); for (const t of got) titleLetter(t);   // no message over the picture (user crossed it out, 2026-12-30): the letter and the flame tell it
+  if (got.length) save(); }
 // The painted emblem of a title (falls back to lettering when it has no picture).
 function titlePlate(t, cls = '') {
   const n = Titles.markOrder.indexOf(t.id);
