@@ -295,7 +295,7 @@ function showAdvance() {
     card = `<div class="av-card"><h3>Complete <em>(${nDone}/4)</em></h3>${rows.map((x, i) => {
       const on = c & (1 << i), ok = x.have >= x.need;
       const btn = on ? '<span class="av-stamp">Completed</span>' : ok ? `<button class="av-btn" onclick="advActivate(${i})">${denPlain}Activate</button>` : `<button class="av-btn alt" onclick="advGo('${x.go}')">${denPlain}Go</button>`;
-      return `<div class="av-row"><i class="av-ri">${['⬆', '🐾', '☠', '⚔'][i]}<small>${x.name}</small></i><p>${esc(x.text)} <em class="${ok ? 'ok' : 'no'}">(${advShort(Math.min(x.have, x.need))}/${advShort(x.need)})</em></p>${btn}</div>`;
+      return `<div class="av-row"><i class="av-ri">${wico(['star', 'paw', 'shield', 'swords'][i])}<small>${x.name}</small></i><p>${esc(x.text)} <em class="${ok ? 'ok' : 'no'}">(${advShort(Math.min(x.have, x.need))}/${advShort(x.need)})</em></p>${btn}</div>`;
     }).join('')}</div>`;
   } else if (ph === 2) {
     const m = v.m | 0, now = Advance.classStats(S), gain = Advance.markStats(nx, Advance.marks - m), c = Advance.markCost(nx);
@@ -321,7 +321,7 @@ function showAdvance() {
       <div class="av-col"><small>Next rank:</small>${col}</div>${tip}
       <div class="av-hero"><img src="${top ? reinaWorldLookPath() : advPreview(nx)}" alt=""></div>
       ${ph < 3 && !top ? rw : ''}
-      <button class="av-statsbtn" onclick="advStatsPop()">${denPlain}<i>✦</i><span>Stats</span></button>${typeof unlockRoad==='function'?`<button class="av-statsbtn av-roadbtn" onclick="unlockRoad()">${denPlain}<i>⛰</i><span>Road</span></button>`:''}
+      <button class="av-statsbtn" onclick="advStatsPop()">${denPlain}<i>✦</i><span>Stats</span></button>${typeof unlockRoad==='function'?`<button class="av-statsbtn av-roadbtn" onclick="unlockRoad()">${denPlain}<i>${wico('flag')}</i><span>Road</span></button>`:''}
       <div class="av-track" style="--p:${top ? 100 : (ph - 1) * 50}%"><b class="av-rank">R${shown}</b>${node(1, 'Phase 1')}${node(2, 'Phase 2')}${node(3, 'Phase 3')}</div>
     </div>
     ${card}

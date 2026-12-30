@@ -1379,7 +1379,7 @@ function assignPet(slot,id){
  if(id===null&&slot===0)return;
  if(id!==null&&(!S.owned.includes(id)||item(id)?.type!=='dragon'))return;
  const previous=team.indexOf(id);
- if(previous===0&&slot!==0&&!team[slot]){toast('Choose another pet for this slot.');return}
+ if(previous===0&&slot!==0&&!team[slot])return;
  if(id&&previous>=0)team[previous]=team[slot];
  team[slot]=id;
  if(!team[0]){team[0]=id;team[slot]=null}
@@ -1482,9 +1482,15 @@ function petCard(id,click,label,selected=false,dot=false){
  const p=item(id),[tag,key]=petRarity[p.rarity]||[p.rarity,'r'],stars=petStarCount(id);
  return '<button class="den-card den-'+key+(S.owned.includes(id)?'':' den-locked')+'" aria-pressed="'+selected+'" aria-label="'+esc(p.name)+', '+p.rarity+', '+label+'" onclick="'+click+'"><em>'+tag+'</em>'+(typeof petEvoBadge==='function'?petEvoBadge(id):'')+(S.owned.includes(id)?'':'<i class="den-lockchip" aria-hidden="true">' + wico('lock') + '</i>')+(dot?'<u class="pe-dot" aria-label="can evolve"></u>':'')+'<img src="'+petPicture(p)+'" alt="" draggable="false"><span class="den-stars">'+'★'.repeat(stars)+'</span><b>'+esc(p.name)+'</b><small>'+label+'</small></button>';
 }
+// Who can stand here (2026-12-30, user photo: two pets, both "Deployed", a tap only said "Choose another pet"): the free pets first; into the team of three also a pet from Assist or, on a taken place, a swap. Never a tap that leads nowhere.
+function pickList(slot){
+ const team=WonderGear.petTeam(S),own=petOrder(ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id))),at=p=>team.indexOf(p.id);
+ return [...own.filter(p=>at(p)<0),...(slot<3?own.filter(p=>at(p)>=3):[]),...(slot<3&&team[slot]?own.filter(p=>at(p)>=0&&at(p)<3&&at(p)!==slot):[])];
+}
 function pickPet(slot){
- const team=WonderGear.petTeam(S),owned=petOrder(ITEMS.filter(p=>p.type==='dragon'&&S.owned.includes(p.id)));
- popup('<h2>'+ (slot<3?'Primary Pet':'Pet Assist')+'</h2><div class="den-picker">'+owned.map(p=>petCard(p.id,"assignPet("+slot+",'"+p.id+"')",team.includes(p.id)?'Deployed':'Select',team[slot]===p.id)).join('')+'</div>'+(slot&&team[slot]?'<button onclick="assignPet('+slot+',null)">'+denPlain+'Remove</button>':''));
+ const team=WonderGear.petTeam(S),l=pickList(slot),say=(i,id)=>i<0?'Lv. '+WonderGear.petLevel(S,id):i<3?'Team '+(i+1):'Assist '+(i-2);
+ popup('<h2>'+(slot<3?'Team':'Assist')+'</h2>'+(l.length?'<div class="den-picker">'+l.map(p=>petCard(p.id,"assignPet("+slot+",'"+p.id+"')",say(team.indexOf(p.id),p.id))).join('')+'</div>':'<p class="den-none">All your pets already help.</p>')
+  +'<div class="den-pickgo">'+(slot&&team[slot]?'<button onclick="assignPet('+slot+',null)">'+denPlain+'Take out</button>':'')+(l.length?'':'<button class="primary" onclick="$(\'#modal\').close();petTab(\'Summon\')">'+denPlain+'New pet</button>')+'</div>');
 }
 // Assist pages and the Synthesize room.
 let assistPage=0,synthTier='Rare',synthPicks=[];
@@ -1603,9 +1609,9 @@ function cityPet(){
   if(assistPage>=pages.length)assistPage=0;
   const first=3+assistPage*12,locked=assistPage>=open;
   const cells=locked?'<p class="den-lock">Page '+roman[assistPage]+' opens at hero level '+pages[assistPage]+'.</p>'
-   :'<div class="den-assists">'+team.slice(first,first+12).map((id,i)=>'<div>'+petCard(id,'pickPet('+(first+i)+')',id?'Lv. '+rules.petLevel(S,id):'Assign')+(id?'<button class="den-link" onclick="pickPet('+(first+i)+')">'+denPlain+'Replace</button>':'<span class="den-link"></span>')+'</div>').join('')+'</div>';
-  body='<section class="den-panel den-primary">'+lineup+'</section><section class="den-panel den-grow kit-plate den-plate"><h3 class="den-rule"><span>Pet Assist</span></h3>'+cells
-   +'<div class="den-pager"><button aria-label="Previous page" onclick="assistTurn('+(assistPage-1)+')">'+denPlain+'◀</button>'+pages.map((lv,i)=>'<button aria-pressed="'+(i===assistPage)+'" class="'+(i>=open?'den-shut':'')+'" aria-label="Page '+roman[i]+(i>=open?', opens at level '+lv:'')+'" onclick="assistTurn('+i+')">'+denPlain+roman[i]+'</button>').join('')+'<button aria-label="Next page" onclick="assistTurn('+(assistPage+1)+')">'+denPlain+'▶</button></div></section>';
+   :'<div class="den-assists">'+team.slice(first,first+12).map((id,i)=>'<div>'+petCard(id,'pickPet('+(first+i)+')',id?'Lv. '+rules.petLevel(S,id):'Assign')+'<span class="den-alv">'+(id?'Lv. '+rules.petLevel(S,id):'')+'</span></div>').join('')+'</div>';
+  body='<section class="den-panel den-primary">'+'<div class="den-lineup">'+team.slice(0,3).map((id,i)=>'<div>'+petCard(id,'pickPet('+i+')',id?'Lv. '+rules.petLevel(S,id):'Deploy')+'</div>').join('')+'</div>'+'</section><section class="den-panel den-grow kit-plate den-plate"><h3 class="den-rule"><span>Pet Assist</span></h3>'+cells
+   +'<div class="den-pager"><button aria-label="Previous page" onclick="assistTurn('+(assistPage-1)+')">'+denPlain+'<i class="tri l"></i></button>'+pages.map((lv,i)=>'<button aria-pressed="'+(i===assistPage)+'" class="'+(i>=open?'den-shut':'')+'" aria-label="Page '+roman[i]+(i>=open?', opens at level '+lv:'')+'" onclick="assistTurn('+i+')">'+denPlain+roman[i]+'</button>').join('')+'<button aria-label="Next page" onclick="assistTurn('+(assistPage+1)+')">'+denPlain+'<i class="tri"></i></button></div></section>';
  }else if(petPage==='Gallery'){
   top=power(atk);
   const state=team.includes(p.id)?'Deployed':owned?'Collected':'Not collected';
@@ -2561,9 +2567,10 @@ function cloudPill(){
  const stage=document.getElementById('stage')||document.body;let pill=document.getElementById('cloudPill');
  const b=cloudBattle,showing=!!document.querySelector('.cloud-encounter canvas');
  if(!b||showing){pill?.remove();return}
- if(!pill){pill=document.createElement('button');pill.id='cloudPill';pill.className='cloud-pill';pill.onclick=()=>{const b=cloudBattle;if(b&&!b.done)cloudCrawl(b.index,b.slot);else go('cloudWar')};stage.append(pill)}
- const now=Date.now(),txt=b.done?'Victory · '+cloudBossName(b.slot):now<b.start?'Pathfinding · '+cloudBossName(b.slot):cloudBossName(b.slot)+' · '+Math.round(cloudFightHp(b,now)*100)+'% HP';
- pill.innerHTML=`<img src="${reinaLookPath(false)}" alt=""><span><b>⚔ Cloud War</b><small>${txt}</small></span><i>Watch</i>`;
+ if(!pill){pill=document.createElement('button');pill.id='cloudPill';pill.className='bgf-pill cw';pill.onclick=()=>{const b=cloudBattle;if(b&&!b.done)cloudCrawl(b.index,b.slot);else go('cloudWar')};stage.append(pill)}
+ // the same small tag at the cross as a running guardian fight (it lay as a wide pill over the power of every room)
+ const now=Date.now(),html=b.done?'<b>Victory</b>':`<img src="${artPath(cloudDefArt(b.slot))}" alt="${esc(cloudBossName(b.slot))}"><b>${Math.max(0,Math.ceil((b.start+b.dur-now)/1000))} s</b>`;
+ if(pill.__h!==html){pill.__h=html;pill.classList.toggle('done',!!b.done);pill.innerHTML=html}
 }
 function cloudStrike(index,slot){
  const defender=cloudPortalSlots[slot],place=cloudTerritories()[index];

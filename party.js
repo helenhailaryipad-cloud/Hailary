@@ -297,7 +297,7 @@ function partyClosed() {
   $('#main').innerHTML = `<section class="pp-room pp-closed" style="--ppbg:url('${artPath('comp-party-bg')}')"><div class="pp-top"><button data-back aria-label="Back" onclick="go('games')">‹</button></div>
    <div class="pp-closed-card pmg-closed"><h1 class="pp-title">Pet Merge</h1><p class="pmg-cl-why">Closed now: it is a ${ARCADE.days}-day event and the mini games take turns.</p>
    <p class="pmg-cl-when">Opens again in <b>${partyClock(back - Date.now()).replace(/ \d+s$/, '')}</b>${when ? `<small>${esc(when)}</small>` : ''}</p>
-   <p class="pmg-cl-now">Play now instead: <b>${now[2]}</b></p><button class="primary" onclick="go('${now[0]}')">${denPlain}▶ Play ${now[2]}</button></div></section>`;
+   <p class="pmg-cl-now">Play now instead: <b>${now[2]}</b></p><button class="primary" onclick="go('${now[0]}')">${denPlain}Play ${now[2]}</button></div></section>`;
 }
 // How to play on the lobby: three steps with the real pets (swipe, two alike merge, a bigger pet and points).
 // Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than

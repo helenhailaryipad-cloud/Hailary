@@ -28731,3 +28731,22 @@ html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#
 html body[data-screen=home] #stage#stage#stage #main#main .chat-strip .city-social{right:10px!important;top:50%!important;translate:0 -50%!important;width:44px!important;height:44px!important}
 html body[data-screen=dungeon] #stage#stage#stage #main#main .chat-strip .soc-ico{right:10px!important;width:44px!important;height:44px!important}
 @media (max-width:560px){html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip.chat-strip{height:50px!important;padding:0 44px 0 14px!important;border-image-width:22px!important;border-image-outset:4px!important}html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip>div{font-size:13px!important}html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip :is(.city-social,.soc-ico){width:34px!important;height:34px!important;right:7px!important}}
+/* PETS, ASSIST (user photo, 2026-12-30): the team of three big on the scene, everybody's level under the tile, drawn arrows, a chooser that only offers who can come */
+html body #stage#stage#stage#stage #main#main#main .tri{display:inline-block!important;width:13px!important;height:16px!important;margin:0!important;background:#8a4a10!important;clip-path:polygon(0 0,100% 50%,0 100%)!important}
+html body #stage#stage#stage#stage #main#main#main .tri.l{scale:-1 1!important}
+html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-primary{align-content:end!important;align-items:flex-end!important;padding-bottom:22px!important}
+html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-primary .den-lineup .den-card{width:calc(var(--sw,814px)*.17)!important;height:calc(var(--sw,814px)*.17)!important;border-radius:18px!important;padding:6px!important}
+html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-primary .den-lineup .den-empty{background:#fffaf0e8!important;border:2.5px dashed #d9b25c!important;display:grid!important;place-items:center!important}
+html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-assists{flex:1 1 auto!important;align-content:space-evenly!important;gap:6px 12px!important}
+html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-assists>div{display:grid!important;justify-items:center!important;gap:4px!important}
+html body #stage#stage#stage#stage #main#main#main .den-alv{font:800 16px/1 Arial,sans-serif!important;color:#5a3a14!important;min-height:16px!important;text-shadow:none!important}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .den[data-page=Assist] .den-primary .den-lineup .den-card{width:24vw!important;height:24vw!important}
+html body #stage#stage#stage#stage #main#main#main .den-alv{font-size:14px!important}
+}
+html body #stage#stage#stage #modal#modal .den-none{font-size:19px!important;text-align:center!important;margin:18px 0 14px!important;color:#4a3010!important}
+html body #stage#stage#stage #modal#modal .den-pickgo{display:flex!important;justify-content:center!important;gap:10px!important;margin-top:12px!important}
+html body #stage#stage#stage #modal#modal .den-pickgo:empty{display:none!important}
+html body #stage#stage#stage #modal#modal .den-pickgo>button{margin:0!important;min-width:150px!important}
+html body #stage#stage:has(>#bgfPill) #cloudPill.bgf-pill{margin-top:32px}
+html body #stage#stage#stage #modal#modal .den-picker:not(.den-summoned){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
+html body #stage#stage#stage #modal#modal .den-picker:not(.den-summoned)>.den-card{flex:0 0 84px!important;width:84px!important}
