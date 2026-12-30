@@ -239,7 +239,7 @@ function gwCtx() {
 }
 function gwState() {
   const { v, due } = GuildWar.roll(S, gwCtx());
-  if (due) { save(); toast('Guild War settled: No.' + due.grank + ' · rewards in Mail'); }
+  if (due) { save(); }
   return v;
 }
 // Guild n of the war: 0 = hers, 1-3 the AI guilds of the week.

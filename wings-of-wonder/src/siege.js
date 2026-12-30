@@ -141,7 +141,7 @@ function sgBase() { return sgOwned().slice(0, Siege.teamSize).reduce((a, id) => 
 function siegeState() {
   const { v, due, daily } = Siege.roll(S.siege, Date.now(), sgBase());
   if (due && due.give) { siegePay(due.give); const txt = 'Pet Siege ended: ' + (due.rank ? 'rank ' + due.rank + ', ' : '') + Siege.factions[0] + ' placed ' + due.faction + '. Rewards sent to the bag.'; if (WonderGear.socialNote) WonderGear.socialNote(S, txt); toast(txt); if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('siege'); }
-  if (daily) { siegePay(daily.give); toast('Pet Siege daily battle ' + (daily.win ? 'won' : 'lost') + ' · reward sent to the bag'); }
+  if (daily) { siegePay(daily.give); WonderGear.socialNote?.(S, 'Pet Siege daily battle ' + (daily.win ? 'won' : 'lost') + ', reward sent to the bag.'); }
   S.siege = v; return v;
 }
 function siegePay(give) { for (const [k, n] of Object.entries(give || {})) { if (k === 'gold') S.gold += n; else WonderGear.bagAdd(S, k, n); } }

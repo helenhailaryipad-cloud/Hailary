@@ -119,7 +119,6 @@ function levelRaceState() {
     if (WonderGear.mailGift && Object.keys(d.items).length) WonderGear.mailGift(S, { title: 'Skyward Sprint: No.' + d.rank, from: 'Race Marshal', text: 'The Skyward Sprint is over. You reached Lv. ' + d.top + ' and finished No.' + d.rank + ' of the racers.' + (d.prisms ? ' ' + d.prisms + ' prisms were added to your purse.' : ''), items: d.items });
     else for (const [k, n] of Object.entries(d.items)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Skyward Sprint ended: No.' + d.rank + ', rewards sent by mail.');
-    if (typeof toast === 'function') toast('Skyward Sprint: No.' + d.rank + ' · rewards sent by mail');
     save();
   }
   return v;
