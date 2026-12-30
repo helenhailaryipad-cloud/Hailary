@@ -394,7 +394,7 @@ function decoRoom(cat){
  const info=f=>f.set?{own:r.supremeCopies(S,f.id,kind),tier:r.supremePieceStars(S,f.id,kind),max:r.supremeRules.pieceStars,stats:t=>r.supremePieceStats(f.id,kind,t)}
   :{own:r.decoCopies(S,kind,f.id),tier:r.decoTier(S,kind,f.id),max:r.frameRules.maxTier,stats:t=>r.decoStats(kind,f.id,t)};
  const i=info(sel),max=i.own&&i.tier>=i.max,now=i.own?i.stats(i.tier):{},next=i.stats(i.own?Math.min(i.max,i.tier+1):0);
- const label=k=>k==='penetration'?'ARP':r.percentKeys.has(k)?'Fashion '+(r.labels[k]||k).replace(' Bonus',''):(r.labels[k]||k),val=(k,x)=>r.percentKeys.has(k)?x+'%':fmt(x);
+ const label=k=>k==='penetration'?'ARP':r.percentKeys.has(k)&&k==='finalPercent'?'All Stats':(r.labels[k]||k),val=(k,x)=>r.percentKeys.has(k)?x+'%':fmt(x);
  const rows=Object.keys(next).map(k=>`<div><span>${label(k)} <b>${val(k,now[k]||0)}</b></span>${max?'':`<em class="up">▲ ${val(k,i.own?Math.round((next[k]-(now[k]||0))*100)/100:next[k])}</em>`}</div>`).join('');
  const cards=all.map(f=>{const o=info(f);
   return `<button class="fashion-card fx-card r-${f.rar} ${o.own?'':'locked'} ${worn===f.id?'worn':''}" aria-pressed="${f.id===sel.id}" onclick="decoPick['${cat}']='${f.id}';reinaAtelier()">${denPlain}<i class="fx-art fx-deco">${art(f.id,false)}</i><b class="fx-rar">${f.rar.toUpperCase()}</b>${worn===f.id?'<i class="fx-tick">✓</i>':o.own?'':'<i class="fx-lock">' + wico('lock') + '</i>'}${o.tier?`<i class="sup-tier">T${o.tier}</i>`:''}<span>${f.name}</span></button>`}).join('');
@@ -466,7 +466,7 @@ function fashionShowcase({portrait,alt,title,bonus,owned,price,equipped,action,c
     // Apparel: a garment / bow / hairstyle shows its own activation stats (▲ = next tier) and a Tier-up button when owned.
     const ak=apparelKey(pickClick),ai=ak?Apparel.find(S,ak):null;let apRows='',apBtn='',apNote='';
     if(ai){const g=WonderGear,tier=ai.own?Apparel.tier(S,ak):1,max=tier>=Apparel.maxTier,now=Apparel.stats(ai,tier),next=Apparel.stats(ai,Math.min(Apparel.maxTier,tier+1));
-     const lab=k=>k==='penetration'?'ARP':g.percentKeys.has(k)?'Fashion '+(g.labels[k]||k).replace(' Bonus',''):(g.labels[k]||k),val=(k,x)=>g.percentKeys.has(k)?x+'%':fmt(x);
+     const lab=k=>k==='penetration'?'ARP':g.percentKeys.has(k)&&k==='finalPercent'?'All Stats':(g.labels[k]||k),val=(k,x)=>g.percentKeys.has(k)?x+'%':fmt(x);
      apRows=Object.keys(now).map(k=>`<div><span>${lab(k)} <b>${val(k,now[k])}</b></span>${ai.own&&!max?`<em class="up">▲ ${val(k,Math.round((next[k]-now[k])*100)/100)}</em>`:''}</div>`).join('');
      if(ai.own){apNote=' · T'+tier;apBtn=max?`<button class="fx-btn alt ap-up" disabled>${denPlain}Max tier T${tier}</button>`:`<button class="fx-btn alt ap-up" ${Apparel.why(S,ak)?'disabled':''} onclick="apparelUp('${ak}')">${denPlain}Tier-up · ${fmt(Apparel.cost(ai,tier))}<span class="ap-g"> gold</span></button>`}}
     const btn=equipped?'Equipped':owned?'Equip':excl?'Exclusive':PREMIUM_LOOKS.has(String(action.match(/'([^']+)'/)?.[1]||''))?'Exclusive':'Buy';
