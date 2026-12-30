@@ -27870,4 +27870,4 @@ html body #stage#stage#stage #main#main .ra-room>.kit-one .ra-auto{margin-top:-2
 @media (max-width:560px){html body #stage#stage#stage #main#main .ra-room>.kit-one .ra-btns button{min-height:0!important;height:42px!important;font-size:16px!important}}
 .ra-room{--foot-tone:#f8f2ec}
 /* "Two Wings" is the longest word of the left column: it stays inside its own cell */
-html body #stage#stage .city-left-events .city-vow:not(.city-elite-ico) .city-caption{font-size:calc(var(--hcap)*.93)!important;letter-spacing:-.35px!important}
+html body #stage#stage#stage #main#main .city-hud .city-left-events .city-vow:not(.city-elite-ico) .city-caption{font-size:calc(var(--hcap)*.93)!important;letter-spacing:-.35px!important}
