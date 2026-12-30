@@ -2937,13 +2937,11 @@ function supremeStarsPop(setId){const r=WonderGear,set=supSet(setId),st=r.suprem
 function supremeFullPop(setId){const r=WonderGear,set=supSet(setId),st=r.supremeStars(S,setId);
  supPop(`<h2>Full Set Preview · ${supSetName(set)}</h2><div class="sup-full">${r.supremePieces.map(p=>`<div>${supTile(set,p.id)}<div><b>${p.name}</b><ul>${supremeStatLines(r.supremePieceStats(setId,p.id,r.supremePieceStars(S,setId,p.id)))}</ul></div></div>`).join('')}</div><p class="sup-setline"><span>[${r.supremePieceIds.length} Pieces]</span> ${supremeSetBonusText()}</p>`)}
 function supremeSetBonusText(){return Object.entries(WonderGear.supremeRules.setBonus).map(([k,n])=>(WonderGear.labels[k]||k)+' +'+n+(WonderGear.percentKeys.has(k)?'%':'')).join(', ')}
-// The panel of one piece: its stats now and after the next star, the copies owned, and how to get the next one.
-function supremePiecePanel(set,p,st){
- const r=WonderGear,own=r.supremeCopies(S,set.id,p.id),max=st>=r.supremeRules.pieceStars,now=own?r.supremePieceStats(set.id,p.id,st):{},next=r.supremePieceStats(set.id,p.id,own?Math.min(r.supremeRules.pieceStars,st+1):0),onSale=r.supremeSale().set.id===set.id;
- const label=k=>k==='penetration'?'ARP':{attackPercent:'ATK Bonus',healthPercent:'HP Bonus',finalPercent:'All Stats'}[k]||r.labels[k]||k,val=(k,x)=>r.percentKeys.has(k)?x+'%':fmt(x);
- const rows=Object.keys(next).map(k=>`<div><span>${label(k)} ${val(k,now[k]||0)}</span>${max?'':`<b class="up">▲ ${val(k,next[k])}</b>`}</div>`).join('');
- const act=!own?'Activate':max?'Max tier':'Tier-up';
- return `<div class="sup-stats piece"><div class="sup-rows">${rows}</div><div class="sup-pside">${supTile(set,p.id,`<em>${own}</em>`)}<button class="den-gold" ${max?'disabled':''} onclick="supremeGet('${set.id}','${p.id}')">${denPlain}${act}</button><button class="sup-more" onclick="supremeInfo('${set.id}','${p.id}')">${denPlain}Details</button></div></div>`;
+// The lines of one piece: its stats now and, in green, what the next star adds.
+function supremePieceRows(set,p,st){
+ const r=WonderGear,own=r.supremeCopies(S,set.id,p.id),max=own&&st>=r.supremeRules.pieceStars,now=own?r.supremePieceStats(set.id,p.id,st):{},next=r.supremePieceStats(set.id,p.id,own?Math.min(r.supremeRules.pieceStars,st+1):0);
+ const label=k=>k==='penetration'?'ARP':{attackPercent:'ATK Bonus',healthPercent:'HP Bonus',finalPercent:'All Stats'}[k]||r.labels[k]||k,val=(k,x)=>r.percentKeys.has(k)?Math.round(x*100)/100+'%':fmt(x);
+ return Object.keys(next).map(k=>`<div><span>${label(k)}</span><b>${val(k,now[k]||0)}</b>${max||!(next[k]>(now[k]||0))?'':`<em>▲ ${val(k,next[k]-(now[k]||0))}</em>`}</div>`).join('');
 }
 // Activate / Star-up = buy one more copy of this piece in the Crown Boutique (only the set on sale can be bought).
 function supremeGet(setId,piece){
@@ -2967,11 +2965,12 @@ function citySupreme(){
   <div class="sup-stage"><div class="sup-side">${['outfit','hair','bubble'].map(p=>supTile(set,p)).join('')}</div>
    <div class="sup-center ${sel?'piece p-'+sel.id:''}">${sel?(sel.id==='hair'?`<span class="sup-head big${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:sel.id==='weapon'?`<img class="sup-bigbow" src="${supWeaponPath(set)}" alt="">`:sel.id==='bubble'||sel.id==='frame'?`<div class="sup-bigdeco">${supPieceArt(set,sel.id,true)}</div>`:`<img src="${supLookPath(set,0,sel.id==='wings'?set.wings:'','')}" alt="">`):`<img class="${n?'':'shade'}" src="${supLookPath(set,set.bow,set.wings,'')}" alt="${supSetName(set)}">`}<span class="sup-ribbon">${set.title}</span><b class="sup-cp">⚔ ${fmt(sel?supremeCp(set.id,sel.id):cp)}${sel||whole?'':`<em>▲ ${fmt(supremeSetCp(set.id))}</em>`}</b></div>
    <div class="sup-side">${['weapon','wings','frame'].map(p=>supTile(set,p)).join('')}</div>
-   <button class="sup-round l" onclick="supremeFullPop('${set.id}')">${denPlain}✦<small>Full Set Preview</small></button><button class="sup-round r" onclick="supremeStarsPop('${set.id}')">${denPlain}✧<small>Activate Stat</small></button></div>
-  <div class="sup-hd"><h1>${supSetName(set)}${sel?' · '+sel.name:''}</h1><p class="sup-stars">${sel?`${'★'.repeat(selStars)}<span>${'★'.repeat(r.supremeRules.pieceStars-selStars)}</span>`:`${'★'.repeat(stars)}<span>${'★'.repeat(r.supremeRules.maxStars-stars)}</span>`}</p></div>
-  ${sel?supremePiecePanel(set,sel,selStars):`<div class="sup-stats"><div class="sup-rows">${rows}</div><button class="den-gold sup-wear" ${n?'':'hidden'} onclick="supremeWearSet('${set.id}')">${denPlain}Wear set</button></div>`}
+  </div>
+  <div class="sup-hd"><button class="sup-b" onclick="supremeFullPop('${set.id}')">${denPlain}Preview</button><h1>${sel?sel.name:supSetName(set)}<i class="sup-stars" onclick="supremeStarsPop('${set.id}')">${sel?`${'★'.repeat(selStars)}<span>${'★'.repeat(r.supremeRules.pieceStars-selStars)}</span>`:`${'★'.repeat(stars)}<span>${'★'.repeat(r.supremeRules.maxStars-stars)}</span>`}</i></h1>${sel?`<button class="sup-b go" ${selStars>=r.supremeRules.pieceStars?'disabled':''} onclick="supremeGet('${set.id}','${sel.id}')">${denPlain}${!r.supremeCopies(S,set.id,sel.id)?'Activate':selStars>=r.supremeRules.pieceStars?'Max tier':'Tier-up'}</button>`:n?`<button class="sup-b go" onclick="supremeWearSet('${set.id}')">${denPlain}Wear set</button>`:`<button class="sup-b" onclick="supremeStarsPop('${set.id}')">${denPlain}Stars</button>`}</div>
+  <div class="sup-stats"><div class="sup-rows">${sel?supremePieceRows(set,sel,selStars):rows}</div></div>
   <div class="sup-sets">${r.supremeSets.map(x=>`<button class="${x.id===set.id?'on':''} ${r.supremeCount(S,x.id)?'':'none'}" style="--hue:${x.hue}" onclick="supremePick='${x.id}';supremeSel=null;citySupreme()">${denPlain}<img src="${supPainted()?supHeadPath(x):artPath('fit-icon-'+x.dress)}" alt=""><b>${supSetName(x)}</b><small>${r.supremeCount(S,x.id)}/${r.supremePieceIds.length}${x.id===sale.set.id?' · on sale':''}</small></button>`).join('')}</div>
   <div class="satchel-nav well-nav sup-nav"><button data-back aria-label="Back to Fashion" onclick="go('fashion')">‹</button><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="go('eliteSale')">${denPlain}Crown Boutique</button><button aria-current="page">${denPlain}Crown Set</button></div></section>`;
+ if(typeof faceWhenReady==='function'){faceWhenReady('.sup-side .sup-frame>img','citySupreme');faceWhenReady('.sup-bigdeco .sup-frame>img','citySupreme')}
  // The set strip keeps its place, and the chosen set stays in view (user: tapping Sweetheart / Ice Queen jumped the strip back to the start).
  {const strip=document.querySelector('.sup-sets');if(typeof strip?.querySelector==='function'){if(keepSets!=null)strip.scrollLeft=keepSets;const on=strip.querySelector('button.on');if(on){const l=on.offsetLeft-strip.offsetLeft,r=l+on.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,l-(strip.clientWidth-on.offsetWidth)/2)}}}
 }

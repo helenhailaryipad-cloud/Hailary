@@ -56,7 +56,6 @@ function kitPass() {
   const rails = document.querySelectorAll('#main .satchel-stage>.satchel-rail'); if (rails.length === 2) for (const [i, q] of [[0, '.bst-w'], [1, '.bst-p']]) { const b = document.querySelector('#main .satchel-actions>' + q); if (b) rails[i].append(b); }
   const best = document.querySelector('#main .satchel-model>.bag-best'), foot = document.querySelector('#main .satchel-foot'); if (best && foot) foot.prepend(best);
   const sky = document.querySelector('#main .fm-room>.fm-stage'), pic = sky && sky.style.backgroundImage; if (pic) { sky.parentNode.style.setProperty('--fmbg', pic); sky.parentNode.classList.add('has-sky'); }
-  const wear = document.querySelector('#main .sup-stats>.sup-wear'); if (wear) { const m = document.createElement('div'); m.className = 'sup-more'; wear.before(m); m.append(wear); document.querySelectorAll('#main .sup-stage>.sup-round').forEach((b, i) => { const svg = b.querySelector('svg'); b.textContent = i ? 'Stars' : 'Preview'; if (svg) b.prepend(svg); m.append(b); }); }
   document.querySelectorAll('#main :is(.wg-priv,.cu-privbon)').forEach(b => { if (/^\s*Privilege/.test(b.textContent)) b.hidden = true; });
   document.querySelectorAll('#main .cu-why').forEach(e => { if (/^Each /.test(e.textContent.trim())) e.hidden = true; });
 }
