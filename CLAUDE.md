@@ -7571,3 +7571,11 @@ User: "the game leans towards violet tones; gold and violet go together ... but 
 (white got lost on the watercolours), times dark green `#17602f`; the power plate and the level medallion are iridescent violet enamel (`profile-plate.webp`, the blue painting = `profile-plate-blue.webp`, `build-profile-plate.py`, 1500 px). A book font for captions was refused.
 RULE, where it stops: words on ivory plates (Daily, Gameplay, chat, next task, frames of the rooms) stay dark brown; violet is for words under free pictures, enamel and jewels, never whole panels.
 DECIDED (user, 2026-12-30, after seeing them in the game): "we leave the watercolour everywhere" = all five home places keep it. Other rooms were not part of that question: a picture first. The bar under the power is EXP (green, she asked whether it was health).
+
+## Watercolour for every background (2026-12-30)
+User: "we add the watercolour to all these backgrounds ... everything with a high contrast, completely ... so that it all reads, not so loud, all in one style ... calm, a warm magical colour; yes, it is a lot of work." ~145 rooms, halls, fights, maps, gardens and game
+backgrounds were repainted from the old picture (layout) with the watercolour Sky Garden as the sample: sources `scripts/art-source/aqua/<name>.webp`, `python3 scripts/build-aqua.py [names]` (run LAST after any older builder of the same name). Replaces `onestyle` as the look of
+backgrounds; `yard-bg` is no longer the sample. Not repainted on purpose: pictures that are not a ground (banners with a shopkeeper, covers of the mini games, holiday pictures), the title painting, game boards chosen by the user (Castle Defense snow, Dragon Merge sky, Skyling Rush worlds).
+- Words that lie on a painting are deep violet in a soft white light everywhere (titles `#4a2580` Georgia, captions `#3d1f6e`), never white or cream (this ends "cream Georgia letters with a plum edge" for rooms; carved and painted words of the festival stay).
+- The old white and dark veils over paintings are gone (halls, rites, fights: `drawCrawl` keeps a hint of lilac at the edges). A new room gets no veil.
+- RULE for a new background: watercolour in this manner, same prompt idea: soft washes, simplified leaves, no dark outlines, empty light floor; figures, icons and items stay finely painted, that is what brings them forward.

@@ -375,7 +375,7 @@ function crawlInfo(g){
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
 // the floor under each of them.
 const CRAWL_RIM=10;
-function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+',.45)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill();c.restore()}
+function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+',.2)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill();c.restore()}
 // Full-screen halls (user 2026-12-11, photo of the reference's fight: "Бой"): the canvas is 720 wide and as tall as the
 // screen (canvas.dataset.fit 'crawl', see gameLoop); a tall painting of the hall fills it and the 720 x 520 floor of the
 // fight is drawn CRAWL_FLOOR of the way down (OY). The HUD cards stay at the top, the skill wheel and the Boss List below.
@@ -387,8 +387,9 @@ c.save();c.translate(OX,OY);
 // Soften the painted scenery before drawing the combatants and effects.
 // (user: "Reina and the bosses blend into the background"): a light veil over the busy painting, a little darker at the
 // edges, so the figures stand out; canvas filters are not used (iPad Safari ignores them).
-c.fillStyle=g.mode==='wboss'?'rgba(120,90,190,.16)':g.mode==='cloud'?'rgba(48,78,128,.22)':'rgba(240,236,226,.24)';c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375);
-{const v=c.createRadialGradient(360,330,120,360,330,LH>600?Math.max(620,LW*.6):470);v.addColorStop(0,'rgba(20,30,40,0)');v.addColorStop(1,'rgba(20,30,40,.30)');c.fillStyle=v;c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375)}
+c.fillStyle=g.mode==='wboss'?'rgba(120,90,190,.1)':g.mode==='cloud'?'rgba(110,96,170,.08)':'rgba(120,96,150,.05)'; // the halls are watercolours since 2026-12-30: hardly any veil is needed
+c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375);
+{const v=c.createRadialGradient(360,330,120,360,330,LH>600?Math.max(620,LW*.6):470);v.addColorStop(0,'rgba(74,50,110,0)');v.addColorStop(1,'rgba(74,50,110,.17)');c.fillStyle=v;c.fillRect(-OX,(LH>600?0:77)-OY,LW,LH>600?LH:375)}
 // End doorway opens only after the guardian is defeated.
 c.save();
 if(a.exitReady){
