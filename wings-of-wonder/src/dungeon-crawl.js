@@ -215,7 +215,7 @@ function drawCrawlPet(c,g,p){
  let hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:Math.sin(g.clock*2.6+p.i*2)*2+2,lunge=still?0:ks.lunge*14;
  if(!still&&p.kick>0){const L=ks.lunge;if(role==='striker'){hop+=L*28;lunge=L*22}else if(role==='swift'){lunge=Math.sin(Math.PI*Math.min(1,f*1.6))*34}
   else if(role==='mystic'){hop+=Math.sin(Math.PI*f)*16;lunge=L*6}else if(role==='guardian'){hop+=f<.45?Math.sin(Math.PI*f/.45)*18:0;lunge=L*8}}
- c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x,p.y+6,Math.max(14,28-hop*.5),7,0,0,Math.PI*2);c.fill();
+ c.save();c.fillStyle='rgba(20,28,40,.34)';c.beginPath();c.ellipse(p.x+lunge,p.y+6,Math.max(14,28-hop*.5),7,0,0,Math.PI*2);c.fill();
  drawPetEvoGlow(c,p.id,p.x,p.y+7,76,(g.clock||0)+p.i*.9);
  if(role==='swift'&&!still&&lunge>4)for(const k of [.55,.28]){c.globalAlpha=.32*(1-k);drawPetAnim(c,p.id,p.x+lunge*k,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,0)}
  c.globalAlpha=1;drawPetAnim(c,p.id,p.x+lunge,p.y+7-hop,76,76,(g.clock||0)+p.i*.37,ks.atk);c.restore();
@@ -365,7 +365,7 @@ function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='
 const CRAWL_INFO_MS=2500;
 function crawlInfo(g){
  const el=$('#crawlInfo');if(!el||typeof S==='undefined'||g.mode==='stage')return;const now=Date.now();if(now-(g.infoAt||0)<CRAWL_INFO_MS&&el.childElementCount)return;g.infoAt=now;
- let task='';try{if(typeof MustDo!=='undefined'&&g.mode!=='chest'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
+ let task='';try{if(typeof MustDo!=='undefined'&&g.mode!=='chest'&&g.mode!=='cloud'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
   if(r)task=`<div class="ci-task"><span>${esc(r.name)}</span><em>${r.n}/${r.times}</em></div>`}}catch{}
  // the same strip as on the home screen (homeChat): same words, same look, same size
  let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){socialArtVars();const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from))+': '+esc(c.text)}</div>`).join('');
@@ -415,7 +415,7 @@ for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawP
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='boom'||f.k==='muzzle')drawPetFx(c,f);
 if(g.expRun?.party.length>1){const ally=ADVENTURERS.find(b=>b.id===g.expRun.party[1]);drawArtSprite(c,ally.id,h.x+55,h.y,65,105);}if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
-for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge')continue;c.save();c.globalAlpha=Math.min(1,fx.life*2);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
+const beam=g.effects.findLast?.(f=>f.type==='beam');/* only the newest hit light: several on one spot added up to a white ball that swallowed the foe */for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge'||fx.type==='beam'&&beam&&fx!==beam)continue;c.save();c.globalAlpha=Math.min(1,fx.life*2)*(fx.type==='beam'?.5:1);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
  if(p.dmg){crawlNumber(c,p);continue}
@@ -452,12 +452,12 @@ function crawlNumber(c,p){
 function drawPetUlt(c,g,LH,OY){
  const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
- const cy=g.mode==='stage'?OY+(LH-OY>560?478:440):Math.max(PET_ULT_Y,8+62*crawlHudK()+60+crawlSafe().t,OY+55),/* Challenge: the floor below the fighters is empty, nothing is covered there */rgb=petEvoRgba(u.col,1).slice(5,-3);
+ const K=crawlHudK(),cy=K>1.15&&g.mode!=='stage'?crawlSafe().t+8+62*K+74:OY+(LH-OY>900||g.mode==='stage'&&LH-OY>560?478:440),/* where nobody stands (2026-12-30): on the empty floor below the fighters, on a phone (skills and list lie there) between the cards and their heads */rgb=petEvoRgba(u.col,1).slice(5,-3);
  c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
  // ribbon
- c.beginPath();c.moveTo(70,cy-30);c.lineTo(690,cy-40);c.lineTo(690,cy+36);c.lineTo(40,cy+30);c.closePath();
- const band=c.createLinearGradient(40,0,690,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.55)');band.addColorStop(1,'rgba('+rgb+',.85)');c.fillStyle=band;c.fill();
- c.strokeStyle='rgba(255,236,170,.9)';c.lineWidth=3;c.beginPath();c.moveTo(100,cy-31);c.lineTo(690,cy-40);c.moveTo(80,cy+31);c.lineTo(690,cy+36);c.stroke();
+ c.beginPath();c.moveTo(-10,cy-30);c.lineTo(740,cy-40);c.lineTo(740,cy+36);c.lineTo(-20,cy+30);c.closePath();
+ const band=c.createLinearGradient(-20,0,740,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.6)');band.addColorStop(.8,'rgba('+rgb+',.85)');band.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=band;c.fill();
+ {const l=c.createLinearGradient(-20,0,740,0);l.addColorStop(0,'rgba(255,236,170,0)');l.addColorStop(.2,'rgba(255,236,170,.9)');l.addColorStop(.85,'rgba(255,236,170,.9)');l.addColorStop(1,'rgba(255,236,170,0)');c.strokeStyle=l;c.lineWidth=3;c.beginPath();c.moveTo(-10,cy-30);c.lineTo(740,cy-40);c.moveTo(-20,cy+30);c.lineTo(740,cy+36);c.stroke()}
  // the pet, with a glow
  c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(610,cy-20,0,610,cy-20,110);gl.addColorStop(0,'rgba(255,255,255,.7)');gl.addColorStop(.4,'rgba('+rgb+',.5)');gl.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=gl;c.beginPath();c.arc(610,cy-20,110,0,7);c.fill();c.restore();
  drawPetAnim(c,u.id,610,cy+40,140,140,g.clock,.6);
