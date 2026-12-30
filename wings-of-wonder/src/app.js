@@ -1732,7 +1732,7 @@ function cityTool(icon,label,action){
 }
 // Home nameplate (2026-12-10): one winged plaque, the worn title (or the supreme set title, or Overlord's Aura) over the name.
 function homeNameplate(){return `<div class="city-np np2">${S.guild?.name?`<i class="np-g">[${esc(S.guild.name)}]</i>`:''}<b class="np-n">${typeof Advance!=='undefined'&&Advance.rank(S)>0?`<i class="np-r">[R${Advance.rank(S)}]</i>`:''}${esc(heroNm())}</b></div>`}
-function home(){
+function home(){if(typeof petFill==='function')petFill();
  if(typeof Unlocks!=='undefined')Unlocks.st(S);
  if(typeof titlesCheck==='function')titlesCheck();
  if(S.guild&&WonderGear.guildVisit(S))save();

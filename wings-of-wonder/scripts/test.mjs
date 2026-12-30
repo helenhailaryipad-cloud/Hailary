@@ -2051,7 +2051,9 @@ vm.runInContext(`{
  stopGame();S=defaults();openScreen('home');let html=$('#main').innerHTML;
  if((html.match(/class="city-pet /g)||[]).length!==1||!html.includes('city-pet-0'))throw Error('A new hero has one pet beside her');
  S.owned.push('d12','d37');S.petPartners=[null,'d37'];openScreen('home');html=$('#main').innerHTML;
- if((html.match(/class="city-pet /g)||[]).length!==2||!html.includes('city-pet-2')||html.includes('city-pet-1'))throw Error('An empty slot stays empty on the home screen');
+ if((html.match(/class="city-pet /g)||[]).length!==3||!html.includes('familiar-12')||S.petPartners[0]!=='d12')throw Error('A free pet takes the empty place beside the hero');
+ S.owned=S.owned.filter(i=>i!=='d37');S.petPartners=[null,null];S.petAssist=['d12'];openScreen('home');html=$('#main').innerHTML;
+ if(S.petPartners[0]!=='d12'||S.petAssist.includes('d12')||(html.match(/class="city-pet /g)||[]).length!==2)throw Error('A pet in Assist comes up beside the hero');S.owned.push('d37');
  S.petPartners=['d12','d37'];openScreen('home');html=$('#main').innerHTML;
  if((html.match(/class="city-pet /g)||[]).length!==3||!html.includes('familiar-12')||!html.includes('familiar-37'))throw Error('All three deployed pets stand beside Reina');
 }`,context);
