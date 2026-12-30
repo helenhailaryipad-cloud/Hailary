@@ -23,7 +23,7 @@ function kitBar(nav) {
     b.className = lock ? 'wb-lock' : ''; b.removeAttribute('style'); b.setAttribute('aria-pressed', on); b.innerHTML = denPlain; b.append(box, KIT_NAME[label] || (/Rank/.test(label) && label !== 'Rankings' ? 'Ranking' : label)); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', label);
     if (extra) b.append(extra); if (mark) b.append(mark);
   }
-  nav.className = 'wing-bar kit-' + old + (old === 'spirit-nav' ? ' spirit-nav' : '') + (buttons.length > 4 ? ' wb-many' : ''); nav.removeAttribute('style'); nav.insertAdjacentHTML('afterbegin', wingBar()); if (old === 'pp-bar' && typeof pmgFit === 'function') pmgFit();
+  nav.className = 'wing-bar kit-' + old + (old === 'spirit-nav' ? ' spirit-nav' : '') + (buttons.length > 4 ? ' wb-many' : ''); nav.removeAttribute('style'); nav.insertAdjacentHTML('afterbegin', wingBar());
 }
 // One frame a page (2026-12-29, user: "one big frame is good, the bar with wings is good; the plain white strips in between are for nothing"): what belongs together moves into ONE golden frame, tabs on top.
 // [room, what stands outside (the picture, the bar)] or [room, 0, the parts in their order]

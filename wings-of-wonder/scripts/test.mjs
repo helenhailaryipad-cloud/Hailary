@@ -2564,7 +2564,7 @@ vm.runInContext(`
 console.log('PASS: Chat bubbles: sixteen own bubbles, buy, tiers, wear, validation, Bubble tab.');
 
 vm.runInContext(`
-{const realSlot=ARCADE.slot;ARCADE.slot=()=>0;S=defaults();S.scales=5000;go('party');let h=$('#main').innerHTML;if(!h.includes('Pet Merge')||!h.includes('How to play')||!S.party||!valid(S))throw Error('Pet Merge lobby');
+{const realSlot=ARCADE.slot;ARCADE.slot=()=>0;S=defaults();S.scales=5000;go('party');let h=$('#main').innerHTML;if(!h.includes('Pet Merge')||!h.includes('Two alike merge')||!h.includes('partyRules()')||!h.includes('gml-f')||!S.party||!valid(S))throw Error('Pet Merge lobby');
  partyPlay();h=$('#main').innerHTML;if(!h.includes('pp-board')||!h.includes('Party Fireworks'))throw Error('Lagoon Gala board');
  S.party.round.board=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];partyMove('left');if(S.party.round.score!==20||!valid(S))throw Error('Swipe on the board');
  partyItem('potion');partyTrack();partyTrackTap('b',0);if(!S.bag||!(S.bag.chest1>0))throw Error('Tide Treasure into the bag');
