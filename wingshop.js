@@ -74,23 +74,10 @@ function atlStatLines(st, mul, next) {
 function showAtelier() {
   const A = Atelier, now = Date.now(), feat = A.featured(now), id = atlSel && A.pool.includes(atlSel) ? atlSel : feat, base = A.base(id);
   const mul = A.mul(S, id), packs = A.packs(S, id), w = A.why(S, id, now), own = A.owns(S, id), cp = riteCP(base);
-  const fx = typeof supWingFx === 'function' ? supWingFx(supWingFxKind(id) || 'spark', [.04, .1, .92, .8], 18) : '';
-  const mine = A.pool.filter(x => A.owns(S, x));
-  const nx = A.next(now);
-  $('#main').innerHTML = `<section class="atl-room">
-   <div class="atl-top"><button class="atl-back" data-back onclick="atlBack()" aria-label="Back">‹</button><h2>Wing Atelier</h2><span class="atl-wal">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
-   <p class="atl-time">${id === feat ? `This week's wings · new wings in <b>${atlLeft(A.weekEnd(now))}</b>` : `Your wings · this week's: <button onclick="atlSel='';showAtelier()">${esc(A.name(feat))}</button>`}</p>
-   <div class="atl-stage"><i class="atl-rar r-${A.rar(id).toLowerCase()}">${A.rar(id)}</i><div class="atl-wing"><img src="${artPath(id)}" alt="${esc(A.name(id))}">${fx}</div>
-    <div class="atl-name"><b>${esc(A.name(id))} Wings</b><small>Also a Star Rites prize · ${esc(Rites.wingRite(id)?.name || '')}</small></div></div>
-   <div class="atl-tier">${pipRow(Math.min(10, packs), A.max)}<span>${own ? `Power ×${(+mul.toFixed(1))}` : 'Not opened yet'} · packs ${packs}/${A.max}</span></div>
-   <div class="atl-card"><h3>${own ? 'Stats now' : 'Stats when opened'} ${own && w !== 'Max' ? '<small>▲ after the next pack</small>' : ''}</h3><ul class="atl-stats">${atlStatLines(base, own ? mul : 1, own && w !== 'Max')}</ul><p class="atl-cp">⚔ +${fmt(Math.round(cp * (own ? mul : 1)))}${own && w !== 'Max' ? ` <i>→</i> <b>+${fmt(Math.round(cp * (mul + 1)))}</b>` : ''}</p></div>
-   <div class="atl-pack"><div class="atl-items"><span class="atl-it"><img src="${artPath(id)}" alt=""><em>${own ? '+1 tier' : 'Wings'}</em></span><span class="atl-it">${uiIcon('prism')}<em>${A.prisms}</em></span></div>
-    <div class="atl-buy"><s>${atlEur(A.oldEur)}</s><button ${w ? 'disabled' : ''} onclick="atlAsk('${id}')">${denPlain}${w === 'Max' ? 'Max ✓' : w || atlEur(A.eur)}</button></div>
-    <p>${own ? 'Every pack adds these wings\' base stats once more.' : 'Opens the wings for good. Every next pack adds their base stats once more, up to ' + A.max + ' packs.'}</p></div>
-   ${mine.length ? `<h3 class="atl-h">Your showpiece wings <small>more packs any week</small></h3><div class="atl-mine">${mine.map(x => `<button class="${x === id ? 'on' : ''}" onclick="atlSel='${x}';showAtelier()">${denPlain}<img src="${artPath(x)}" alt=""><small>${esc(A.name(x))}</small><em>${A.packs(S, x)}/${A.max}</em></button>`).join('')}</div>` : ''}
-   <p class="atl-next">Next week: <b>${esc(A.name(nx))} Wings</b></p>
-   <p class="atl-note">The grand wings of the rite that is running and the ultra wings are Star Rites only. Copies from Star Rites and packs from here add up.</p>
-  </section>`;
+  const list = [...new Set([feat, ...A.pool.filter(x => A.owns(S, x))])];
+  shopShow({ cls: 'atl-room', title: 'Wing Atelier', back: 'atlBack()', kind: 'wings', pic: shopWings(id), chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: id === feat ? `This week · new wings in ${atlLeft(A.weekEnd(now))}` : 'Your wings · more packs any week',
+    cp: cp * (own ? mul : 1), rar: A.rar(id), name: esc(A.name(id)) + ' Wings', sub: own ? `Pack ${packs} of ${A.max} · every pack adds the stats once more` : `+${A.prisms} prisms as a gift`,
+    buy: [w === 'Max' ? 'Max ✓' : w || atlEur(A.eur), `atlAsk('${id}')`, !!w], stats: shopStats(base, own ? mul : 1, own && w !== 'Max' ? 1 : 0), thumbs: list.map(x => [`<img src="${artPath(x)}" alt="">`, `atlSel='${x}';showAtelier()`, x === id, A.owns(S, x), esc(A.name(x))]) });
 }
 function atlAsk(id) {
   const A = Atelier, own = A.owns(S, id);

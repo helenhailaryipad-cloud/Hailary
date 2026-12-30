@@ -98,7 +98,7 @@ const Season = {
 globalThis.Season = Season;
 
 // SEASON_UI ---------------------------------------------------------------------------------------------------------
-let ssFrom = 'home';
+let ssFrom = 'home', ssSel = '';
 function ssDebug() { try { return typeof wowTestPay === 'function' && wowTestPay(); } catch { return false; } }
 function seasonOpen(from) { ssFrom = from || (typeof screen !== 'undefined' && screen !== 'season' ? screen : ssFrom); go('season'); }
 function ssBack() { go(ssFrom && ssFrom !== 'season' ? ssFrom : 'home'); }
@@ -107,6 +107,8 @@ function ssLeft(t) { const ms = Math.max(0, t - Date.now()), d = Math.floor(ms /
 function ssSrc(id) { const it = Season.items[id]; return it.kind === 'dress' ? (typeof heroPainted === 'function' && heroPainted() ? artPath(heroArt('look', id)) : artPath('fit-icon-' + id)) : artPath(it.art); }
 // The picture inside an .hol-art box: Reina's dress card from the Fashion card atlas (fxDressArt), else the class look / item.
 function ssPic(id) { const it = Season.items[id]; return it.kind === 'dress' && !(typeof heroPainted === 'function' && heroPainted()) && typeof fxDressArt === 'function' ? fxDressArt(`previewRegisteredDress('${id}')`, ssSrc(id)) : `<img src="${ssSrc(id)}" alt="">`; }
+// The thing itself, as big as it was painted: the costume on the hero, the mount without a rider, the wings.
+function ssBig(id) { const it = Season.items[id], p = typeof heroPainted === 'function' && heroPainted(); return it.kind === 'dress' ? `<img src="${p ? artPath(heroArt('look', id)) : registeredLookPath(id, it.hair || registeredLook().hair, 0, '', '')}" alt="">` : it.kind === 'mount' && typeof cuMountArt === 'function' ? cuMountArt(id) : it.kind === 'wings' ? shopWings(it.art) : `<img src="${ssSrc(id)}" alt="">`; }
 function ssKind(k) { return { dress: 'Costume', mount: 'Mount', wings: 'Wings' }[k] || k; }
 function ssStats(k) { return Object.entries(Season.itemStats[k] || {}).map(([s, n]) => (WonderGear.labels?.[s] || s) + ' +' + fmt(n)).join(' · '); }
 function showSeason() {
@@ -125,6 +127,14 @@ function showSeason() {
   const lights = fairs.includes(e.id) ? H.peek(S, e.id) : null;
   let items = bar(e); if (!fairs.includes(e.id)) items = items.filter(x => x[1] !== 'The fair'); if (!e.items.length) items = items.filter(x => x[1] !== 'Shop');
   items.forEach(x => { if (x[1] === 'The fair') x[4] = fair; if (x[1] === 'Shop') x[4] = !fair; });
+  if (!fair) {   // the shop: one costume, mount or pair of wings at a time, as big as the scene
+    const id = ssSel === 'pack' && pack ? 'pack' : e.items.includes(ssSel) ? ssSel : e.items[0], ids = id === 'pack' ? pack.ids : [id], one = S2.items[ids[0]], w = S2.why(S, id, now);
+    return shopShow({ cls: 'shw-season', title: esc(e.name), back: 'ssBack()', kind: id === 'pack' ? 'pair' : one.kind, chips: [[wico('time'), ssLeft(S2.ends(e, now))]], time: id === 'pack' ? `Pack of the week · ${ssLeft(S2.weekEnds(e, now))} left` : '',
+      pic: id === 'pack' ? ids.map(ssBig).join('') : ssBig(id), rar: 'SR', name: ids.map(x => esc(S2.items[x].name)).join(' + '), sub: id === 'pack' ? '25% off together' : ssKind(one.kind) + (one.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''),
+      buy: [w ? w + (w === 'Owned' ? ' ✓' : '') : ssEur(S2.price(S, id)), `ssAsk('${id}')`, !!w], stats: shopStats(ids.reduce((a, x) => { for (const [k, n] of Object.entries(S2.itemStats[S2.items[x].kind] || {})) a[k] = (a[k] || 0) + n; return a; }, {})),
+      thumbs: [...e.items.map(x => [`<span class="hol-art k-${S2.items[x].kind}">${ssPic(x)}</span>`, `ssSel='${x}';showSeason()`, x === id, S2.why(S, x, now) === 'Owned', esc(S2.items[x].name)]), ...(pack ? [[wico('gift'), "ssSel='pack';showSeason()", id === 'pack', pw === 'Owned', 'Pack of the week']] : [])],
+      bar: `<div class="pp-bar ico-bar">${items.map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small></button>`).join('')}</div>` });
+  }
   gmLobby({ id: 'fair', title: esc(e.name), rib: 1, back: 'ssBack()', bg: 'room-terrace', ...how, top: [[wico('time'), ssLeft(S2.ends(e, now))]],
     wide: `<div class="kr-wide">${lights ? fairPic(e.id, fair ? lights.l : [...Array(99)].map(() => [-50, -50, 0]), fair && lights.w > 0) : `<div class="fair-pic"><img src="${artPath('season-' + e.id)}" alt=""></div>`}</div>`,
     frame: fair ? [tabs, ...fairFrame(e.id)] : [tabs, pack ? `<div class="kr-pack"><div>${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p><b>Pack of the week</b><small>${ssLeft(S2.weekEnds(e, now))} left</small></p><button class="gml-2" ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : `<s>${ssEur(pack.full)}</s> ${ssEur(pack.eur)}`}</button></div>` : '', `<div class="kr-shop">${e.items.map(tile).join('')}</div>`],

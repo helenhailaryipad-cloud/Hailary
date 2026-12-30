@@ -93,3 +93,20 @@ function gmlRanking(game) {
   const now = MINI_GAMES.find(r => r[0] === ARCADE.game(ARCADE.slot())), row = MINI_GAMES.find(r => r[0] === game);
   popup(`<h2>Ranking</h2><p>${row[2]} has its turn in <b>${partyClock(ARCADE.nextStart(game) - Date.now()).replace(/ \d+m( \d+s)?$/, '').replace(/ \d+s$/, '')}</b>.</p><p>The event game now is ${now[2]}.</p>`);
 }
+// EVERY PAGE THAT SELLS A LOOK (2026-12-30, user: "whoever wants beautiful wings must really SEE the beautiful wings ... we do not sell the price, we sell the thing"): ONE thing at a time, as big as the scene; below it a low window with
+// the name, a small price button, the stats (they scroll) and small squares for the other things. Styles .shw-* at the end of stage.css.
+// o = { title, back, chips: [[icon, text, onclick]], time, bg, pic (html), kind, cp, rar, name, sub, buy: [text, onclick, off], more: [[text, onclick, off]], stats: [[label, value, gain]], text (html lines, scroll with the stats), thumbs: [[html, onclick, on, got, label]], bar }
+function shopShow(o) {
+  const keep = document.querySelector('#main .shw-thumbs')?.scrollLeft || 0, btn = ([t, f, off], c = '') => `<button class="shw-b ${c}" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button>`;
+  $('#main').innerHTML = `<section class="shw ${o.cls || ''}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')">
+   <div class="shw-top"><strong>${o.title}</strong>${(o.chips || []).map(([i, t, f]) => `<span class="gml-w"${f ? ` role="button" onclick="${f}"` : ''}>${i}<b>${t}</b></span>`).join('')}<button data-back aria-label="Back" onclick="${o.back}">‹</button></div>
+   <div class="shw-scene">${o.time ? `<p class="shw-time">${o.time}</p>` : ''}<div class="shw-big k-${o.kind || 'item'}">${o.pic}</div>${o.cp ? `<b class="shw-cp">⚔ +${fmt(Math.round(o.cp))}</b>` : ''}</div>
+   <div class="kit-one"><div class="shw-hd"><h1>${o.rar ? `<i>${o.rar}</i> ` : ''}${o.name}${o.sub ? `<small>${o.sub}</small>` : ''}</h1>${(o.more || []).map(x => btn(x)).join('')}${o.buy ? btn(o.buy, 'go') : ''}</div>
+    ${o.stats || o.text ? `<div class="shw-stats">${(o.stats || []).map(([a, b, g]) => `<div><span>${a}</span><b>${b}</b>${g ? `<em>▲ ${g}</em>` : ''}</div>`).join('')}${o.text || ''}</div>` : ''}
+    ${o.thumbs && o.thumbs.length > 1 ? `<div class="shw-thumbs">${o.thumbs.map(([h, f, on, got, l]) => `<button class="${on ? 'on' : ''}${got ? ' got' : ''}" onclick="${f}" aria-label="${l || ''}" aria-pressed="${!!on}">${denPlain}${h}</button>`).join('')}</div>` : ''}</div>
+   ${o.bar || ''}</section>`;
+  const t = document.querySelector('#main .shw-thumbs'), on = t?.querySelector?.('.on'); if (t) { t.scrollLeft = keep; if (on && (on.offsetLeft - t.offsetLeft < t.scrollLeft || on.offsetLeft - t.offsetLeft + on.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = on.offsetLeft - t.offsetLeft - t.clientWidth / 2; }
+}
+function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k) || /^(accuracy|dodge|critResistance|critRate)$/.test(k); }
+function shopStats(st, mul = 1, gain = 0) { const L = WonderGear.labels || {}, f = (k, n) => shopPct(k) ? +n.toFixed(2) + '%' : fmt(Math.round(n)); return Object.entries(st || {}).map(([k, n]) => [k === 'penetration' ? 'ARP' : k === 'finalPercent' ? 'All Stats' : esc(L[k] || k), '+' + f(k, n * mul), gain ? f(k, n * gain) : '']); }
+function shopWings(id, fx) { return `<img src="${artPath(id)}" alt="">${typeof supWingFx === 'function' ? supWingFx(fx || (typeof supWingFxKind === 'function' && supWingFxKind(id)) || 'spark', [.04, .1, .92, .8], 18) : ''}`; }

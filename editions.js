@@ -135,7 +135,7 @@ const Editions = {
 globalThis.Editions = Editions;
 
 // EDITIONS_UI --------------------------------------------------------------------------------------------------------
-let edFrom = 'home';
+let edFrom = 'home', edSel = ['wings', 'prism'];
 function editionsOpen(from) { edFrom = from || (typeof screen !== 'undefined' && screen !== 'editions' ? screen : edFrom); go('editions'); }
 function edBack() { go(edFrom && edFrom !== 'editions' ? edFrom : 'home'); }
 function edEur(n) { return '€' + n.toFixed(2); }
@@ -153,25 +153,13 @@ function showEditions() {
   const now = Date.now(), c = Editions.current(now);
   if (!c) { $('#main').innerHTML = `<section class="ed-room"><div class="ed-top"><button data-back onclick="edBack()" aria-label="Back">‹</button><h2>Limited Editions</h2></div><p class="ed-closed">The first numbered collection is coming soon.</p></section>`; return; }
   const open = Editions.open(S, c, now), st = Editions.start(S, c), en = Editions.ends(S, c);
-  const card = (it, T) => {
-    const w = Editions.why(S, c, it.id, T.id, now), mine = Editions.mine(S, c, it.id, T.id), sold = Editions.sold(S, c, it.id, T.id, now);
-    const need = Editions.need(c, it.id, T.id), part = Editions.part(S, c, it.id, T.id), bot = Editions.botRes(S, c, it.id, T.id, now), have = part ? part[1] : 0;
-    const btn = mine ? `<b class="ed-yours">Yours · 1 of 1</b>` : w ? `<b class="ed-gone">${w}</b>` : `<b class="ed-price">${edEur(Editions.shardEur)}${need > 1 ? ' <small>× ' + need + ' shards</small>' : ''}</b>`;
-    const line = mine ? 'Yours' : part ? `Reserved for you · ${have}/${need} shards` : bot ? (sold ? 'Owned by ' : 'Reserved by ') + esc(bot.name) : w === 'Retired' ? 'Never sold' : 'Still available';
-    return `<button class="ed-card t-${T.id}${mine ? ' mine' : ''}${w && !mine ? ' off' : ''}" onclick="edInfo('${c.id}','${it.id}','${T.id}')">${denPlain}
-      <span class="ed-frame">${edPic(c, it.id, T.id)}${T.run === 1 ? '<i class="ed-one">1 of 1</i>' : ''}</span>
-      <strong>${esc(T.name)}</strong><small>${esc(T.label)}</small>
-      ${need > 1 && !mine ? `<span class="ed-shards">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span>` : ''}<em>${line}</em>${btn}</button>`;
-  };
-  const rows = c.items.map(it => `<div class="ed-item"><h3>${esc(it.name)} <small>${{ wings: 'Wings', mount: 'Mount', elf: 'Elf' }[it.kind]}${it.kind === 'wings' && edPainted() ? ' · worn by the Skyarcher' : ''}</small></h3><div class="ed-tiers">${Editions.tiers.map(T => card(it, T)).join('')}</div></div>`).join('');
-  const mine = Editions.owned(S);
-  $('#main').innerHTML = `<section class="ed-room" style="--edh:${c.hue}">
-    <div class="ed-top"><button data-back onclick="edBack()" aria-label="Back">‹</button><h2>Limited Editions</h2><button class="ed-q" onclick="edRules()">${denPlain}?</button></div>
-    <div class="ed-banner"><img src="${artPath('edition-banner')}" alt=""><div><b>${esc(c.name)}</b><span>${open ? 'On sale · ends in ' + edLeft(en) : now < st ? 'Opens in ' + edLeft(st) : 'Retired · never sold again'}</span><small>Every look exists once on this server. Sold in shards of €129.99: your first shard reserves it for you.</small></div></div>
-    ${mine.length ? `<div class="ed-mine">${mine.map(x => `<span class="ed-chip t-${x.t.id}">${esc(x.it.name)} · ${esc(x.t.name)} <b>${edNo(x.no, x.run)}</b></span>`).join('')}</div>` : ''}
-    ${rows}
-    <p class="ed-note">Limited looks have the same stats as any other look of their kind. Being the only one is the point; "1 of 1" shows under your name.</p>
-  </section>`;
+  const it = c.items.find(x => x.id === edSel[0]) || c.items[0], T = Editions.tiers.find(x => x.id === edSel[1]) || Editions.tiers[0], look = it.looks[T.id];
+  const w = Editions.why(S, c, it.id, T.id, now), mine = Editions.mine(S, c, it.id, T.id), need = Editions.need(c, it.id, T.id), part = Editions.part(S, c, it.id, T.id), have = part ? part[1] : 0, bot = Editions.botRes(S, c, it.id, T.id, now), sold = Editions.sold(S, c, it.id, T.id, now);
+  const line = mine ? 'Yours · the only one' : part ? `Reserved for you · ${have} of ${need} shards` : bot ? (sold ? 'Owned by ' : 'Reserved by ') + esc(bot.name) : w === 'Retired' ? 'Never sold' : 'The only one on this server' + (need > 1 ? ` · ${need} shards` : '');
+  shopShow({ cls: 'ed-room t-' + T.id, title: 'Limited', back: 'edBack()', kind: it.kind, chips: [[wico('scroll'), 'Rules', 'edRules()']], time: open ? `${esc(c.name)} · ${edLeft(en)} left` : now < st ? 'Opens in ' + edLeft(st) : 'Never sold again',
+    pic: it.kind === 'wings' ? shopWings(look) : it.kind === 'mount' && typeof cuMountArt === 'function' ? cuMountArt(look) : edPic(c, it.id, T.id),
+    rar: '1/1', name: `${esc(it.name)} · ${esc(T.name)}`, sub: line, buy: [mine ? 'Owner' : w ? 'Owner' : edEur(Editions.shardEur), `edInfo('${c.id}','${it.id}','${T.id}')`], stats: shopStats(Editions.stats[it.kind]),
+    thumbs: c.items.flatMap(x => Editions.tiers.map(t => [edPic(c, x.id, t.id), `edSel=['${x.id}','${t.id}'];showEditions()`, x === it && t === T, Editions.mine(S, c, x.id, t.id), esc(x.name + ' ' + t.name)])) });
 }
 function edInfo(ci, it, t) {
   const c = Editions.col(ci), I = Editions.item(c, it), T = Editions.tier(t), now = Date.now(), w = Editions.why(S, c, it, t, now), mine = Editions.mine(S, c, it, t);

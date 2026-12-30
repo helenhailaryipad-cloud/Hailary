@@ -671,17 +671,10 @@ function featPage(top,nav,v){
  if(!featTimer&&typeof setInterval==='function')featTimer=setInterval(featTick,1000);
  return `<section class="satchel well well-feat">
  ${top}
- <div class="feat-card">
-  <button class="maw-help" aria-label="Chances" onclick="featOdds()">${denPlain}?</button>
-  <h2>${esc(p.name)}</h2>
-  <p class="feat-tags"><span class="feat-rar">${p.rarity}</span><span>${owned?'Collected · '+sh+' shards':'Not collected · '+sh+' / '+r.petShardNeed+' shards'}</span></p>
-  <div class="feat-art"><img src="${petPicture(p)}" alt="${esc(p.name)}" draggable="false"></div>
-  <p class="feat-until">Featured until ${until} 00:00 UTC · <b id="featLeft">${featLeftText(now)}</b></p>
-  <p class="feat-odds">Super Rare ${Math.round(well.odds[2][1]*100)}% · half of them ${esc(p.name)} · Epic ${Math.round(well.odds[1][1]*100)}% · Rare ${Math.round(well.odds[0][1]*100)}%</p>
- </div>
- <div class="feat-spark"><span>Spark</span><i><u style="width:${pts/f.spark*100}%"></u><em>${fe.pts} / ${f.spark}</em></i>${fe.took?'<em class="feat-took">Claimed ✓</em>':`<button class="feat-claim" onclick="featTake()" ${ready?'':'disabled'}>${denPlain}${ready?'Claim':'Claim at '+f.spark}</button>`}<small>${fe.took?'Taken this week. A new spark starts on Monday.':'At '+f.spark+' points take '+r.petShardNeed+' '+esc(p.name)+' shards, once a week.'}</small></div>
+ <div class="ft2-scene"><p class="shw-time"><b id="featLeft">${featLeftText(now)}</b> left · next: ${esc(r.familiars.find(x=>x.id===next).name)}</p><img src="${petPicture(p)}" alt="${esc(p.name)}" draggable="false"></div>
+ <div class="kit-one ft2-box"><div class="shw-hd"><h1><i>${p.rarity==='Super Rare'?'SR':p.rarity}</i> ${esc(p.name)}<small>${owned?'Yours · '+sh+' shards':sh+' of '+r.petShardNeed+' shards'}</small></h1><button class="shw-b" onclick="featOdds()">${denPlain}Odds</button>${fe.took?'<em class="feat-took">Claimed ✓</em>':`<button class="shw-b go" onclick="featTake()" ${ready?'':'disabled'}>${denPlain}${ready?'Claim':'Claim at '+f.spark}</button>`}</div>
+  <div class="ft2-spark"><span>Spark</span><i><u style="width:${pts/f.spark*100}%"></u><em>${fe.pts} / ${f.spark}</em></i><small>${fe.took?'New spark on Monday':'A whole pet at '+f.spark}</small></div></div>
  ${sumConsole('featured')}
- <div class="feat-next">${petCard(next,"toast('Featured from next Monday.')",'Next week')}<p><small>Next week</small><b>${esc(r.familiars.find(x=>x.id===next).name)}</b><span>from Monday 00:00 UTC</span></p></div>
  ${nav}</section>`;
 }
 // The winged console (2026-12-27): one picture with two faces, the words stand on them. Wood and ivy = Basic, gold wings and violet enamel = Advanced, Featured.
@@ -2810,7 +2803,7 @@ function cityCloudWar(){
 
 }
 
-let eliteTab=0,eliteHero='reina',supremePick=null;
+let eliteHero='reina',supremePick=null;
 // ---- Crown Boutique and Crown Set (rules: WonderGear.supreme*) ------------------------------------------------
 const supSet=id=>WonderGear.supremeById[id];
 // A piece's picture: dress / hair / bow cards come from the wardrobe art; bubble and frame are drawn in CSS.
@@ -2865,7 +2858,7 @@ function homeSupAura(){const set=supWornSet();if(!set||currentMount())return '';
 // the full set would add, the price and the time left. Opens the Crown Boutique.
 function homeElite(){try{const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,ms=sale.end-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
  const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id);
- return `<button class="city-elite" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="eliteTab=0;go('eliteSale')" aria-label="Crown Boutique: ${esc(supSetName(set))}">${denPlain}<i class="ce-glow"></i><img class="ce-fig" src="${supLookPath(set,set.bow,set.wings,'')}" alt=""><span class="ce-text"><small>ELITE SALE</small><b>${esc(supSetName(set))}</b>${cp?`<em class="ce-cp">⚔ +${fmt(cp)}</em>`:`<em class="ce-cp done">Full set ✓</em>`}<i class="ce-price">€${R.eur.toFixed(2)} <s>€${R.oldEur.toFixed(2)}</s></i><i class="ce-time">${n}/${r.supremePieceIds.length} · ${d?d+'d ':''}${h}h left</i></span></button>`}catch{return ''}}
+ return `<button class="city-elite" style="--sh:${set.hue};--sh2:${set.hue2}" onclick="elitePiece='outfit';go('eliteSale')" aria-label="Crown Boutique: ${esc(supSetName(set))}">${denPlain}<i class="ce-glow"></i><img class="ce-fig" src="${supLookPath(set,set.bow,set.wings,'')}" alt=""><span class="ce-text"><small>ELITE SALE</small><b>${esc(supSetName(set))}</b>${cp?`<em class="ce-cp">⚔ +${fmt(cp)}</em>`:`<em class="ce-cp done">Full set ✓</em>`}<i class="ce-price">€${R.eur.toFixed(2)} <s>€${R.oldEur.toFixed(2)}</s></i><i class="ce-time">${n}/${r.supremePieceIds.length} · ${d?d+'d ':''}${h}h left</i></span></button>`}catch{return ''}}
 function supremeStatLines(stats){return Object.entries(stats).map(([k,n])=>'<li>'+(WonderGear.percentKeys.has(k)?'★ Fashion '+(WonderGear.labels[k]||k).replace(' Bonus','')+' +'+n+'%':(WonderGear.labels[k]||k)+' +'+fmt(n))+'</li>').join('')}
 let supremeSel=null;
 function supTap(setId,piece){if(screen==='citySupreme'){supremeSel=supremeSel===piece?null:piece;supremePick=setId;citySupreme()}else supremeInfo(setId,piece)}
@@ -2899,21 +2892,16 @@ function elitePay(piece){
  save();if(typeof wallet==='function')wallet();if(screen==='eliteSale')eliteStore();else if(screen==='citySupreme')citySupreme();else render();bagArtVars();
  popup(`<h2>You received</h2><div class="bag-gains"><span class="bag-gain" style="--rarity:${got.set.hue}">${supPieceArt(got.set,piece)}<b>×1</b><small>${supSetName(got.set)} (${r.supremePieces.find(x=>x.id===piece).name})</small></span><span class="bag-gain" style="--rarity:#c9a2ff">${uiIcon('prism')}<b>+${got.prisms}</b><small>Prisms</small></span></div><p>${got.first?'Activated! The piece now strengthens you'+(piece==='outfit'||piece==='hair'||piece==='weapon'?' and is in your wardrobe.':'.'):'A spare copy: the piece goes up a tier.'}</p>`);$('#modal').classList.add('bw-pop','bag-recv');
 }
+let elitePiece='outfit';
 function eliteStore(){
- setTimeout(()=>{if(typeof faceWhenReady==='function'&&screen==='eliteSale')faceWhenReady('.elb-deco .sup-frame>img','eliteSale')},50);
- const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,v=r.supremeState(S);
- const left=Math.max(0,sale.end-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5),m=Math.floor(left%36e5/6e4);
- const packs=r.supremePieces.filter(p=>p.tab===eliteTab);
- // What the pack sells stands big in the hall, alone; prices and numbers stay small below it.
- const show=k=>k==='weapon'?`<img src="${supWeaponPath(set)}" alt="">`:k==='wings'?`<div class="elb-wings"><img src="${artPath(set.wings)}" alt="">${typeof supWingFx==='function'?supWingFx(set.fx,[.04,.08,.92,.84],18):''}</div>`
-  :k==='hair'?`<span class="elb-head${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:k==='bubble'||k==='frame'?`<div class="elb-deco">${supPieceArt(set,k,true)}</div>`:`<img src="${supLookPath(set,0,'','')}" alt="">`;
- const n=r.supremeCount(S,set.id),cp=supremeSetCp(set.id),pw=stats().power;
- $('#main').innerHTML=`<section class="elite-sale elb el-t${eliteTab}">
-  <div class="el-top"><strong>Boutique</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
-  <div class="elb-scene"><p class="elb-time">${supSetName(set)} · ${d}d ${h}h left</p><div class="elb-cols n${packs.length}">${packs.map(p=>`<div class="elb-show p-${p.id}" role="button" onclick="supremeInfo('${set.id}','${p.id}')">${show(p.id)}<b class="elb-cp">⚔ ${fmt(supremeCp(set.id,p.id))}</b></div>`).join('')}</div></div>
-  <div class="kit-one"><div class="elb-packs n${packs.length}">${packs.map(p=>`<div class="elb-pack"><h3><i class="elb-ur">UR</i> ${p.name}</h3><p>${uiIcon('prism')}<b>+${R.prisms}</b><s>${eliteEuro(R.oldEur)}</s></p><button class="elb-buy" onclick="eliteAsk('${p.id}')">${denPlain}${eliteEuro(R.eur)}</button></div>`).join('')}</div>
-   <div class="elb-full" role="button" onclick="supremePick='${set.id}';go('citySupreme')">Full set ${n}/${r.supremePieceIds.length}<span>⚔ ${fmt(pw)}${cp?` → <b>${fmt(pw+cp)}</b>`:' ✓'}</span></div></div>
-  <div class="satchel-nav well-nav el-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${['Outfit Pack','Weapon Pack','Chat Bubble Pack'].map((t,i)=>`<button ${i===eliteTab?'aria-current="page"':''} onclick="eliteTab=${i};eliteStore()">${denPlain}${t.replace('Chat ','')}</button>`).join('')}<button onclick="supremePick='${set.id}';go('citySupreme')">${denPlain}Crown Set</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('eliteSale')">${denPlain}Wings</button>`:''}</div></section>`;
+ const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,left=Math.max(0,sale.end-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5);
+ const p=r.supremePieces.find(x=>x.id===elitePiece)||r.supremePieces[0],k=p.id,own=r.supremeCopies(S,set.id,k),n=r.supremeCount(S,set.id),st=r.supremePieceStats(set.id,k,0);
+ const pic=k==='weapon'?`<img src="${supWeaponPath(set)}" alt="">`:k==='wings'?shopWings(set.wings,set.fx):k==='hair'?`<span class="shw-face${supHeadCls()}"><img src="${supHeadPath(set)}" alt=""></span>`:k==='bubble'||k==='frame'?supPieceArt(set,k,true):`<img src="${supLookPath(set,0,'','')}" alt="">`;
+ shopShow({cls:'shw-elite',title:'Boutique',back:"go('home')",bg:'elite-hall',kind:k,pic,chips:[[uiIcon('gold'),fmt(S.gold)],[uiIcon('prism'),fmt(S.scales||0)]],time:`${supSetName(set)} · ${d?d+'d '+h+'h':h+'h'} left`,cp:supremeCp(set.id,k),
+  rar:'UR',name:p.name,sub:own?`Owned ×${own}`:`+${R.prisms} prisms as a gift`,buy:[eliteEuro(R.eur),`eliteAsk('${k}')`],stats:shopStats(st),
+  thumbs:r.supremePieces.map(x=>[supPieceArt(set,x.id),`elitePiece='${x.id}';eliteStore()`,x.id===k,r.supremeCopies(S,set.id,x.id),x.name]),
+  bar:`<div class="satchel-nav well-nav el-nav"><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="supremePick='${set.id}';supremeSel=null;go('citySupreme')">${denPlain}Crown Set</button><button aria-current="page">${denPlain}Crown Boutique</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('eliteSale')">${denPlain}Wings</button>`:''}</div>`});
+ if(typeof faceWhenReady==='function')for(const q of ['.shw-big .sup-frame>img','.shw-thumbs .sup-frame>img'])faceWhenReady(q,'eliteSale');
 }
 function supremeWearSet(setId){
  const r=WonderGear,set=supSet(setId),has=p=>r.supremeCopies(S,setId,p)>0;let worn=0;
@@ -2956,7 +2944,7 @@ function citySupreme(){
  const full={};for(const p of r.supremePieceIds)for(const [k,x] of Object.entries(r.supremePieceStats(set.id,p,r.supremePieceStars(S,set.id,p))))full[k]=(full[k]||0)+x;
  for(const [k,x] of Object.entries(r.supremeRules.setBonus))full[k]=(full[k]||0)+x;
  const whole=n===r.supremePieceIds.length,pc=k=>r.percentKeys.has(k),val=(k,x)=>pc(k)?Math.round(x*100)/100+'%':fmt(x),nm=k=>k==='penetration'?'ARP':pc(k)?{attackPercent:'ATK Bonus',healthPercent:'HP Bonus',finalPercent:'All Stats'}[k]||r.labels[k]||k:r.labels[k]||k;
- const keys=['attack','health','defense','penetration'].filter(k=>full[k]).concat(['attackPercent','finalPercent'].filter(k=>full[k])),rows=keys.map(k=>`<div><span>${nm(k)}</span><b>${val(k,total[k]||0)}</b>${whole?'':`<em>▲ ${val(k,full[k]-(total[k]||0))}</em>`}</div>`).join('');
+ const keys=['attack','health','defense','penetration'].filter(k=>full[k]).concat(['finalPercent',...Object.keys(full).filter(k=>pc(k)&&k!=='finalPercent')].filter(k=>full[k])),rows=keys.map(k=>`<div><span>${nm(k)}</span><b>${val(k,total[k]||0)}</b>${whole?'':`<em>▲ ${val(k,full[k]-(total[k]||0))}</em>`}</div>`).join('');
  $('#main').innerHTML=`<section class="sup-room" style="--hue:${set.hue};--hue2:${set.hue2}">
   <div class="sup-top"><strong>Crown Set</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
   <div class="sup-stage"><div class="sup-side">${['outfit','hair','bubble'].map(p=>supTile(set,p)).join('')}</div>
