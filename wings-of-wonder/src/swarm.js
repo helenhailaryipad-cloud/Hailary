@@ -18,7 +18,7 @@ const Swarm = {
   shotSpeed: 720,          // bolts fly visibly (units a second) and home in on their target
   volMax: 8, aimSide: 300, // bolts a volley at most; how far to the side the front still aims
   coinBarrel: 3, coinLog: 2,
-  bossK(n) { return Math.min(.8, .34 + .02 * (n - 1)); },         // the boss's health = ideal crowd x this: always below what a good run brings, so he can always be beaten without upgrades
+  bossK(n) { return Math.min(.78, .34 + .02 * (n - 1)); },         // the boss's health = ideal crowd x this: always below what a good run brings, so he can always be beaten without upgrades
   levelSecs(n) { return Math.min(120, 58 + 2 * (n - 1)); },
   mults: [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 5],          // bonus staircase after a capture
   // Upgrades: id, name, base cost, what a level does (now -> next shown in the lobby)
