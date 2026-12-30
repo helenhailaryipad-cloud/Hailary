@@ -2174,3 +2174,31 @@ function scrEven(all){const rows=new Map();for(const [e] of all){const b=e.close
 // Fixed corner buttons follow the game's own left edge when the iPad is turned sideways (the stage is centred there).
 function stageLeftVar(){const st=document.getElementById('stage');if(st){const r=st.getBoundingClientRect(),d=document.documentElement.style;d.setProperty('--stl',Math.max(0,Math.round(r.left))+'px');d.setProperty('--str',Math.max(0,Math.round(innerWidth-r.right))+'px');if(r.width){d.setProperty('--sw',Math.round(r.width)+'px');d.setProperty('--sh',Math.round(r.height)+'px')}}}
 if(typeof window!=='undefined'&&typeof MutationObserver!=='undefined'){addEventListener('resize',stageLeftVar);new MutationObserver(()=>requestAnimationFrame(stageLeftVar)).observe(document.body,{attributes:true,attributeFilter:['data-screen']});setTimeout(stageLeftVar,300);if(typeof ResizeObserver!=='undefined')new ResizeObserver(stageLeftVar).observe(document.getElementById('stage')||document.body)}
+// Bringing something into view moves only the lists inside the game: the browser's own scrollIntoView / focus also moved the page around it (the game slid under its edge).
+(()=>{
+ if(typeof Element==='undefined'||!Element.prototype?.scrollIntoView)return;
+ Element.prototype.scrollIntoView=function(o){
+  const b=o===false?'end':o?.block||'start',i=o?.inline||'nearest',smooth=o?.behavior==='smooth';
+  const to=(a0,a1,p0,p1,m)=>{const a=a1-a0,p=p1-p0;if(m==='center')return a0-p0-(p-a)/2;if(m==='start')return a0-p0;if(m==='end')return a1-p1;return a0<p0||a>p?a0-p0:a1>p1?a1-p1:0};
+  for(let n=this.parentElement;n&&n!==document.body&&n!==document.documentElement&&n.id!=='stage'&&n.id!=='main';n=n.parentElement){
+   const c=getComputedStyle(n),v=/auto|scroll/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+1,h=/auto|scroll/.test(c.overflowX)&&n.scrollWidth>n.clientWidth+1;if(!v&&!h)continue;
+   const q=this.getBoundingClientRect(),r=n.getBoundingClientRect(),l=r.left+n.clientLeft,t=r.top+n.clientTop,y=v?to(q.top,q.bottom,t,t+n.clientHeight,b):0,x=h?to(q.left,q.right,l,l+n.clientWidth,i):0;
+   if(x||y)n.scrollBy({left:x,top:y,behavior:smooth?'smooth':'instant'});
+  }
+ };
+ const focus=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return focus.call(this,{preventScroll:true,...o})};
+})();
+// The game never slides about under a finger (user photo 2026-12-30: the whole page pulled down, a white strip above it, the dock gone): a drag that starts on something that cannot scroll that way does not reach the page around it.
+(()=>{
+ if(typeof document==='undefined'||!document.addEventListener)return;let x=0,y=0,way=null;
+ const pan=(e,v)=>{for(let n=e?.nodeType===1?e:e?.parentElement;n&&n!==document.documentElement;n=n.parentElement){const big=v?n.scrollHeight-n.clientHeight:n.scrollWidth-n.clientWidth;if(big<2)continue;const o=getComputedStyle(n)[v?'overflowY':'overflowX'];if(o==='auto'||o==='scroll'){n.style.overscrollBehavior='contain';return true}}return false};   // contain: a list that has reached its end does not pull the page either
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];x=t.clientX;y=t.clientY;way=null;pan(e.target,true);pan(e.target,false)},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{
+  if(!e.cancelable||e.target?.matches?.('input,textarea,select'))return;
+  if(e.touches.length>1){e.preventDefault();return}
+  if(way===null){const t=e.touches[0],dx=Math.abs(t.clientX-x),dy=Math.abs(t.clientY-y);if(!dx&&!dy)return;way=pan(e.target,dy>=dx)||dy<dx&&pan(e.target,true)&&dx<6}
+  if(!way)e.preventDefault();
+ },{passive:false});
+ // the iPad keyboard pushes the page up and does not always put it back
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))window.scrollTo(0,0)},60));
+})();
