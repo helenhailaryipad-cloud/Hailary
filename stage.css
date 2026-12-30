@@ -28293,11 +28293,64 @@ html body #stage#stage#stage #main#main .th-info b{font-size:32px!important}
 html body #stage#stage#stage #main#main .th-info :is(small,em,.th-next){font-size:19px!important}
 }
 
-/* Upgrades, narrower (2026-12-30): she cut the sides of the frame off on a photo; the squares stand close together in the middle */
+/* ================= ONE WIDTH FOR EVERY FRAME (2026-12-30, user: "the wings below are light and beautiful and above them lies such a huge brick; narrower, all the same, not one wide, one narrow, one like a pillar").
+   --fw = 78% of the stage, in the middle, on every page; the wings of the bar stand out on both sides. A new frame joins this list and never gets a width of its own. A phone keeps the whole width.
+   Squares stay as big as before, six in a row instead of eight. A list is only as high as what is in it, never lower than --fh, and stands on the bar like all the others. */
 @media (min-width:561px){
-html body #stage#stage#stage #main#main#main .ph-room>.kit-one{width:min(94%,calc(var(--t)*6))!important;margin:8px auto 0!important;align-self:center!important}
-html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px 6px!important;padding:0!important}
-html body #stage#stage#stage #main#main#main .ph-room .ph-card{gap:3px!important}
-html body #stage#stage#stage #main#main#main .ph-room .ph-card>svg{display:none!important}
+:root{--fw:calc(var(--sw,800px)*.78);--t:calc((var(--sw,800px)*.78 - 128px)/6)}
+html body #stage#stage#stage#stage #main#main#main :is(.kit-one,.av-card,.al-book,.reina-values,.cwm-card,.rl-panel,.tp-body,.gg-card,.ry-card,.atl-card,.tm-panel,.mu-list,.pt-body,.qj-list,.tj-list,.rk-board,.ss-list,.ar-shop2>.ar-cards,.tq-plate,.gr-panel,.gml-f,.ww-board,.gq-none,.gp-content,.ar2-panel,.yd-panel,.well-mart>.satchel-scroll){width:var(--fw)!important;min-width:0!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+html body #stage#stage#stage#stage #main#main#main :is(.fx-grid,.comp-cards,.wg-cards,.satchel-grid,.ti-bag,.gv-grid,.gs-grid,.rc-grid,.mart-grid){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html body #stage#stage#stage#stage #main#main#main .kit-one>.ph-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+/* a list is as high as what is in it: at least --fh, at most the whole room, and it stands on the bar */
+html body #stage#stage#stage#stage #main#main#main :is(.satchel,.fg2.flat)>.kit-one{align-self:end!important;min-height:var(--fh)!important;max-height:100%!important}
+html body #stage#stage#stage#stage #main#main#main :is(.ah-room,.ph-room,.yd-page.dy,.gd2-room,.sch-room,.lr-room,.rc-room,.md-room,.pc-duo,.pc-bonus,.pc-store,.rr-page)>.kit-one,html body #stage#stage#stage#stage #main#main#main .gp-content.gp-content,html body #stage#stage#stage#stage #main#main#main .qj-room>.qj-list,html body #stage#stage#stage#stage #main#main#main .tj-room>.tj-list{flex:0 1 auto!important;min-height:var(--fh)!important;margin-top:auto!important}
+html body #stage#stage#stage#stage #main#main#main :is(.satchel.vault,.md-room,.gp-room)>.kit-one>*{flex-basis:auto!important}
+/* pages that have no golden frame yet stand in the same column */
+html body #stage#stage#stage#stage #main#main#main :is(.feat-card,.feat-spark,.feat-next,.gala-list,.gala-track,.gd-workscroll,.mr-room>*:not(.mr-top),.ed-item,.ed-note,.skp-pass,.xf-pic,.xf-party,.xf-allies,.ry-stage,.ry-chips,.tm-tabs,.atl-stage,.atl-tier,.atl-pack,.rk-tabs,.rk-podium,.duel-panel,.sb-prev,.sb-stats,.sh-cache,.sh-stats,.sy-grid,.bw-list,.lr-foot,.mu-tltrack){width:var(--fw)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+/* what was too wide inside, inner parts */
+html body #stage#stage#stage#stage #main#main#main .kit-one :is(.mu-list,.tj-list,.qj-list,.tp-body,.pt-body){width:100%!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main :is(.pc-duo,.pc-bonus,.pc-store)>.kit-one>.pc-panel{flex:1 1 auto!important;min-height:0!important;overflow:hidden auto!important}
+html body #stage#stage#stage#stage #main#main#main :is(.loom-face,.loom-plus,.loom-lock,.loom-row .equipment-cell,.loom-slot){--t:calc((var(--sw,800px)*.78 - 250px)/6)}
+html body #stage#stage#stage#stage #main#main#main .gld-card.gld-bossroom{grid-template-columns:minmax(0,1fr)!important}
+html body #stage#stage#stage#stage #main#main#main .gld-dropbox>div{gap:8px!important}
+html body #stage#stage#stage#stage #main#main#main .gld-dropbox .gld-drop{flex:0 1 92px!important;width:auto!important;min-width:0!important}
+html body #stage#stage#stage#stage #main#main#main .satchel.gw>.kit-one{min-height:0!important}
+html body #stage#stage#stage#stage #main#main#main .gw-side{gap:4px!important}
+html body #stage#stage#stage#stage #main#main#main .gw-side button{padding:0 4px!important;flex:1 1 0!important;min-width:0!important}
+html body #stage#stage#stage#stage #main#main#main .ry-tiles{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}
+html body #stage#stage#stage#stage #main#main#main .ry-tiles .ry-tile{min-width:0!important;width:auto!important}
+html body #stage#stage#stage#stage #main#main#main .wg-row1 .wg-skb{width:54px!important;min-width:0!important;flex:none!important}
+html body #stage#stage#stage#stage #main#main#main .wg-row1 .wg-fe{width:66px!important}
+html body #stage#stage#stage#stage #main#main#main .md-loots{justify-content:center!important;gap:6px!important}
+html body #stage#stage#stage#stage #main#main#main .md-loots .md-loot{flex:0 1 84px!important;min-width:0!important}
+html body #stage#stage#stage#stage #main#main#main .mu-list{grid-template-columns:minmax(0,1fr)!important}
+html body #stage#stage#stage#stage #main#main#main .mu-swb .mu-drops{flex:1 1 0!important;min-width:0!important;overflow:auto hidden!important}
+html body #stage#stage#stage#stage #main#main#main .soc-card .soc-round{width:56px!important;height:56px!important}
+html body #stage#stage#stage#stage #main#main#main .soc-card{grid-template-columns:84px minmax(0,1fr) 56px 56px 56px!important;gap:10px!important}
+html body #stage#stage#stage#stage #main#main#main .soc-card .portrait-badge{width:84px!important;height:84px!important}
+html body #stage#stage#stage#stage #main#main#main .soc-actions .soc-ico{width:58px!important;height:58px!important}
+html body #stage#stage#stage#stage #main#main#main .fg-work .fg-cols{gap:6px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #stage#stage#stage#stage #main#main#main .fg-work:has(.fg-cols){grid-template-columns:30% minmax(0,1fr)!important}
+html body #stage#stage#stage#stage #main#main#main .fx-tabs{overflow:hidden!important;gap:0!important;justify-content:space-between!important}
+html body #stage#stage#stage#stage #main#main#main .fx-tabs button{padding:0 8px!important;min-width:0!important;flex:0 1 auto!important}
 }
-@media (max-width:560px){html body #stage#stage#stage #main#main#main .ph-room>.kit-one{margin:8px 8px 0!important}html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{gap:18px 2px!important}html body #stage#stage#stage #main#main#main .ph-room .ph-card b{letter-spacing:-.4px}}
+/* Boss Roulette in the one format: the wheel above, everything to press and read in the frame */
+html body #stage#stage#stage#stage #main#main#main .bw-room{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important;gap:0!important;padding:0!important;box-sizing:border-box}
+html body #stage#stage#stage#stage #main#main#main .bw-top{position:absolute!important;inset:0 0 auto!important;height:0!important;padding:0!important;display:block!important;z-index:3}
+html body #stage#stage#stage#stage #main#main#main .bw-top h1{position:absolute!important;left:12px!important;top:12px!important;margin:0!important;width:auto!important;padding:.32em 1.35em .36em .8em!important;background:var(--rib)!important;color:#6b3f0c!important;font:800 26px/1.15 Georgia,serif!important;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #stage#stage#stage#stage #main#main#main .bw-help{position:absolute!important;top:16px!important;right:calc(var(--xw,78px) + 22px)!important;left:auto!important}
+html body #stage#stage#stage#stage #main#main#main .boss-wheel-wrap{flex:none!important;margin:auto!important;width:min(100cqw,calc(var(--sh,900px)*.46))!important;max-width:96%!important}
+html body #stage#stage#stage#stage #main#main#main .bw-room>.kit-one{flex:0 0 calc(var(--fh) + 40px)!important;height:calc(var(--fh) + 40px)!important;margin-bottom:12px!important;gap:6px!important}
+html body #stage#stage#stage#stage #main#main#main .bw-room>.kit-one>*{width:100%!important;margin:0!important;flex:none}
+html body #stage#stage#stage#stage #main#main#main .bw-room>.kit-one>.bw-list{flex:1 1 0!important;min-height:0!important;overflow:hidden auto!important;align-content:start!important}
+html body #stage#stage#stage#stage #main#main#main .bw-room>.kit-one>.bw-note{display:none!important}
+html body #stage#stage#stage#stage #main#main#main .bw-room>.kit-one>.bw-result{text-align:center;background:none!important;padding:0!important}
+html body #stage#stage#stage#stage #main#main#main :is(.pc-duo,.pc-bonus,.pc-store)>.kit-one{flex:0 1 auto!important;min-height:var(--fh)!important;margin-top:auto!important}
+html body #stage#stage#stage#stage #main#main#main :is(.pc-duo,.pc-bonus,.pc-store)>.kit-one>.pc-panel{flex:1 1 auto!important;min-height:0!important;overflow:hidden auto!important}
+html body #stage#stage#stage#stage #main#main#main .mu-bags{flex:1 1 auto!important;padding:4px 0!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:space-evenly!important}html body #stage#stage#stage#stage #main#main#main .mu-bags .mu-bag{grid-template-rows:auto auto auto!important}html body #stage#stage#stage#stage #main#main#main .mu-bags .mu-bagpic{height:calc(var(--sh,900px)*.07)!important}html body #stage#stage#stage#stage #main#main#main .mu-bags .mu-bagpic>img{width:100%!important;height:100%!important}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .rr-pack{gap:8px!important;padding:8px 10px!important}html body #stage#stage#stage#stage #main#main#main .bw-top h1{font-size:20px!important;left:0!important}}
+/* the wings are always a little wider than the frame above them */
+@media (min-width:561px){html body #stage#stage#stage#stage #main#main#main .wing-bar{width:min(calc(var(--fw) + 150px),98%)!important}
+html body #stage#stage#stage#stage #main#main#main .kr-buys{width:100%!important}html body #stage#stage#stage#stage #main#main#main .kr-goals,html body #stage#stage#stage#stage #main#main#main .kr-tasks{width:100%!important;min-width:0!important}
+html body #stage#stage#stage#stage #main#main#main .sl-mid{align-items:center!important}html body #stage#stage#stage#stage #main#main#main .sl-stage{min-height:0!important;height:100%!important;display:grid!important;place-items:center!important}html body #stage#stage#stage#stage #main#main#main .sl-loom{width:calc(var(--sh,900px)*.285)!important;height:auto!important;max-height:none!important;margin:0!important}html body #stage#stage#stage#stage #main#main#main .sl-cp{top:auto!important;bottom:4px!important}
+html body #stage#stage#stage#stage #main#main#main .fm-room button{white-space:nowrap}html body #stage#stage#stage#stage #main#main#main .fm-room .wg-lv button:not(.wg-fe):not(.get-more){letter-spacing:-.3px}}
