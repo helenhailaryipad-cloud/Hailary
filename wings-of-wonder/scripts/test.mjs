@@ -524,7 +524,7 @@ stopGame();S=defaults();S.equipment=WonderGear.fresh(S);const extended=stats();
 for(const key of ['accuracy','dodge','critDamage','critResistance','shieldHealth','elementalAttack','elementalDefense','armor','attackInterval','healing'])if(!Number.isFinite(extended[key]))throw Error('Missing advanced stat '+key);
 const gearBefore=JSON.stringify(S);openHeroStats();showHeroStatTab('advanced');explainHeroStat('armor');if(JSON.stringify(S)!==gearBefore)throw Error('Inspecting stats changed save');
 const savedRandom=Math.random;Math.random=()=>.99;
-launchBattle('dungeon','mistwood');game.enemy.attack=100;game.stats.defense=0;game.stats.damageReduction=0;game.stats.block=0;game.stats.dodge=0;game.stats.critResistance=100;game.shield=60;const hpBefore=game.hp;globalThis.least0=STRIKE_LEAST.dungeon;STRIKE_LEAST.dungeon=[0,0];
+launchBattle('dungeon','mistwood');game.dungeon={...game.dungeon,recommended:99};/* a guardian above her level: blows count in full */game.enemy.attack=100;game.stats.defense=0;game.stats.damageReduction=0;game.stats.block=0;game.stats.dodge=0;game.stats.critResistance=100;game.shield=60;const hpBefore=game.hp;globalThis.least0=STRIKE_LEAST.dungeon;STRIKE_LEAST.dungeon=[0,0];
 launchEnemyStrike(game,1);if(game.shield!==60||game.hp!==hpBefore)throw Error('Damage before projectile arrival');
 const dodgeStartY=game.crawl.hero.y;
 battleSkill('dodge');updateCrawl(game,.46);
@@ -3654,8 +3654,8 @@ vm.runInContext(`{ // every bag item shows its own picture (2026-12-29: the sixt
 vm.runInContext(`{ // Cloud War on an old server (user photo 2026-12-29: Lv. 68, one blow took all her health): a weak hero needs longer, but she can win
  const keep=S;S=defaults();S.xp=WonderProgress.xpAt(68);S.srv=Date.now()-60*864e5;const L=WonderProgress.server(S).level,p=stats().power,e=WonderScale.levelFor(p,L);
  if(!(L>600&&e<80)||WonderScale.levelFor(1e15,L)!==L||WonderScale.levelFor(0,L)!==1||WonderScale.power(e)>p)throw Error('levelFor '+[L,e]);
- const g=game={kind:'battle',mode:'cloud',cloudRun:{index:18,slot:4,role:'Guard',frac:1,secs:cloudFightSecs('Guard')},crawl:{roomTime:0},log:[],particles:[]};cloudEnemy(g);
- const st=stats();if(g.enemy.attack*100/(100+st.defense*.35)>st.health*.3)throw Error('no one-blow guards '+[g.enemy.attack,st.health]);if(!(foeTire(g)===1&&(g.crawl.roomTime=g.cloudRun.secs,foeTire(g)>10)))throw Error('the guard tires along its clock');
+ const g=game={kind:'battle',mode:'cloud',cloudRun:{index:18,slot:4,role:'Guard',frac:1,secs:cloudFightSecs('Guard')},crawl:{roomTime:0,engagedAt:0},stats:stats(),log:[],particles:[]};cloudEnemy(g);
+ const st=stats();if(g.enemy.attack*100/(100+st.defense*.35)>st.health*.3)throw Error('no one-blow guards '+[g.enemy.attack,st.health]);if(!(foeTire(g)===1&&(g.crawl.roomTime=g.cloudRun.secs,foeTire(g)>3)))throw Error('the guard tires along its clock');
  game=null;S=keep;console.log('PASS: Cloud War defenders meet a weak hero at her own strength, whatever the age of the server.')
 }`,context);
 vm.runInContext(`{ // Dragon Merge to the very end (user 2026-12-25: "two 9s, and it threw me out"): the last pair joins when it looks touching, the finale pays, the nest is kept, Collect asks first
@@ -3761,6 +3761,8 @@ console.log('PASS: Marks: chests, treats and materials are marked from the dock 
   const g={mode:'dungeon',crawl:{roomTime:10}};if(foeTire(g)!==1)throw Error('A fresh guardian is not tired');
   g.crawl.roomTime=FOE_TIRE_AT+10;if(Math.abs(foeTire(g)-2)>1e-9)throw Error('Ten seconds later it takes twice the damage');
   g.mode='exp';if(foeTire(g)<=1)throw Error('EXP Forest foes tire too');
+  {const h={mode:'dungeon',stage:2,dungeon:{recommended:1},crawl:{roomTime:0},enemy:{hp:50,maxhp:100}};if(Math.abs(heroKeep(h)-.745)>1e-9)throw Error('At half of the foe she keeps 74%');h.dungeon.recommended=9999;if(heroKeep(h)!==0)throw Error('A guardian above her level strikes freely');h.mode='cloud';h.enemy.hp=0;if(Math.abs(heroKeep(h)-.56)>1e-9)throw Error('Never under 56% in Cloud War')}
+  {const h={mode:'cloud',crawl:{roomTime:10,engagedAt:0},enemy:{hp:75,maxhp:100,paceT:40,pace0:1}};if(foePace(h)!==1)throw Error('On the line nothing is corrected');h.enemy.hp=95;if(foePace(h)<=1)throw Error('Behind the line the blows count more')}
  }`,context);
 vm.runInContext(`{
   // A casual player never gets stuck (measured 2026-12-26): one arena rival can always be beaten, three Challenge stages a day can always be cleared, no Guild War mark without a target
@@ -4151,7 +4153,7 @@ vm.runInContext(String.raw`{const keep=[S,screen];S=defaults();S.tut={d:1};S.xp=
 const run=s=>{n=0;for(let i=0;i<s*30;i++){for(const k in g)if(/^(burst|volley|rain|falcon|thorn|comet)CD$/.test(k))g[k]=99;updateBattle(1/30)}return n};if(run(4)!==0)throw Error('Auto off: she still shoots');battleSkill('main');if(run(3)!==1)throw Error('Auto off: one tap, one arrow');g.holdShot=1;if(run(4)<3)throw Error('Auto off: held Attack');g.holdShot=0;if(run(2)>0)throw Error('Auto off: let go');g.auto=true;if(run(4)<3)throw Error('Auto on');crawlShot=c0;stopGame();[S,screen]=keep}`,context);
 // No fake bosses: a blow that lands always costs some health, weak foes less, and it never decides a fight
 vm.runInContext(String.raw`{const keep=[S,screen,Math.random];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(300);S.dungeonWins=3;const lost=(m,rec)=>{startBattle('dungeon','mistwood');const g=game;g.mode=m;g.dungeon={...g.dungeon,recommended:rec};g.enemy.attack=1;g.enemy.crit=0;g.stats={...g.stats,dodge:0};g.hp=g.maxhp=1e6;g.shield=1e9;Math.random=()=>.5;enemyStrike(1);const a=1-g.hp/g.maxhp;for(let i=0;i<60;i++)enemyStrike(1);const b=g.hp/g.maxhp;Math.random=keep[2];stopGame();return [a,b]};
-const own=lost('dungeon',300),low=lost('dungeon',150),st=lost('stage',300);if(!(own[0]>.03&&own[0]<.1)||!(low[0]>0&&low[0]<own[0]/8)||!(st[0]>.05))throw Error('Blows that cost health '+[own,low,st]);if(own[1]<STRIKE_KEEP-.01||st[1]<STRIKE_KEEP-.01||own[1]>STRIKE_KEEP+.05)throw Error('They never decide a fight '+[own,st]);[S,screen]=keep}`,context);
+const own=lost('dungeon',300),above=lost('dungeon',400),low=lost('dungeon',150),st=lost('stage',300);if(!(own[0]>.03&&own[0]<.1)||!(low[0]>0&&low[0]<own[0]/8)||!(st[0]>.05))throw Error('Blows that cost health '+[own,low,st]);if(above[1]<STRIKE_KEEP-.01||above[1]>STRIKE_KEEP+.05||own[1]<.9||st[1]<.7)throw Error('They never decide a fight; at her own level she never stands worse than the foe '+[own,above,st]);[S,screen]=keep}`,context);
 console.log('PASS: every blow costs health, none decides the fight by itself');
 console.log('PASS: Auto off waits for the player');
 // Treasure Gallop (gallop.js) and the picture of every stage boss
