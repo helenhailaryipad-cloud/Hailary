@@ -28713,3 +28713,7 @@ html body #stage#stage#stage#stage #main#main#main .so2-l{padding-left:14px!impo
 html body #stage#stage#stage#stage #main#main#main .so2-l>p{font-size:16.5px!important}
 html body[data-screen=citySocial] #stage#stage#stage#stage #main#main#main .chat-sheet.cht{bottom:110px!important}
 }
+/* HOME, LEFT ICONS BIGGER (user, 2026-12-30): homeLeftFit picks the size, a row is only as high as its picture, caption and time */
+html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big{row-gap:5px!important}
+html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon.city-icon{height:auto!important}
+html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon :is(.city-caption,small.city-time){line-height:1.08!important}

@@ -1588,6 +1588,13 @@ function homeLeftFit(){try{
  const pets=[...document.querySelectorAll('.city-pet')].map(p=>p.getBoundingClientRect()).filter(r=>r.width),g=document.querySelector('.city-garden'),gTop=g?g.getBoundingClientRect().top:1e9;
  const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;
   return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
+ // Pictures as big as the room allows (2026-12-30, user: "the icons on the left are tiny"): three columns, every row only as high as what is in it; measured once at 36 px, the rest is arithmetic (one layout of home costs a lot).
+ e.classList.remove('lf-big','lf-s1','lf-s2','lf-s3');e.style.removeProperty('--hglyph');
+ {const W=e.closest('#stage')?.clientWidth||800,cap=W<=560?42:Math.min(54,Math.round(W*.064)),low=W<=560?30:36,rows=Math.ceil(n/3);
+  if(rows<=8){set(3);e.classList.add('lf-big');const size=g=>e.style.setProperty('--hglyph',g+'px');size(36);
+   const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom)),fold=e.querySelector('.city-fold')?.getBoundingClientRect().height||0;
+   for(let g=Math.max(low,Math.min(cap,36+Math.floor((gTop-6-fold-last)/rows))),k=0;g>=low&&k<8;g-=3,k++){size(g);if(!hits())return}
+   e.classList.remove('lf-big');e.style.removeProperty('--hglyph')}}
  // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled
  // four columns with Wishwell alone on the pet)
  const S4=['','lf-s1','lf-s2','lf-s3'],clr=()=>e.classList.remove(...S4.filter(Boolean));
@@ -1763,7 +1770,10 @@ function homeRightFit(){
   const above=pv||rush;if(above){const rb=above.getBoundingClientRect().bottom-H+4;if(ex.getBoundingClientRect().top-H<rb)ex.style.setProperty('top',rb+'px','important')}
   const eb=ex.getBoundingClientRect().bottom-H+6;if(jobs.getBoundingClientRect().top-H<eb)jobs.style.setProperty('top',eb+'px','important');
   return !sk||jobs.getBoundingClientRect().bottom<=sk.getBoundingClientRect().top-6};
- hud.classList.remove('rush-slim','rx-tight','rx-two');if(fit())return;hud.classList.add('rush-slim');if(fit())return;hud.classList.add('rx-tight');if(fit())return;hud.classList.add('rx-two');if(fit())return;
+ // as big as the icons on the left, or the next smaller size that still fits
+ ex.style.removeProperty('--hglyph');const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
+ const ok=()=>{if(!fit())return false;const was=own(),big=hud.querySelector('.city-left-events.lf-big')?.querySelector('.city-glyph')?.offsetWidth||0;for(let g=big;g>was+1;g-=4){ex.style.setProperty('--hglyph',g+'px');if(fit())return true}ex.style.removeProperty('--hglyph');return fit()};
+ hud.classList.remove('rush-slim','rx-tight','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;hud.classList.add('rx-two');if(ok())return;
  const H=hud.getBoundingClientRect().top,jr=jobs.getBoundingClientRect();jobs.style.setProperty('top',Math.max(0,sk.getBoundingClientRect().top-H-6-jr.height)+'px','important')
 }
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeRightFit());
