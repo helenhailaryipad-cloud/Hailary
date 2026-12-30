@@ -20,7 +20,7 @@ def classes(only=()):
             # top of the hair above the face (not staffs or blades beside it)
             col = a[:, x - 70:x + 70] > 90; top = int(np.argmax(col.any(1)))
             y = top - round(s * .095); q = Image.new('RGBA', (s, s)); q.paste(L.crop((x - s // 2, max(0, y), x - s // 2 + s, y + s)), (0, max(0, -y)))
-            q.resize((384, 384), Image.LANCZOS).save(OUT / f'{art}-face-{p.stem}.webp', quality=93)
+            q.resize((320, 320), Image.LANCZOS).save(OUT / f'{art}-face-{p.stem}.webp', quality=82, method=6)
 def people():
     # the model's rows are not exact thirds: middles of the heads (x, y) and the side of the square, measured on the paintings
     im = Image.open(A / 'avatars/friends.webp').convert('RGB'); o = Image.new('RGB', (4 * 512, 3 * 512))
@@ -29,7 +29,7 @@ def people():
     o.save(OUT / 'portraits.webp', quality=92)
     im = Image.open(A / 'avatars/arena.webp').convert('RGB')
     for i in range(8):
-        x, y = i % 4 * 720 + 372, i // 4 * 720 + 40; im.crop((x - 285, y, x + 285, y + 570)).resize((384, 384), Image.LANCZOS).save(OUT / f'arena-face-{i + 1}.webp', quality=92)
+        x, y = i % 4 * 720 + 372, i // 4 * 720 + 40; im.crop((x - 285, y, x + 285, y + 570)).resize((320, 320), Image.LANCZOS).save(OUT / f'arena-face-{i + 1}.webp', quality=84, method=6)
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] != 'people': classes(a)
