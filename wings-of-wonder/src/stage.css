@@ -27872,5 +27872,3 @@ html body #stage#stage#stage #main#main .ss-room>.ss-banner{flex:1 1 0;height:au
 /* a scrolling frame: the list ends above the golden rim instead of running over it */
 html body #stage#stage#stage #main#main#main :is(.ar-shop2>.ar-cards,.ss-room>.ss-list,.mu-room>.mu-list){border-width:12px!important;padding:12px 18px!important}
 html body #stage#stage#stage #main#main#main .mu-room>.mu-tltrack{background:none!important;box-shadow:none!important;border:0!important;margin-top:-84px!important}
-/* the finely drawn paintings came back on 2026-12-30 (user); only the home places and Summon stay watercolours: words on Summon's picture are violet as on home */
-html body[data-screen=citySummon] #stage#stage#stage #main#main#main .well-title{color:#4a2580!important;-webkit-text-fill-color:#4a2580!important;-webkit-text-stroke:0!important;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 7px #fff,0 0 12px #ffffffe0,0 0 20px #ffffffb0!important}
