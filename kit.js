@@ -28,7 +28,7 @@ function kitBar(nav) {
 // One frame a page (2026-12-29, user: "one big frame is good, the bar with wings is good; the plain white strips in between are for nothing"): what belongs together moves into ONE golden frame, tabs on top.
 // [room, what stands outside (the picture, the bar)] or [room, 0, the parts in their order]
 const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage,.cu-eq', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
-  ['.satchel.vault', 0, '.satchel-scroll', '.vault-hint', '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'], ['.satchel.soc', 0, '.soc-tabs', '.satchel-scroll', '.soc-actions'],
+  ['.satchel.vault', 0, '.satchel-scroll', '.vault-hint', '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'],
   ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.md-room', 0, '.md-cards', '.md-info', '.md-act', '.md-strip'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
   ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', '.rbw-top,.rbw-stage', '.rbw-tiles'],
   ['.sup-room', 0, '.sup-hd', '.sup-stats', '.sup-sets'], ['.ssv-room', '.ssv-top,.ssv-stage', '.ssv-panel'],

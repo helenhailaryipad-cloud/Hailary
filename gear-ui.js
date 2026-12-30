@@ -879,7 +879,7 @@ function cityContest(){
 
 // ---- Social room: Chat, Friends, Mail, Thank-you Note (rules: WonderGear.social*, chat*, mail*) ---------------------
 // Everyone here is an AI adventurer; names carry an "AI" tag. Screen `citySocial`, page in `socialPage`.
-let socialPage='Chat',chatChannel='Globe',chatWith=null,chatTimer=0,chatEmoji=false,friendTab='Friends',mailPick=null,mailChecked=[],socialTimer=0;
+let socialPage='Chat',chatChannel='Globe',chatWith=null,chatTimer=0,chatEmoji=false,friendTab='Friends',mailPick=null,socialTimer=0;
 function socialArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--soc-icons'))return;root.style.setProperty('--soc-icons','url("'+artPath('comp-social-icons')+'")')}
 // 0 flowers, 1 heart, 2 empty heart, 3 letter, 4 open letter, 5 thank-you scroll, 6 chat bubble, 7 gift
 const socIcon=n=>'<i class="soc-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)/2*100+'%"></i>';
@@ -887,8 +887,8 @@ const folk=id=>WonderGear.socialById[id];
 const folkFace=id=>portrait(folk(id)?.face||'guest');
 const folkLevel=id=>Math.max(1,level()+(folk(id)?.lv||0));
 function folkStatus(id){const h=Math.floor(Date.now()/36e5),n=[...(id+h)].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7);return n%3===0?{on:true,text:'Online'}:{on:false,text:'Offline for '+(n%2?1+n%50+' min':1+n%9+' h')}}
-const socialDue=()=>{const v=WonderGear.socialState(S);return {mail:v.mail.filter(m=>m.kind==='mail'&&!m.claimed).length,notes:v.mail.filter(m=>m.kind==='note'&&!m.claimed).length,requests:v.requests.length}};
-function socialOpen(page){if(WonderGear.socialTick(S))save();socialPage=page;if(screen==='citySocial')citySocial();else go('citySocial')}
+const socialDue=()=>{const v=WonderGear.socialState(S);return {mail:v.mail.filter(m=>!m.claimed).length,requests:v.requests.length}};
+function socialOpen(page){if(page==='Notes')page='Mail';/* letters and thank-you notes are one list (2026-12-30) */if(WonderGear.socialTick(S))save();socialPage=page;if(screen==='citySocial')citySocial();else go('citySocial')}
 function socialStop(){if(socialTimer){clearInterval(socialTimer);socialTimer=0}}
 function hearts(id){const h=WonderGear.heartsOf(S,id);return Array.from({length:WonderGear.socialRules.hearts},(_,i)=>h>=i+1?socIcon(1):h>i?'<span class="soc-half">'+socIcon(2)+socIcon(1)+'</span>':socIcon(2)).join('')}
 // ---- The chat sheet: slides up over the home screen (or fills the room's Chat page). Channels on the left. ----------
@@ -922,26 +922,29 @@ const chatTarget=()=>chatChannel==='Squad'&&chatWith?'p:'+chatWith:chatChannel;
 function chatSheet(){
  const r=WonderGear,v=r.socialState(S),ch=chatTarget(),squad=r.squadOf(S),members=chatWith&&!squad.includes(chatWith)?[...squad,chatWith]:squad;
  const feed=r.chatFeed(S,ch).map(chatLine).join(''),sys=chatChannel==='System';
- const top=chatChannel==='X-server'?`<label class="chat-block"><button class="soc-check" aria-pressed="${v.xblock}" onclick="WonderGear.chatBlockX(S,${!v.xblock});save();chatRefresh()">${denPlain}</button>Block all messages in cross-server channel</label>`
-  :chatChannel==='Squad'?`<div class="chat-squad"><button aria-pressed="${!chatWith}" onclick="chatWith=null;chatRefresh()">${denPlain}${socIcon(7)}<b>Team</b></button>${members.map(id=>`<button aria-pressed="${id===chatWith}" onclick="chatWith='${id}';chatRefresh()">${denPlain}${folkFace(id)}<b>${folk(id).name}</b><small>Lv${folkLevel(id)}</small></button>`).join('')}</div>`:'';
+ const top=chatChannel==='X-server'?`<label class="chat-block"><button class="soc-check" aria-pressed="${v.xblock}" onclick="WonderGear.chatBlockX(S,${!v.xblock});save();chatRefresh()">${denPlain}</button>Hide this channel</label>`
+  :chatChannel==='Squad'?`<div class="chat-squad"><button aria-pressed="${!chatWith}" onclick="chatWith=null;chatRefresh()">${denPlain}${socIcon(6)}<b>Team</b></button>${members.map(id=>`<button aria-pressed="${id===chatWith}" onclick="chatWith='${id}';chatRefresh()">${denPlain}${folkFace(id)}<b>${folk(id).name}</b><small>Lv${folkLevel(id)}</small></button>`).join('')}</div>`:'';
  if(!v.rules&&!chatRulesAsked){chatRulesAsked=true;let n=0;const tryShow=()=>{if(WonderGear.socialState(S).rules||!document.querySelector('.chat-sheet')||++n>200){chatRulesAsked=false;return}if($('#modal').open){setTimeout(tryShow,500);return}chatRulesShow(true)};setTimeout(tryShow,150)}
  const ban=chatBanNow();if(ban)chatBanNotice(ban);
  const mute=WonderGear.chatMuteLeft(S),off=sys||mute>0||!!ban,ph=sys?'System messages only':ban?chatBanLine(ban):mute?'Chat paused · '+chatMins(mute)+' left':'Message…';
- return `<div class="chat-sheet over"><button class="chat-fold" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}⌄</button>
-  <div class="chat-side">${r.chatChannels.map(c=>`<button aria-pressed="${c===chatChannel}" onclick="chatChannel='${c}';chatWith=null;chatEmoji=false;chatRefresh()">${denPlain}${c}</button>`).join('')}
-   <span></span><button class="chat-tool" onclick="chatQuick('📍 I am at Sky Garden · Lv. '+level())">${denPlain}${uiIcon('travel')}Here</button><button class="chat-tool" onclick="chatShortcutsShow()">${denPlain}${socIcon(6)}Phrases</button><button class="chat-tool" onclick="chatSheetClose();go('cityBag')">${denPlain}${uiIcon('equipment')}Bag</button><button class="chat-tool" onclick="chatRulesShow()">${denPlain}${socIcon(8)}Rules</button></div>
-  <div class="chat-main">${top}<div class="chat-feed">${feed||`<p class="soc-empty">${v.xblock&&chatChannel==='X-server'?'Cross-server messages are blocked.':'No messages yet. Say hello!'}</p>`}</div>
-   ${chatEmoji?`<div class="chat-emoji">${chatEmojis.map(e=>`<button onclick="chatInsert('${e}')">${denPlain}${e}</button>`).join('')}</div>`:''}
-   <div class="chat-input"><input id="chatText" maxlength="80" ${off?'disabled':''} placeholder="${ph}" onkeydown="if(event.key==='Enter')chatSend()"><button class="chat-smile" aria-label="Emoji" onclick="chatEmoji=!chatEmoji;chatRefresh()" ${off?'disabled':''}>${denPlain}☺</button><button class="den-gold" onclick="chatSend()" ${off?'disabled':''}>${denPlain}Send</button></div>${chatLiveOn()&&!sys?`<small class="chat-live">✦ Live AI replies today: ${WonderGear.chatLiveLeft(S)}/${WonderGear.socialRules.liveDaily}</small>`:''}</div></div>`;
+ const word=(t,f)=>`<button onclick="${f}">${denPlain}${t}</button>`;
+ return `<div class="chat-sheet over cht"><button class="cht-x" aria-label="Close chat" onclick="chatSheetClose()">${denPlain}</button>
+  <div class="cht-tabs">${['Globe','Guild','Squad','Faction','X-server','System'].map(c=>`<button aria-pressed="${c===chatChannel}" onclick="chatChannel='${c}';chatWith=null;chatEmoji=false;chatRefresh()">${denPlain}${c}</button>`).join('')}</div>
+  ${top}<div class="chat-feed">${feed||`<p class="soc-empty">${v.xblock&&chatChannel==='X-server'?'This channel is hidden.':'No messages yet. Say hello!'}</p>`}</div>
+  ${chatEmoji?`<div class="chat-emoji">${chatEmojis.map(e=>`<button onclick="chatInsert('${e}')">${denPlain}${e}</button>`).join('')}</div>`:''}
+  ${sys?'':`<div class="chat-input"><input id="chatText" maxlength="80" ${off?'disabled':''} placeholder="${ph}" onkeydown="if(event.key==='Enter')chatSend()"><button class="chat-smile" aria-label="Emoji" onclick="chatEmoji=!chatEmoji;chatRefresh()" ${off?'disabled':''}>${denPlain}☺</button><button class="den-gold" onclick="chatSend()" ${off?'disabled':''}>${denPlain}Send</button></div>
+  <div class="cht-foot">${off?'':word('Phrases','chatShortcutsShow()')+word('Here I am',"chatQuick('📍 I am at Sky Garden · Lv. '+level())")}${word('Rules','chatRulesShow()')}${chatLiveOn()?`<small>Live replies ${WonderGear.chatLiveLeft(S)}/${WonderGear.socialRules.liveDaily}</small>`:''}</div>`}</div>`;
 }
 function chatRefresh(){
  const el=document.querySelector('.chat-sheet');if(!el){chatStop();return}
  const box=document.getElementById('chatText'),keep=box?.value||'';
  el.outerHTML=chatSheet();
  const nb=document.getElementById('chatText');if(nb)nb.value=keep;
- const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;
+ chatEnd();
 }
 function chatStop(){if(chatTimer){clearInterval(chatTimer);chatTimer=0}}
+// To the newest line, once more after the fonts have settled.
+function chatEnd(){const go=()=>{const f=document.querySelector('.chat-feed');if(f)f.scrollTop=f.scrollHeight};go();setTimeout(go,80);setTimeout(go,350)}
 // The timer only swaps the messages when they changed, and keeps the reading position: nothing moves or blinks.
 function chatFeedOnly(){
  const feed=document.querySelector('.chat-sheet .chat-feed');if(!feed){chatStop();return}
@@ -954,7 +957,7 @@ function chatSheetOpen(){
  const host=document.querySelector('.city-hud')||document.querySelector('#main');if(!host)return;
  document.querySelector('.chat-sheet')?.remove?.();host.insertAdjacentHTML?.('beforeend',chatSheet());
  const el=document.querySelector('.chat-sheet');el?.classList.add('opening');setTimeout(()=>el?.classList.remove('opening'),300);
- const feed=document.querySelector('.chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;chatTick();
+ chatEnd();chatTick();
 }
 function chatSheetClose(){document.querySelector('.chat-sheet.over')?.remove();chatStop();chatEmoji=false}
 function chatInsert(text){const box=document.getElementById('chatText');if(!box)return;box.value=(box.value+text).slice(0,80);box.focus?.()}
@@ -997,7 +1000,6 @@ function chatShortcutsShow(){popup('<h2>Phrases</h2><div class="soc-list">'+chat
 function friendChat(id){chatChannel='Squad';chatWith=id;socialOpen('Chat')}
 function friendFlower(id){if(WonderGear.sendFlower(S,id)){save();citySocial();toast('Star Candy sent to '+folk(id).name)}else toast('Already sent today, or no candies left.')}
 function friendGiftAll(){const r=WonderGear.giftAll(S);save();citySocial();toast(r.sent||r.got?'Sent '+r.sent+' · received '+r.got+' (+'+r.gold+' gold)':'Everything is sent and received for today.')}
-function friendPickFlower(){const v=WonderGear.socialState(S);popup('<h2>Send Star Candy</h2><p>A candy raises friendship (hearts). '+(WonderGear.socialRules.giftsPerDay-v.sent.length)+' free ones left today.</p><div class="soc-list">'+v.friends.map(id=>`<button class="soc-row" ${v.sent.includes(id)?'disabled':''} onclick="friendFlower('${id}');$('#modal').close()">${denPlain}${folkFace(id)}<b>${folk(id).name} <small>AI</small></b><span>${v.sent.includes(id)?'Sent':socIcon(0)}</span></button>`).join('')+'</div>')}
 function friendRequests(){const v=WonderGear.socialState(S);popup('<h2>Friend Requests</h2>'+(v.requests.length?'<div class="soc-list">'+v.requests.map(id=>`<div class="soc-row">${folkFace(id)}<b>${folk(id).name} <small>AI · Lv. ${folkLevel(id)}</small></b><button class="den-gold" onclick="friendReply('${id}',true)">${denPlain}Accept</button><button onclick="friendReply('${id}',false)">${denPlain}Decline</button></div>`).join('')+'</div>':'<p>No requests right now.</p>'))}
 function friendReply(id,yes){WonderGear.friendAnswer(S,id,yes);save();citySocial();friendRequests()}
 function friendSuggest(){const v=WonderGear.socialState(S),list=WonderGear.socialFolk.filter(f=>!v.friends.includes(f.id)&&!v.blocked.includes(f.id));popup('<h2>Add Friends</h2><p>Adventurers you have met. They are AI companions of this world.</p>'+(list.length?'<div class="soc-list">'+list.map(f=>`<div class="soc-row">${folkFace(f.id)}<b>${f.name} <small>AI · Lv. ${folkLevel(f.id)}</small></b><button class="den-gold" onclick="friendNew('${f.id}')">${denPlain}Add</button></div>`).join('')+'</div>':'<p>Everyone is already your friend.</p>'))}
@@ -1007,45 +1009,40 @@ function friendBan(id,on){WonderGear.friendBlock(S,id,on);save();$('#modal').clo
 // Letters in older saves are signed "Kiki" (a name copied from the reference); they show our own senders.
 function mailFrom(m){return ['Kiki','System','Sky Garden Keeper','Wingpost Courier'].includes(m.from)?'Sky Garden Post':m.from}
 function mailOpen(id){mailPick=id;if(WonderGear.mailRead(S,id))save();citySocial()}
-function mailCheck(id){mailChecked=mailChecked.includes(id)?mailChecked.filter(x=>x!==id):[...mailChecked,id];citySocial()}
-function mailAll(kind){const ids=WonderGear.socialState(S).mail.filter(m=>m.kind===kind).map(m=>m.id);mailChecked=ids.every(id=>mailChecked.includes(id))?[]:ids;citySocial()}
-function mailTake(kind){
- const v=WonderGear.socialState(S),ids=mailChecked.length?mailChecked:v.mail.filter(m=>m.kind===kind&&(m.id===mailPick||!mailPick)&&!m.claimed).map(m=>m.id);
- const r=WonderGear.mailClaim(S,ids);if(!r.n){toast('Nothing to claim.');return}
- // No "Items Obtained" window to dismiss (user: "open them and put everything in the bag, no confirmation").
- save();mailChecked=[];citySocial();const k=Object.values(r.got).reduce((a,b)=>a+b,0);toast(r.n+(r.n>1?' letters':' letter')+' claimed'+(k?' · '+k+' item'+(k>1?'s':'')+' sent to the bag':''));
+// One letter, or all that still wait. No "Items Obtained" window to dismiss (user: "open them and put everything in the bag, no confirmation").
+function mailTake(id){
+ const v=WonderGear.socialState(S),r=WonderGear.mailClaim(S,v.mail.filter(m=>!m.claimed&&(id===undefined||m.id===id)).map(m=>m.id));if(!r.n)return;
+ save();const k=Object.values(r.got).reduce((a,b)=>a+b,0);if(id===undefined)mailPick=null;citySocial();if(k)toast(k+' item'+(k>1?'s':'')+' in the bag');
 }
-function mailDrop(){const n=WonderGear.mailDelete(S,mailChecked);mailChecked=[];if(!n){toast('Claim the items first; only claimed letters can be deleted.');return}save();mailPick=null;citySocial();toast(n+' deleted')}
+function mailDrop(){const n=WonderGear.mailDelete(S,WonderGear.socialState(S).mail.filter(m=>m.claimed).map(m=>m.id));if(!n)return;save();mailPick=null;citySocial()}
 function citySocial(){
- const r=WonderGear;if(r.socialTick(S))save();const v=r.socialState(S),due=socialDue();socialArtVars();bagArtVars();
- socialStop();chatStop();const chatNow=!['Friends','Mail','Notes'].includes(socialPage);if(chatNow)socialPage='Friends';/* the chat is one and the same window everywhere: here too it only slides up */
- const dot=n=>n?'<i class="soc-dot">'+n+'</i>':'';
- const nav=`<div class="satchel-nav well-nav soc-nav"><button data-back aria-label="Back to city" onclick="socialStop();chatStop();go('home')">‹</button>${[['Chat',6,'Chat',0],['Friends',7,'Friends',due.requests],['Mail',3,'Mail',due.mail],['Notes',5,'Thanks',due.notes]].map(([p,i,label,n])=>`<button ${p===socialPage?'aria-current="page"':''} onclick="socialOpen('${p}')">${denPlain}${socIcon(i)}${label}${dot(n)}</button>`).join('')}</div>`;
+ const r=WonderGear;if(r.socialTick(S))save();const v=r.socialState(S),due=socialDue(),keep=document.querySelector('.so2-list')?.scrollTop||0;socialArtVars();bagArtVars();
+ socialStop();chatStop();const chatNow=!['Friends','Mail'].includes(socialPage);if(chatNow)socialPage='Friends';/* the chat is one and the same window everywhere: here too it only slides up */
+ const nav=`<div class="satchel-nav well-nav soc-nav"><button data-back aria-label="Back to city" onclick="socialStop();chatStop();go('home')">‹</button>${[['Chat',6,0],['Friends',8,due.requests],['Mail',3,due.mail]].map(([p,i,n])=>`<button ${p===socialPage?'aria-current="page"':''} onclick="socialOpen('${p}')">${denPlain}${socIcon(i)}${p}${n?'<i class="soc-dot">'+n+'</i>':''}</button>`).join('')}</div>`;
  let body='';
  if(socialPage==='Friends'){
-  const list=friendTab==='Blacklist'?v.blocked:friendTab==='Recent Contacts'?v.recent.filter(id=>!v.blocked.includes(id)):v.friends;
-  const card=id=>{const st=folkStatus(id),black=friendTab==='Blacklist';return `<div class="soc-card">${folkFace(id)}<div><b>${folk(id).name} <small>AI</small> <em class="${st.on?'on':''}">${st.text}</em></b><span>Lv. ${folkLevel(id)}</span><span class="soc-hearts">${hearts(id)}</span></div>${black?`<button class="den-gold" onclick="friendBan('${id}',false)">${denPlain}Remove</button>`:`<button class="soc-round" aria-label="Send a Star Candy" onclick="friendFlower('${id}')" ${v.sent.includes(id)?'disabled':''}>${denPlain}${socIcon(0)}</button><button class="soc-round" aria-label="Chat" onclick="friendChat('${id}')">${denPlain}${socIcon(6)}</button><button class="soc-round soc-more" aria-label="More" onclick="friendManage('${id}')">${denPlain}⋯</button>`}</div>`};
-  body=`<div class="soc-banner" style="background-image:url('${artPath('comp-social-banner')}')"><strong>Friends</strong><p>Giftable: <b>${r.socialRules.giftsPerDay-v.sent.length}/${r.socialRules.giftsPerDay}</b></p><p>Receivable: <b>${Math.max(0,Math.min(r.socialRules.giftsPerDay,v.friends.length)-v.got)}/${r.socialRules.giftsPerDay}</b></p><span class="soc-count">${v.friends.length}/${r.socialRules.friendsMax}</span></div>
-  <div class="satchel-scroll soc-scroll">${(typeof nbFriendRows==='function'?nbFriendRows(friendTab):'')+list.map(card).join('')||'<p class="soc-empty">Nobody here yet.</p>'}</div>
-  <div class="soc-actions">${[['Management',8,"toast('Tap ⋯ on a friend to chat or blacklist.')"],['Send Candy',0,'friendPickFlower()'],['Apply',2,'friendRequests()',due.requests],['Add',1,'friendSuggest()'],['Gift All',7,'friendGiftAll()']].map(([n,i,a,c])=>`<button onclick="${a}">${denPlain}${socIcon(i)}${n}${dot(c||0)}</button>`).join('')}</div>
-  <div class="soc-tabs">${['Recent Contacts','Friends','Blacklist'].map(t=>`<button aria-pressed="${t===friendTab}" onclick="friendTab='${t}';citySocial()">${denPlain}${t}</button>`).join('')}</div>`;
+  const list=friendTab==='Blacklist'?v.blocked:friendTab==='Recent Contacts'?v.recent.filter(id=>!v.blocked.includes(id)):v.friends,R=r.socialRules,left=R.giftsPerDay-v.sent.length,take=Math.max(0,Math.min(R.giftsPerDay,v.friends.length)-v.got);
+  const card=id=>{const st=folkStatus(id),black=friendTab==='Blacklist';return `<div class="soc-card">${folkFace(id)}<div><b>${folk(id).name} <small>AI</small></b><span>Lv. ${folkLevel(id)} · <em class="${st.on?'on':''}">${st.text.replace('Offline for ','').replace(/( min| h)$/,'$1 ago')}</em></span><span class="soc-hearts">${hearts(id)}</span></div>${black?`<button class="den-gold" onclick="friendBan('${id}',false)">${denPlain}Unblock</button>`:`<button class="soc-round" aria-label="Send a Star Candy" onclick="friendFlower('${id}')" ${v.sent.includes(id)?'disabled':''}>${denPlain}${socIcon(0)}</button><button class="soc-round" aria-label="Chat" onclick="friendChat('${id}')">${denPlain}${socIcon(6)}</button><button class="soc-round soc-more" aria-label="More" onclick="friendManage('${id}')">${denPlain}⋯</button>`}</div>`};
+  body=`<div class="so2-tabs">${[['Friends','Friends '+v.friends.length+'/'+R.friendsMax],['Recent Contacts','Recent'],['Blacklist','Blocked']].map(([t,l])=>`<button aria-pressed="${t===friendTab}" onclick="friendTab='${t}';citySocial()">${denPlain}${l}</button>`).join('')}</div>
+  <div class="so2-list">${(typeof nbFriendRows==='function'?nbFriendRows(friendTab):'')+list.map(card).join('')||'<p class="soc-empty">Nobody here yet.</p>'}</div>
+  <div class="so2-bar"><button onclick="friendRequests()">${denPlain}Requests${due.requests?' '+due.requests:''}</button><button onclick="friendSuggest()">${denPlain}Add</button><button class="go" onclick="friendGiftAll()" ${left&&v.friends.some(id=>!v.sent.includes(id))||take?'':'disabled'}>${denPlain}Candy for all</button></div>`;
  }else{
-  const kind=socialPage==='Mail'?'mail':'note',list=v.mail.filter(m=>m.kind===kind);
-  if(!list.some(m=>m.id===mailPick))mailPick=list[0]?.id??null;
-  const m=list.find(x=>x.id===mailPick),stamp=t=>new Date(t).toISOString().slice(2,19).replace('T',' ');
-  const letter=m?`<div class="soc-letter">${m.kind==='note'?'':`<h3>${esc(m.title)}</h3>`}<p>${m.kind==='note'?'A note for you:':'Dear '+esc(heroNm())+','}</p><p>${esc(m.text)}</p><em>${esc(mailFrom(m))}${m.kind==='note'?' <small>AI</small>':''}</em><div class="soc-items">${/^Title earned:/.test(m.title)?`<button class="soc-title-go" onclick="go('titles')">${denPlain}Open Titles</button>`:Object.keys(m.items).length?cloudItems(m.items):'<small>No items</small>'}${m.claimed&&Object.keys(m.items).length?'<i class="soc-claimed">Claimed ✓</i>':''}</div></div>`:`<div class="soc-letter"><p class="soc-empty">${kind==='mail'?'No mail.':'No thank-you notes yet.'}</p></div>`;
-  body=`<div class="satchel-top"><strong>${kind==='mail'?'Mail':'Thanks'}</strong></div>${letter}
-  <div class="satchel-scroll soc-scroll">${list.map(x=>`<div class="soc-mail ${x.id===mailPick?'on':''} ${x.read?'':'new'}" onclick="mailOpen(${x.id})">${socIcon(kind==='mail'?(x.claimed?4:3):5)}<div><b>${kind==='mail'?esc(x.title):esc(x.from)+' <small>AI</small>'}</b><small>${stamp(x.t)}</small></div>${x.claimed?'':'<i class="soc-dot">!</i>'}<button class="soc-check" aria-pressed="${mailChecked.includes(x.id)}" onclick="event.stopPropagation();mailCheck(${x.id})">${denPlain}</button></div>`).join('')}</div>
-  <div class="soc-mailbar"><button class="soc-del" onclick="mailDrop()">${denPlain}Delete</button><div class="soc-all"><button class="soc-check" aria-pressed="${list.length&&list.every(x=>mailChecked.includes(x.id))}" onclick="mailAll('${kind}')">${denPlain}</button><span onclick="mailAll('${kind}')">Select All <b>${list.length}/${r.socialRules.mailMax}</b></span></div><button class="den-gold" onclick="mailTake('${kind}')">${denPlain}Claim</button></div>`;
+  const list=[...v.mail].sort((a,b)=>b.t-a.t),full=m=>Object.keys(m.items).length;
+  if(!list.some(m=>m.id===mailPick))mailPick=(list.find(m=>!m.claimed)||list[0])?.id??null;
+  const stamp=t=>{const d=new Date(t);return d.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]+' '+d.toISOString().slice(11,16)};
+  const open=m=>`<div class="so2-l"><p>${esc(m.text)}</p>${/^Title earned:/.test(m.title)?`<button class="soc-title-go" onclick="go('titles')">${denPlain}Open Titles</button>`:full(m)?`<div class="soc-items">${cloudItems(m.items)}</div>`:''}<div class="so2-end"><em>${esc(mailFrom(m))}${m.kind==='note'?' <small>AI</small>':''}</em>${m.claimed?(full(m)?'<i class="soc-claimed">Claimed ✓</i>':''):`<button class="go" onclick="mailTake(${m.id})">${denPlain}${full(m)?'Claim':'OK'}</button>`}</div></div>`;
+  body=`<div class="so2-list">${list.map(x=>`<div class="so2-m${x.id===mailPick?' on':''}"><button class="so2-h" onclick="mailOpen(${x.id})">${denPlain}${socIcon(x.kind==='note'?5:x.claimed?4:3)}<b>${x.kind==='note'?'Thanks from '+esc(x.from):esc(x.title)}</b><small>${stamp(x.t)}</small></button>${x.id===mailPick?open(x):''}</div>`).join('')||'<p class="soc-empty">No letters.</p>'}</div>
+  <div class="so2-bar"><button onclick="mailDrop()" ${list.some(m=>m.claimed)?'':'disabled'}>${denPlain}Delete read</button><button class="go" onclick="mailTake()" ${due.mail?'':'disabled'}>${denPlain}Claim all</button></div>`;
  }
- $('#main').innerHTML=`<section class="satchel soc soc-p-${socialPage.toLowerCase()}">${body}${nav}</section>`;
+ $('#main').innerHTML=`<section class="satchel soc so2 soc-p-${socialPage.toLowerCase()}"><div class="satchel-top"><strong>${socialPage}</strong></div><div class="kit-one">${body}</div>${nav}</section>`;
+ const L=document.querySelector('.so2-list');if(L)L.scrollTop=keep;
  if(chatNow)chatSheetOpen();
 }
 // The strip on the home screen: the latest two World lines; tap it for the chat, the bubble for friends and mail.
 function homeChat(){
- if(WonderGear.socialTick(S))save();socialArtVars();const due=socialDue(),n=due.mail+due.notes+due.requests;
+ if(WonderGear.socialTick(S))save();socialArtVars();const due=socialDue(),n=due.mail+due.requests;
  const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(folk(c.from)?.name||'Adventurer'))+': '+esc(c.text)}</div>`).join('');
- return `<div class="city-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":due.notes?"'Notes'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
+ return `<div class="city-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
 }
 
 // ---- Guild room (rules: WonderGear.guild*). Without a guild: a list of AI guilds to join and Found a Guild. --------

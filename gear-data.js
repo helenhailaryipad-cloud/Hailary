@@ -1450,8 +1450,9 @@ function chatFeed(s,channel,now=Date.now(),count=24){
    if(channel==='Squad'){if(!squad.length||h%2)continue;out.push({ch:channel,kind:'chat',from:squad[g%squad.length],text:chatLines[pick(k,chatLines.length,0)],t});continue}
    const f=pool[pick(k,pool.length,3)];
    if(channel==='Guild'){
-    if(h%3===0)out.push({ch:channel,kind:'chat',from:f.id,text:guildLines[pick(k,guildLines.length,0)],t});
-    else{const roll=1+(h>>>5)%99,top=h%3===1;out.push({ch:channel,kind:'roll',from:f.id,roll,text:top?'rolled highest this round! Bonus: T'+(1+(g>>>4)%8)+'·'+slots[(g>>>9)%slots.length].name+' ('+gearRanks[2+(g>>>13)%3].name+')':'rolled '+roll+' this round',t})}
+    // People talk; now and then somebody wins the roll for a piece of gear (every line used to be a dice roll, 2026-12-30).
+    if(k%6)out.push({ch:channel,kind:'chat',from:f.id,text:guildLines[pick(k,guildLines.length,0)],t});
+    else out.push({ch:channel,kind:'roll',from:f.id,text:'rolled highest! Bonus: T'+(1+(g>>>4)%8)+' '+slots[(g>>>9)%slots.length].name+' ('+gearRanks[2+(g>>>13)%3].name+')',t});
    }else if(channel==='X-server'){
     const q=quizBook[Math.floor(k/24)%quizBook.length];
     if(k%24===0)out.push({ch:channel,kind:'quiz',from:'sys',text:q.q,t});
