@@ -27871,3 +27871,25 @@ html body #stage#stage#stage #main#main .ra-room>.kit-one .ra-auto{margin-top:-2
 .ra-room{--foot-tone:#f8f2ec}
 /* "Two Wings" is the longest word of the left column: it stays inside its own cell */
 html body #stage#stage#stage #main#main .city-hud .city-left-events .city-vow:not(.city-elite-ico) .city-caption{font-size:calc(var(--hcap)*.93)!important;letter-spacing:-.35px!important}
+/* Sky Arena's name on the same cream ribbon as every room */
+html body #stage#stage#stage #main#main .ar2 .ar2-title{margin-left:-2px;padding:8px 30px 8px 18px;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);background:linear-gradient(#fffaf0,#f3dfb2);color:#5a3a12!important;text-shadow:none!important;box-shadow:none;font:900 22px/1.1 Georgia,serif!important}
+/* Shop and event pictures as watercolours (2026-12-30): their names violet in white light; the picture goes on down to the frame, no second picture shows in between */
+html body #stage#stage#stage #main#main .ss-room .ss-banner h1,html body #stage#stage#stage #main#main .ar-sbanner h2,html body #stage#stage#stage #main#main .soc-banner strong{color:#4a2580!important;-webkit-text-fill-color:#4a2580!important;-webkit-text-stroke:0!important;text-shadow:0 0 3px #fff,0 0 8px #fff,0 0 16px #ffffffe6!important;transform:none!important}
+html body #stage#stage#stage #main#main .soc-banner p,html body #stage#stage#stage #main#main .tq-banner p,html body #stage#stage#stage #main#main .ar2 .ar2-foe>b,html body #stage#stage#stage #main#main .soc-banner p b{color:#3d1f6e!important;text-shadow:0 0 3px #fff,0 0 7px #fff,0 0 12px #ffffffe6!important}
+html body #stage#stage#stage #main#main .soc-banner p b{color:#17602f!important}
+html body #stage#stage#stage #main#main#main .mu-room>.mu-banner,html body #stage#stage#stage #main#main#main .tq-room>.tq-banner{flex:1 1 0!important;height:auto!important;min-height:120px;margin:0 0 -26px!important;padding-bottom:40px!important;border-radius:0!important;box-shadow:none!important}
+html body #stage#stage#stage #main#main#main .mu-room>.kit-one,html body #stage#stage#stage #main#main#main .tq-room>.tq-plate{position:relative;z-index:2;margin-top:0!important}
+html body #stage#stage#stage #main#main#main .mu-banner::after{display:none}
+html body #stage#stage#stage #main#main#main .mu-room>.mu-banner~:not(.wing-bar){position:relative;z-index:2}
+html body #stage#stage#stage #main#main#main .mu-banner .mu-track{right:36%!important;width:auto!important;bottom:34px!important}
+html body #stage#stage#stage #main#main .ar-fig .ar-tag>b{color:#3d1f6e!important;text-shadow:0 0 3px #fff,0 0 7px #fff,0 0 12px #ffffffe6!important}
+html body #stage#stage#stage #main#main :is(.ar2-top,.ar-sbanner){--xr2:calc(var(--xr) + 6px)}html body #stage#stage#stage #main#main .ar2-top{padding-right:var(--xr2)}html body #stage#stage#stage #main#main .ar-sbanner .ar2-chip{right:var(--xr2)}
+/* the Honor Shop and the Secret Shop in the one format: goods in the golden frame, the wing bar on the lower edge */
+html body #stage#stage#stage #main#main .ar-shop2{padding-bottom:0}
+html body #stage#stage#stage #main#main .ar-shop2>.ar-sbanner{flex:1 1 0;height:auto;margin-bottom:-26px}
+html body #stage#stage#stage #main#main .ar-shop2>.ar-cards,html body #stage#stage#stage #main#main .ss-room>.ss-list{flex:0 0 var(--fh)!important;height:var(--fh)!important;margin:0 16px!important;padding:22px 30px!important;z-index:2;position:relative;box-sizing:border-box;background:none!important;border:1px solid transparent!important;border-radius:0!important;border-image:var(--kit-frame) 172 fill/58px/14px!important;overflow:hidden auto!important}
+html body #stage#stage#stage #main#main .ss-room{background:var(--rm-hall) center/cover}
+html body #stage#stage#stage #main#main .ss-room>.ss-banner{flex:1 1 0;height:auto;margin-bottom:-26px}
+/* a scrolling frame: the list ends above the golden rim instead of running over it */
+html body #stage#stage#stage #main#main#main :is(.ar-shop2>.ar-cards,.ss-room>.ss-list,.mu-room>.mu-list){border-width:12px!important;padding:12px 18px!important}
+html body #stage#stage#stage #main#main#main .mu-room>.mu-tltrack{background:none!important;box-shadow:none!important;border:0!important;margin-top:-84px!important}
