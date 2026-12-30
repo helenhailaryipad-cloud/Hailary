@@ -7579,3 +7579,4 @@ backgrounds; `yard-bg` is no longer the sample. Not repainted on purpose: pictur
 - Words that lie on a painting are deep violet in a soft white light everywhere (titles `#4a2580` Georgia, captions `#3d1f6e`), never white or cream (this ends "cream Georgia letters with a plum edge" for rooms; carved and painted words of the festival stay).
 - The old white and dark veils over paintings are gone (halls, rites, fights: `drawCrawl` keeps a hint of lilac at the edges). A new room gets no veil.
 - RULE for a new background: watercolour in this manner, same prompt idea: soft washes, simplified leaves, no dark outlines, empty light floor; figures, icons and items stay finely painted, that is what brings them forward.
+- The strip under `<body>` (`footTone`, marks.js) reads the colour a room's painting ends with from the picture itself (`footOf`); no table of colours any more. Star Rites tiers say only "480 more pulls"; everything stands inside the frame, on a phone too.

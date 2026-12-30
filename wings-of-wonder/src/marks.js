@@ -456,13 +456,22 @@ function marksSoon() { if (!markTimer) markTimer = setTimeout(() => { markTimer 
 // Under the room (2026-12-29): on her iPad the page is ~20 px longer than <body>. That strip takes the colour the room ends with: the lowest thing with a plain colour or gradient of
 // its own; a room that ends with a painting says its colour itself (--foot-tone) or keeps the soft garden.
 let footSeen = '';
-const FOOT_ROOM = { terrace: '#e5bfad', workshop: '#db9d7c', petgarden: '#9eb554', hall: '#f1cfb5', dusk: '#514e7a' };   // the last line of the shared room paintings
+const footCol = {};   // picture -> colour of its last visible line ('' while it loads or when it cannot be read)
+function footOf(cs, box) {   // the colour a painting ends with, read from the picture itself, so a repainted room needs no table
+  const u = /url\(["']?([^"')]+)/.exec(cs.backgroundImage)?.[1]; if (!u || !box.height) return '';
+  const y = parseFloat((cs.backgroundPosition.split(',').pop().trim().split(' ')[1])); const at = /%/.test(cs.backgroundPosition) && !isNaN(y) ? y / 100 : .5, key = u.slice(-120) + '|' + u.length + '|' + Math.round(box.width / box.height * 20) + '|' + at;
+  if (key in footCol) return footCol[key]; footCol[key] = ''; const im = new Image(); im.onload = () => { try {
+    const w = im.naturalWidth, h = im.naturalHeight, vis = Math.min(1, (w / h) / (box.width / box.height)), end = Math.min(1, vis + (1 - vis) * at), c = document.createElement('canvas'); c.width = 8; c.height = 1; const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, Math.max(0, h * end - h * .025), w, h * .025, 0, 0, 8, 1); const d = x.getImageData(0, 0, 8, 1).data, s = [0, 0, 0, 0]; for (let i = 0; i < 32; i++) s[i % 4] += d[i]; if (s[3] > 1800) footCol[key] = `rgb(${s.slice(0, 3).map(v => Math.round(v / 8)).join(', ')})`; footSoon();
+  } catch { /* the soft garden stays */ } }; im.src = u; return '';
+}
 function footTone() {
   const st = document.getElementById?.('stage'), m = document.getElementById?.('main'); if (!st?.getBoundingClientRect || !m || typeof document.elementsFromPoint !== 'function' || document.querySelector('dialog[open]')) return;   // under an open window nothing can be found
   const r = st.getBoundingClientRect(); if (!r.width) return; let tone = '';
   for (const e of document.elementsFromPoint(r.left + 6, r.bottom - 3)) {
     if (!m.contains(e)) continue; const cs = getComputedStyle(e), own = cs.getPropertyValue('--foot-tone').trim(); if (own) { tone = own; break; }
-    if (cs.backgroundImage.includes('url(')) { const rs = getComputedStyle(document.documentElement), k = Object.keys(FOOT_ROOM).find(n => { const u = /url\(["']?([^"')]+)/.exec(rs.getPropertyValue('--rm-' + n)); return u && cs.backgroundImage.includes(u[1].replace(/^\.\//, '')); }); if (k) tone = FOOT_ROOM[k]; break; } const g = cs.backgroundImage.match(/rgba?\([^)]*\)/g), c = g ? g[g.length - 1] : cs.backgroundColor, a = /rgba\(.*,\s*([\d.]+)\)/.exec(c);
+    const bf = [cs, getComputedStyle(e, '::before'), getComputedStyle(e, '::after')].find(c => /url\(/.test(c.backgroundImage) && (c === cs || c.content !== 'none' && c.position === 'absolute')); if (bf && e.getBoundingClientRect().height > r.height * .3) { tone = footOf(bf, e.getBoundingClientRect()); break; }
+    const g = cs.backgroundImage.match(/rgba?\([^)]*\)/g), c = g ? g[g.length - 1] : cs.backgroundColor, a = /rgba\(.*,\s*([\d.]+)\)/.exec(c);
     if (!c || c === 'transparent' || a && +a[1] < .7) continue; tone = c.replace(/rgba\((.*),[^,]*\)/, 'rgb($1)'); break;
   }
   const key = [tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom)].join('|'); if (key === footSeen) return; footSeen = key;

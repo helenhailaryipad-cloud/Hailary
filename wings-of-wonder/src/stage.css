@@ -27864,3 +27864,8 @@ html body #stage#stage#stage #main#main :is(.prd-top>b,.fq-list h3,.fq-list i,.f
 html body #stage#stage#stage #main#main .fq-list s{color:#6a5490!important}
 /* the Atlas needs a sky a little deeper than its painting, or the star lines are lost */
 html body #stage#stage#stage #main#main#main .cat-stage{background-color:#a99fe4!important;background-blend-mode:multiply}
+/* Star Rites: the tick line stands inside the frame, not on its rim */
+html body #stage#stage#stage #main#main .ra-room>.kit-one{padding:12px 26px 12px!important;gap:4px!important}
+html body #stage#stage#stage #main#main .ra-room>.kit-one .ra-auto{margin-top:-2px!important}
+@media (max-width:560px){html body #stage#stage#stage #main#main .ra-room>.kit-one .ra-btns button{min-height:0!important;height:42px!important;font-size:16px!important}}
+.ra-room{--foot-tone:#f8f2ec}
