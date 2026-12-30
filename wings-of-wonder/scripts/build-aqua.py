@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Every background of the game as a watercolour (user, 2026-12-30: "replace all of them that have a high contrast, completely, with watercolour"): art-source/aqua/<name>.webp
-(image model, repainted from the finely drawn painting with aqua/places Sky Garden as the sample, everything at the same place) -> src/assets/generated/<name>.webp in the size the game
-knows. Run it LAST, after build-onestyle.py or any builder that writes the same name. The five home places have their own script, build-home-aqua.py.
+"""The backgrounds that ARE watercolours (user, 2026-12-30: only the pages she names; now Summon): art-source/aqua/<name>.webp -> src/assets/generated/<name>.webp in the size the game knows.
+Sources that are not used lie in aqua/parked/ and are never built. The five home places have their own script, build-home-aqua.py.
     python3 scripts/build-aqua.py [names...]
 """
 import sys, os
