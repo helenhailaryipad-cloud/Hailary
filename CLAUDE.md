@@ -7602,6 +7602,10 @@ User: "yes, of course" (same style as the mini game lobbies). `gmLobby` (kit.js)
 - Titans: Shrine, Tomb, Synthesize. The tomb's map is as wide as the room, slides under the finger and follows her walk (`tzLook`); Summon / Dismiss is the painted button in the frame (grey = a tap says why). Synthesize: qualities, kinds, T1-T3 and only the places that are needed.
 - Holiday Fair: the fair's picture on top (`.kr-wide`; lights keep their place in % of the whole picture), bar The fair | Shop | For home | Calendar | Album | Rules; shop = squares with a price, a tap says what it is and gives. Treasure Hunt: Roll stands in the frame in the middle, everything else on the bar. Gear Hunt: prizes on the scene, one price a button (key if she has one, else prisms).
 
-## Upgrades is a narrow frame (2026-12-30)
-Photo of the Upgrades page without words: two lines cut the left and the right column off, both sides scribbled out. From 561 px on its frame is only `--t` x 6 wide in the middle, four squares in a row close together, the painting shows on both sides (last block of `stage.css`).
-Only this page for now; whether the other list pages (Guide, Daily, shops ...) get the same width was asked. RULE: squares stand close together, never spread over the whole width.
+## One width for every frame: 78% (2026-12-30)
+Photo of Upgrades with both sides cut off, then: "the wings below are light and beautiful, and above them lies such a huge brick; narrower, all the same width, not one wide, one narrow, one like a pillar; and with ten icons no window from floor to ceiling". A frame of 59% was too narrow.
+- `--fw` = 78% of the stage, in the middle, on EVERY page (last block of `stage.css`, "ONE WIDTH FOR EVERY FRAME"); the wings of the bar are 150 px wider and stand out on both sides. A phone keeps the whole width. A new frame joins that list and never gets a width of its own.
+- Squares keep their size (`--t`), six in a row instead of eight (Upgrades five, with names). REPLACES "eight in a row" above.
+- A list is as high as what is in it: at least `--fh`, at most the room, always standing on the bar; the painting shows above it. RULE: never a frame from wall to wall or from floor to ceiling for a few things.
+- New in a frame: Lucky Bags, Pearl Pack, Friendship (Together, Bonus, Store), Boss Roulette (wheel above, chances in the frame). Pages without a frame yet (Mythic Pets, Limited Editions, Featured, Sky Garden lists, Wing Atelier, EXP Forest) stand in the same column.
+- Check: a script that opens ~200 pages and prints the left and right edge of every frame in % (must be 11-89).
