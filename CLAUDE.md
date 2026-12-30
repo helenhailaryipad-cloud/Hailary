@@ -7563,5 +7563,10 @@ live.js no longer takes colour away or lays a dark haze over them (that had made
 
 ## Home places as watercolours (2026-12-30)
 Her soft colours alone still read as motley (every leaf and pebble was drawn). She wished for "a slight haze, something like watercolour" and chose it from three pictures ("the most ideal"). REPLACES the soft versions above: all five places are repainted as quiet watercolours, everything at the
-same place (`art-source/places/aqua/`, `scripts/build-home-aqua.py`, which replaced build-home-soft.py; the finely drawn paintings stay in `clear/`). Captions of the home icons have a solid thin plum edge, times a dark green one, so they hold on pale sand and marble.
+same place (`art-source/places/aqua/`, `scripts/build-home-aqua.py`, which replaced build-home-soft.py; the finely drawn paintings stay in `clear/`). Captions of the home icons: see the next section.
 RULE for a new home place: the same watercolour look (simplified leaves and grass, no fine lines, clear sky, not grey, not blurred). Heroes, islands and icons stay finely painted: that is what brings them forward. Other rooms keep their paintings until she asks.
+
+## Violet and gold (2026-12-30)
+User: "the game leans towards violet tones; gold and violet go together ... but too much violet may not work either." Approved from pictures: words under the pictures of home and of the dock (home and fights) are deep violet `#3d1f6e` in a soft white light, no edge
+(white got lost on the watercolours), times dark green `#17602f`; the power plate and the level medallion are iridescent violet enamel (`profile-plate.webp`, the blue painting = `profile-plate-blue.webp`, `build-profile-plate.py`, 1500 px). A book font for captions was refused.
+RULE, where it stops: words on ivory plates (Daily, Gameplay, chat, next task, frames of the rooms) stay dark brown; violet is for words under free pictures, enamel and jewels, never whole panels.

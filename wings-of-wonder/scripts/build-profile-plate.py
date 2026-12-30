@@ -24,7 +24,7 @@ def label(mask):
 ROOT = Path(__file__).resolve().parents[1]
 im = Image.open(ROOT/'scripts/art-source/ui/profile-plate.webp').convert('RGBA'); a = np.array(im)
 a[a[..., 3] < 20] = 0; a[a[..., 3] == 0, :3] = 0
-im = Image.fromarray(a); im = im.crop(im.getbbox()); W = 1024; im = im.resize((W, round(im.height*W/im.width)), Image.Resampling.LANCZOS)
+im = Image.fromarray(a); im = im.crop(im.getbbox()); W = 1500; im = im.resize((W, round(im.height*W/im.width)), Image.Resampling.LANCZOS)
 im.save(ROOT/'src/assets/generated/hud-profile.webp', quality=95, method=6)
 im.save(ROOT/'scripts/hosting-art/hud-profile.avif', quality=60, speed=4)
 a = np.array(im).astype(int); h, w = a.shape[:2]; pct = lambda x, y: (round(100*x/w, 1), round(100*y/h, 1))
@@ -32,7 +32,7 @@ a = np.array(im).astype(int); h, w = a.shape[:2]; pct = lambda x, y: (round(100*
 lab, n = label(a[..., 3] < 40); border = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1])
 holes = [(lab == i).sum() for i in range(1, n+1)]; big = max((i for i in range(1, n+1) if i not in border), key=lambda i: holes[i-1])
 ys, xs = np.nonzero(lab == big); print('hole centre', pct(xs.mean(), ys.mean()), 'diameter % of h', round(100*(ys.max()-ys.min())/h, 1), 'of w', round(100*(xs.max()-xs.min())/w, 1))
-# blue enamel: blue-dominant opaque pixels
+# violet enamel (blue before 2026-12-30, that painting = profile-plate-blue.webp): blue-dominant opaque pixels
 blue = (a[..., 2] > a[..., 0] + 30) & (a[..., 2] > a[..., 1] + 10) & (a[..., 3] > 200)
 lab2, n2 = label(blue); sizes = np.array([(lab2 == i).sum() for i in range(1, n2+1)]); order = np.argsort(sizes)[::-1]
 for i in order[:2]:

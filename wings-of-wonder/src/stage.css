@@ -10969,7 +10969,7 @@ html body #stage .city-hud .pf2 .pf2-band>span{gap:4px;font:900 clamp(12px,2.9cq
 html body #stage .city-hud .pf2 .pf2-band>span i{font-size:.8em;color:#ffd24a;-webkit-text-fill-color:#ffd24a;filter:none}
 html body #stage .city-hud .pf2 .pf2-xp{position:absolute;display:block;left:37.6%;width:49.6%;top:61.6%;height:2.6%;margin:0;border-radius:6px;background:#06143a;box-shadow:none;overflow:hidden}
 html body #stage .city-hud .pf2 .pf2-xp u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5ad04a,#c6ff7a);box-shadow:0 0 6px #9aff6a}
-html body #stage .city-hud .pf2 .pf2-lv{left:18.6%;top:83.4%;font:900 clamp(9px,2cqw,18px)/1 Georgia,serif;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #6aa8ff}
+html body #stage .city-hud .pf2 .pf2-lv{left:18.6%;top:83.4%;font:900 clamp(9px,2cqw,18px)/1 Georgia,serif;color:#fff;text-shadow:0 1px 2px #1d0a40,0 0 6px #c79aff}
 html body #stage .city-hud .pf2 .pf2-flame{position:absolute;left:40%;top:12%;width:58%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 70% 60%,#ffb24a88,#ff6a1a33 45%,transparent 70%);mix-blend-mode:screen;pointer-events:none;animation:pf2-flame 1.6s ease-in-out infinite alternate}
 @keyframes pf2-flame{from{opacity:.45;transform:scaleY(.9)}to{opacity:1;transform:scaleY(1.08) translateY(-4%)}}
 html body #stage .city-hud .pf2 .pf2-shine{display:none;position:absolute;left:34%;top:39%;width:58%;height:29%;border-radius:40px;overflow:hidden;pointer-events:none}
@@ -10987,7 +10987,7 @@ html body #stage .city-hud .pf2 .pf2-band b{display:none!important}
 html body #stage .city-hud .pf2 .pf2-band{top:41%;height:19%;justify-content:center;align-items:center;padding:0}
 html body #stage .city-hud .pf2 .pf2-band>span{justify-content:center;gap:.25em;font-size:min(3.2cqw,30px)}
 html body #stage .city-hud .pf2 .pf2-band>span i{font-size:1em}
-html body #stage .city-hud .pf2 .pf2-xp{background:#1c3a7a;box-shadow:inset 0 0 0 1px #ffffff22}
+html body #stage .city-hud .pf2 .pf2-xp{background:#2b1160;box-shadow:inset 0 0 0 1px #ffffff22}
 /* ===== Sky Garden (2026-11-27) ===== */
 body[data-screen=garden] #stage{width:min(100%,86dvh)!important;max-width:none!important}
 body[data-screen=garden] #stage>:is(header,nav,footer),body[data-screen=garden] .return-to-menu{display:none!important}
@@ -16147,8 +16147,8 @@ html body #stage #main .fx-room .fx-round i.ap-dot{position:absolute;top:2%;righ
 /* Profile plate power, readable (2026-12-03, user circled it: "hard to see"): solid light-gold digits with a dark
    navy outline instead of the gradient clipped into the gold-blue plate (blurred on the iPad). */
 html body #stage .city-hud .pf2 .pf2-band>span{color:#fff4c4!important;-webkit-text-fill-color:#fff4c4;background:none!important;filter:none!important;font-family:"Trebuchet MS",Arial,sans-serif!important;font-weight:900!important;letter-spacing:.02em;
- text-shadow:0 0 1px #0b1a4a,1px 1px 0 #0b1a4a,-1px -1px 0 #0b1a4a,1px -1px 0 #0b1a4a,-1px 1px 0 #0b1a4a,0 2px 0 #0b1a4a,0 0 8px #ffd25acc!important}
-html body #stage .city-hud .pf2 .pf2-band>span i{-webkit-text-fill-color:#ffd86a;color:#ffd86a;text-shadow:1px 1px 0 #0b1a4a,-1px -1px 0 #0b1a4a,1px -1px 0 #0b1a4a,-1px 1px 0 #0b1a4a}
+ text-shadow:0 0 1px #2a0f57,1px 1px 0 #2a0f57,-1px -1px 0 #2a0f57,1px -1px 0 #2a0f57,-1px 1px 0 #2a0f57,0 2px 0 #2a0f57,0 0 8px #ffd25acc!important}
+html body #stage .city-hud .pf2 .pf2-band>span i{-webkit-text-fill-color:#ffd86a;color:#ffd86a;text-shadow:1px 1px 0 #2a0f57,-1px -1px 0 #2a0f57,1px -1px 0 #2a0f57,-1px 1px 0 #2a0f57}
 
 /* Star Rites: each rite's own rare prizes (rates table, rotation list) */
 html body[data-screen=rites] #stage #modal.den-pop .rt-rates td b{color:#a0660e;-webkit-text-fill-color:#a0660e}
@@ -26405,9 +26405,14 @@ html body #stage #main .yd-pack>div button{min-width:0;min-height:0;width:auto;m
 /* ---- One round font for the home screen (2026-12-26, user with a photo of the reference: "the white is another font, clearer"): Nunito, OFL; white with a soft dark shadow. */
 @font-face{font-family:WonderRound;src:url(assets/fonts/wonder-round.woff2) format("woff2");font-weight:100 900;font-display:swap}
 html body #stage#stage #main .city-hud :is(button,span,small,b,strong,em,i,p,div):not(.pf2 *):not(.pf2){font-family:WonderRound,Arial,Helvetica,sans-serif!important}
-html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#fff!important;text-shadow:1px 0 0 #33215f,-1px 0 0 #33215f,0 1px 0 #33215f,0 -1px 0 #33215f,0 0 3px #33215f,0 1px 5px #33215fb0!important}
+html body #stage#stage #main .city-hud :is(.city-left-events .city-caption,.city-extra .city-caption,button.city-garden small,button.city-reward small,button.city-minigames.corner .city-caption,.city-skills .tool-cap){color:#3d1f6e!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0!important}
+/* 2026-12-30: words under pictures are deep violet in a soft white light (white got lost on the watercolours), times dark green */
+html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon.city-icon{isolation:auto!important}html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon .city-glyph{isolation:isolate}
+@media (max-width:560px){html body #stage#stage #main .city-hud .city-left-events:not(.cols3){width:55%!important;max-width:55%!important}html body #stage#stage #main .city-hud .city-left-events:not(.cols3) .city-caption{font-size:10px!important;letter-spacing:-.03em!important}}
+html body #stage#stage #main .city-hud .city-skills .city-tool:is(.tool-auto,.tool-mount) img{height:calc(100% - var(--hcap,14px) * .82)!important;object-position:50% 0}html body #stage#stage #main .city-hud .city-skills .city-tool:is(.tool-auto,.tool-mount) .tool-cap{bottom:-5%}
 /* words lie above the white light of the next icon */html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon{z-index:auto!important}html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon :is(.city-caption,small.city-time,em.fish-open){position:relative!important;inset:auto!important;z-index:2!important}
-html body #stage#stage #main .city-hud .city-extra em.fish-open.fish-open{text-shadow:1px 0 0 #143d20,-1px 0 0 #143d20,0 1px 0 #143d20,0 -1px 0 #143d20,0 0 3px #143d20!important}
+html body #stage#stage #main .city-hud :is(.city-left-events,.city-extra) .city-icon :is(small.city-time,em.fish-open.fish-open,em.fish-shut){color:#17602f!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0!important}
+html body #stage#stage .city-hud .city-rank.pt-home{color:#3d1f6e;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0}
 html body #stage#stage #main .city-hud .city-left-events.cols3 .city-icon{height:calc(var(--hglyph) + var(--hcap) * 2.05 + 9px)!important}
 @media (max-width:560px){.wd-side.l{padding-left:calc(var(--wdh) * .3)}.wd-side.r{padding-right:calc(var(--wdh) * .36)}html body[data-screen=home] #stage#stage #main .city-hud .city-dock .city-caption{letter-spacing:-.03em!important}}
 html body[data-screen=home] #stage#stage #main .city-hud .city-dock .wd-side .city-caption{letter-spacing:-.025em!important;font-size:calc(var(--dcap)*.95)!important}
@@ -27446,12 +27451,12 @@ html body[data-screen=home] #stage#stage #main .city-hud.city-hud{--wdh:10.4cqh}
 html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock.wdock{--ring:9.2cqh;--dcap:var(--hcap,14px)}
 html body[data-screen=home] #stage#stage #main .city-hud.city-hud .wd-side.l{padding-left:calc(var(--wdh)*.46);padding-right:calc(var(--ring)*.46)}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .wd-side.r{padding-right:calc(var(--wdh)*.56);padding-left:calc(var(--ring)*.46)}
 html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock .wd-side .city-icon:not(.city-more)>.city-glyph{top:17%!important;height:calc(69% - var(--dcap))!important;filter:drop-shadow(0 1px 1px #5a3a1277)}
-html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock .city-icon>.city-caption{bottom:13%!important;color:#3f2a10!important;text-shadow:none!important}
+html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock .city-icon>.city-caption{bottom:13%!important;color:#3d1f6e!important;text-shadow:none!important}
 html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock .wd-hero .city-glyph{bottom:calc(var(--dcap) + 1.1cqh)!important}
 @media (min-width:561px){html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-chat{bottom:13.4%}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-quest.nt-line{bottom:19.8%}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-quick{translate:0 -3.9cqh}}
 @media (max-width:560px){html body[data-screen=home] #stage#stage #main .city-hud.city-hud{--wdh:72px;--dkh:calc(70px + env(safe-area-inset-bottom,0px))}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock.wdock{--ring:62px;--dcap:min(11px,2.8cqw)}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .wd-side.l{padding-left:27px;padding-right:28px}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .wd-side.r{padding-right:35px;padding-left:28px}html body[data-screen=home] #stage#stage #main .city-hud.city-hud .city-dock .wd-hero .city-glyph{bottom:calc(var(--dcap) + 9px)!important}}
 html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock{--wdh:74px;--ring:68px;--dcap:14px}
-html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .wd-side .city-glyph{top:12px;bottom:calc(var(--dcap) + 14px)}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .city-caption{bottom:9px;color:#3f2a10}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .wd-hero .city-glyph{bottom:calc(var(--dcap) + 9px)}
+html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .wd-side .city-glyph{top:12px;bottom:calc(var(--dcap) + 14px)}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .city-caption{bottom:9px;color:#3d1f6e}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .wd-hero .city-glyph{bottom:calc(var(--dcap) + 9px)}
 @media (max-width:560px){html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock{--wdh:64px;--ring:56px;--dcap:11px}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .wd-side .city-glyph{top:10px;bottom:calc(var(--dcap) + 11px)}html body[data-screen=dungeon] #stage#stage #main .fight-dock.fight-dock .city-caption{bottom:8px}}
 /* ---- Halls on the two plates (2026-12-29, her photo of Guardian Hunt): the painting goes on below, everything to choose stands in ONE golden frame, name and level on the slim wings, captions of free pictures are letters */
 html body #stage#stage #main#main .rl-v2{background:linear-gradient(#fff8e640,#fff8e640),var(--rlbg) 50% 100%/auto 230%!important}
