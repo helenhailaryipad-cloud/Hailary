@@ -2828,7 +2828,7 @@ function eliteStore(){
  const pic=k==='weapon'?`<img src="${supWeaponPath(set)}" alt="">`:k==='wings'?shopWings(set.wings,set.fx):k==='hair'?`<img src="${supHairPath(set)}" alt="">`:k==='bubble'||k==='frame'?supPieceArt(set,k,true):`<img src="${supLookPath(set,0,'','')}" alt="">`;
  if(typeof Image!=='undefined')hairReady(supHairPath(set));
  shopShow({cls:'shw-elite',title:'Boutique',back:"go('home')",bg:'elite-hall',kind:k,pic,chips:[[uiIcon('gold'),fmt(S.gold)],[uiIcon('prism'),fmt(S.scales||0)]],time:`${supSetName(set)} · ${d?d+'d '+h+'h':h+'h'} left`,cp:supremeCp(set.id,k),
-  rar:'UR',name:p.name,sub:own?`Owned ×${own}`:`+${R.prisms} prisms as a gift`,buy:[eliteEuro(R.eur),`eliteAsk('${k}')`],stats:shopStats(st),
+  rar:'UR',name:p.name,sub:own?`Owned ×${own}`:'',pack:[[supPieceArt(set,k),1],[uiIcon('prism'),R.prisms]],buy:[eliteEuro(R.eur),`eliteAsk('${k}')`],stats:shopStats(st),
   thumbs:r.supremePieces.map(x=>[supPieceArt(set,x.id),`elitePiece='${x.id}';eliteStore()`,x.id===k,r.supremeCopies(S,set.id,x.id),x.name]),
   bar:`<div class="satchel-nav well-nav el-nav"><button onclick="go('fashion')">${denPlain}Wardrobe</button><button onclick="supremePick='${set.id}';supremeSel=null;go('citySupreme')">${denPlain}Crown Set</button><button aria-current="page">${denPlain}Crown Boutique</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('eliteSale')">${denPlain}Wings</button>`:''}</div>`});
  if(typeof faceWhenReady==='function')for(const q of ['.shw-big .sup-frame>img','.shw-thumbs .sup-frame>img'])faceWhenReady(q,'eliteSale');
