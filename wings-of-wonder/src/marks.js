@@ -118,6 +118,8 @@ const Marks = {
     ['get', /^(\w+Open)\(/, f => Marks.sweep(Marks.sweepRoom[f])],
     // --- friends: candies to give and to receive ---
     ['get', 'friendGiftAll(', () => Marks.flowers()],
+    ['get', 'friendRequests()', () => socialDue().requests > 0],
+    ['get', /^mailOpen\((\d+)\)/, id => WonderGear.socialState(S).mail.some(m => m.id === +id && !m.claimed)],
     ['get', "socialOpen('Friends')", () => Marks.flowers() || socialDue().requests > 0],
     // --- bag ---
     ['get', 'bagSortOpen(', () => Marks.openable() > 0],

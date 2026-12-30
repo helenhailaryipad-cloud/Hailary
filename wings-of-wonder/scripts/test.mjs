@@ -2360,10 +2360,10 @@ vm.runInContext(`
  S=defaults();openScreen('home');if(!$('#main').innerHTML.includes('city-chat')||!$('#main').innerHTML.includes('chatSheetOpen()'))throw Error('Home chat strip');
  chatChannel='Guild';let sheet=chatSheet();if(!sheet.includes('chat-sheet over')||!sheet.includes('Here')||!sheet.includes('Phrases')||!sheet.includes('rolled'))throw Error('Chat sheet');
  chatChannel='Squad';chatWith='nyra';if(chatTarget()!=='p:nyra'||!chatSheet(true).includes('chat-squad'))throw Error('Squad member talk');chatWith=null;
- chatChannel='System';if(!chatSheet(true).includes('System messages only'))throw Error('System is read-only');
- for(const page of ['Chat','Friends','Mail','Notes']){socialOpen(page);if(screen!=='citySocial'||!$('#main').innerHTML.includes('soc-p-'+(page==='Chat'?'friends':page.toLowerCase())))throw Error('Social page '+page)}
+ chatChannel='System';if(chatSheet(true).includes('chatText'))throw Error('System is read-only');
+ for(const page of ['Chat','Friends','Mail','Notes']){socialOpen(page);if(screen!=='citySocial'||!$('#main').innerHTML.includes('soc-p-'+(page==='Chat'?'friends':page==='Notes'?'mail':page.toLowerCase())))throw Error('Social page '+page)}
  socialOpen('Friends');friendGiftAll();if(r.socialState(S).sent.length!==4)throw Error('Gift All from the page');
- socialOpen('Mail');const before=r.bagCount(S,'chest1');mailChecked=[];mailAll('mail');mailTake('mail');if(r.bagCount(S,'chest1')!==before+1||r.socialState(S).mail.some(m=>m.kind==='mail'&&!m.claimed))throw Error('Claim all mail');
+ socialOpen('Mail');const before=r.bagCount(S,'chest1');mailTake();if(r.bagCount(S,'chest1')!==before+1||r.socialState(S).mail.some(m=>m.kind==='mail'&&!m.claimed))throw Error('Claim all mail');
  chatChannel='Globe';socialOpen('Chat');if(socialPage!=='Friends'||!chatSheet().includes('chat-line'))throw Error('Chat is one window');socialStop();chatStop();
 }
 `,context);
