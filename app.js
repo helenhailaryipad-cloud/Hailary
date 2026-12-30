@@ -1785,8 +1785,8 @@ function homeRightFit(){
  ex.style.removeProperty('--hglyph');const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
  const ok=()=>{if(!fit())return false;const was=own(),big=hud.querySelector('.city-left-events.lf-big')?.querySelector('.city-glyph')?.offsetWidth||0;for(let g=big;g>was+1;g-=4){ex.style.setProperty('--hglyph',g+'px');if(fit())return true}ex.style.removeProperty('--hglyph');return fit()};
  hud.classList.remove('rush-slim','rx-tight','rx-one','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;
- // still ONE column at the edge (user drew it, 2026-12-30: the second column stood in the middle of the islands): the pictures get a little smaller, two by two only when even 34 px do not fit
- hud.classList.add('rx-one');for(let g=Math.min(46,own()||46);g>=34;g-=2){ex.style.setProperty('--hglyph',g+'px');if(fit())return}ex.style.removeProperty('--hglyph');hud.classList.remove('rx-one');
+ // still ONE column at the edge (user drew it, 2026-12-30: the second column stood in the middle of the islands): the pictures get a little smaller, two by two only when even 34 px (phone 29) do not fit
+ hud.classList.add('rx-one');for(let g=Math.min(46,own()||46),lo=hud.offsetWidth<=560?29:34;g>=lo;g-=g>36?2:1){ex.style.setProperty('--hglyph',g+'px');if(fit())return}ex.style.removeProperty('--hglyph');hud.classList.remove('rx-one');
  hud.classList.add('rx-two');if(ok())return;
  const H=hud.getBoundingClientRect().top,jr=jobs.getBoundingClientRect();jobs.style.setProperty('top',Math.max(0,sk.getBoundingClientRect().top-H-6-jr.height)+'px','important')
 }
