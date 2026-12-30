@@ -1591,8 +1591,8 @@ function homeLeftFit(){try{
  // Pictures as big as the room allows (2026-12-30, user: "the icons on the left are tiny"): three columns, every row only as high as what is in it; measured once at 36 px, the rest is arithmetic (one layout of home costs a lot).
  e.classList.remove('lf-big','lf-s1','lf-s2','lf-s3');e.style.removeProperty('--hglyph');
  {const W=e.closest('#stage')?.clientWidth||800,cap=W<=560?42:Math.min(54,Math.round(W*.064)),low=W<=560?30:36,rows=Math.ceil(n/3);
-  if(rows<=8){set(3);e.classList.add('lf-big');const size=g=>e.style.setProperty('--hglyph',g+'px');size(36);
-   const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom)),fold=e.querySelector('.city-fold')?.getBoundingClientRect().height||0;
+  if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>e.style.setProperty('--hglyph',g+'px');size(36);
+   const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom)),fold=n%3?0:e.querySelector('.city-fold')?.getBoundingClientRect().height||0;/* the arrow stands in the free place of the last row */
    for(let g=Math.max(low,Math.min(cap,36+Math.floor((gTop-6-fold-last)/rows))),k=0;g>=low&&k<8;g-=3,k++){size(g);if(!hits())return}
    e.classList.remove('lf-big');e.style.removeProperty('--hglyph')}}
  // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled

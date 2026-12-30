@@ -1039,10 +1039,11 @@ function citySocial(){
  if(chatNow)chatSheetOpen();
 }
 // The strip on the home screen: the latest two World lines; tap it for the chat, the bubble for friends and mail.
+function chatStripLines(){return WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>c.kind==='sys'?`<div>${esc(c.text)}</div>`:`<div><b>${c.from==='me'?esc(heroNm()):esc(folk(c.from)?.name||'Adventurer')}:</b> ${esc(c.text)}</div>`).join('')}
 function homeChat(){
  if(WonderGear.socialTick(S))save();socialArtVars();const due=socialDue(),n=due.mail+due.requests;
- const lines=WonderGear.chatFeed(S,'Globe',Date.now(),2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(folk(c.from)?.name||'Adventurer'))+': '+esc(c.text)}</div>`).join('');
- return `<div class="city-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
+ const lines=chatStripLines();
+ return `<div class="city-chat chat-strip" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}<button class="city-social" aria-label="Friends and mail" onclick="event.stopPropagation();socialOpen(${due.mail?"'Mail'":"'Friends'"})">${denPlain}${socIcon(6)}${n?'<i class="soc-dot">'+n+'</i>':''}</button></div>`;
 }
 
 // ---- Guild room (rules: WonderGear.guild*). Without a guild: a list of AI guilds to join and Found a Guild. --------

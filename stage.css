@@ -28714,7 +28714,8 @@ html body #stage#stage#stage#stage #main#main#main .so2-l>p{font-size:16.5px!imp
 html body[data-screen=citySocial] #stage#stage#stage#stage #main#main#main .chat-sheet.cht{bottom:110px!important}
 }
 /* HOME, LEFT ICONS BIGGER (user, 2026-12-30): homeLeftFit picks the size, a row is only as high as its picture, caption and time */
-html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big{row-gap:5px!important}
+html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big{row-gap:3px!important}
+html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big.lf-row .city-fold{flex:0 0 33%!important;height:auto!important;align-self:center!important;justify-content:center!important;margin:0!important}
 html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon.city-icon{height:auto!important}
 html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon :is(.city-caption,small.city-time){line-height:1.08!important}
 /* FIGHT, LYING IPAD */ /* THE FIGHT (user photo, 2026-12-30): the chat strip stands above the wings of the dock; the city's list shows whole names, the colour of the rim says who is who */
@@ -28722,3 +28723,11 @@ html body[data-screen=dungeon]:has(.fight-dock) #stage#stage#stage #main#main .c
 @media (max-width:560px){html body[data-screen=dungeon]:has(.fight-dock) #stage#stage#stage #main#main .crawl-info{margin-bottom:84px!important}html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list{max-height:28%!important}html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row em{display:none!important}}
 html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row:not(.now,.down) em{display:none!important}
 html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media (min-width:561px){html body[data-screen=home] #stage#stage#stage #main#main .city-hud.city-hud .city-quest.nt-line{bottom:21%!important}html body[data-screen=home] #stage#stage#stage #main#main .city-hud.city-hud .city-quick{translate:0 -5cqh!important}}
+/* CHAT STRIP: one golden frame, the same on home and in every fight (user, 2026-12-30: "one cannot tell what frame it is in, as always") */
+html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip.chat-strip{display:grid!important;align-content:center!important;gap:2px!important;height:62px!important;min-height:0!important;box-sizing:border-box!important;padding:0 58px 0 20px!important;background:none!important;border:1px solid transparent!important;border-radius:0!important;border-image:var(--kit-frame) 172 fill/27px/6px!important;box-shadow:none!important;overflow:visible!important}
+html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip>div{font:400 15.5px/1.3 Arial,sans-serif!important;color:#3a2814!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip>div b{font-weight:800!important;color:#8a3f0a!important}
+html body[data-screen=home] #stage#stage#stage #main#main .chat-strip .city-social{right:10px!important;top:50%!important;translate:0 -50%!important;width:44px!important;height:44px!important}
+html body[data-screen=dungeon] #stage#stage#stage #main#main .chat-strip .soc-ico{right:10px!important;width:44px!important;height:44px!important}
+@media (max-width:560px){html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip.chat-strip{height:50px!important;padding:0 44px 0 14px!important;border-image-width:22px!important;border-image-outset:4px!important}html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip>div{font-size:13px!important}html body:is([data-screen=home],[data-screen=dungeon]) #stage#stage#stage #main#main .chat-strip :is(.city-social,.soc-ico){width:34px!important;height:34px!important;right:7px!important}}
