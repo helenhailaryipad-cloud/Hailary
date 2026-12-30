@@ -270,13 +270,7 @@ def braid_fill(frame):
     if not src.exists() or frame.size != (1000, 1600): return frame
     g = Image.open(src).convert('RGBA').resize((512, 768), Image.LANCZOS)
     G = Image.new('RGBA', frame.size, (0, 0, 0, 0)); G.paste(g, (100, 40))
-    A = np.array(G).astype(float); O = np.array(frame.convert('RGBA')).astype(float)
-    yy, xx = np.mgrid[0:O.shape[0], 0:O.shape[1]]
-    w = np.clip((yy-330)/40, 0, 1)*(xx < 430)
-    pa = np.where(w > 0, A[..., 3]/255, 0); po = np.where(w < 1, O[..., 3]/255, 0)
-    wa, wo = w*pa, (1-w)*po; s = np.maximum(wa+wo, 1e-6)
-    rgb = (A[..., :3]*wa[..., None] + O[..., :3]*wo[..., None])/s[..., None]
-    return Image.fromarray(np.dstack([rgb, np.maximum(pa, po)*255]).clip(0, 255).astype(np.uint8))
+    return G   # the whole hairstyle since 2026-12-30: the cut-out had holes between the golden leaves and a step in the braid
 
 
 # ---------- hairstyles painted on the bald base body (1024 x 1536) ----------
