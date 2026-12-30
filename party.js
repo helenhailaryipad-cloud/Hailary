@@ -211,10 +211,6 @@ const PARTY_SETS = {
 function partySet() { let k = ''; try { k = localStorage.getItem('wow-pm-set') || ''; } catch {} return PARTY_SETS[k] ? k : 'beasts'; }
 function partyApplySet() { const pets = PARTY_SETS[partySet()].pets; Party.tiers.forEach((t, i) => { t[1] = pets[i]; }); }
 function partySetPick(k) { try { localStorage.setItem('wow-pm-set', k); } catch {} partyApplySet(); partyView === 'board' ? partyPlay() : showParty(); }
-function partySetRow() {
-  const cur = partySet();
-  return `<div class="pmg-sets"><small>Your pets</small>${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')">${denPlain}<img src="${artPath('party-' + k + '-11')}" alt=""><b>${s.name}</b></button>`).join('')}</div>`;
-}
 function partyArt(t) { return artPath('party-' + partySet() + '-' + t); }
 // Levels: Kids / Normal / Hard (rules in Party.modes). The choice is per device (localStorage wow-pm-mode); the Kids
 // round lives on this device only (wow-pm-kid), the Hard round in S.party.hr, the Normal round in S.party.round.
@@ -233,10 +229,6 @@ function partyModeLine(m) {
   const H = Party.modes.hard, pet = t => Party.tiers[t - 1][1];
   return m === 'kid' ? `3×3 board · make a ${pet(Party.modes.kid.goal)} · no stamina, never lost`
     : m === 'hard' ? `${H.moves} moves · points ×${H.mul} · make a ${pet(H.goal)} for +${fmt(H.bonus)}` : 'Play as long as you can · your best round ranks you';
-}
-function partyModeRow() {
-  const m = partyMode();
-  return `<div class="pmg-modes"><div class="dfl-modes">${Object.keys(PARTY_MODES).map(k => `<button class="${m === k ? 'on' : ''}" onclick="partyModePick('${k}')">${denPlain}<b>${PARTY_MODES[k]}</b></button>`).join('')}</div><small class="pmg-modeline">${partyModeLine(m)}</small></div>`;
 }
 partyApplySet();
 function partyIconPos(id) { const n = Party.itemIds.indexOf(id); return (n % 2) * 100 + '% ' + Math.floor(n / 2) * 100 + '%'; }
@@ -279,26 +271,23 @@ function showParty() {
   partyMark('lobby');
   partyView = 'lobby'; partyWandArmed = false; const v = partyState(); save();
   const rank = Party.rankOf(v.best, v.bestAt, v.period), claim = partyClaimable(v);
-  // One column of even rows (2026-12-26, owner photo of a 13-inch iPad lying: single pieces had slid to the right, "?" was gone, captions lay on the edge): nothing is placed by hand any more.
-  $('#main').innerHTML = `<section class="pp-room pl3" style="--ppbg:url('${artPath('comp-party-bg')}')">
-   <div class="pl3-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="pl3-pill">${wico('time')}<b class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</b></span><i></i><span class="pl3-pill">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span><button class="pl3-q" onclick="partyRules()" aria-label="How to play">${denPlain}?</button></div>
-   <h1 class="pl3-title">Pet Merge</h1>
-   <div class="pl3-score"><span>Best <b>${fmt(v.best)}</b></span><span>Rank <b>${rank || '–'}</b></span></div>
-   <div class="pl3-pass">${[['a', 10, 'Plus Pass'], ['h', 11, 'Premium Pass']].map(([k, t, n]) => `<button class="${k} ${v.unlock[k] ? 'on' : ''}" onclick="partyUnlock('${k}')">${denPlain}<img src="${partyArt(t)}" alt=""><span>${n}</span>${v.unlock[k] ? '<b>✓</b>' : ''}</button>`).join('')}</div>
-   <div class="pl3-mid">${partyHow()}</div>
-   <button class="pp-start pmg-play" onclick="partyPlay()">${denPlain}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15l13-7.5z" fill="currentColor"/></svg>${(r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play'}</button>
-   <div class="pp-bar ico-bar">${[['purse', 'Points', 'partyTrack()', claim.track], ['gift', 'Rewards', 'partyRewardsPop()'], ['cup', 'Ranking', 'partyRankPop()'], ['casket', 'Gift Pack', 'partyPacksPop()'], ['star', 'Awards', 'partyAchPop()', claim.ach]].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>
+  // The lobby in the one format (2026-12-30, owner: "two styles, or even more: round buttons, square ones, then a round one again and the beautiful wings"): picture with the chosen pets, ONE golden frame, the wing bar. Classes .gml-*: the lobby of any mini game.
+  const lab = (r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play', m = partyMode(), cur = partySet(), p = t => `<img src="${partyArt(t)}" alt="">`;
+  $('#main').innerHTML = `<section class="pp-room gml" style="--ppbg:url('${artPath('comp-party-bg')}')">
+   <div class="gml-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="gml-w">${wico('time')}<b class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</b></span><span class="gml-w">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
+   <div class="gml-pic"><h1 class="gml-title">Pet Merge</h1><div class="gml-trio">${p(5)}${p(11)}${p(8)}</div></div>
+   <div class="gml-f">
+    <ol class="gml-steps"><li><span>${p(1)}<i>➜</i></span><b>Swipe</b></li><li><span>${p(1)}<i>+</i>${p(1)}</span><b>Two alike merge</b></li><li><span>${p(2)}</span><b>Bigger pet</b></li></ol>
+    <div class="gml-tiles">${Object.entries(PARTY_SETS).map(([k, s]) => `<button class="${k === cur ? 'on' : ''}" onclick="partySetPick('${k}')" aria-label="${s.name}">${denPlain}<img src="${artPath('party-' + k + '-11')}" alt=""></button>`).join('')}</div>
+    <div class="gml-tabs">${Object.keys(PARTY_MODES).map(k => `<button class="${m === k ? 'on' : ''}" onclick="partyModePick('${k}')">${denPlain}${PARTY_MODES[k]}</button>`).join('')}</div>
+    <p class="gml-line">${partyModeLine(m)}</p>
+    <div class="gml-go">${[['a', 10, 'Plus Pass'], ['h', 11, 'Premium Pass']].map(([k, t, n]) => `<button class="gml-2 ${v.unlock[k] ? 'on' : ''}" onclick="partyUnlock('${k}')">${denPlain}${p(t)}<span>${n}${v.unlock[k] ? ' ✓' : ''}</span></button>`).join(`<button class="gml-play" onclick="partyPlay()">${denPlain}<b>${lab}</b></button>`)}</div>
+    <p class="gml-best">Best <b>${fmt(v.best)}</b> · Rank <b>${rank || '–'}</b></p>
+   </div>
+   <div class="pp-bar ico-bar">${[['purse', 'Points', 'partyTrack()', claim.track], ['gift', 'Rewards', 'partyRewardsPop()'], ['cup', 'Ranking', 'partyRankPop()'], ['casket', 'Gift Pack', 'partyPacksPop()'], ['star', 'Awards', 'partyAchPop()', claim.ach], ['scroll', 'Rules', 'partyRules()']].map(([i, t, f, dot]) => `<button onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small>${dot ? '<em></em>' : ''}</button>`).join('')}</div>
   </section>`;
-  partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick(); pmgFit();
+  partyStop(); partyTimer = setInterval(partyTick, 1000); partyTick();
 }
-// The How to play card must never cover Play (owner photo on a 4:5 iPad window): it is fitted into its own row.
-function pmgFit() {
-  const c = document.querySelector('.pl3-mid .pmg-how'), m = c?.parentElement; if (!c || !m) return;
-  c.style.transform = ''; c.classList.remove('tight');
-  if (c.offsetHeight > m.clientHeight) c.classList.add('tight');
-  if (c.offsetHeight > m.clientHeight && m.clientHeight > 40) c.style.transform = `scale(${Math.max(.55, m.clientHeight / c.offsetHeight).toFixed(3)})`;
-}
-if (typeof addEventListener === 'function') addEventListener('resize', () => { if (partyView === 'lobby') pmgFit(); });
 function partyClaimable(v) { return { track: Party.track.some((row, i) => Party.trackOpen(v, i) && (!v.track.b.includes(i) || (v.unlock.a && !v.track.a.includes(i)) || (v.unlock.h && !v.track.h.includes(i)))), ach: Object.keys(Party.achieve).some(t => v.reach >= +t && !v.ach.includes(+t)) }; }
 // Between its turns in the mini game rotation (ARCADE in app.js) Pet Merge is closed: when it opens again (time left and
 // the local day / hour) and what to play now instead.
@@ -311,13 +300,6 @@ function partyClosed() {
    <p class="pmg-cl-now">Play now instead: <b>${now[2]}</b></p><button class="primary" onclick="go('${now[0]}')">${denPlain}▶ Play ${now[2]}</button></div></section>`;
 }
 // How to play on the lobby: three steps with the real pets (swipe, two alike merge, a bigger pet and points).
-function partyHow() {
-  const p = t => `<img src="${partyArt(t)}" alt="${Party.tiers[t - 1][1]}">`;
-  return `<div class="pmg-how"><b class="pmg-how-h">How to play</b><ol>
-   <li><span class="pmg-pic pmg-s1">${p(1)}<i class="pmg-arrow">➜</i><img class="pmg-glove" src="${artPath('tut-hand')}" alt=""></span><b>Swipe</b><small>All pets slide</small></li>
-   <li><span class="pmg-pic pmg-s2">${p(1)}<i class="pmg-plus">+</i>${p(1)}</span><b>Two alike merge</b><small>Same pets join</small></li>
-   <li><span class="pmg-pic pmg-s3">${p(2)}<i class="pmg-pts">+${Party.points(2)}</i></span><b>Bigger pet</b><small>More points</small></li></ol>${partySetRow()}${partyModeRow()}</div>`;
-}
 // Finger hint on the board (owner: "show the player with a little finger what to press"): a new player (fewer than
 // PARTY_HINT_NEW moves on this device) sees a glove swipe across the board in a direction that merges two pets, with
 // one short line; it stops on the first touch and comes back after PARTY_HINT_IDLE ms without a move (until
