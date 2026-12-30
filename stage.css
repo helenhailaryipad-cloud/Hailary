@@ -28750,3 +28750,7 @@ html body #stage#stage#stage #modal#modal .den-pickgo>button{margin:0!important;
 html body #stage#stage:has(>#bgfPill) #cloudPill.bgf-pill{margin-top:32px}
 html body #stage#stage#stage #modal#modal .den-picker:not(.den-summoned){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
 html body #stage#stage#stage #modal#modal .den-picker:not(.den-summoned)>.den-card{flex:0 0 84px!important;width:84px!important}
+/* HOME, RIGHT SIDE IN ONE COLUMN (user drew it, 2026-12-30): the cards above say one line less, the four buttons stand closer */
+html body[data-screen=home] #stage#stage#stage #main#main .city-hud.rx-one .city-rush>span,html body[data-screen=home] #stage#stage#stage #main#main .city-hud.rx-one .city-preview>span{display:none!important}
+@media (min-width:561px) and (max-height:1000px){html body[data-screen=home] #stage#stage#stage #main#main .city-hud.rx-one .city-jobs{gap:4px!important}html body[data-screen=home] #stage#stage#stage #main#main .city-hud.rx-one .city-jobs button{height:40px!important;min-height:0!important}}
+html body[data-screen=home] #stage#stage#stage #main#main .city-hud.rx-one .city-extra .city-icon :is(.city-caption,small.city-time){line-height:1.05!important}

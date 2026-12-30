@@ -943,9 +943,11 @@ const SHOOT_BOWS={1:[0.397,0.104,0.011,0.985],2:[0.352,0.064,0.011,0.951],3:[0.3
 // User: "bows can be bigger: it is a weapon, it should look threatening, not only flowers".
 const SHOOT_PAD=120,SHOOT_TOP=130,SHOOT_BOW_SCALE=1.9;
 const shootBowSource=w=>!w||w===11||w===12||w===13?2:w;
+// Her raised forearm (and its sleeve) lies over the hair (user photo, 2026-12-30: hair shone through the wrist).
+const SHOOT_ARM='M40 126 L178 132 L196 126 L212 126 L208 164 L142 167 L104 182 L40 196 Z';
 function shootRegister(d,full=d){
  const id='shoot:'+full;
- if(!WonderWardrobe.get(id))WonderWardrobe.register({id,kind:'dress',bodyErase:'fit-shoot-'+d+'-erase',layers:[{slot:'garmentFront',asset:dyeArt('fit-shoot-',full)},{slot:'accessoriesFront',asset:dyeArt('fit-shoot-',full,'-hands')}]});
+ if(!WonderWardrobe.get(id))WonderWardrobe.register({id,kind:'dress',bodyErase:'fit-shoot-'+d+'-erase',layers:[{slot:'garmentFront',asset:dyeArt('fit-shoot-',full)},{slot:'accessoriesFront',asset:'fit-shoot-body',rect:[0,40,500,750],clip:SHOOT_ARM},{slot:'accessoriesFront',asset:dyeArt('fit-shoot-',full),clip:SHOOT_ARM},{slot:'accessoriesFront',asset:dyeArt('fit-shoot-',full,'-hands')}]});
  return id;
 }
 // The bow stands upright in her fist, string toward her, belly toward the foe; returns the item id.
@@ -1773,7 +1775,10 @@ function homeRightFit(){
  // as big as the icons on the left, or the next smaller size that still fits
  ex.style.removeProperty('--hglyph');const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
  const ok=()=>{if(!fit())return false;const was=own(),big=hud.querySelector('.city-left-events.lf-big')?.querySelector('.city-glyph')?.offsetWidth||0;for(let g=big;g>was+1;g-=4){ex.style.setProperty('--hglyph',g+'px');if(fit())return true}ex.style.removeProperty('--hglyph');return fit()};
- hud.classList.remove('rush-slim','rx-tight','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;hud.classList.add('rx-two');if(ok())return;
+ hud.classList.remove('rush-slim','rx-tight','rx-one','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;
+ // still ONE column at the edge (user drew it, 2026-12-30: the second column stood in the middle of the islands): the pictures get a little smaller, two by two only when even 34 px do not fit
+ hud.classList.add('rx-one');for(let g=Math.min(46,own()||46);g>=34;g-=2){ex.style.setProperty('--hglyph',g+'px');if(fit())return}ex.style.removeProperty('--hglyph');hud.classList.remove('rx-one');
+ hud.classList.add('rx-two');if(ok())return;
  const H=hud.getBoundingClientRect().top,jr=jobs.getBoundingClientRect();jobs.style.setProperty('top',Math.max(0,sk.getBoundingClientRect().top-H-6-jr.height)+'px','important')
 }
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeRightFit());
