@@ -22,3 +22,6 @@ for n in ('tip', 'band'):
     keep = np.clip(nd.gaussian_filter(gold.astype(float), 1), 0, 1)[..., None]; y = np.linspace(0, 1, a.shape[0])[:, None, None]
     field = np.array([255, 254, 249.]) * (1 - y) + np.array([252, 245, 228.]) * y; a[..., :3] = c * keep + field * (1 - keep)
     Image.fromarray(a.round().astype('uint8')).save(O / f'dock-{n}-plain.webp', quality=95, method=6)
+# The bar's straight piece repeats and is cut anywhere: it is one even column, the tip's own edge, so no seam shows where a wing begins (2026-12-30)
+t = np.array(Image.open(O / 'dock-tip-plain.webp').convert('RGBA')).astype(float)[:, -8:-2].mean(1, keepdims=True)
+Image.fromarray(np.repeat(t, 1820, 1).round().clip(0, 255).astype('uint8')).save(O / 'dock-band-plain.webp', lossless=True, method=6)
