@@ -28296,5 +28296,8 @@ html body #stage#stage#stage #main#main .th-info :is(small,em,.th-next){font-siz
 /* Upgrades, narrower (2026-12-30): she cut the sides of the frame off on a photo; the squares stand close together in the middle */
 @media (min-width:561px){
 html body #stage#stage#stage #main#main#main .ph-room>.kit-one{width:min(94%,calc(var(--t)*6))!important;margin:8px auto 0!important;align-self:center!important}
-html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 6px!important}
+html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px 6px!important;padding:0!important}
+html body #stage#stage#stage #main#main#main .ph-room .ph-card{gap:3px!important}
+html body #stage#stage#stage #main#main#main .ph-room .ph-card>svg{display:none!important}
 }
+@media (max-width:560px){html body #stage#stage#stage #main#main#main .ph-room .ph-card b{font-size:12px!important;letter-spacing:-.3px}}
