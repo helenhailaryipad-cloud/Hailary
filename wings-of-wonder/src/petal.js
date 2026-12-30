@@ -201,7 +201,7 @@ function ptMapLayout() {
       ${done ? `<path class="ed2" d="${done}"/><path class="bd2" d="${done}"/><path class="st2" d="${done}"/>` : ''}${posies.join('')}</svg>
     ${pts.filter(q => q[2] >= from && q[2] <= top).map(([x, y, n]) => { const s = p.st[n] || 0, open = n <= next, cur = n === next, L = Petal.level(n);
       return `<button class="ps3-node ${cur ? 'cur' : s ? 'done' : open ? 'open' : 'lock'}" style="left:${f(x)}px;top:${f(y)}px" ${open ? `onclick="petalOpen(${n})"` : 'disabled'} aria-label="Level ${n}">${denPlain}
-        <b>${n}</b>${cur ? ptTileHtml(L.goals[0].k, 'ps3-nt') + '<span class="ps3-flag">Play ▶</span>' : ''}${s ? `<span class="ps3-stars">${star(s > 0)}${star(s > 1)}${star(s > 2)}</span>` : ''}${!open ? lock : ''}${n % 5 === 0 ? '<i class="ps3-gift">' + wico('gift') + '</i>' : ''}</button>`; }).join('')}`;
+        <b>${n}</b>${cur ? ptTileHtml(L.goals[0].k, 'ps3-nt') + '<span class="ps3-flag">Play</span>' : ''}${s ? `<span class="ps3-stars">${star(s > 0)}${star(s > 1)}${star(s > 2)}</span>` : ''}${!open ? lock : ''}${n % 5 === 0 ? '<i class="ps3-gift">' + wico('gift') + '</i>' : ''}</button>`; }).join('')}`;
   const cur = pts[ci]; if (cur) road.scrollTop = Math.max(0, cur[1] - road.clientHeight * .58);
 }
 function petalOpen(n) {
