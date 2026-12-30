@@ -88,26 +88,14 @@ function mrUp(id) { const st = MrPets.stars(S, id); if (!MrPets.up(S, id)) retur
 function showMrPets() {
   const M = MrPets, p = M.byId(mrTab), own = M.owns(S, p.id), ult = mrForm ? mrForm === 'u' : M.ultimate(S, p.id), pic = artPath('familiar-' + p.id.slice(1) + (ult ? 'u' : ''));
   const st = M.stars(S, p.id), aw = M.awaken(S, p.id), pct = M.skillPct(S, p.id) || 350, other = M.list.find(x => x.id !== p.id);
-  const tabs = M.list.map(x => `<button class="mr-tab${x.id === mrTab ? ' on' : ''}" onclick="mrTab='${x.id}';mrForm='';showMrPets()">${denPlain}<img src="${artPath('familiar-' + x.id.slice(1) + (M.ultimate(S, x.id) ? 'u' : ''))}" alt=""><b>${esc(x.name)}</b>${M.owns(S, x.id) ? '<small>' + M.stars(S, x.id) + '★</small>' : ''}</button>`).join('');
-  const lad = M.ladder.map(([k, t, a, f]) => `<li class="${f(st, aw) ? 'done' : ''}"><b>${k}</b><span>${t}</span><em>All pets +${a}%</em></li>`).join('');
-  const W = M.win(), winLine = W.open ? `Limited offer · ends in ${mrLeft(W.ends)}` : `Sold out · next offer in ${mrLeft(W.next)}`;
-  const packs = M.packs.map(k => { const w = M.why(S, p.id, k.n); return `<div class="mr-pack${w === 'Bought' || w === 'Owned' ? ' got' : ''}"><b>${k.n === 1 ? 'Open the pet' : k.shards + ' Shards'}</b><span>${k.text}</span><button ${w ? 'disabled' : ''} onclick="mrAsk('${p.id}',${k.n})">${denPlain}${w === 'Bought' || w === 'Owned' ? w + ' ✓' : w ? w : mrFmtEur(k.eur)}</button></div>`; }).join('');
-  const need = M.upNeed(S, p.id), sh = M.shards(S, p.id);
-  const grow = own ? `<div class="mr-card mr-grow"><h4>Mythic Shards <small>${need ? (st < 6 ? '6★ Ultimate form' : 'Awakening ' + (aw + 1)) : 'MAX'}</small></h4><div class="mr-bar"><i style="width:${need ? Math.min(100, sh / need * 100) : 100}%"></i><b>${fmt(sh)}${need ? ' / ' + need : ''}</b></div><button class="mr-up" ${need && sh >= need ? '' : 'disabled'} onclick="mrUp('${p.id}')">${denPlain}${st < 6 ? 'Star-up' : 'Awaken'}</button><p class="mr-src">Shards: the limited packs below, and one a day from the last chest of the Day Plan.</p></div>` : '';
-  $('#main').innerHTML = `<section class="mr-room" style="--mr:${p.color}">
-   <div class="mr-top"><button class="mr-back" data-back onclick="mrBack()" aria-label="Back">‹</button><h2>Mythic Pets</h2><span class="mr-wallet">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
-   <div class="mr-tabs">${tabs}</div>
-   <div class="mr-stage"><img class="mr-pic" src="${pic}" alt=""><i class="mr-mr">MR</i>
-    <div class="mr-forms"><button class="${!ult ? 'on' : ''}" onclick="mrForm='a';showMrPets()">${denPlain}Adult form<small>5★</small></button><button class="${ult ? 'on' : ''}" onclick="mrForm='u';showMrPets()">${denPlain}Ultimate form<small>6★</small></button></div></div>
-   <div class="mr-name"><h3>${esc(ult ? p.ult : p.adult)}</h3>${p.tags.map((t, i) => `<i class="mr-tag t${i}">${t}</i>`).join('')}${own ? `<em>${st}★${aw ? ' · Awaken ' + aw : ''}</em>` : '<em class="no">Not owned</em>'}</div>
-   <div class="mr-card"><h4>${esc(p.skill)} <small>Active · cooldown ${M.cd} s</small></h4><p>${esc(p.text.replace('{pct}', pct + '%'))}</p></div>
-   <div class="mr-card"><h4>Moon & Shadow Pact <small>Passive</small></h4><p>When ${esc(p.name)} and ${esc(other.name)} fight together (lead pet or Primary Pet slots): all pets' damage +${M.pair}%.${M.pairOn(S) ? ' <b class="on">Active</b>' : ''}</p></div>
-   <div class="mr-card"><h4>Star levels <small>every pet's ATK and damage</small></h4><ol class="mr-lad">${lad}</ol></div>
-   ${grow}
-   <p class="mr-win${W.open ? ' on' : ''}">${winLine}</p>
-   <div class="mr-packs">${packs}</div>
-   <p class="mr-note">Sold only here, never in summons or Star Rites. The shard packs come back with every limited offer.</p>
-  </section>`;
+  const W = M.win(), need = M.upNeed(S, p.id), sh = M.shards(S, p.id), pk = M.packs.map(k => ({ k, w: M.why(S, p.id, k.n) })), can = pk.filter(x => !x.w), first = pk.find(x => x.k.n === 1);
+  const lad = M.ladder.map(([k, t, a, f]) => `<p class="${f(st, aw) ? 'done' : ''}"><b>${k}</b> ${t} · all pets +${a}%</p>`).join('');
+  shopShow({ cls: 'mr-room', title: 'Mythic Pets', back: 'mrBack()', bg: 'room-petgarden', kind: 'pet', pic: `<img src="${pic}" alt="">`, chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: W.open ? `Limited offer · ${mrLeft(W.ends)} left` : `Sold out · back in ${mrLeft(W.next)}`,
+    rar: 'MR', name: esc(ult ? p.ult : p.adult), sub: own ? `${st}★${aw ? ' · Awaken ' + aw : ''} · shards ${fmt(sh)}${need ? ' of ' + need : ''}` : 'Joins you at 5★',
+    more: own ? [...(need ? [[st < 6 ? 'Star-up' : 'Awaken', `mrUp('${p.id}')`, sh < need]] : []), ...can.slice(1).map(x => [`${x.k.shards} · ${mrFmtEur(x.k.eur)}`, `mrAsk('${p.id}',${x.k.n})`])] : [],
+    buy: !own ? [first.w || mrFmtEur(first.k.eur), `mrAsk('${p.id}',1)`, !!first.w] : can[0] ? [`${can[0].k.shards} shards · ${mrFmtEur(can[0].k.eur)}`, `mrAsk('${p.id}',${can[0].k.n})`] : null,
+    text: `<p><b>${esc(p.skill)}</b> ${esc(p.text.replace('{pct}', pct + '%'))}</p><p><b>Together</b> With ${esc(other.name)} in the team all pets hit +${M.pair}% harder.${M.pairOn(S) ? ' Active' : ''}</p>${lad}`,
+    thumbs: M.list.flatMap(x => ['a', 'u'].map(f => [`<img src="${artPath('familiar-' + x.id.slice(1) + (f === 'u' ? 'u' : ''))}" alt="">`, `mrTab='${x.id}';mrForm='${f}';showMrPets()`, x.id === p.id && ult === (f === 'u'), f === 'a' ? M.owns(S, x.id) : M.ultimate(S, x.id), esc(f === 'u' ? x.ult : x.adult)])) });
 }
 function mrAsk(id, n) {
   const M = MrPets, p = M.byId(id), k = M.packs.find(x => x.n === n);

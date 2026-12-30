@@ -2215,7 +2215,7 @@ vm.runInContext(`
  S=defaults();S.scales=3000;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
  if(!html.includes("summonGo('Featured')")||html.includes('feat-dot'))throw Error('Featured tab');
  summonGo('Featured');html=$('#main').innerHTML;const now=r.featPet(),nx=r.featPet(Date.now(),1),nm=x=>r.familiars.find(p=>p.id===x).name;
- if(!html.includes('well-feat')||!html.includes(nm(now))||!html.includes(nm(nx))||!html.includes('Next week')||!html.includes('Featured until Monday 00:00 UTC')||!html.includes("summonDo('featured',10)")||!html.includes('Claim at 80'))throw Error('Featured page');
+ if(!html.includes('well-feat')||!html.includes(nm(now))||!html.includes(nm(nx))||!html.includes('next: ')||!html.includes('featLeft')||!html.includes("summonDo('featured',10)")||!html.includes('Claim at 80'))throw Error('Featured page');
  summonDo('featured',10);if(S.scales!==2700||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Featured Summon'))throw Error('Draw from the Featured page');
  const v=r.summonState(S);v.feat.pts=80;S.summon=v;citySummon();html=$('#main').innerHTML;if(!html.includes('feat-dot')||!html.includes('featTake()'))throw Error('Spark ready on the page');
  featTake();if(!r.summonState(S).feat.took||!$('#main').innerHTML.includes('Claimed ✓')||$('#main').innerHTML.includes('feat-dot'))throw Error('Claim from the page');
@@ -2524,7 +2524,7 @@ vm.runInContext(`
  if((r.supremeBonus(S).attack||0)<R.setBonus.attack+15+30*4+20)throw Error('Set bonus');
  if(r.supremeWear(S,'bubble','star')||!r.supremeWear(S,'bubble','')||S.supreme.bubble)throw Error('Wear only owned bubbles');
  for(const bad of [{own:{'x:outfit':1}},{own:{[set.id+':nope']:1}},{bubble:'star'},{sale:{period:0,bought:{nope:1}}}])if(valid({...S,supreme:{...S.supreme,...bad}}))throw Error('Invalid supreme accepted '+JSON.stringify(bad));
- go('eliteSale');if(!$('#main').innerHTML.includes('elb-buy'))throw Error('Crown Boutique screen');
+ go('eliteSale');if(!$('#main').innerHTML.includes('eliteAsk('))throw Error('Crown Boutique screen');
  {const h=()=>$('#main').innerHTML,own=r.supremeSets.find(x=>r.supremeCount(S,x.id)),none=r.supremeSets.find(x=>!r.supremeCount(S,x.id));supremePick=own.id;go('citySupreme');if(!h().includes('Wear set'))throw Error('Crown Set screen');supremePick=none.id;citySupreme();if(h().includes('Wear set')||!h().includes('▲'))throw Error('a Crown Set not owned says what it would give');supremePick=null}
 }
 `,context);
