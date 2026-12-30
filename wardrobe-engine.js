@@ -59,9 +59,9 @@
    if(layer.snapshot){
     if(!snap)snap=await figure();
     const m=createCanvas(canvas.width,canvas.height),mc=m.getContext('2d');mc.setTransform(scale,0,0,scale,pad*scale,padTop*scale);
-    clip(mc,layer.clip);const grow=layer.grow||0;
+    mc.save();clip(mc,layer.clip);const grow=layer.grow||0;
     if(!layer.mask){mc.fillRect(-3000,-3000,6500,6800);}else for(const [dx,dy] of [[0,0],[grow,0],[-grow,0],[0,grow],[0,-grow],[grow,grow],[-grow,-grow],[grow,-grow],[-grow,grow]])mc.drawImage(images.get(layer.mask),...(layer.rect||[0,0,500,800]).map((v,i)=>i===0?v+dx:i===1?v+dy:v));
-    mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-in';mc.drawImage(snap,0,0);
+    mc.restore();/* without the clip, else its soft edge stays as a hairline */mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-in';mc.drawImage(snap,0,0);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(m,0,0);ctx.restore();continue;
    }
    if(layer.slot==='body'&&erase.length){

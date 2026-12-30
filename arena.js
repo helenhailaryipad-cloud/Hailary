@@ -70,7 +70,7 @@ function drawAimedRanger(c,image,rect,w,h){
  c.drawImage(frame.canvas,-w/2,-h,w,h);
 }
 // Shooting pose in fights: seconds it stays after a shot, the string's snap after a release, until the next arrow is nocked.
-const REINA_AIM_HOLD=1.4,REINA_SNAP=.09,REINA_RELOAD=.22,REINA_FLASH=.16,REINA_SPARKS=10;
+const REINA_AIM_HOLD=1.4,REINA_SNAP=.07,REINA_RELOAD=.17,REINA_FLASH=.16,REINA_SPARKS=10;
 // Where her arrows leave the bow for a figure drawn by drawReina(c,g,x,floor,width,height): the grip of the shooting pose.
 function reinaBowPoint(x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber()){const k=Math.min(width/450,height/740);return [x+150*k,floor-420*k]}const k=Math.min(width/450,height/740),geo=typeof registeredShootBitmap==='function'?registeredShootBitmap()?.geom:null,[fx,fy]=geo?[geo.gx+12,geo.gy]:[420,330];return [x-250*k+fx*k,floor-740*k-40*k+fy*k]}
 function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber())return saberDraw(c,g,x,floor,width,height);const pose=reinaFrame(g),costume=equippedRanger(),aim=pose.shooting&&g.crawl?.enemy&&motionAllowed()?dungeonBowAim(g):null;
@@ -99,17 +99,16 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
      const gr=c.createRadialGradient(x,y,0,x,y,r*3);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,shoot.color||'#bfe8ff');gr.addColorStop(1,'#0000');c.globalAlpha=Math.sin(Math.PI*p);c.fillStyle=gr;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}c.restore()}
    softImage(c,im,ox-sside*u,oy-stop*v,sw*u,sh*v);c.shadowBlur=0;
    const geo=shoot.geom,[t0,t1]=geo.tips.map(P),hand=P(geo.hand),grip=P([geo.gx,geo.gy]),snap=age<REINA_SNAP,shake=snap?Math.sin(age*120)*(1-age/REINA_SNAP)*3*u:0;
-   const nock=snap?[(t0[0]+t1[0])/2+shake,(t0[1]+t1[1])/2]:hand;
+   const mid=[(t0[0]+t1[0])/2+shake,(t0[1]+t1[1])/2],pull=snap?0:Math.min(1,(age-REINA_SNAP)/.08),nock=[mid[0]+(hand[0]-mid[0])*pull,mid[1]+(hand[1]-mid[1])*pull];// drawn again at once (2026-12-30, user: "the string is not drawn"): straight only for the blink of the release
    // The release: a flash at the bow and a short light burst along the line of flight.
    if(age<REINA_FLASH){const k=age/REINA_FLASH,fl=c.createRadialGradient(grip[0]+8*u,grip[1],0,grip[0]+8*u,grip[1],34*u*(.6+k));fl.addColorStop(0,'#ffffff');fl.addColorStop(.3,'#fff3b0cc');fl.addColorStop(1,'#ffd36a00');
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-k;c.fillStyle=fl;c.beginPath();c.arc(grip[0]+8*u,grip[1],40*u,0,7);c.fill();c.restore()}
-   c.save();c.lineCap='round';c.strokeStyle='#f3ead2';c.lineWidth=Math.max(1,1.6*u);
-   c.beginPath();c.moveTo(...t0);c.lineTo(...nock);c.lineTo(...t1);c.stroke();
+   c.save();c.lineCap=c.lineJoin='round';for(const [col,lw] of [['#4a3420b0',3.6],['#fffaf0',1.9]]){c.strokeStyle=col;c.lineWidth=Math.max(1,lw*u);c.save();c.beginPath();c.rect(-900,-1200,1800,2400);const hd=P([241,104]);c.ellipse(hd[0],hd[1],50*u,60*v,0,0,Math.PI*2);c.clip('evenodd');/* behind her head: nothing runs over her face */c.beginPath();c.moveTo(...t0);c.lineTo(...nock);c.stroke();c.restore();c.beginPath();c.moveTo(...nock);c.lineTo(...t1);c.stroke()}
    if(age>REINA_RELOAD){const dx=grip[0]-hand[0],dy=grip[1]-hand[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,tip=[hand[0]+ux*(len+30*u),hand[1]+uy*(len+30*u)];
     c.strokeStyle='#c9a25a';c.lineWidth=Math.max(1.2,2.2*u);c.beginPath();c.moveTo(hand[0]-ux*6*u,hand[1]-uy*6*u);c.lineTo(...tip);c.stroke();
     c.fillStyle='#e9f6ff';c.beginPath();c.moveTo(tip[0]+ux*11*u,tip[1]+uy*11*u);c.lineTo(tip[0]-uy*4*u,tip[1]+ux*4*u);c.lineTo(tip[0]+uy*4*u,tip[1]-ux*4*u);c.closePath();c.fill();
     // A charged arrow: light gathers at the head while she aims, so the bow reads as a weapon.
-    const charge=Math.min(1,(age-REINA_RELOAD)/.35),gl=c.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],22*u*(.6+charge*.6));gl.addColorStop(0,'#ffffffee');gl.addColorStop(.35,'#8fe3ffaa');gl.addColorStop(1,'#4aa8ff00');
+    const charge=Math.min(1,(age-REINA_RELOAD)/.3),gl=c.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],22*u*(.6+charge*.6));gl.addColorStop(0,'#ffffffee');gl.addColorStop(.35,'#8fe3ffaa');gl.addColorStop(1,'#4aa8ff00');
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.55+charge*.45;c.fillStyle=gl;c.beginPath();c.arc(tip[0],tip[1],24*u,0,7);c.fill();
     c.strokeStyle='#bfefff';c.lineWidth=Math.max(1,1.2*u);c.globalAlpha=.35*charge;c.beginPath();c.moveTo(...hand);c.lineTo(...tip);c.stroke();c.restore();
     c.fillStyle='#7fd3a8';for(const k of [-1,1]){c.beginPath();c.moveTo(hand[0]+ux*2*u,hand[1]+uy*2*u);c.lineTo(hand[0]+ux*14*u-uy*k*5*u,hand[1]+uy*14*u+ux*k*5*u);c.lineTo(hand[0]+ux*18*u,hand[1]+uy*18*u);c.closePath();c.fill()}}
