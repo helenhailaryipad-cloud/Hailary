@@ -217,16 +217,7 @@ function rallyRules() {
     [uiIcon('gift'), 'Main reward', 'Once a day. Later wins pay Help Points.']],
     `Fall? Back in ${R.respawnS} s, points kept · other fighters are AI for now.`);
 }
-function rallyShop() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const R = SkyRally, v = R.read(S), G = WonderGear;
-  const rows = R.shop.map(w => { const [id, kind, item, n, cost] = w, left = R.wareLeft(S, id), why = R.buyWhy(S, id);
-    const name = kind === 'item' ? G.bagItemById?.[item]?.name || item : kind === 'pearls' ? 'Moon Pearls' : (G.decoKinds[kind].list.find(x => x.id === item)?.name || item) + (kind === 'frame' ? ' Avatar Frame' : ' Chat Bubble');
-    const ico = kind === 'item' ? (typeof bagIcon === 'function' ? bagIcon(item) : '') : kind === 'pearls' ? uiIcon('pearl') : `<span class="ry-deco">${kind === 'frame' ? (typeof frameArt === 'function' ? frameArt(item, true) : '') : (typeof bubbleArt === 'function' ? bubbleArt(item, '') : '')}</span>`;
-    return `<div class="ry-ware ${why ? 'off' : ''}">${ico}<span><b>${esc(name)}${n > 1 ? ' ×' + fmt(n) : ''}</b><small>${left} left this week</small></span><button ${why ? 'disabled' : ''} onclick="rallyBuy('${id}')" title="${esc(why)}">${denPlain}${cost}</button></div>`; }).join('');
-  popup(`<div class="ry-shop"><h2>Rally Exchange</h2><p class="ry-note"><b>${fmt(v.pts)}</b> Help Points · new stock on Monday</p>${rows}</div>`);
-}
-function rallyBuy(id) { const w = SkyRally.buy(S, id); if (!w) { toast(SkyRally.buyWhy(S, id)); return; } save(); rallyShop(); if (screen === 'skyRally') showSkyRally(); }
+function rallyShop() { storeOpen('rally'); }
 function rallyNewsShow() {
   if (!ryNews.length || $('#modal')?.open) return; const list = ryNews.splice(0), main = list.find(x => x.kind === 'main'), help = list.filter(x => x.kind === 'help').reduce((s, x) => s + x.p, 0);
   if (!main && !help) { const low = list.find(x => x.kind === 'low'); if (low) toast('Sky Rally: contribution ' + Math.floor(low.r.c) + '/' + SkyRally.need + ' was too little for a reward.'); return; }

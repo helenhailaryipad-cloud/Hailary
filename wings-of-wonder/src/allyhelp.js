@@ -160,7 +160,7 @@ if (typeof globalThis !== 'undefined') globalThis.AllyHelp = AllyHelp;
 // fight: a light arena with the guardian on the right and the team of three on the left, HP bars, numbers, Skip; then
 // the shared result window (Victory, 3 stars, "Obtain ..." lines, Items Obtained, auto exit).
 let allyTab = 'board', allyFrom = '', allyPlay = null, allyTimer = 0;
-function allyHelpOpen(tab, from) { allyTab = tab || 'board'; if (from !== undefined) allyFrom = from; else if (screen !== 'allyHelp') allyFrom = ['dungeons', 'shop', 'mustdo', 'cityGuild', 'citySocial', 'cityBag'].includes(screen) ? screen : 'home'; if (screen === 'allyHelp') showAllyHelp(); else go('allyHelp'); }
+function allyHelpOpen(tab, from) { if (tab === 'shop') return storeOpen('helper'); allyTab = tab || 'board'; if (from !== undefined) allyFrom = from; else if (screen !== 'allyHelp') allyFrom = ['dungeons', 'shop', 'mustdo', 'cityGuild', 'citySocial', 'cityBag'].includes(screen) ? screen : 'home'; if (screen === 'allyHelp') showAllyHelp(); else go('allyHelp'); }
 function allyBack() { allyStop(); allyPlay = null; const f = allyFrom || 'home'; allyFrom = ''; if (f === 'cityGuild') guildGo('Info'); else go(f); }
 function allyStop() { if (allyTimer) { clearInterval(allyTimer); allyTimer = 0; } }
 function allyBadgeIcon(cls = '') { return `<img class="ah-badge ${cls}" src="${artPath('forge-helpBadge')}" alt="Help Badges">`; }
@@ -186,19 +186,10 @@ function showAllyHelp() {
   if (allyPlay && !allyPlay.done) { allyFightView(); return; }
   allyStop();
   const c = AllyHelp.ctx(), v = AllyHelp.state(S, Date.now(), c.lv, c.tier), left = AllyHelp.paidLeft(S), badges = AllyHelp.badges(S);
-  const tabs = `<div class="ah-tabs">${[['board', 'Help Board', AllyHelp.due(S)], ['mentor', mtrTabName(), Mentor.due(S, level())], ['shop', 'Exchange', AllyHelp.shopDue(S)]].map(([k, n, d]) => `<button class="${allyTab === k ? 'on' : ''}" onclick="allyTab='${k}';showAllyHelp()">${denPlain}${n}${d ? '<i class="ah-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="ah-tabs">${[['board', 'Help Board', AllyHelp.due(S)], ['mentor', mtrTabName(), Mentor.due(S, level())], ['shop', 'Exchange', AllyHelp.shopDue(S)]].map(([k, n, d]) => `<button class="${allyTab === k ? 'on' : ''}" onclick="allyHelpOpen('${k}',allyFrom)">${denPlain}${n}${d ? '<i class="ah-dot"></i>' : ''}</button>`).join('')}</div>`;
   let body = '';
   if (allyTab === 'mentor') body = mtrView();
-  else if (allyTab === 'shop') {
-    const wares = AllyHelp.wares(S).map(w => {
-      const i = w.item === 'pet' ? null : WonderGear.bagItemById[w.item], p = w.pet ? WonderGear.familiars.find(x => x.id === w.pet) : null;
-      const name = p ? p.name + ' Shard' : i.name, icon = p ? `<img class="ah-pet" src="${petPicture(p)}" alt="">` : bagIcon(w.item), hue = p ? bagHue('r') : bagHue(i.rarity), can = w.left > 0 && badges >= w.price && (!!p || w.item !== 'pet');
-      return `<button class="ah-ware ${w.left < 1 ? 'out' : ''}" style="--rarity:${hue}" onclick="allyWare('${w.id}')">${denPlain}<b class="ah-wname">${esc(name)}</b><span class="ah-wico">${icon}${w.n > 1 ? `<em>×${w.n}</em>` : ''}</span>
-        <small>Limited: ${w.left}/${w.limit}</small><span class="ah-price ${can ? '' : 'low'}">${allyBadgeIcon('sm')}<b>${w.price}</b></span>${w.left < 1 ? '<i class="ah-sold">Sold out</i>' : ''}</button>`;
-    }).join('');
-    body = `<div class="ah-banner shop" style="--ah-bg:url('${artPath('help-shop')}')"><div class="ah-hello"><b>Helper's Exchange</b><small>Helping others in battle earns Help Badges!</small><em>Restocks daily · 00:00 UTC</em></div></div>
-      <div class="ah-grid">${wares}</div>`;
-  } else {
+  else {
     const cards = AllyHelp.list(S, Date.now(), c.lv, c.tier).sort((a, b) => (b.fresh - a.fresh) || a.k - b.k).map(r => {
       const pct = Math.round(r.chance * 100), tone = pct >= 70 ? 'ok' : pct >= 45 ? 'mid' : 'low';
       return `<div class="ah-card ${r.done ? 'done' : ''}"><span class="ah-who">${allyFace(r.id)}<i class="ah-ai">AI</i></span>
@@ -213,20 +204,6 @@ function showAllyHelp() {
     <div class="ah-top"><button class="ah-back" data-back aria-label="Back" onclick="allyBack()">‹</button><h2>Ally Help</h2>
       <button class="ah-wallet" onclick="allyBadgeCard()">${denPlain}${allyBadgeIcon()}<b>${fmt(badges)}</b></button><button class="ah-q" aria-label="Rules" onclick="allyRules()">${denPlain}?</button></div>
     ${tabs}<div class="ah-body">${body}</div></section>`;
-}
-function allyWare(id) {
-  const w = AllyHelp.wares(S).find(x => x.id === id); if (!w) return;
-  const p = w.pet ? WonderGear.familiars.find(x => x.id === w.pet) : null, i = p ? null : WonderGear.bagItemById[w.item], why = AllyHelp.why(S, id);
-  const name = p ? p.name + ' Shard' : i.name, text = p ? `A shard of ${esc(p.name)}, this week's featured pet. ${WonderGear.petShardNeed} shards unlock it; more raise its stars.` : i.text;
-  allyPop(`<div class="den-item"><div class="den-item-head bag-head" style="--rarity:${p ? bagHue('r') : bagHue(i.rarity)}">${p ? `<img class="ah-pet" src="${petPicture(p)}" alt="">` : bagIcon(w.item)}<div><b>${esc(name)}${w.n > 1 ? ' ×' + w.n : ''}</b><small>Type: <u>${p ? 'Pet shards' : esc(i.kind)}</u></small><small>You have: ${fmt(p ? WonderGear.petShards(S, p.id) : WonderGear.bagCount(S, w.item))}</small></div></div>
-    <h3>◆ Item Description</h3><p>${text}</p><p class="ah-cline">Limited today: <b>${w.left}/${w.limit}</b></p>${why ? `<p class="den-why">${why}</p>` : ''}
-    <div class="den-actions"><button class="den-gold" ${why ? 'disabled' : ''} onclick="allyBuy('${id}')">${denPlain}Exchange · ${allyBadgeIcon('sm')}${w.price}</button></div></div>`);
-}
-function allyBuy(id) {
-  const r = AllyHelp.buy(S, id); if (!r.ok) { toast(r.why); return; }
-  save(); $('#modal')?.close?.(); if (screen === 'allyHelp') showAllyHelp();
-  const p = r.ware.pet ? WonderGear.familiars.find(x => x.id === r.ware.pet) : null;
-  toast((p ? p.name + ' Shard' : WonderGear.bagItemById[r.ware.item].name) + (r.ware.n > 1 ? ' ×' + r.ware.n : '') + (p ? ' added' : ' sent to the bag'));
 }
 // ---- the help fight: settled at once, played back ----
 const AH_BEAT = 380;

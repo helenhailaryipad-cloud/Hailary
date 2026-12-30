@@ -469,8 +469,8 @@ function showPact() {
   pcSyncEnd(); if (pcTab === 'swap' && !pcExOpen()) pcTab = 'pact';
   const v = Pact.read(S), on = Pact.on(S), dot = Pact.due(S);
   const top = `<div class="pc-top"><button class="pc-back" data-back aria-label="Back" onclick="pcBack()">‹</button><b class="pc-ribbon">Friendship</b><span class="pc-wal">${uiIcon('pearl')}${fmt(S.pearls || 0)}</span><span class="pc-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><span class="pc-wal">${pcCoinIco()}${fmt(v.coin || 0)}</span><button class="pc-help" onclick="pcRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['duo', 'Together', pcDuoDue()], ['bonus', 'Bonus', Pact.stageDue(S)], ...(pcExOpen() ? [['swap', 'Exchange', pcExDue()]] : []), ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="pcTab='${k}';showPact()">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'store' ? pcStoreView() : pcTab === 'swap' ? pcExchangeView() : pcTab === 'duo' ? pcDuoView() : pcPactView();
+  const nav = `<div class="pc-nav">${[['pact', 'Friendship', dot], ['duo', 'Together', pcDuoDue()], ['bonus', 'Bonus', Pact.stageDue(S)], ...(pcExOpen() ? [['swap', 'Exchange', pcExDue()]] : []), ['store', 'Store', Pact.annDue(S) > 0]].map(([k, n, d]) => `<button class="${pcTab === k ? 'on' : ''}" onclick="${k === 'store' ? "storeOpen('pact',()=>pactOpen())" : `pcTab='${k}';showPact()`}">${denPlain}${n}${d ? '<i class="pc-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = pcTab === 'bonus' ? pcBonusView() : pcTab === 'swap' ? pcExchangeView() : pcTab === 'duo' ? pcDuoView() : pcPactView();
   $('#main').innerHTML = `<section class="pc-room pc-${pcTab}" style="--pc-bg:url('${artPath('pact-bg')}')">${top}${body}${nav}</section>`;
 }
 function pcPactView() {
@@ -707,15 +707,6 @@ function pcWhStorePop() {
 function pcWhPut(id) { pcWhAmount(id, Pact.exHave(S, id), 'Store in the warehouse', 'Store', `pcWhPutGo('${id}')`); }
 function pcWhPutGo(id) { const h = pcWh(), r = Pact.whStore(S, h.w, id, pcWhN, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); showPact(); pcWhStorePop(); }
 function pcWhPutGear(u) { const h = pcWh(), r = Pact.whStoreGear(S, h.w, u, pcMe()); if (!r.ok) return toast(r.why); h.save(); save(); showPact(); pcWhStorePop(); }
-function pcStoreView() {
-  const v = Pact.read(S), ann = Pact.annDue(S);
-  const ware = w => { const why = Pact.wareWhy(S, w), name = Pact.outfits[w.item] ? Pact.outfits[w.item].name + ' copy' : w.item === 'mirShard' ? 'Mirage Shard' : Vow.names[w.item];
-    return `<button class="pc-ware" ${why ? 'data-off' : ''} onclick="pcBuy('${w.id}')">${denPlain}${pcTile(w.item, w.n)}<b>${esc(name)}</b><small>${Pact.left(S, w)}/${w.limit} this week</small><span class="pc-price">${pcCoinIco()}${fmt(w.coin)}</span>${why && why !== 'Not enough Friendship Coins' ? `<em>${esc(why)}</em>` : ''}</button>`; };
-  return `<div class="pc-panel pc-store"><p class="pc-head">Friendship Coins <b>${fmt(v.coin || 0)}</b></p>
-    ${Pact.on(S) ? `<div class="pc-ann ${ann > 0 ? 'ready' : ''}">${pcArt(2)}<span><b>Anniversary gift</b><small>${ann > 0 ? 'Ready!' : 'Every ' + Pact.annDays + ' days together · next in ' + (Pact.annDays - (Pact.days(S) - 1) % Pact.annDays) + ' days'}</small></span><button class="pc-gold" ${ann > 0 ? '' : 'disabled'} onclick="pcAnn()">${denPlain}Claim</button></div>` : ''}
-    <div class="pc-wares">${Pact.wares.map(ware).join('')}</div>
-    <p class="pc-note">Friendship Coins come from the rites, the friendship chest, anniversaries and every Twin Mirage run while the friendship holds.</p></div>`;
-}
 function pcFamilyCard() {
   const on = Pact.on(S), hero = on && Pact.isHero(S.pact.p), n = Math.max(2, Math.min(3, Pact.heroN || 0));
   return `<div class="pc-family ${hero ? 'on' : ''}"><b>Hero Family</b><span>${hero ? `Your friend is your own hero: All Stats +${Pact.family(S) * Pact.familyPct}% (${Pact.familyPct}% for each of your ${Pact.family(S)} heroes), Friendship Coins, chest and anniversary gifts ×${Pact.heroMul}.`
@@ -817,8 +808,7 @@ function pcChest() {
   const g = Pact.claimChest(S); if (!g) return toast('The friendship chest opens in ' + pcLeft(Pact.chestAt(S) - Date.now()));
   save(); resultShow({ win: true, title: 'Friendship chest', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('rose', g.rose)}${pcTile('mirShard', g.mirShard)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact();
 }
-function pcAnn() { const g = Pact.claimAnn(S); if (!g) return; save(); resultShow({ win: true, title: 'Happy anniversary!', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('box', g.box)}${pcTile('ring', g.ring)}</div>`, buttons: [['Confirm', 'gold', '']] }); showPact(); }
-function pcBuy(id) { const r = Pact.buy(S, id); if (!r.ok) return toast(r.why); save(); showPact(); }
+function pcAnn() { const g = Pact.claimAnn(S); if (!g) return; save(); resultShow({ win: true, title: 'Happy anniversary!', stars: 0, body: `<div class="pc-gain">${pcTile('coin', g.coin)}${pcTile('box', g.box)}${pcTile('ring', g.ring)}</div>`, buttons: [['Confirm', 'gold', '']] }); if (screen === 'shop') showStore(); else showPact(); }
 function pcOutfitCard(id) {
   const o = Pact.outfits[id], c = Pact.copies(S, id), st = Pact.outfitStats(id, Math.max(1, c)), nx = Pact.outfitStats(id, Math.min(Pact.outfitMax, Math.max(1, c) + 1));
   const pic = heroPainted() ? artPath(heroPainted().art + '-look-' + id) : artPath('fit-icon-' + id);
