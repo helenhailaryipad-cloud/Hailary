@@ -271,7 +271,7 @@ const fmtN = n => (typeof fmt === 'function' ? fmt(n) : String(n));
 const SB_FLOOR = { x: 50.3, y: 44.1, rx: .86, ry: .62 };
 const sbX = x => SB_FLOOR.x + (x - 50) * SB_FLOOR.rx, sbY = y => SB_FLOOR.y + (y - 50) * SB_FLOOR.ry;
 function brawlStop() { if (brawlTimer) { clearInterval(brawlTimer); brawlTimer = 0; } if (huntTimer) { clearInterval(huntTimer); huntTimer = 0; } }
-function sbFace(f) { return f.hero ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + f.fig)}" alt="" draggable="false">`; }
+function sbFace(f) { return f.hero ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-face-' + f.fig)}" alt="" draggable="false">`; }
 function skPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'sk-pop'); }
 function sbPrizes(medals, items) {
   bagArtVars();
@@ -467,7 +467,7 @@ function huntFinish() {
 }
 function huntBoard() {
   const v = huntState(), list = Hunt.board(v);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${typeof Pvp !== 'undefined' ? Pvp.short(a.dmg) : fmtN(a.dmg)}</em></div>`;
+  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-face-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${typeof Pvp !== 'undefined' ? Pvp.short(a.dmg) : fmtN(a.dmg)}</em></div>`;
   const mine = list.findIndex(a => a.me);
   skPop(`<h2>Weekly Ranking</h2><p class="sh-note">${esc(Hunt.boss(v.week).name)} · damage this week · settled ${huntLeft(Hunt.weekEnds() - Date.now())} from now</p><div class="war-board sh-board">${list.map(row).join('')}</div><div class="war-board sh-mine">${row(list[mine], mine)}</div>
   <h3>Ranking rewards</h3>${Hunt.ranks.map((r, n) => { const from = n ? Hunt.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);

@@ -257,7 +257,7 @@ function gwPrizes(coins, items) {
   bagArtVars(); guildArtVars();
   return (coins ? `<span class="bag-gain" style="--rarity:#ffd86b">${gldIcon(5)}<b>+${gwN(coins)}</b></span>` : '') + warPrizes(items || {});
 }
-function gwFace(d) { return d.warden ? `<img class="gw-face beast" src="${artPath(d.art)}" alt="">` : `<img class="gw-face" src="${artPath('arena-fig-' + d.fig)}" alt="">`; }
+function gwFace(d) { return d.warden ? `<img class="gw-face beast" src="${artPath(d.art)}" alt="">` : `<img class="gw-face" src="${artPath('arena-face-' + d.fig)}" alt="">`; }
 function gwNav() {
   return typeof guildNav === 'function' ? guildNav() : `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to the guild" onclick="guildGo('Info')">‹</button></div>`;
 }
@@ -382,7 +382,7 @@ function gwRanking() {
 }
 function gwMeritBoard() {
   const v = gwState(), list = GuildWar.board(v), mine = list.findIndex(a => a.me);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-fig-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(heroNm()) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
+  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-face-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(heroNm()) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
   gwPop(`<h2>Your merit: ${gwN(v.merit)}</h2><p class="sh-note">Your own merit counts, not your place.</p>${GuildWar.meritGoals.map(r => `<div class="sb-rank"><b>${v.merit >= r.at ? '✓ ' : ''}${gwN(r.at)}</b><span>${gwPrizes(0, r.items)}</span></div>`).join('')}
   <p class="sh-note">Paid by mail when the week turns.</p><h3>Warriors this week</h3><div class="war-board sh-board gw-merits">${list.map(row).join('')}</div><div class="war-board sh-mine gw-merits">${row(list[mine], mine)}</div>`);
 }

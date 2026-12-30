@@ -175,7 +175,7 @@ const fgStatLine = (k, n) => `<p><span>${k === 'penetration' ? 'ARP' : (WonderGe
 function fgTile(s, slot, note, act) {
   const r = WonderGear, p = Forge.piece(s, slot), t = p ? r.catalog[p.template] : null, q = p ? r.gearRanks[r.gearRank(p)] : null;
   const name = (r.slots.find(x => x.id === slot)?.name || slot).replace(/^\w+ Ring$/, 'Ring');
-  return `<button class="fg-card ${slot === fgSlot ? 'on' : ''}" aria-label="${name}" onclick="${act}">${typeof denPlain === 'string' ? denPlain : ''}<small>${name}</small><span class="fg-tile" style="--q:${q ? q.color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' + (q.stars ? '<i>' + '★'.repeat(q.stars) + '</i>' : '') : '<em>Empty</em>'}</span><small class="${note[1] || ''}">${note[0]}</small></button>`;
+  return `<button class="fg-card ${slot === fgSlot ? 'on' : ''}" aria-label="${name}" onclick="${act}">${typeof denPlain === 'string' ? denPlain : ''}<small>${name}</small><span class="fg-tile" style="--q:${q ? q.color : '#9ab'}">${t ? gearArt(t) + '<b>T' + t.tier + '</b>' + (typeof starPips === 'function' ? starPips(q.stars) : '') : '<em>Empty</em>'}</span><small class="${note[1] || ''}">${note[0]}</small></button>`;
 }
 // The room (2026-12-24): the worn pieces stand in two columns left and right of the anvil circle, everything that belongs to the
 // chosen piece (circle, costs, button) between them, its stats in one card under it. rail = array of ten tiles, or null (Synthesize, Shop).
