@@ -889,7 +889,7 @@ function ensureWardrobeCatalog(){
   const asset='fit-control-hair-'+id;
   // Per-pixel hair layers sit wholly in front; gaps beside the ear are filled in the art.
   // Lavender Braid falls behind the shoulder: below the ear it sits behind the body, capes and sleeves.
-  if(id===11){WonderWardrobe.register({id:'hair:11',kind:'hair',layers:[{slot:'hairBack',asset,clip:'M0 133 H215 V800 H0 Z'},{slot:'hairFront',asset,exclude:['M0 135 H215 V800 H0 Z']}]});continue;}
+  if(id===11){WonderWardrobe.register({id:'hair:11',kind:'hair',layers:[{slot:'hairBack',asset:'fit-control-hair-11-back',clip:'M0 60 H235 V800 H0 Z'},{slot:'hairFront',asset,exclude:['M0 135 H215 V800 H0 Z']}]});continue;}
   // Every hairstyle but 11 is a 1024 painting on the bald base (1-10 repainted 2026-12-01), one front layer (+ back layer).
   if(id!==11){WonderWardrobe.register({id:'hair:'+id,kind:'hair',layers:[...(wardrobeBackHairs.has(id)?[{slot:'hairBack',asset:asset+'-back'}]:[]),{slot:'hairFront',asset}]});continue;}
   if(wardrobePixelHairs.has(id)){WonderWardrobe.register({id:'hair:'+id,kind:'hair',layers:[{slot:'hairFront',asset:'fit-control-hair-'+id}]});continue;}
