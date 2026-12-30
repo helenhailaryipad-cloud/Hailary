@@ -7609,3 +7609,9 @@ Photo of Upgrades with both sides cut off, then: "the wings below are light and 
 - A list is as high as what is in it: at least `--fh`, at most the room, always standing on the bar; the painting shows above it. RULE: never a frame from wall to wall or from floor to ceiling for a few things.
 - New in a frame: Lucky Bags, Pearl Pack, Friendship (Together, Bonus, Store), Boss Roulette (wheel above, chances in the frame). Pages without a frame yet (Mythic Pets, Limited Editions, Featured, Sky Garden lists, Wing Atelier, EXP Forest) stand in the same column.
 - Check: a script that opens ~200 pages and prints the left and right edge of every frame in % (must be 11-89).
+
+## The cross covers nothing; Crown Set says what it gives (2026-12-30)
+Photo of Crown Set without words: the cross lay on the bow's tile, the frame was half empty and said 0, 0, 0. Side tiles and gear columns beside a figure (`--ts`, last block of `stage.css`) begin below the cross and end above the frame (Crown Set, Bag, Titans; Devour's head fits too).
+Crown Set like Fashion: the figure has the whole scene, name and stars stand in the frame, every line = what she has + in green what the missing pieces add; "Wear set" only when she owns a piece; no ribbon "Activated", a green tick. Faces in avatar frames are her own.
+- RULE: a page never shows only zeros for something she does not own: it shows what it would give. Check after layout changes: nothing lies under the cross (compare its box with every button and picture of ~200 pages, `cenx.js` of that session).
+- From now on `stage.css` is edited directly; the generator scripts of the "one width" block are not run again.
