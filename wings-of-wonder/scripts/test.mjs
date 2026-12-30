@@ -2525,7 +2525,7 @@ vm.runInContext(`
  if(r.supremeWear(S,'bubble','star')||!r.supremeWear(S,'bubble','')||S.supreme.bubble)throw Error('Wear only owned bubbles');
  for(const bad of [{own:{'x:outfit':1}},{own:{[set.id+':nope']:1}},{bubble:'star'},{sale:{period:0,bought:{nope:1}}}])if(valid({...S,supreme:{...S.supreme,...bad}}))throw Error('Invalid supreme accepted '+JSON.stringify(bad));
  go('eliteSale');if(!$('#main').innerHTML.includes('Crown Boutique'))throw Error('Crown Boutique screen');
- go('citySupreme');if(!$('#main').innerHTML.includes('Wear set'))throw Error('Crown Set screen');
+ {const h=()=>$('#main').innerHTML,own=r.supremeSets.find(x=>r.supremeCount(S,x.id)),none=r.supremeSets.find(x=>!r.supremeCount(S,x.id));supremePick=own.id;go('citySupreme');if(!h().includes('Wear set'))throw Error('Crown Set screen');supremePick=none.id;citySupreme();if(h().includes('Wear set')||!h().includes('▲'))throw Error('a Crown Set not owned says what it would give');supremePick=null}
 }
 `,context);
 console.log('PASS: Crown Sets: Crown Boutique purchase for prisms, limits, stars, set bonus, bubble and frame, screens.');
