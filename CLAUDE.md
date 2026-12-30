@@ -7555,3 +7555,8 @@ Her son's favourite game; asked in English: "slightly better coins, more of them
   below what a good run brings. Measured with a pilot who errs at every fifth gate: 40 levels in ~53 runs. After any change of rules play a career like that (one hard wall at a level = something is unfair there).
 - Words over the picture are cream letters with a plum edge (`swBanner`), no plate. Art `art-source/swarm/boss/`, `scripts/build-swarm-boss.py` (after the other two builders).
 - Home backgrounds: she asked for paler ones ("like a background, not the main thing; less saturation, not lighter, that is limp"): three variants shown as pictures for all five places, waiting for her choice (`<scratch>/bgv`: 1 = saturation .5; 2 = .33 and contrast .74; 3 = .5 and slightly out of focus). Nothing changed in the game.
+
+## Home paintings in the user's own soft colours (2026-12-30)
+My three paler variants were refused ("the blue sky becomes grey, like a thunderstorm; the last one is out of focus, a hedgehog in the fog"). She edited Sky Garden herself in Photos: "not such a glaring, oversaturated contrast; I tried to KEEP the colours but make them softer".
+Measured from her picture and given to all five places by `scripts/build-home-soft.py` (dark parts lighter, colour x .8, fine detail a little softer; the paintings as painted stay in `art-source/places/clear/`; run it last). The scene draws them as they are now:
+live.js no longer takes colour away or lays a dark haze over them (that had made home grey). Captions of the home icons got a firmer plum edge. RULE: softer = lift the shadows and keep the hues; never grey, never blurred. If she likes it on home, the other pages may follow: ask first.
