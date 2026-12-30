@@ -119,7 +119,7 @@ const PetEvo = {
 
 // ---------------------------------------------------------------------------------------------------- PETEVO_UI
 // Shown inside the Pets room (`cityPet` in gear-ui.js): petPage 'Evolve' (Gallery side button), aura behind every
-// big pet picture (`petEvoAura`), stage badge on pet cards (`petEvoBadge`), Talent Shop wares (`petEvoWares`).
+// big pet picture (`petEvoAura`), stage badge on pet cards (`petEvoBadge`).
 const PE_ROMAN = ['', 'I', 'II', 'III'];
 function petEvoAura(id, extra = '', n = PetEvo.stage(S, id)) {
   if (!n) return '';
@@ -167,31 +167,4 @@ function petEvoHelp() {
     PE_ROMAN[i + 1] + ' · ' + x.name + ' · Lv. ' + x.lv, '★' + x.stars + (x.reb ? ', rebirth ' + x.reb : '') + ' · ATK +' + Math.round((x.atk - 1) * 100) + '%, bolts +' + Math.round((x.bolt - 1) * 100) + '%']),
     'Spirit Embers and Mythic Plumes: guardians and the Talent Shop.');
 }
-function petEvoWares() {
-  const st = WonderGear.talentState(S);
-  return PetEvo.wares.map(w => { const it = WonderGear.bagItemById[w.id], left = PetEvo.left(S, w.id);
-    return '<button class="den-ware pe-ware' + (left <= 0 || st.seals < w.seals ? ' den-off' : '') + '" onclick="petEvoWare(\'' + w.id + '\')">' + denPlain + '<b>' + it.name + (w.n ? ' ×' + w.n : '') + '</b><span class="den-wareart">' + bagIcon(w.id) + '</span><small>' + left + '/' + w.week + ' this week</small><em>' + denIcon('misc', 0, 4, 1) + fmt(w.seals) + '</em></button>'; }).join('');
-}
-function petEvoWare(id) {
-  const w = PetEvo.ware(id), it = WonderGear.bagItemById[id], st = WonderGear.talentState(S), left = PetEvo.left(S, id);
-  const max = Math.min(left, Math.floor(st.seals / w.seals));
-  const why = left <= 0 ? 'Sold out this week (restock Monday 00:00 UTC).' : st.seals < w.seals ? 'Not enough talent seals.' : '';
-  popup('<div class="den-item"><div class="den-item-head">' + bagIcon(id) + '<div><b>' + it.name + (w.n ? ' ×' + w.n : '') + '</b><small>Type: <u>' + it.kind + '</u></small><small>You have: ' + WonderGear.bagCount(S, id) + ' · left this week: ' + left + '/' + w.week + '</small></div></div>'
-    + '<h3>◆ Item Description</h3><p>' + it.text + '</p>' + (why ? '<p class="den-why">' + why + '</p>' : '')
-    + '<div class="den-actions"><button class="den-gold" onclick="petEvoBuy(\'' + id + '\')" ' + (why ? 'disabled' : '') + '>' + denPlain + 'Buy · ' + denIcon('misc', 0, 4, 1) + fmt(w.seals) + '</button>' + (max > 1 ? '<button class="den-gold" onclick="petEvoBuyAll(\'' + id + '\')">' + denPlain + 'Buy ' + max + ' · ' + denIcon('misc', 0, 4, 1) + fmt(w.seals * max) + '</button>' : '') + '</div></div>');
-}
-// everything the seals and the week still allow, in one tap
-function petEvoBuyAll(id) { let n = 0; while (PetEvo.buy(S, id)) n++; if (!n) return; save(); $('#modal')?.close?.(); cityPet(); toast('+' + fmt(n * (PetEvo.ware(id).n || 1)) + ' ' + WonderGear.bagItemById[id].name); }
-function petEvoShop() {
-  const st = WonderGear.talentState(S);
-  popup('<div class="pe-pop"><h2>Pet materials</h2><p class="pe-seals">' + denIcon('misc', 0, 4, 1) + '<b>' + fmt(st.seals) + '</b> talent seals</p><div class="pe-rows">'
-    + PetEvo.wares.map(w => { const it = WonderGear.bagItemById[w.id], left = PetEvo.left(S, w.id), off = left <= 0 || st.seals < w.seals;
-      return '<div class="pe-wrow">' + bagIcon(w.id) + '<span><b>' + it.name + (w.n ? ' ×' + w.n : '') + '</b><small>You have ' + WonderGear.bagCount(S, w.id) + ' · ' + left + '/' + w.week + ' left this week</small></span><button class="den-gold" ' + (off ? 'disabled' : '') + ' onclick="petEvoBuy(\'' + w.id + '\',true)">' + denPlain + denIcon('misc', 0, 4, 1) + fmt(w.seals) + '</button></div>'; }).join('')
-    + '</div><p class="pe-small">Restock every Monday 00:00 UTC. Talent seals come from guardians, Seal Satchels and the Fragment exchange.</p></div>');
-  $('#modal').classList.add('bw-pop', 'sk-pop');
-}
-function petEvoBuy(id, shop) {
-  if (!PetEvo.buy(S, id)) { toast(PetEvo.left(S, id) <= 0 ? 'Sold out this week.' : 'Not enough talent seals.'); return; }
-  save(); cityPet(); toast('+' + (PetEvo.ware(id).n || 1) + ' ' + WonderGear.bagItemById[id].name);
-  if (shop) petEvoShop(); else petEvoWare(id);
-}
+function petEvoShop() { storeOpen('talent', () => petOpen('Evolve')); }

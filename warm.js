@@ -13,7 +13,7 @@ const WARM = {
  "cityAction('fashion','Fashion')":["fashion-cards","room-dusk","mount-icon-moon-unicorn","fit-icon-hair-12"],
  "cityAction('festTop','Top-up Fest')":["topup-banner","room-hall","utility-icons","stat-icons"],
  "cityAction('huntHall','Gear Hunt')":["hunt-bg","chunt-icon"],
- "cityAction('shop','Shop')":["store-banner","room-hall"],
+ "cityAction('shop','Shop')":["store-banner","room-terrace"],
  "cityAction('siege','Pet Siege')":["comp-siege-map","parade-plaque"],
  "cityAction('topup','Top-up')":["topup-banner","room-hall","utility-icons","stat-icons"],
  "cityAction('treasure','Treasure Hunt')":["treasure-map","treasure-icons"],

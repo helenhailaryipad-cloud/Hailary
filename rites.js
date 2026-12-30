@@ -756,35 +756,11 @@ function riteTierArt(tid, i) {
   return kind === 'wings' ? riteGrandArt(rite, '') : kind === 'aura' ? riteAuraArt(rite.id, '') : kind === 'orb' ? riteIcon(4) : bagIcon(id);
 }
 let riteView = 'altar';
-function riteGo(view) { riteView = view; showRites(); }
+function riteGo(view) { if (view === 'shop') return storeOpen('secret'); riteView = view; showRites(); }
 function riteNav(here, picks) {
   const rite = Rites.rite(Rites.period());
   return `<div class="ra-nav"><button class="ra-back" data-back onclick="go('home')" aria-label="Back">‹</button>
     <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
-}
-// Secret Shop (user photos): prism packs for money with rite tickets and featured-pet copies as a bonus, then the
-// nine 500-ticket packs (once each per rite, "Sold out" stamps), then 500 tickets for `packMore` prisms
-// without limit, then the prism packs for money, then exchange and stardust.
-function riteSecret() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), pet = WonderGear.familiarById?.[Rites.featuredPet(v.ev.period)] || WonderGear.familiars.find(f => f.id === Rites.featuredPet(v.ev.period));
-  const petTile = n => `<span class="ss-tile pet" title="${esc(pet.name)} copies"><img src="${pet.portrait}" alt=""><b>${n}</b></span>`;
-  const cash = Rites.cashPacks.map((p, i) => { const done = (v.ev.cash || []).includes(i); return `<div class="ss-row ${done ? 'out' : ''}"><div class="ss-tiles"><span class="ss-tile pr">${`<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">`}<b>${fmt(p.prisms)}</b></span><span class="ss-tile tk">${riteTicket(rite)}<b>${fmt(p.tickets)}</b></span>${petTile(p.pet)}</div>
-    <div class="ss-buy">${done ? '<i class="ss-sold">Sold out</i>' : `<button class="ss-price" onclick="riteCash(${i})">${denPlain}€${p.eur.toFixed(2)}</button>`}<small>Limit ${done ? 1 : 0}/1</small></div></div>`; }).join('');
-  const tick = Rites.packs.map((p, i) => { const done = v.ev.packs.includes(i); return `<div class="ss-row ${done ? 'out' : ''}"><div class="ss-tiles"><span class="ss-tile tk">${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b></span><span class="ss-note">${Rites.packTickets / Rites.cost} pulls of ${rite.name}${p < Rites.packTickets ? ` · <em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</span></div>
-    <div class="ss-buy">${done ? '<i class="ss-sold">Sold out</i>' : `<button class="ss-price pr" onclick="riteBuyPack(${i})">${denPlain}${`<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">`}${p}</button>`}<small>Limit ${done ? 1 : 0}/1</small></div></div>`; }).join('');
-  const moreRow = `<div class="ss-row ss-open"><div class="ss-tiles"><span class="ss-tile tk">${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b></span><span class="ss-note">${Rites.packTickets / Rites.cost} pulls of ${rite.name} · after the packs above</span></div>
-    <div class="ss-buy"><button class="ss-price pr" onclick="riteBuyPack(${Rites.packs.length})">${denPlain}<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">${Rites.packMore}</button><small>No limit${v.ev.more ? ' · bought ' + v.ev.more : ''}</small></div></div>`;
-  $('#main').innerHTML = `<section class="ra-room ss-room rt-${rite.id}" style="--ssbg:url('${artPath('comp-secret-shop')}')">
-   <div class="ss-banner"><span class="ra-time">${wico('time')} <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div><h1>Secret Shop</h1></div>
-   <div class="ss-list">
-    ${WonderAdventure.dealLeft(S) ? (() => { const d = WonderAdventure.ENERGY_DEAL; return `<p class="ss-head">Caught it! <small>· gone in <b class="em-left">${energyDealClock()}</b></small></p><div class="ss-row ss-deal"><div class="ss-tiles"><span class="ss-tile en">${bagIcon(d.item)}<b>${d.n}</b></span><span class="ss-note">Sundrops · ${d.n * d.e} boss energy</span></div><div class="ss-buy"><button class="ss-price pr" onclick="energyMerchant()">${denPlain}<img class="ss-prism" src="${artPath('ui-prism')}" alt="prisms">${d.price}</button><small>Once a day</small></div></div>`; })() : ''}
-    <p class="ss-head">Ticket Packs <small>· ${Rites.packTickets} ${rite.ticket}s each; every pack dearer, then always ${Rites.packMore}</small></p>${tick}${moreRow}
-    <p class="ss-head">Prism Packs <small>· bonus ${rite.ticket}s and ${esc(pet.name)} copies (featured pet of this rite)</small></p>${cash}
-    <button class="ss-more" onclick="riteMore()">${denPlain}Exchange, vouchers and stardust ›</button>
-   </div>${riteNav('shop', Rites.picksOpen(S))}</section>`;
-  if (WonderAdventure.dealLeft(S)) energyDealTick();
-  riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
 function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
@@ -794,10 +770,10 @@ function riteCash(i) {
 }
 function riteCashPay(i) {
   const r = Rites.cashGrant(S, i); if (!r) { toast('Already bought for this rite'); return; }
-  document.querySelector('#modal')?.close?.(); save(); wallet(); toast('+' + fmt(r.prisms) + ' prisms · +' + fmt(r.tickets) + ' tickets'); showRites();
+  document.querySelector('#modal')?.close?.(); save(); wallet(); toast('+' + fmt(r.prisms) + ' prisms · +' + fmt(r.tickets) + ' tickets'); if (screen === 'shop') showStore(); else showRites();
 }
 function showRites() {
-  if (riteView === 'shop') return riteSecret();
+  if (riteView === 'shop') riteView = 'altar';
   if (riteView === 'exchange' || riteView === 'resonance') { if (Rites.rite(Rites.period()).extra === 'dragon') return riteView === 'exchange' ? riteScaleShop() : riteResonance(); riteView = 'altar'; }
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), ev = v.ev, free = Rites.freeReady(S), picks = Rites.picksOpen(S), fp = ev.fp || 0;
@@ -1045,16 +1021,7 @@ function ritePick() {
    <h3>Wish Orbs</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<button onclick="riteChoose('orb','${id}')">${denPlain}${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' ✓' : ''}</small></button>`).join('')}</div></div>`);
 }
 function riteChoose(kind, id) { const r = Rites.choose(S, kind, id); if (!r) return toast('Not available'); save(); showRites(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()) }); }
-function riteShop() { if ($('#modal')?.open) $('#modal').close(); riteView = 'shop'; if (screen !== 'rites') go('rites'); else showRites(); }
-function riteMore() {
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period);
-  popup(`<div class="rt-pop"><h2>Rite Shop</h2><p>Packs refresh with every rite. ${riteTicket(rite)} ${rite.ticket}: <b>${fmt(Rites.tickets(S, rite.id))}</b> · ${uiIcon('prism')} <b>${fmt(S.scales || 0)}</b></p>
-   <div class="rt-packs">${Rites.packs.map((p, i) => `<button ${v.ev.packs.includes(i) ? 'disabled' : ''} onclick="riteBuyPack(${i})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${v.ev.packs.includes(i) ? 'Bought' : uiIcon('prism') + p}</small>${p < Rites.packTickets ? `<em>-${Math.round((1 - p / Rites.packTickets) * 100)}%</em>` : ''}</button>`).join('')}<button onclick="riteBuyPack(${Rites.packs.length})">${denPlain}${riteTicket(rite)}<b>${fmt(Rites.packTickets)}</b><small>${uiIcon('prism') + Rites.packMore} · no limit</small></button></div>
-   <div class="rt-vbar">${riteVoucherIcon()}<span><b>${fmt(Rites.vouchers(S))} Starlit Vouchers</b><small>Universal: swap 1:1 for ${rite.ticket}s</small></span><button ${Rites.vouchers(S) ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap all</button></div>
-   <div class="rt-row"><button onclick="riteExchangeOnly(${Rites.cost})">${denPlain}${uiIcon('prism')}${Rites.cost} → ${riteTicket(rite)}${Rites.cost}</button><button onclick="riteExchangeOnly(${Rites.cost * 10})">${denPlain}${uiIcon('prism')}${Rites.cost * 10} → ${riteTicket(rite)}${Rites.cost * 10}</button></div>
-   <h3>Dust Shop · ${riteIcon(15)} ${fmt(v.dust)} stardust</h3><p class="rt-small">Repeats are copies toward stars: a star needs 1-5 copies and adds ${Math.round(Rites.dupStep * 100)}% of the first copy's stats; a repeat of Star Rites wings gives Celestial Essence instead (copies of any of your Star Rites wings) (wings up to ${Rites.wingTiers}★, golden wings ${Rites.ultraTiers}★, auras ${Rites.auraTiers}★, orbs ${Rites.orbTiers}★); repeat wings also give +${Rites.dup.wings.lv} Ascension levels and ${Rites.dup.wings.quill} Starlight Quills. Past the top tier a repeat turns into stardust: wings ${Rites.dust.wings}, an aura ${Rites.dust.aura}, an orb ${Rites.dust.orb}.</p>
-   <div class="rt-row"><button ${v.dust < Rites.dust.pull ? 'disabled' : ''} onclick="riteDust('pull')">${denPlain}${riteIcon(15)}${Rites.dust.pull} → ${riteTicket(rite)}${Rites.cost}</button><button ${v.dust < Rites.dust.orbBuy ? 'disabled' : ''} onclick="riteDustOrb()">${denPlain}${riteIcon(15)}${Rites.dust.orbBuy} → an orb you choose</button></div></div>`);
-}
+function riteShop() { storeOpen('secret'); }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
 // Item card of the universal ticket, like the reference's item tooltips (the .den-item card).
 function riteVoucher() {
@@ -1064,12 +1031,7 @@ function riteVoucher() {
    <p>You have <b>${fmt(n)}</b>. Running now: ${riteTicket(rite)} <b>${rite.name}</b>.</p>
    <div class="rt-row"><button class="primary" ${n ? '' : 'disabled'} onclick="riteRedeem()">${denPlain}Swap ${fmt(n)} for ${rite.ticket}s</button></div></div>`);
 }
-function riteRedeem() { const r = Rites.redeem(S, Rites.vouchers(S)); if (!r) return toast('No Starlit Vouchers yet'); save(); $('#modal').close(); if (screen === 'rites') showRites(); toast('+' + fmt(r.n) + ' ' + r.rite.ticket + 's'); }
-function riteBuyPack(i) { if (!Rites.buyPack(S, i)) return toast('Not enough prisms'); save(); if (screen === 'rites' && riteView === 'shop') riteSecret(); else riteMore(); showRitesKeep(); toast('+' + Rites.packTickets + ' tickets'); }
-function riteExchangeOnly(n) { if (!Rites.exchange(S, n)) return toast('Not enough prisms'); save(); riteMore(); showRitesKeep(); toast('+' + n + ' tickets'); }
-function riteDust(what) { if (!Rites.dustBuy(S, what)) return toast('Not enough stardust'); save(); riteMore(); showRitesKeep(); }
-function riteDustOrb() { popup(`<div class="rt-pop"><h2>Choose an orb you do not have yet</h2><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<button ${S.rites.orbs[id] ? 'disabled' : ''} onclick="riteDustBuyOrb('${id}')">${denPlain}${riteOrbIcon(id)}<small>${name}${S.rites.orbs[id] ? ' ✓ owned' : ''}</small></button>`).join('')}</div></div>`); }
-function riteDustBuyOrb(id) { const r = Rites.dustBuy(S, 'orb', id); if (!r) return toast('Not enough stardust'); save(); showRites(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()) }); }
+function riteRedeem() { const r = Rites.redeem(S, Rites.vouchers(S)); if (!r) return toast('No Starlit Vouchers yet'); save(); $('#modal').close(); if (screen === 'rites') showRites(); else if (screen === 'shop') showStore(); toast('+' + fmt(r.n) + ' ' + r.rite.ticket + 's'); }
 // Keeps the room behind a pop-up current without closing the pop-up.
 function showRitesKeep() { const top = document.querySelector('.rt-wallet'); if (top) top.innerHTML = riteWallet(); }
 function riteCollection() {

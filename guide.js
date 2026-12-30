@@ -51,7 +51,7 @@ const Guide = {
     ] },
     { id: 'rites', name: 'Star Rites', pic: 'hud-gacha', line: 'The grandest wings and looks come only from here.', cards: [
       { name: 'Star Rites', pic: 'hud-gacha', go: "riteView='altar';go('rites')", text: 'The gacha: the grandest wings and looks.' },
-      { name: 'Tickets', pic: 'ui-prism', go: "riteView='shop';go('rites')", text: 'Each rite has its own tickets; they never expire.' },
+      { name: 'Tickets', pic: 'ui-prism', go: "storeOpen('secret')", text: 'Each rite has its own tickets; they never expire.' },
       { name: 'Wishwell', pic: 'hud-snow', go: "go('wishwell')", text: 'Pulls pay tickets for the next rite.' },
       { name: 'Rite Seals', pic: 'hud-treasure', go: "riteView='altar';go('rites')", text: 'Every pull gives a seal; seals buy prizes.' },
       { name: 'Crown Boutique', pic: 'left-elite', go: "go('eliteSale')", text: 'Crown Sets, piece by piece.' }

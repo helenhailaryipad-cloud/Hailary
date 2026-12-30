@@ -149,43 +149,13 @@ function trailSpend() {
 }
 
 // TRAIL_UI ------------------------------------------------------------------------------------------------------
-let trailTab = 's', trailPage = 'quests';
+let trailTab = 's';
 function trailCoin(cls = '') { return `<img class="tq-coin ${cls}" src="${artPath('comp-trail-coin')}" alt="Wayfarer Coin">`; }
 function trailNav() {   // one bar for everything: the three kinds of quests and the shop
-  const b = (on, act, icon, name, r) => `<button aria-pressed="${on}" onclick="${act}">${denPlain}<span class="wb-ic">${wico(icon)}</span>${name}${r ? '<i class="mk"></i>' : ''}</button>`, q = trailPage !== 'shop';
-  return `<div class="wing-bar tq-bar">${wingBar()}${Trail.tiers.map((t, k) => b(q && t.id === trailTab, `trailPage='quests';trailTab='${t.id}';cityTrail()`, ['medal', 'cup', 'crown'][k], t.name, Trail.readyIn(S, t.id))).join('')}${b(!q, "trailPage='shop';cityTrail()", 'purse', 'Shop', 0)}</div>`;
+  const b = (on, act, icon, name, r) => `<button aria-pressed="${on}" onclick="${act}">${denPlain}<span class="wb-ic">${wico(icon)}</span>${name}${r ? '<i class="mk"></i>' : ''}</button>`;
+  return `<div class="wing-bar tq-bar">${wingBar()}${Trail.tiers.map((t, k) => b(t.id === trailTab, `trailTab='${t.id}';cityTrail()`, ['medal', 'cup', 'crown'][k], t.name, Trail.readyIn(S, t.id))).join('')}${b(false, "storeOpen('trail')", 'purse', 'Shop', 0)}</div>`;
 }
-function trailWareArt(w) {
-  if (w.kind === 'frame') return typeof frameArt === 'function' ? frameArt(w.id, true, 'tq-ware-frame') : '';
-  if (w.kind === 'bubble') return typeof bubbleArt === 'function' ? bubbleArt(w.id, 'Hi!') : '';
-  if (w.kind === 'voucher') return typeof riteVoucherIcon === 'function' ? riteVoucherIcon('big') : '';
-  return typeof bagIcon === 'function' ? bagIcon(w.id) : '';
-}
-function trailWareName(w) {
-  const g = WonderGear;
-  if (w.kind === 'frame' || w.kind === 'bubble') { const f = g.avatarFrames.find(x => x.id === w.id); return (f ? f.name : w.id) + (w.kind === 'frame' ? ' Frame' : ' Bubble'); }
-  if (w.kind === 'voucher') return 'Starlit Vouchers';
-  return g.bagItems.find(b => b.id === w.id)?.name || w.id;
-}
-function trailWareNote(w) {
-  if (w.kind === 'frame' || w.kind === 'bubble') { const c = WonderGear.decoCopies(S, w.kind, w.id); const t = WonderGear.decoTier(S, w.kind, w.id); return c ? `<b class="own">Owned${t ? ' · T' + t : ''} · next T${t + 1}</b>` : '<b class="new">Not owned</b>'; }
-  return `<b>×${fmt(w.n)}</b>`;
-}
-function trailShopPage() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const v = Trail.state(S), shop = Trail.shop(S);
-  return `<div class="tq-shop"><div class="tq-shop-head"><h2>Shop</h2><span class="tq-wallet">${trailCoin()}<b>${fmt(v.coins)}</b></span><button class="tq-obtain" onclick="trailObtain()">${denPlain}Obtain</button></div>
-   <div class="tq-wares">${shop.map((w, i) => `<button class="tq-ware r-${w.rar || w.kind} ${w.sold ? 'sold' : ''}" ${w.sold ? 'disabled' : ''} onclick="trailBuy(${i})">${denPlain}<b class="nm">${trailWareName(w)}</b>${w.off ? `<em class="off">-${Math.round(Trail.shopOff * 100)}%</em>` : ''}<span class="art">${trailWareArt(w)}</span><small>${trailWareNote(w)}</small>${w.sold ? '<i class="stamp">Sold out</i>' : ''}<span class="price">${trailCoin()}${fmt(w.price)}</span></button>`).join('')}</div>
-   <div class="tq-refresh"><span>New goods when all are sold</span><button onclick="trailRefresh()">${denPlain}${trailCoin()}${Trail.shopRefresh} ⟳</button></div></div>`;
-}
-function trailBuy(i) {
-  const v = Trail.state(S), w = Trail.shop(S)[i]; if (!w || w.sold) return;
-  if (v.coins < w.price) return toast('Not enough Wayfarer Coins (' + fmt(w.price) + ')');
-  const name = trailWareName(w), out = Trail.buy(S, i); if (!out) return; save(); cityTrail();
-  toast(out.deco ? name + (out.deco.tier ? ' · tier ' + out.deco.tier : ' · activated') : name + ' · in the bag');
-}
-function trailRefresh() { if (!Trail.refresh(S)) return toast('Refresh needs ' + Trail.shopRefresh + ' Wayfarer Coins'); save(); cityTrail(); }
-function trailObtain() { popup(`<div class="tq-pop"><h2>Wayfarer Coins</h2><div class="tq-gifts big">${trailCoin('big')}</div><p>Every finished daily task pays coins when you claim it: Silver ${Trail.tiers[0].give.coins}, Gold ${Trail.tiers[1].give.coins}, Diamond ${Trail.tiers[2].give.coins}. Coins never expire.</p><button class="primary" onclick="$('#modal').close();trailPage='quests';cityTrail()">${denPlain}Go to the quests</button></div>`); }
+function trailRefresh() { if (!Trail.refresh(S)) return toast('Refresh needs ' + Trail.shopRefresh + ' Wayfarer Coins'); save(); if (screen === 'shop') showStore(); else cityTrail(); }
 function trailGive(out) {
   const bits = [];
   if (out.exp) bits.push(`<span class="tq-r exp"><b>EXP</b><small>${fmt(out.exp)}</small></span>`);
@@ -207,13 +177,12 @@ function cityTrail() {
     const btn = got ? `<button class="tq-btn got" disabled>${denPlain}Claimed</button>` : done ? `<button class="tq-btn claim" onclick="trailClaim('${key}')">${denPlain}Claim</button>` : `<button class="tq-btn go" onclick="go('${dest}')">${denPlain}Go</button>`;
     return { got, done, shut: typeof MustDo !== 'undefined' && MustDo.shut(S, { go: `go('${dest}')` }), html: `<article class="tq-row ${got ? 'got' : done ? 'done' : ''}"><h3>${text} <em class="${done ? '' : 'no'}">(${fmt(n)}/${fmt(target)})</em></h3><div class="tq-gifts">${trailGive(tier.give)}</div>${btn}</article>` };
   }).sort((a, b) => (a.got - b.got) || (a.shut - b.shut) || (b.done - a.done)).map(r => r.html).join('');
-  const body = trailPage === 'shop' ? trailShopPage() : null;
-  $('#main').innerHTML = `<section class="tq-room tq-${tier.id} ${body ? 'tq-on-shop' : ''}" style="--tqbg:url('${artPath('comp-trail-banner')}')">
+  $('#main').innerHTML = `<section class="tq-room tq-${tier.id} " style="--tqbg:url('${artPath('comp-trail-banner')}')">
    <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <div class="tq-banner"><h1>Wayfarer Quests</h1><p>New tasks and chests in ${riteClock(Trail.nextDay() - Date.now())}</p></div>
-   ${body ? '<div class="kit-plate tq-plate">' + body + '</div>' + trailNav() + '</section>' : `<div class="kit-plate tq-plate"><div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
+   <div class="kit-plate tq-plate"><div class="tq-track"><span class="tq-exp"><b>${fmt(v.exp)}</b><small>EXP</small></span><div class="tq-ms">${Trail.track.map((m, i) => `<button class="${v.ms.includes(i) ? 'got' : v.exp >= m[0] ? 'ready' : ''} ${i === next ? 'next' : ''}" onclick="trailMilestone(${i})">${denPlain}<i>${trailGive(m[1])}</i><small>${fmt(m[0])}</small></button>`).join('')}</div></div>
    <div class="tq-list">${rows}</div></div>
-   ${trailNav()}</section>`}`;
+   ${trailNav()}</section>`;
   const nx = document.querySelector('.tq-ms .next'); if (nx?.scrollIntoView) nx.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function trailClaim(key) { const out = Trail.claim(S, key, trailTab); if (!out) return; save(); cityTrail(); trailGot([out]); }

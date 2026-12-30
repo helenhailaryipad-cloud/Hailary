@@ -110,7 +110,7 @@ let wellTab = 'goals', wellTimer = 0;
 function wellCoin(cls = '') { return `<img class="ww-coin ${cls}" src="${artPath('wishwell-coin')}" alt="Wish Coin">`; }
 function wellStop() { clearInterval(wellTimer); wellTimer = 0; }
 function wellTick() { if (screen !== 'wishwell') return wellStop(); const t = document.querySelectorAll('[data-ww-clock]'); const ms = Rites.ends(Rites.period()) - Date.now(); t.forEach(el => { el.textContent = riteClock(ms); }); }
-function wellGo(tab) { wellTab = tab; showWishwell(); }
+function wellGo(tab) { if (tab === 'shop') return storeOpen('wish'); wellTab = tab; showWishwell(); }
 function showWishwell() {
   const r = Rites.state(S), v = Wishwell.state(S), p = r.ev.period, rite = Rites.rite(p), next = Rites.rite(p + 1);
   const due = Wishwell.due(S), last = Wishwell.goals[Wishwell.goals.length - 1].at, round = ((p % 4) + 4) % 4 + 1;
@@ -127,12 +127,6 @@ function showWishwell() {
     const left = Wishwell.leftover(S).reduce((a, m) => a + m.n, 0);
     body = `<div class="ww-claim"><p>Claim countdown <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p><p class="ww-big">${riteTicket(next)}<b>×${fmt(due - left)}</b>${left ? ` ${riteTicket(rite)}<b>×${fmt(left)}</b>` : ''}</p>${due ? `<button class="ww-gold" onclick="wellClaim()">${denPlain}Claim all</button>` : ''}</div>
       <div class="ww-board"><div class="ww-list">${rows}</div><p class="ww-foot">Current round ${round}/4 · time remaining <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p></div>`;
-  } else if (wellTab === 'shop') {
-    body = `<div class="ww-board shop"><p class="ww-head">New stock with every rite</p><div class="ww-grid">${Wishwell.wares.map(w => {
-      const left = Wishwell.left(S, w), ico = w.kind === 'next' ? riteTicket(next) : w.kind === 'cur' ? riteTicket(rite) : w.kind === 'orb' ? riteIcon(4) : bagIcon(w.id);
-      const name = w.kind === 'next' ? next.ticket : w.kind === 'cur' ? rite.ticket : w.name;
-      return `<button class="ww-ware ${left < 1 ? 'out' : ''}" onclick="wellBuy('${w.id}')">${denPlain}<span class="ww-wico">${ico}${w.n > 1 ? `<b>×${w.n}</b>` : ''}</span><strong>${name}</strong><small>Left ${left}/${w.limit}</small><em>${wellCoin()}${w.price}</em>${left < 1 ? '<i class="ww-sold">Sold out</i>' : ''}</button>`;
-    }).join('')}</div></div>`;
   } else {
     body = `<div class="ww-board tasks"><p class="ww-head">Daily tasks · reset at 00:00 UTC</p><div class="ww-list">${Wishwell.tasks.map(t => {
       const have = Math.min(t.goal, Wishwell.progress(S, t)), done = v.done.includes(t.id), ready = !done && have >= t.goal;
@@ -155,10 +149,6 @@ function wellClaim() {
 }
 function wellGoal(at) { const n = Wishwell.claimGoal(S, at); if (!n) return; save(); toast(fmt(n) + ' ' + Rites.rite(Rites.period() + 1).ticket + ' added'); showWishwell(); }
 function wellTask(id) { const n = Wishwell.claimTask(S, id); if (!n) return; save(); toast('+' + n + ' Wish Coins'); showWishwell(); }
-function wellBuy(id) {
-  const r = Wishwell.buy(S, id); if (!r.ok) { toast(r.why); return; }
-  save(); toast(r.tickets ? r.tickets + ' ' + r.rite.ticket + ' added' : r.orb ? r.orb + ' added to your orbs' : WonderGear.bagItemById[r.item].name + ' sent to the bag'); showWishwell();
-}
 function wellRules() {
   const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
   howPop('Wishwell', [

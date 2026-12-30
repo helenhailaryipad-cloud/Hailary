@@ -204,7 +204,7 @@ const Ladder = {
 if (typeof globalThis !== 'undefined') globalThis.Ladder = Ladder;
 
 // LADDER_UI ---------------------------------------------------------------------------------------------------------
-let ladderBusy = false, ladderPick = -1, ladderPage = 'arena', ladderTimer = 0, ladderPending = null, ladderClock = 0;
+let ladderBusy = false, ladderPick = -1, ladderTimer = 0, ladderPending = null, ladderClock = 0;
 function ladderState() {
   const { v, due } = Ladder.roll(S, stats().power);
   if (due) {
@@ -224,7 +224,6 @@ function ladderTick() {
 }
 function ladderRoom(tabs) {
   if (ladderBusy && !$('.ar-duel')) { clearTimeout(ladderTimer); ladderBusy = false; ladderPending = null; }   // she left in the middle of a battle: without this Challenge stayed dead
-  if (ladderPage === 'shop') return ladderShopPage(tabs);
   const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S, undefined, power);
   if (!rivals[ladderPick]) ladderPick = Ladder.best(S, rivals, power);
   const spots = ['back', 'left', 'right'];
@@ -242,7 +241,7 @@ function ladderRoom(tabs) {
       <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
     <div class="ar2-stage">${figs}</div>
     <div class="ar2-panel">
-      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', wico('gift')], ['Honor Shop', "ladderPage='shop';cityGameplay()", wico('medal')], ['Competition Ranking', 'ladderRanks()', wico('cup')]].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
+      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', wico('gift')], ['Honor Shop', "storeOpen('honor',()=>{go('cityGameplay');playSection=3;cityGameplay()})", wico('medal')], ['Competition Ranking', 'ladderRanks()', wico('cup')]].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
       <div class="ar2-info"><span>Your Power: <b>${fmt(power)}</b></span><button class="ar2-link" onclick="ladderRecord()">${denPlain}Challenge Record</button>
         <span>My Ranking: <b>${me > Ladder.size ? '—' : fmt(me)}</b></span><span class="ar-crown">${wico('crown')} ${fmt(v.pts)}</span></div>
  <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button>${Ladder.hasPvp() ? `<button class="ar2-cmp" onclick="ladderCompare()">${denPlain}Compare</button>` : ''}<button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
@@ -392,21 +391,6 @@ function ladderRewards() {
     const label = b[0] === Infinity ? 'After No.' + fmt(lo - 1) : lo === b[0] ? '' : fmt(lo) + '-' + fmt(b[0]);
     return `<li class="${on ? 'on' : ''}">${lo === b[0] ? ladderMedal(lo) : `<span class="ar-medal">${label}</span>`}<span class="ar-rt">${ladderHonor('big')}<b>${fmt(b[1])}</b></span><span class="ar-rt">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>${fmt(b[2])}</b></span>${on ? '<em>Now</em>' : ''}</li>`; }).join('');
   popup(`<div class="ar-pop"><h2>Ranking Reward</h2><ul class="ar-rew">${rows}</ul><p class="ar-note">Settled at 21:00 UTC every day · next in ${ladderClockText(Ladder.nextSettle() - Date.now())}</p></div>`);
-}
-function ladderWareName(id) { return id.startsWith('pearls:') ? fmt(Number(id.slice(7))) + ' Moon Pearls' : WonderGear.bagItemById[id].name; }
-function ladderWareIcon(id) { return id.startsWith('pearls:') ? (typeof pearlIcon === 'function' ? pearlIcon('big') : '') : bagIcon(id); }
-function ladderShopPage(tabs) {
-  const v = Ladder.state(S);
-  const cards = Ladder.shop.map(([id, price, lim]) => { const left = Ladder.shopLeft(S, id), it = id.startsWith('pearls:') ? { rarity: 'r' } : WonderGear.bagItemById[id];
-    return `<button class="ar-card r-${it.rarity} ${left < 1 ? 'sold' : v.honor < price ? 'poor' : ''}" onclick="ladderBuyWare('${id}')">${denPlain}<b>${esc(ladderWareName(id))}</b><span class="ar-ico">${ladderWareIcon(id)}${left < 1 ? '<em>Sold Out</em>' : ''}</span><small>Limited: ${left}/${lim}</small><span class="ar-price">${ladderHonor()}${price >= 10000 ? fmt(price / 1000) + 'K' : fmt(price)}</span></button>`; }).join('');
-  return `<div class="ar-shop2">
-    <div class="ar-sbanner"><img src="${artPath('arena-shop')}" alt=""><button class="ar-sback" data-back aria-label="Back to the arena" onclick="ladderPage='arena';cityGameplay()">‹</button>
-      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><h2>Honor Shop</h2><p>Restock every day at <b>00:00 UTC</b></p></div>
-    <div class="ar-cards">${cards}</div>${tabs}</div>`;
-}
-function ladderBuyWare(id) {
-  if (!Ladder.shopBuy(S, id)) return toast(Ladder.shopLeft(S, id) < 1 ? 'Sold out today' : 'Not enough Honor');
-  save(); toast('+ ' + ladderWareName(id)); cityGameplay();
 }
 function ladderRecord() {
   const v = Ladder.state(S), rk = n => n > Ladder.size ? '—' : fmt(n), rows = v.log.map(l => `<li class="${l.win ? 'w' : 'l'}"><b>${l.win ? 'Won' : 'Lost'}</b><span>vs ${esc(l.foe)} (AI, ${wico('crown')} ${fmt(l.pts)})</span><small>${l.gain > 0 ? '+' : ''}${l.gain} · No.${rk(l.to)}</small></li>`).join('');
