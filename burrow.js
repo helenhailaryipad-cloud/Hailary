@@ -112,7 +112,6 @@ function burrowState() {
     if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Burrow Blitz: ' + label, from: 'Meadow Warden', text: 'The Burrow Blitz ranking of ' + due.day + ' is closed. Your best: ' + fmt(due.best) + ' points, place ' + label + '.', items: mail });
     else for (const [k, n] of Object.entries(mail)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Burrow Blitz: ranking reward (' + label + ') sent by mail.');
-    if (typeof toast === 'function') toast('Burrow Blitz reward (' + label + ') sent by mail');
     if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('meadow');
   }
   if (S.burrow !== v) { S.burrow = v; save(); }

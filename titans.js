@@ -1228,7 +1228,6 @@ function titansRealmState() {
     }
     const last = list[list.length - 1];
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Forgotten Realm: No.' + last.rank + ', rewards sent by mail.');
-    if (typeof toast === 'function') toast(list.length > 1 ? `Forgotten Realm: ${list.length} rewards sent by mail` : 'Forgotten Realm: No.' + last.rank + ' · rewards sent by mail');
     save();
   } catch { }
 }

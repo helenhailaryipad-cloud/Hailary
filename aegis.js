@@ -368,4 +368,4 @@ function agRush() {
    <ol class="ag-rlist">${rows}</ol><p><b>Daily rewards (by mail at 00:00 UTC)</b></p>${pay}</div>`);
   $('#modal').classList.add('bw-pop');
 }
-function aegisRushState() { if (typeof AegisRoom === 'undefined' || !S) return; const r = AegisRoom.roll(S); if (r && r.items) { save(); toast('Sky Cup: No.' + r.rank + ' · rewards in the mail'); } }
+function aegisRushState() { if (typeof AegisRoom === 'undefined' || !S) return; const r = AegisRoom.roll(S); if (r && r.items) { save(); } }

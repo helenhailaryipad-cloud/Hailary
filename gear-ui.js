@@ -1324,7 +1324,7 @@ function duelBigTabs(pk,v,R){
 }
 function duelRoom(){
  const r=WonderGear,R=r.duelRules;warArtVars();bagArtVars();
- const paid=r.duelSettle(S);if(paid.mail&&r.duelPlace(S)===1&&typeof titleGrant==='function')titleGrant('duel');if(paid.gold||paid.mail){save();if(paid.mail)toast('Star Duel rewards are in your Mail.');else toast('Bets paid: +'+fmt(paid.gold)+' gold')}
+ const paid=r.duelSettle(S);if(paid.mail&&r.duelPlace(S)===1&&typeof titleGrant==='function')titleGrant('duel');if(paid.gold||paid.mail){save();if(!paid.mail)toast('Bets paid: +'+fmt(paid.gold)+' gold')}
  const v=r.duelState(S),q=r.duelQualRank(S),st=stats(),place=r.duelPlace(S);
  if(!['Qualification','Group','Peak','Ultimate'].includes(duelTab))duelTab='Qualification';
  let panel='',canMatch=false,matchNote='';

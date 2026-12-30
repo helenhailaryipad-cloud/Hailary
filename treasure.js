@@ -252,7 +252,6 @@ function treasureState() {
     if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Treasure Hunt: No.' + due.rank, from: 'Harbor Master', text: 'The Treasure Hunt on Sunstone Isle is over. You sailed ' + due.laps + ' laps around the isle and finished No.' + due.rank + ' among the explorers.', items: mail });
     else for (const [k, n] of Object.entries(mail)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Treasure Hunt ended: No.' + due.rank + ', rewards sent by mail.');
-    if (typeof toast === 'function') toast('Treasure Hunt: No.' + due.rank + ' · rewards sent by mail');
   }
   if (due) save();
   return v;

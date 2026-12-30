@@ -28425,6 +28425,9 @@ html body #stage#stage#stage#stage #main#main#main .sup-side>.sup-tile>b{z-index
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .sup-side>.sup-tile .sup-lock{width:16px!important;height:16px!important;left:2px!important;bottom:2px!important;overflow:hidden!important}
 }
 html body #stage#stage#stage#stage #main#main#main .sup-center.p-hair>img{margin:0!important;width:100%!important;height:100%!important;padding-bottom:36px!important;box-sizing:border-box!important}
+/* MESSAGES: only an answer to a tap, high under the balances, never on the bar below (user, 2026-12-30) */
+html body:not([data-screen=home]):not([data-screen=vow]):not([data-screen=dungeon]) #stage#stage>#toast#toast.toast{top:84px!important;bottom:auto!important}
+@media (max-width:560px){html body:not([data-screen=home]):not([data-screen=vow]):not([data-screen=dungeon]) #stage#stage>#toast#toast.toast{top:64px!important}}
 /* EVERY PAGE THAT SELLS A LOOK (shopShow in kit.js): one thing, as big as the scene; name, a small price, scrolling stats and small squares below it */
 html body #stage#stage#stage#stage #main#main#main .shw{position:relative!important;display:grid!important;grid-template-rows:62px minmax(0,1fr) auto auto!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;gap:0!important;overflow:hidden!important;box-sizing:border-box!important;background:var(--shwbg) 50% 40%/cover no-repeat #cbb6d8!important;border:0!important;border-radius:0!important}
 html body #stage#stage#stage#stage #main#main#main .shw-top{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;height:62px!important;padding:0 var(--xr) 0 0!important;margin:0!important;background:none!important;z-index:3!important;box-sizing:border-box!important}

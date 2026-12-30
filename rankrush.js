@@ -169,7 +169,7 @@ function rrBack() { go(['aegisRoom', 'wingRoom', 'soulRoom', 'holyRoom', 'cityCo
 function rrIco(id, n) { return `<button class="rr-it" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n > 1 ? `<b>${fmt(n)}</b>` : ''}</button>`; }
 function rrItems(it) { return Object.entries(it || {}).map(([id, n]) => rrIco(id, n)).join(''); }
 function rrClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(x => String(x).padStart(2, '0')).join(':'); }
-function rrState() { if (typeof RankRush === 'undefined' || !S) return; const had = RankRush.data(S), was = had && had.d !== RankRush.day() && had.n && !had.paid; RankRush.state(S); if (was) { save(); const l = S.rrush.last; toast(l && l.b >= 0 ? 'Sky Cup: No.' + l.rank + ' · rewards in the mail' : 'Sky Cup ended · no prize this time'); } }
+function rrState() { if (typeof RankRush === 'undefined' || !S) return; const had = RankRush.data(S), was = had && had.d !== RankRush.day() && had.n && !had.paid; RankRush.state(S); if (was) { save();  } }
 function showRankRush() {
   if (typeof bagArtVars === 'function') bagArtVars();
   rrState();

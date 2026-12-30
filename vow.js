@@ -207,7 +207,6 @@ function vowState() {
     if (WonderGear.mailGift) WonderGear.mailGift(S, { title: 'Two Wings: ' + label, from: 'Wind Courier', text: 'The pairs of the day are counted. Your place: ' + label + ' (' + fmt(due.score) + ' Wing Points). Treats went straight to your gift pouch.', items: mail });
     else for (const [k, n] of Object.entries(rest)) WonderGear.bagAdd(S, k, n);
     if (WonderGear.socialNote) WonderGear.socialNote(S, 'Two Wings: reward for ' + label + ' sent by mail.');
-    if (typeof toast === 'function') toast('Two Wings reward (' + label + ') sent by mail');
     if (due.rank === 1 && typeof titleGrant === 'function') titleGrant('sweetheart');
   }
   for (const g of late) { vowPay(g.give); }
