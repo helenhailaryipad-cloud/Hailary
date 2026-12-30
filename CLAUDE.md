@@ -7601,3 +7601,7 @@ User: "yes, of course" (same style as the mini game lobbies). `gmLobby` (kit.js)
 - Skill: the four places of the battle stand big on top, the skills as squares in the frame. Tap a skill, then a place.
 - Titans: Shrine, Tomb, Synthesize. The tomb's map is as wide as the room, slides under the finger and follows her walk (`tzLook`); Summon / Dismiss is the painted button in the frame (grey = a tap says why). Synthesize: qualities, kinds, T1-T3 and only the places that are needed.
 - Holiday Fair: the fair's picture on top (`.kr-wide`; lights keep their place in % of the whole picture), bar The fair | Shop | For home | Calendar | Album | Rules; shop = squares with a price, a tap says what it is and gives. Treasure Hunt: Roll stands in the frame in the middle, everything else on the bar. Gear Hunt: prizes on the scene, one price a button (key if she has one, else prisms).
+
+## Upgrades is a narrow frame (2026-12-30)
+Photo of the Upgrades page without words: two lines cut the left and the right column off, both sides scribbled out. From 561 px on its frame is only `--t` x 6 wide in the middle, four squares in a row close together, the painting shows on both sides (last block of `stage.css`).
+Only this page for now; whether the other list pages (Guide, Daily, shops ...) get the same width was asked. RULE: squares stand close together, never spread over the whole width.

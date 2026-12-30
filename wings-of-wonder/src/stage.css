@@ -28292,3 +28292,9 @@ html body #stage#stage#stage #main#main .th-center{width:620px!important}
 html body #stage#stage#stage #main#main .th-info b{font-size:32px!important}
 html body #stage#stage#stage #main#main .th-info :is(small,em,.th-next){font-size:19px!important}
 }
+
+/* Upgrades, narrower (2026-12-30): she cut the sides of the frame off on a photo; the squares stand close together in the middle */
+@media (min-width:561px){
+html body #stage#stage#stage #main#main#main .ph-room>.kit-one{width:min(94%,calc(var(--t)*6))!important;margin:8px auto 0!important;align-self:center!important}
+html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 6px!important}
+}
