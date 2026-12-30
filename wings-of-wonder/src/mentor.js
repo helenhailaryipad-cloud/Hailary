@@ -78,7 +78,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mentor = Mentor;
 
 // MENTOR_UI --------------------------------------------------------------------------------------------------------
 function mtrTabName() { return Mentor.teaching(level()) ? 'My pupil' : 'My mentor'; }
-function mtrFace(id, cls = '') { const p = Mentor.pupil(id); return p ? `<span class="mtr-face ${cls}"><img src="${artPath('arena-fig-' + p.fig)}" alt=""></span>` : `<span class="mtr-face folk ${cls}">${folkFace(id)}</span>`; }
+function mtrFace(id, cls = '') { const p = Mentor.pupil(id); return p ? `<span class="mtr-face ${cls}"><img src="${artPath('arena-face-' + p.fig)}" alt=""></span>` : `<span class="mtr-face folk ${cls}">${folkFace(id)}</span>`; }
 function mtrName(id) { return esc(Mentor.pupil(id)?.name || folk(id)?.name || '') + ' <small>AI</small>'; }
 function mtrView() {
   const M = Mentor, lv = level(), T = M.teaching(lv), id = M.partner(S, lv), v = M.raw(S), par = M.parcel(S); bagArtVars?.();

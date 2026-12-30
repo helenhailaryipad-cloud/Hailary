@@ -202,7 +202,7 @@ function rrPop(html) { popup(`<div class="rr-pop">${html}</div>`); $('#modal').c
 function rrFace() { try { return typeof reinaFaceUrl === 'function' && reinaFaceUrl() || artPath('reina-avatar'); } catch { return artPath('reina-avatar'); } }
 function rrRanking() {
   const th = RankRush.theme(), r = RankRush.rank(S), me = { name: heroNm(), n: r.n, me: true }, list = r.field.map(x => ({ ...x }));
-  list.splice(r.rank - 1, 0, me); const face = x => `<img src="${x.me ? rrFace() : artPath('arena-fig-' + x.fig)}" alt="">`;
+  list.splice(r.rank - 1, 0, me); const face = x => `<img src="${x.me ? rrFace() : artPath('arena-face-' + x.fig)}" alt="">`;
   const pod = [1, 0, 2].map(i => list[i] ? `<div class="rr-pod p${i + 1}">${face(list[i])}<i>${i + 1}</i><b>${list[i].name}${list[i].me ? '' : ' <small>AI</small>'}</b><span>Used: ${fmt(list[i].n)}</span></div>` : '').join('');
   const rows = list.slice(3, 20).map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 4}</i>${face(x)}<span>${x.name}${x.me ? '' : ' <small>AI</small>'}${x.push ? ' <em class="rr-push">⚡ last push</em>' : ''}</span><b>Used: ${fmt(x.n)}</b></li>`).join('');
   rrPop(`<h3>Rankings · ${th.name}</h3><div class="rr-pods">${pod}</div><ol class="rr-rlist">${rows}</ol><p class="rr-myrank">My Rank</p><ol class="rr-rlist"><li class="me"><i>${r.n ? r.rank : '—'}</i>${face(me)}<span>${me.name}</span><b>Used: ${fmt(r.n)}</b></li></ol>`);
