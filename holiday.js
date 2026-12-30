@@ -90,22 +90,23 @@ function fairLight(K, l) { return `<i class="fair-light" style="left:${l[0]}%;to
 function fairPic(id, lights, tap = false) { const K = Holiday.kinds[id]; return `<div class="fair-pic${tap ? ' tap' : ''}" ${tap ? `onclick="fairHang(event,'${id}')"` : ''}><img src="${fairPicture(id)}" alt=""><span class="fair-dusk" style="opacity:${(.62 * (1 - Holiday.bright(lights.length))).toFixed(2)}"></span>${lights.map(l => fairLight(K, l)).join('')}</div>`; }
 function fairGiftPic(id, g) { const t = Holiday.kinds[id].theme; return g.deco === 'frame' ? frameArt(t, true, 'fair-frame') : g.deco === 'bubble' ? `<span class="fair-bub">${bubbleArt(t, 'Hi!')}</span>` : g.prisms ? `<img src="${artPath('ui-prism')}" alt="">` : bagIcon(Object.keys(g.items)[0]); }
 function fairGiftName(id, g) { const n = WonderGear.frameById[Holiday.kinds[id].theme].name; return g.deco ? n + (g.deco === 'frame' ? ' avatar frame' : ' chat bubble') : [g.gold ? fmt(g.gold) + ' gold' : '', g.prisms ? g.prisms + ' prisms' : '', g.pearls ? fmt(g.pearls) + ' Moon Pearls' : '', ...Object.entries(g.items || {}).map(([k, c]) => WonderGear.bagItemById[k].name + ' ×' + c)].filter(Boolean).join(', '); }
-function fairHtml(id) {
+// the fair in the one format: its picture lies behind the top of the room, everything else stands in the golden frame
+function fairFrame(id) {
   const H = Holiday, v = H.peek(S, id), K = H.kinds[id], n = v.l.length, top = H.goals[H.goals.length - 1].at, friend = [...v.l].reverse().find(l => l[3]); bagArtVars?.();
-  const say = v.w > 0 ? `<b>${v.w} light${v.w === 1 ? '' : 's'} to hang.</b> Pick a colour, then tap the picture.` : n ? `${n} light${n === 1 ? '' : 's'} so far.${friend ? ` ${esc(folk(friend[3])?.name || '')} <small>AI</small> hung one too!` : ''}` : 'It is getting dark at the fair. Light it up!';
-  return `${fairPic(id, v.l, v.w > 0)}
-    <div class="fair-say"><p>${say}</p>${v.w > 0 ? `<div class="fair-cols">${K.cols.map((c, i) => `<button class="${i === fairCol ? 'on' : ''}" style="--c:${c}" aria-label="Colour ${i + 1}" onclick="fairCol=${i};showSeason()">${denPlain}<svg viewBox="0 0 24 24"><path d="${FAIR_SHAPES[K.shape]}"/></svg></button>`).join('')}</div>` : ''}</div>
-    <div class="fair-gifts"><span class="fair-line"><i style="width:${Math.min(100, n / top * 100)}%"></i></span>${H.goals.map((g, i) => { const got = v.g.includes(i), rd = H.ready(S, id, i); return `<button class="${got ? 'got' : rd ? 'ready' : ''}" onclick="fairGift('${id}',${i})" aria-label="${esc(fairGiftName(id, g))}">${denPlain}<span>${fairGiftPic(id, g)}</span><b>${got ? '✓' : g.at}</b></button>`; }).join('')}</div>
-    <h3 class="fair-h">Today at the fair</h3>
-    <div class="fair-tasks">${H.tasks(S, id).map(t => `<div class="${t.done ? 'done' : ''}"><b>${t.name}</b><span class="glf-bar"><i style="width:${t.n / t.goal * 100}%"></i><em>${fairWhat(t.key, t.goal)} · ${t.n} / ${t.goal}</em></span>${t.done ? '<u>✓</u>' : `<button onclick="${t.go}">${denPlain}Go</button>`}</div>`).join('')}</div>
-    <p class="fair-foot">Every task gives a light. All three: a friend brings one too.<br>Until ${sureDay(Season.ends(H.event(id)) - 1)}. Unopened presents come to you after the fair.</p>
-    ${S.hol?.al?.length ? `<h3 class="fair-h">Festival album</h3><div class="fair-album">${[...S.hol.al].reverse().map(([k, y, l]) => `<figure>${fairPic(k, l)}<figcaption>${esc(H.event(k).name)} ${y}</figcaption></figure>`).join('')}</div>` : ''}`;
+  const say = v.w > 0 ? `<b>${v.w} light${v.w === 1 ? '' : 's'} to hang:</b> tap the picture.` : n ? `${n} light${n === 1 ? '' : 's'} so far.${friend ? ` ${esc(folk(friend[3])?.name || '')} <small>AI</small> hung one too!` : ''}` : 'It is getting dark at the fair. Light it up!';
+  return [`<div class="kr-say">${gmlLine(say)}${v.w > 0 ? `<div class="fair-cols">${K.cols.map((c, i) => `<button class="${i === fairCol ? 'on' : ''}" style="--c:${c}" aria-label="Colour ${i + 1}" onclick="fairCol=${i};showSeason()">${denPlain}<svg viewBox="0 0 24 24"><path d="${FAIR_SHAPES[K.shape]}"/></svg></button>`).join('')}</div>` : ''}</div>`,
+    `<div class="kr-goals"><i><u style="width:${Math.min(100, n / top * 100)}%"></u></i>${H.goals.map((g, i) => { const got = v.g.includes(i), rd = H.ready(S, id, i); return `<button class="${got ? 'got' : rd ? 'on' : ''}"${rd ? ' data-mk="1"' : ''} onclick="fairGift('${id}',${i})" aria-label="${esc(fairGiftName(id, g))}">${denPlain}<span>${fairGiftPic(id, g)}</span><b>${got ? '✓' : g.at}</b></button>`; }).join('')}</div>`,
+    `<div class="kr-tasks">${H.tasks(S, id).map(t => `<div class="${t.done ? 'done' : ''}"><b>${t.name}</b><small>${fairWhat(t.key, t.goal)} ${t.n}/${t.goal}</small>${t.done ? '<u>✓</u>' : `<button class="gml-2" onclick="${t.go}">${denPlain}Go</button>`}</div>`).join('')}</div>`];
+}
+function fairAlbum() {
+  const al = S.hol?.al || [];
+  popup(`<div class="glf-pop fair-pop"><h2>Festival album</h2>${al.length ? `<div class="fair-album">${[...al].reverse().map(([k, y, l]) => `<figure>${fairPic(k, l)}<figcaption>${esc(Holiday.event(k).name)} ${y}</figcaption></figure>`).join('')}</div>` : '<p>When a fair is over, your picture comes in here.</p>'}</div>`);
 }
 function fairWhat(key) { return { dungeon: 'Guardians', flower: 'Star Candy to friends', harvest: 'Garden harvests', fish: 'Casts', quiz: 'Right answers', allyhelp: 'Friends helped', expdun: 'EXP Forest' }[key]; }
 function fairHang(ev, id) {
   const box = ev.currentTarget?.getBoundingClientRect?.(); if (!box) return; const x = (ev.clientX - box.left) / box.width * 100, y = (ev.clientY - box.top) / box.height * 100;
-  if (!Holiday.hang(S, id, x, y, fairCol)) return; save(); const room = $('.hol-room'), top = room?.scrollTop || 0; showSeason(); const r2 = $('.hol-room'); if (r2) r2.scrollTop = top;
-  const all = document.querySelectorAll?.('.fair-pic:first-of-type .fair-light'), last = all?.[all.length - 1]; last?.classList?.add('new');
+  if (!Holiday.hang(S, id, x, y, fairCol)) return; save(); showSeason();
+  const all = document.querySelectorAll?.('.kr-wide .fair-light'), last = all?.[all.length - 1]; last?.classList?.add('new');
 }
 function fairGift(id, i) {
   const H = Holiday, g = H.goals[i], v = H.peek(S, id), name = fairGiftName(id, g);

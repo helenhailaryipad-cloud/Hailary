@@ -129,53 +129,41 @@ function starIcon(t, cls = '') { return `<i class="tl-ico ${cls}" style="--ix:${
 function starVars() { return `--tl-icons:url('${artPath('talent-icons')}');` + Talents.branches.map(b => `--tl-${b.id}:url('${artPath(b.art)}')`).join(';'); }
 function citySkill() {
   STAR_ART.forEach(id => { const i = new Image(); i.src = artPath(id); });
-  const left = Talents.left(S), br = Talents.branches.find(b => b.id === starBranch);
-  const head = `<div class="tl-top"><button class="tl-back" data-back onclick="${br && skillPage === 'Talents' ? 'starGo(null)' : "go('home')"}" aria-label="Back">‹</button>
-    <div class="tl-ribbon"><i></i><b>${skillPage === 'Talents' ? 'Talents' : 'Skill'}</b></div>
-    <div class="tl-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span>${uiIcon('prism')}${fmt(S.scales || 0)}</span></div></div>`;
-  let body = '';
-  if (skillPage === 'Skill') body = typeof skillBarPage === 'function' ? skillBarPage() : skillList();
-  else {
-    body = `<div class="tl-bar"><p>Talent Points: <b class="${left ? 'on' : ''}">${left}</b></p><button class="tl-reset" onclick="starResetAsk()">${denPlain}<i>↻</i><span>Reset Talent</span></button></div>`;
-    body += br ? starTree(br) : starOverview();
-  }
-  const tabs = `<div class="tl-nav">${skillPage === 'Talents' && br ? `<div class="tl-branches">${Talents.branches.map(b => `<button class="${b.id === starBranch ? 'on' : ''}" onclick="starGo('${b.id}')">${denPlain}<i class="tl-bico" style="background-image:var(--tl-${b.id})"></i><span>${b.name}</span>${starDot(b.id) ? '<em></em>' : ''}</button>`).join('')}</div>` : ''}
-    <div class="tl-pages"><button class="${skillPage === 'Skill' ? 'on' : ''}" onclick="skillGo('Skill')">${denPlain}<i>✦</i><span>Skill</span></button><button class="${skillPage === 'Talents' ? 'on' : ''}" onclick="skillGo('Talents')">${denPlain}<i>✧</i><span>Talents</span>${Talents.left(S) ? '<em></em>' : ''}</button></div></div>`;
-  $('#main').innerHTML = `<section class="tl-room ${br && skillPage === 'Talents' ? 'tree' : ''}" style="${starVars()}${br && skillPage === 'Talents' ? `;--tl-sky:var(--tl-${br.id})` : ''}">${head}${body}${tabs}</section>`;
+  const left = Talents.left(S), skill = skillPage === 'Skill';
+  if (!Talents.branches.some(b => b.id === starBranch)) starBranch = (Talents.branches.find(b => starDot(b.id)) || Talents.branches[0]).id;
+  const nodes = Talents.list.filter(t => t.branch === starBranch), br = Talents.branches.find(b => b.id === starBranch);
+  if (!nodes.some(t => t.key === starPick)) starPick = (nodes.find(t => !Talents.blocks(S, t.key).length) || nodes.find(t => Talents.level(S, t.key)) || nodes.find(t => Talents.open(S, t.key)) || nodes[0]).key;
+  const p = skill ? skillBarPage() : { pic: starTree(br), frame: [starTabs(), starInfo(Talents.byKey[starPick])], steps: [[wico('star'), 'A point a level', `Every level after Lv. ${Talents.fromLevel} gives one.`], [starIcon(nodes[0]), 'Follow the lines', 'One talent opens the next.'], [wico('renew'), 'Change your mind', `Reset gives every point back for ${Talents.resetPrice} prisms.`]] };
+  gmLobby({ id: skill ? 'skill' : 'talent', title: skill ? 'Skill' : 'Talents', rib: 1, back: "go('home')", bg: 'room-dusk', cover: skill ? 'room-dusk' : br.art, css: starVars() + (skill ? ';--cp:50% 26%' : ''),
+    top: [skill ? [uiIcon('gold'), fmt(S.gold)] : [wico('star'), left], [uiIcon('prism'), fmt(S.scales || 0)]], pic: p.pic, frame: p.frame, steps: p.steps,
+    bar: [['swords', 'Skill', "skillGo('Skill')", 0, skill], ['star', 'Talents', "skillGo('Talents')", left > 0, !skill]] });
 }
 function starDot(branch) { return Talents.left(S) > 0 && Talents.list.some(t => t.branch === branch && !Talents.blocks(S, t.key).length); }
 function skillGo(p) { skillPage = p; starPick = null; citySkill(); }
 function starGo(b) { starBranch = b; starPick = null; citySkill(); }
-function starOverview() {
-  const pos = { off: 'top', uni: 'left', def: 'right', mas: 'bottom' };
-  return `<div class="tl-over"><p class="tl-rule">1 point a level after Lv. ${Talents.fromLevel} · you are Lv. ${Talents.heroLevel(S)}</p>
-    ${Talents.branches.map(b => { const n = Talents.list.filter(t => t.branch === b.id).length; return `<button class="tl-sky ${pos[b.id]}" onclick="starGo('${b.id}')">${denPlain}<i class="tl-skyart" style="background-image:var(--tl-${b.id})"></i><b>${b.name}${starDot(b.id) ? '<em></em>' : ''}</b><small>★ ${Talents.learnedCount(S, b.id)}/${n} · ${Talents.spent(S, b.id)} pts</small></button>`; }).join('')}</div>`;
-}
+// one constellation a page: its painting on top with the talents on it, in the frame the four names and the chosen talent
+function starTabs() { return `<div class="gml-tabs kr-tabs">${Talents.branches.map(b => `<button class="${b.id === starBranch ? 'on' : ''}" aria-pressed="${b.id === starBranch}" ${starDot(b.id) ? ' data-mk="1"' : ''} onclick="starGo('${b.id}')">${denPlain}${b.name}</button>`).join('')}</div>`; }
 function starTree(br) {
   const nodes = Talents.list.filter(t => t.branch === br.id), seen = new Set();
   const lines = nodes.flatMap(t => t.links.filter(k => Talents.byKey[k]?.branch === br.id).map(k => { const id = [t.key, k].sort().join('-'); if (seen.has(id)) return ''; seen.add(id); const u = Talents.byKey[k], lit = Talents.level(S, t.key) && Talents.level(S, k); return `<line x1="${t.x}" y1="${t.y}" x2="${u.x}" y2="${u.y}" class="${lit ? 'lit' : ''}"/>`; })).join('');
   const node = t => { const lv = Talents.level(S, t.key), st = lv ? 'got' : Talents.open(S, t.key) ? 'can' : 'lock', ready = !Talents.blocks(S, t.key).length;
-    return `<button class="tl-node ${st} ${ready ? 'ready' : ''} ${starPick === t.key ? 'pick' : ''} ${lv >= t.max ? 'full' : ''}" style="left:${t.x}%;top:${t.y}%" onclick="starTap('${t.key}')" aria-label="${t.name}">${denPlain}${starIcon(t)}<small>${lv}/${t.max}</small></button>`; };
-  return `<div class="tl-tree"><div class="tl-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes.map(node).join('')}</div>${starPick ? starCard(Talents.byKey[starPick]) : ''}</div>`;
+    return `<button class="kr-node ${st} ${ready ? 'ready' : ''} ${starPick === t.key ? 'pick' : ''} ${lv >= t.max ? 'full' : ''}" style="left:${t.x}%;top:${t.y}%" onclick="starTap('${t.key}')" aria-label="${t.name}">${denPlain}${starIcon(t)}<small>${lv}/${t.max}</small></button>`; };
+  return `<div class="kr-sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes.map(node).join('')}</div>`;
 }
-function starTap(key) { starPick = starPick === key ? null : key; citySkill(); }
-function starCard(t) {
-  if (!t) return '';
+function starTap(key) { starPick = key; citySkill(); }
+function starInfo(t) {
   const lv = Talents.level(S, t.key), full = lv >= t.max, b = Talents.blocks(S, t.key), left = Talents.left(S);
-  const req = [...t.pre.map(([k, n]) => { const have = Talents.level(S, k); return `<p class="${have >= n ? 'ok' : 'no'}">Prerequisite Talent: ${Talents.byKey[k].name} ${have}/${n}</p>`; }),
-    ...(t.gate ? [(() => { const have = Talents.spent(S, t.gate[0]); return `<p class="${have >= t.gate[1] ? 'ok' : 'no'}">${t.gate[0] === 'off' ? 'Offensive' : 'Defensive'} points invested ${have}/${t.gate[1]}</p>`; })()] : [])].join('');
-  const fx = lv ? `<h4>Current Effect</h4><p>${Talents.describe(t, lv)}</p>${full ? '<h4>Level maxed already</h4>' : `<h4>Next Level</h4><p>${Talents.describe(t, lv + 1)}</p>`}` : `<h4>Level 1 Effect</h4><p>${Talents.describe(t, 1)}</p><h4>Full Level Effect</h4><p>${Talents.describe(t, t.max)}</p>`;
-  const why = b.includes('pre') ? 'Raise the prerequisite talent first' : b.includes('gate') ? 'Invest more points in this constellation side' : b.includes('points') ? 'No talent points left' : '';
-  return `<div class="tl-card ${t.y > 55 ? 'up' : 'down'}"><button class="tl-x" onclick="starTap('${t.key}')" aria-label="Close">${denPlain}×</button>
-    <div class="tl-chead">${starIcon(t, 'big')}<div><b>${t.name}</b><small>Lv.${lv}/${t.max}</small></div></div>
-    ${req ? `<div class="tl-req">${req}</div>` : ''}<div class="tl-fx">${fx}</div>
-    <div class="tl-act">${full ? '<span class="tl-max">Max</span>' : `<button class="tl-dist" ${b.length ? 'disabled' : ''} onclick="starLearn('${t.key}',1)">${denPlain}Distribute</button>${t.max - lv >= 5 ? `<button class="tl-dist five" ${b.length ? 'disabled' : ''} onclick="starLearn('${t.key}',5)">${denPlain}+5</button>` : ''}`}
-    <small>${why || 'Talent Points: ' + left}</small></div></div>`;
+  const req = [...t.pre.map(([k, n]) => [Talents.byKey[k].name + ' Lv.', Talents.level(S, k), n]), ...(t.gate ? [[(t.gate[0] === 'off' ? 'Offensive' : 'Defensive') + ' points', Talents.spent(S, t.gate[0]), t.gate[1]]] : [])].filter(([, h, n]) => h < n);
+  const row = (a, n) => `<p><small>${a}</small>${Talents.describe(t, n)}</p>`;
+  const fx = !lv ? row('Lv. 1', 1) + row('Lv. ' + t.max, t.max) : row('Now', lv) + (full ? '' : row('Next', lv + 1));
+  return `<div class="kr-info">${starIcon(t, 'big')}<div><b>${t.name} <small>Lv. ${lv}/${t.max}</small></b>${fx}</div></div>
+    ${gmlLine(full ? 'This talent is complete.' : req.length ? 'Needs ' + req.map(([a, h, n]) => `${a} <b class="low">${h}/${n}</b>`).join(' · ') : left ? `Talent points: <b>${left}</b>` : `The next point comes at Lv. ${Math.max(Talents.fromLevel, Talents.heroLevel(S)) + 1}.`)}
+    ${gmlPlay('Learn', `starLearn('${t.key}',1)`, t.max - lv >= 5 ? gmlSide(wico('sprout'), '+5 levels', `starLearn('${t.key}',5)`) : '', Talents.spent(S) ? gmlSide(wico('renew'), 'Reset', 'starResetAsk()') : '').replace('class="gml-play"', 'class="gml-play"' + (b.length ? ' disabled' : '')).replace('class="gml-2 "', 'class="gml-2"' + (b.length && t.max - lv >= 5 ? ' disabled' : ''))}`;
 }
 function starLearn(key, n) {
   const got = Talents.learn(S, key, n); if (!got) { toast('Cannot learn this talent yet'); return; }
   if (game) game.heroProcs = null; save(); citySkill();
-  const el = document.querySelector('.tl-node.pick'); if (el) { el.classList.add('burst'); }
+  const el = document.querySelector('.kr-node.pick'); if (el) { el.classList.add('burst'); }
 }
 function starResetAsk() {
   const spent = Talents.spent(S);
@@ -183,15 +171,3 @@ function starResetAsk() {
     <div class="tl-pop-act"><button class="tl-pbtn violet" onclick="$('#modal').close()">${denPlain}Cancel</button>${spent ? `<button class="tl-pbtn" onclick="starReset()">${denPlain}Reset</button>` : ''}</div></div>`);
 }
 function starReset() { const r = Talents.reset(S); $('#modal').close(); if (!r.ok) { toast(r.why); return; } if (game) game.heroProcs = null; save(); toast(r.back + ' talent points returned'); citySkill(); }
-// Skill page: Reina's own combat skills (the same for every look and weapon) and what talents add to them.
-function skillList() {
-  const s = stats(), p = Talents.procs(S);
-  const rows = [
-    ['Leafwind Volley', 'Basic attack', `Reina looses arrows at the foe in range. ATK ${fmt(s.attack)}, Crit ${s.crit.toFixed?.(1) ?? s.crit}%, Speed ${Math.round(s.speed)}.`, 'gpt'],
-    ['Celestial Arrow', 'Skill · cooldown', `A star-charged shot that always hits, with Elemental ATK ${fmt(s.elementalAttack || 0)} added.`, 'star'],
-    ['Windstep', 'Evade', 'Tap Reina to dash away from a power strike.', 'wind']
-  ];
-  const extra = [p.stun && `Talon Strike: ${p.stun}% stun chance per hit`, p.lash && `Thornlash: ${p.lash}% chance of a lash for +60%`, p.boss && `Giantbane: +${p.boss}% damage to bosses`, p.stunned && `Hunter's Dread: +${p.stunned}% to stunned foes`, p.regen && `Tidal Renewal: ${p.regen}% HP every 10 s`].filter(Boolean);
-  return `<div class="tl-skills">${rows.map(([n, k, d, i]) => `<div class="tl-skill"><i class="tl-sico ${i}"></i><div><b>${n}</b><small>${k}</small><p>${d}</p></div></div>`).join('')}
-    <div class="tl-skill wide"><div><b>Talent effects in battle</b><small>Universal for every class</small><p>${extra.length ? extra.join('<br>') : 'Learn talents in the Talents tab: they work for every outfit and weapon.'}</p></div></div></div>`;
-}

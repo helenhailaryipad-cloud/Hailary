@@ -113,33 +113,33 @@ function showSeason() {
   const S2 = Season, now = Date.now(), H = typeof Holiday === 'undefined' ? null : Holiday, fairs = H ? H.running(now) : [], all = S2.active(now).filter(x => x.items.length || fairs.includes(x.id));
   if (H) fairRoll();
   const e = all.find(x => x.id === S2.tab) || all[0]; if (e) S2.tab = e.id;
+  const bar = e => [['lantern', 'The fair', "fairView='fair';showSeason()", H && e && H.due?.(S), e && fairView === 'fair'], ['casket', 'Shop', "fairView='shop';showSeason()", 0, e && fairView !== 'fair'], ...(ssFurniture(e) ? [['bear', 'For home', `ssFurnGo('${ssFurniture(e)}')`]] : []), ['calendar', 'Calendar', 'ssCalendar()'], ...(H ? [['book', 'Album', 'fairAlbum()']] : [])];
+  const how = { steps: [[wico('quest'), 'Three tasks a day', 'Every task gives a light. All three: a friend brings one too.'], [wico('lantern'), 'Light it up', 'Pick a colour, then tap the picture.'], [wico('gift'), 'Presents', 'They open as the lights grow. Nothing is lost when the fair ends.']], foot: e ? `Until ${sureDay(S2.ends(e, now) - 1)}. Shop items are yours for good.` : '' };
   if (!e) {
     const day = x => { const t = S2.start(x, now); return t > now ? t : Date.UTC(new Date(now).getUTCFullYear() + 1, x.from[0] - 1, x.from[1]); }, nx = S2.events.filter(x => x.items.length || H?.kinds[x.id]).sort((a, b) => day(a) - day(b))[0];
-    $('#main').innerHTML = `<section class="hol-room"><div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>Holiday Fair</h2></div><p class="hol-closed">The next fair is ${esc(nx.name)}: it opens on ${sureDay(day(nx))}.</p>${ssCalendar()}</section>`; return;
+    gmLobby({ id: 'fair', title: 'Holiday Fair', rib: 1, back: 'ssBack()', bg: 'room-terrace', cover: 'room-terrace', ...how, frame: [gmlLine('The next fair:'), `<h2 class="kr-h">${esc(nx.name)}</h2>`, gmlLine(`It opens on <b>${sureDay(day(nx))}</b>.`)], bar: [['calendar', 'Calendar', 'ssCalendar()'], ['book', 'Album', 'fairAlbum()']] }); return;
   }
-  const fair = fairs.includes(e.id) && (fairView === 'fair' || !e.items.length), pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now), open = all;
-  const tabs = open.length > 1 ? `<div class="hol-tabs">${open.map(x => `<button class="${x.id === e.id ? 'on' : ''}" style="--h1:${x.hue}" onclick="Season.tab='${x.id}';showSeason()">${denPlain}${esc(x.sub)}</button>`).join('')}</div>` : '';
-  const card = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<div class="hol-item${w === 'Owned' ? ' got' : ''}"><span class="hol-art k-${it.kind}">${ssPic(id)}</span><b>${esc(it.name)}</b><small>${ssKind(it.kind)}${it.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''} · ${ssStats(it.kind)}</small><button ${w ? 'disabled' : ''} onclick="ssAsk('${id}')">${denPlain}${w === 'Owned' ? 'Owned ✓' : w || ssEur(it.eur)}</button></div>`; };
-  $('#main').innerHTML = `<section class="hol-room" style="--h1:${e.hue || '#b5762a'};--h2:${e.hue2 || '#4a9a6a'}">
-   <div class="hol-top"><button class="hol-back" data-back onclick="ssBack()" aria-label="Back">‹</button><h2>${esc(e.name)}</h2><span class="hol-time">Ends in ${ssLeft(S2.ends(e, now))}</span></div>
-   ${tabs}${fairs.includes(e.id) && e.items.length ? `<div class="hol-tabs fair-tabs"><button class="${fair ? 'on' : ''}" style="--h1:${e.hue}" onclick="fairView='fair';showSeason()">${denPlain}The fair</button><button class="${fair ? '' : 'on'}" style="--h1:${e.hue}" onclick="fairView='shop';showSeason()">${denPlain}Shop</button></div>` : ''}
-   ${fair ? fairHtml(e.id) : `<div class="hol-banner"><img src="${artPath('season-' + e.id)}" alt=""><p>${esc(e.sub)} · buy it and wear it at once. Every item is yours for good.</p></div>
-   ${pack ? `<div class="hol-pack"><h3>Pack of the week <small>changes in ${ssLeft(S2.weekEnds(e, now))}</small></h3><div class="hol-prow">${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p>${pack.ids.map(id => esc(S2.items[id].name)).join(' + ')}</p><div class="hol-pbuy"><s>${ssEur(pack.full)}</s><button ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : ssEur(pack.eur)}</button></div></div>` : ''}
-   <div class="hol-grid">${e.items.map(card).join('')}</div>
-   <p class="hol-note">Holiday items are never in Star Rites. Their stats are small; the joy is big. The shop comes back next year.</p>`}
-   ${ssFurniture(e)}${ssCalendar()}
-  </section>`;
+  const fair = fairs.includes(e.id) && (fairView === 'fair' || !e.items.length), pack = S2.weekly(e, now), pw = S2.why(S, 'pack', now);
+  const tabs = all.length > 1 ? gmlTabs(all.map(x => [esc(x.sub), `Season.tab='${x.id}';showSeason()`, x.id === e.id])) : '';
+  const tile = id => { const it = S2.items[id], w = S2.why(S, id, now); return `<button class="${w === 'Owned' ? 'got' : ''}" onclick="ssAsk('${id}')" aria-label="${esc(it.name)}">${denPlain}<span class="hol-art k-${it.kind}">${ssPic(id)}</span><b>${w === 'Owned' ? '✓' : ssEur(it.eur)}</b></button>`; };
+  const lights = fairs.includes(e.id) ? H.peek(S, e.id) : null;
+  let items = bar(e); if (!fairs.includes(e.id)) items = items.filter(x => x[1] !== 'The fair'); if (!e.items.length) items = items.filter(x => x[1] !== 'Shop');
+  items.forEach(x => { if (x[1] === 'The fair') x[4] = fair; if (x[1] === 'Shop') x[4] = !fair; });
+  gmLobby({ id: 'fair', title: esc(e.name), rib: 1, back: 'ssBack()', bg: 'room-terrace', ...how, top: [[wico('time'), ssLeft(S2.ends(e, now))]],
+    wide: `<div class="kr-wide">${lights ? fairPic(e.id, fair ? lights.l : [...Array(99)].map(() => [-50, -50, 0]), fair && lights.w > 0) : `<div class="fair-pic"><img src="${artPath('season-' + e.id)}" alt=""></div>`}</div>`,
+    frame: fair ? [tabs, ...fairFrame(e.id)] : [tabs, pack ? `<div class="kr-pack"><div>${pack.ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('<i>+</i>')}</div><p><b>Pack of the week</b><small>${ssLeft(S2.weekEnds(e, now))} left</small></p><button class="gml-2" ${pw ? 'disabled' : ''} onclick="ssAsk('pack')">${denPlain}${pw ? pw + ' ✓' : `<s>${ssEur(pack.full)}</s> ${ssEur(pack.eur)}`}</button></div>` : '', `<div class="kr-shop">${e.items.map(tile).join('')}</div>`],
+    bar: items });
 }
 // the holiday's furniture for her home in the Yard (Yard.sets with `hol`)
 function ssFurniture(e) {
-  if (typeof Yard === 'undefined' || typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')")) return '';
-  return Object.keys(Yard.sets).filter(x => Yard.sets[x].hol === e.id).map(k => `<button class="hol-furn" onclick="ssFurnGo('${k}')">${denPlain}${['a', 'c', 'g'].map(x => `<img src="${artPath('yard-f-' + k + x)}" alt="">`).join('')}<span><b>${esc(Yard.sets[k].name)} furniture</b><small>For your home</small></span><i>›</i></button>`).join('');
+  if (!e || typeof Yard === 'undefined' || typeof unlockOfCall === 'function' && unlockOfCall("yardOpen('shop')")) return '';
+  return Object.keys(Yard.sets).find(x => Yard.sets[x].hol === e.id) || '';
 }
 function ssFurnGo(k) { yardOpen('season'); if (screen === 'yard') ydShop(k); }
-function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; return `<details class="hol-cal"><summary>Holiday calendar</summary><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></details>`; }
+function ssCalendar() { const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], d = ([m, x]) => x + ' ' + mn[m - 1]; popup(`<div class="kr-cal"><h2>Holiday calendar</h2><ul>${Season.events.map(x => `<li class="${Season.inWin(x, Date.now()) ? 'on' : ''}"><b>${esc(x.sub)}</b><span>${d(x.from)} – ${d(x.to)}</span><em>${x.items.length ? esc(x.name) : 'coming'}</em></li>`).join('')}</ul></div>`); }
 function ssAsk(what) {
-  const S2 = Season, e = S2.current(); if (!e) return; const eur = S2.price(S, what), ids = what === 'pack' ? S2.weekly(e).ids : [what];
-  popup(`<div class="hol-ask"><h2>${what === 'pack' ? 'Pack of the week' : esc(S2.items[what].name)}</h2><div class="hol-prow">${ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('')}</div><p>${ids.map(id => esc(S2.items[id].name) + ' (' + ssKind(S2.items[id].kind) + ')').join(' + ')}</p><p class="hol-price"><b>${ssEur(eur)}</b></p><p class="hol-off">Payment is not connected yet.</p>${ssDebug() ? `<button class="hol-buy" onclick="ssPay('${what}')">${denPlain}Test purchase</button>` : ''}</div>`);
+  const S2 = Season, e = S2.current(); if (!e) return; const eur = S2.price(S, what), ids = what === 'pack' ? S2.weekly(e).ids : [what], why = S2.why(S, what, Date.now()), one = S2.items[ids[0]];
+  popup(`<div class="hol-ask"><h2>${what === 'pack' ? 'Pack of the week' : esc(one.name)}</h2><div class="hol-prow">${ids.map(id => `<span class="hol-art k-${S2.items[id].kind}">${ssPic(id)}</span>`).join('')}</div>${what === 'pack' ? `<p>${ids.map(id => esc(S2.items[id].name)).join(' + ')}</p>` : `<p>${ssKind(one.kind)}${one.hair && !(typeof heroPainted === 'function' && heroPainted()) ? ' + matching hair' : ''}<br>${ssStats(one.kind)}</p>`}${why ? `<p class="hol-price"><b>${why}${why === 'Owned' ? ' ✓' : ''}</b></p>` : `<p class="hol-price"><b>${ssEur(eur)}</b></p><p class="hol-off">Payment is not connected yet.</p>${ssDebug() ? `<button class="hol-buy" onclick="ssPay('${what}')">${denPlain}Test purchase</button>` : ''}`}</div>`);
   $('#modal').classList.add('bw-pop', 'hol-pop');
 }
 function ssPay(what) {

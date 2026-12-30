@@ -284,27 +284,21 @@ function showTreasure() {
   const v = treasureState(), now = Date.now(), free = Treasure.freeLeft(v, now), left = Treasure.diceLeft(v, now), lapDot = Treasure.lapReady(v).length > 0;
   const rank = Treasure.rankOf(v.laps, v.lapAt, v.period, now), next = Treasure.laps.find(l => v.laps < l[0]);
   const tiles = Treasure.board.map((k, i) => `<button class="th-tile t-${k}" data-i="${i}" onclick="thTileInfo(${i})" aria-label="${Treasure.kinds[k].name}">${denPlain}${thIcon(k)}${i === 0 ? '<em>Start</em>' : ''}</button>`).join('');
-  const act = v.dig ? `<button class="th-roll dig" onclick="thDigPop()">${denPlain}${thIcon('dig')}<span>Dig!</span></button>`
-    : `<button class="th-roll" ${left && !thBusy ? '' : 'disabled'} onclick="thRoll()">${denPlain}${thIcon('dice')}<span>Roll</span></button>`;
+  const act = v.dig ? `<button class="gml-play" onclick="thDigPop()">${denPlain}<b>Dig!</b></button>`
+    : `<button class="gml-play" ${left && !thBusy ? '' : 'disabled'} onclick="thRoll()">${denPlain}<b>Roll</b></button>`;
   const msg = thLast ? thLast : v.calm ? 'Becalmed: the next roll is lost.' : v.shop ? 'The merchant is waiting.' : left ? 'Roll the Compass Die!' : 'No dice left today.';
-  $('#main').innerHTML = `<section class="th-room">
+  $('#main').innerHTML = `<section class="th-room gml">
     <img class="th-map" src="${artPath('treasure-map')}" alt="">
-    <div class="th-top"><button class="th-back" data-back aria-label="Back" onclick="go('home')">‹</button>
-      <div class="th-title"><b>Treasure Hunt</b><small>Sunstone Isle</small></div>
-      <span class="th-time" title="Event ends">${wico('time')} <b>${thClock(Treasure.ends(v.period) - now)}</b></span>
-      <div class="th-wallet"><span>${thPrism()}${fmt(S.scales || 0)}</span><span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span></div><button class="th-q" onclick="thRules()" aria-label="Rules">${denPlain}?</button></div>
+    <div class="gml-top"><div class="gml-rib">Treasure Hunt</div><button data-back aria-label="Back" onclick="go('home')">‹</button>
+      <span class="gml-w th-time">${wico('time')}<b>${thClock(Treasure.ends(v.period) - now)}</b></span><span class="gml-w">${thPrism()}<b>${fmt(S.scales || 0)}</b></span><span class="gml-w">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>${fmt(S.pearls || 0)}</b></span></div>
     <div class="th-board" id="thBoard"><svg class="th-trail" aria-hidden="true"><path class="a"/><path class="b"/></svg>${tiles}
       <div class="th-token" id="thToken"><img src="${thFaceSrc()}" alt=""><i></i></div>
       <div class="th-center"><div class="th-die" id="thDie">${thPips(thLast && thLast.n || 6)}</div>
-        <div class="th-info"><b>Lap ${v.laps}</b><small>Tile ${v.pos}/${Treasure.board.length}${rank ? ' · No.' + rank : ''}</small>
-        <em id="thMsg">${esc(typeof msg === 'string' ? msg : msg.text)}</em>${next ? `<small class="th-next">Next lap reward at ${next[0]} lap${next[0] > 1 ? 's' : ''}</small>` : ''}</div></div>
+        <div class="th-info"><b>Lap ${v.laps}</b><small>${rank ? 'No. ' + rank : 'Tile ' + v.pos + '/' + Treasure.board.length}</small>
+        <em id="thMsg">${esc(typeof msg === 'string' ? msg : msg.text)}</em>${next ? `<small class="th-next">Next gift: lap ${next[0]}</small>` : ''}</div>
+        <div class="th-act">${act}<small>${thIcon('dice')} ${left} left</small></div></div>
       <div class="th-float" id="thFloat"></div></div>
-    <div class="th-bar">
-      <div class="th-dice"><span class="th-dchip">${thIcon('dice')}<b>${left}</b></span><small>${free} free · ${v.dice} stored</small><button class="th-plus" aria-label="Buy dice" onclick="thBuyPop()">${denPlain}+</button></div>
-      ${act}
-      <div class="th-tools"><button class="th-skip" aria-pressed="${thSkip}" onclick="thSkipToggle()">${denPlain}<i></i><span>Skip</span></button><button onclick="thLapsPop()">${denPlain}${thIcon('scroll')}<span>Laps</span>${lapDot ? '<i class="th-dot"></i>' : ''}</button>
-        <button onclick="thRankPop()">${denPlain}${thIcon('grand')}<span>Ranking</span></button>
-        </div></div>
+    <div class="pp-bar ico-bar">${[['dice', 'Buy dice', 'thBuyPop()'], ['w:renew', 'Skip', 'thSkipToggle()', 0, thSkip], ['scroll', 'Laps', 'thLapsPop()', lapDot], ['grand', 'Ranking', 'thRankPop()'], ['w:book', 'Rules', 'thRules()']].map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}<i>${i.startsWith('w:') ? wico(i.slice(2)) : thIcon(i)}</i><small>${t}</small></button>`).join('')}</div>
   </section>`;
   thLayout(); thPlace(v.pos, false); thFaceRetry();
   clearInterval(thTimer); thTimer = setInterval(() => { if (screen !== 'treasure') { clearInterval(thTimer); thTimer = 0; return; } const t = document.querySelector('.th-time b'); if (t) t.textContent = thClock(Treasure.ends(S.treasure.period) - Date.now()); if (Treasure.period() !== S.treasure.period && !thBusy) showTreasure(); }, 30000);
@@ -340,7 +334,7 @@ function thFloat(text, i) {
 function thSay(text) { const m = document.querySelector('#thMsg'); if (m) m.textContent = text; }
 // Skip (user 2026-12-08: "waiting for every move would tire you out"): a toggle in the bar (remembered); a tap while the token walks finishes the walk
 let thSkip = false; try { thSkip = localStorage.getItem('wow-th-skip') === '1'; } catch (e) {}
-function thSkipToggle() { thSkip = !thSkip; try { localStorage.setItem('wow-th-skip', thSkip ? '1' : '0'); } catch (e) {} document.querySelector('.th-skip')?.setAttribute('aria-pressed', thSkip); }
+function thSkipToggle() { thSkip = !thSkip; try { localStorage.setItem('wow-th-skip', thSkip ? '1' : '0'); } catch (e) {} document.querySelector('[onclick="thSkipToggle()"]')?.setAttribute('aria-pressed', thSkip); }
 const thWait = ms => thSkip ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 async function thRoll() {
   if (thBusy) return;
@@ -350,7 +344,7 @@ async function thRoll() {
   const res = Treasure.roll(S);
   if (res.err) return toast(res.err === 'dice' ? 'No Compass Dice left' : 'Finish the dig first');
   save(); thBusy = true; thLast = null;
-  document.querySelector('.th-roll')?.setAttribute('disabled', '');
+  document.querySelector('.th-act .gml-play')?.setAttribute('disabled', '');
   const die = document.querySelector('#thDie');
   if (die) { die.classList.remove('spin'); void die.offsetWidth; die.classList.add('spin'); for (let k = 0; k < 7 && !thSkip; k++) { die.innerHTML = thPips(1 + (k * 5 + res.n) % 6); await thWait(90); } die.innerHTML = thPips(res.n); }
   await thWait(260);
