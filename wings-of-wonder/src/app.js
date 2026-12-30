@@ -1118,12 +1118,16 @@ async function renderHairLook(id){
  // men wear it short: head and shoulders; a woman's may hang to her waist
  const f=alphaBox(c),fh=f.b-f.t,b=f.t+fh*(/^(male|rogue|pal)-/.test(id)?.27:.4),s=alphaBox(c,f.t/c.height,b/c.height),m=fh*.015;return fadeCut(c,Math.max(0,s.l-m),Math.max(0,f.t-m),Math.min(c.width,s.r+m),b,.2);
 }
+// Makes the picture behind such a key; shops call it as soon as they open, so the hair is there when it is tapped.
+async function hairReady(key){
+ const m=key.match(/#hair(shot|look)-(.+)$/),p=m&&m[2].match(/^([a-z0-9_]+)-(\d+)$/);if(!m)return key;
+ if(!styleRenderCache.has(key))styleRenderCache.set(key,(m[1]==='look'?renderHairLook(m[2]):renderHairShot(p[1],+p[2])).then(c=>c.toDataURL('image/png')));
+ try{const u=await styleRenderCache.get(key);readyRegisteredLooks.set(key,u);return u}catch{styleRenderCache.delete(key);return ''}
+}
 document.addEventListener('load',async event=>{
   const img=event.target;if(img.tagName!=='IMG')return;
   const shot=img.src.match(/#hair(shot|look)-(.+)$/);
-  if(shot){const src=img.src,key='wardrobe-placeholder.svg#hair'+shot[1]+'-'+shot[2],p=shot[2].match(/^([a-z0-9_]+)-(\d+)$/);
-   if(!styleRenderCache.has(key))styleRenderCache.set(key,(shot[1]==='look'?renderHairLook(shot[2]):renderHairShot(p[1],+p[2])).then(c=>c.toDataURL('image/png')));
-   try{const u=await styleRenderCache.get(key);readyRegisteredLooks.set(key,u);if(img.src===src)img.src=u}catch{styleRenderCache.delete(key);img.alt='Hairstyle'}return}
+  if(shot){const src=img.src,u=await hairReady('wardrobe-placeholder.svg#hair'+shot[1]+'-'+shot[2]);if(!u)img.alt='Hairstyle';else if(img.src===src)img.src=u;return}
   const src=img.src,icon=src.match(/#leaflight-icon-(hair|dress|bow)$/);
   if(icon){try{if(!styleRenderCache.has(src))styleRenderCache.set(src,renderLeaflightIcon(icon[1]));const result=await styleRenderCache.get(src);readyRegisteredLooks.set(src,result);if(img.src===src)img.src=result;}catch{img.alt='Style';}return;}
   if(typeof saberRideLoad==='function'&&saberRideLoad(img,src))return;

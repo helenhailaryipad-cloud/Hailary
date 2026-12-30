@@ -2898,6 +2898,7 @@ function eliteStore(){
  const r=WonderGear,R=r.supremeRules,sale=r.supremeSale(),set=sale.set,left=Math.max(0,sale.end-Date.now()),d=Math.floor(left/864e5),h=Math.floor(left%864e5/36e5);
  const p=r.supremePieces.find(x=>x.id===elitePiece)||r.supremePieces[0],k=p.id,own=r.supremeCopies(S,set.id,k),n=r.supremeCount(S,set.id),st=r.supremePieceStats(set.id,k,0);
  const pic=k==='weapon'?`<img src="${supWeaponPath(set)}" alt="">`:k==='wings'?shopWings(set.wings,set.fx):k==='hair'?`<img src="${supHairPath(set)}" alt="">`:k==='bubble'||k==='frame'?supPieceArt(set,k,true):`<img src="${supLookPath(set,0,'','')}" alt="">`;
+ if(typeof Image!=='undefined')hairReady(supHairPath(set));
  shopShow({cls:'shw-elite',title:'Boutique',back:"go('home')",bg:'elite-hall',kind:k,pic,chips:[[uiIcon('gold'),fmt(S.gold)],[uiIcon('prism'),fmt(S.scales||0)]],time:`${supSetName(set)} · ${d?d+'d '+h+'h':h+'h'} left`,cp:supremeCp(set.id,k),
   rar:'UR',name:p.name,sub:own?`Owned ×${own}`:`+${R.prisms} prisms as a gift`,buy:[eliteEuro(R.eur),`eliteAsk('${k}')`],stats:shopStats(st),
   thumbs:r.supremePieces.map(x=>[supPieceArt(set,x.id),`elitePiece='${x.id}';eliteStore()`,x.id===k,r.supremeCopies(S,set.id,x.id),x.name]),
@@ -2946,6 +2947,7 @@ function citySupreme(){
  for(const [k,x] of Object.entries(r.supremeRules.setBonus))full[k]=(full[k]||0)+x;
  const whole=n===r.supremePieceIds.length,pc=k=>r.percentKeys.has(k),val=(k,x)=>pc(k)?Math.round(x*100)/100+'%':fmt(x),nm=k=>k==='penetration'?'ARP':pc(k)?{attackPercent:'ATK Bonus',healthPercent:'HP Bonus',finalPercent:'All Stats'}[k]||r.labels[k]||k:r.labels[k]||k;
  const keys=['attack','health','defense','penetration'].filter(k=>full[k]).concat(['finalPercent',...Object.keys(full).filter(k=>pc(k)&&k!=='finalPercent')].filter(k=>full[k])),rows=keys.map(k=>`<div><span>${nm(k)}</span><b>${val(k,total[k]||0)}</b>${whole?'':`<em>▲ ${val(k,full[k]-(total[k]||0))}</em>`}</div>`).join('');
+ if(typeof Image!=='undefined')hairReady(supHairPath(set));
  $('#main').innerHTML=`<section class="sup-room" style="--hue:${set.hue};--hue2:${set.hue2}">
   <div class="sup-top"><strong>Crown Set</strong>${sumChip(uiIcon('gold'),S.gold,'Gold')}${sumChip(uiIcon('prism'),S.scales||0,'Prisms')}</div>
   <div class="sup-stage"><div class="sup-side">${['outfit','hair','bubble'].map(p=>supTile(set,p)).join('')}</div>
