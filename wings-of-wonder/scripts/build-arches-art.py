@@ -8,7 +8,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 import numpy as np, cv2
 from scipy import ndimage as nd
 ROOT = Path(__file__).resolve().parent.parent; SRC = ROOT / 'scripts/art-source/realms'; OUT = ROOT / 'src/assets/generated/chh-arches.webp'
-floor = ImageEnhance.Color(Image.open(SRC / 'chh-arches.webp').convert('RGB')).enhance(.74); W, H = floor.size; art = {}
+floor = ImageEnhance.Color(Image.open(SRC / 'chh-arches.webp').convert('RGB')).enhance(1); W, H = floor.size; art = {}   # a watercolour since 2026-12-30 (the finely drawn floor = chh-arches-fine.webp)
 def gate(name, box, Z):
     op, sh = (Image.open(SRC / f'arc-{name}-{k}.webp').convert('RGBA').crop(box) for k in ('open', 'shut')); A, B = np.array(op).astype(int), np.array(sh).astype(int)
     A[A[..., 3] < 70, 3] = 0; l, n = nd.label(A[..., 3] > 0); s = nd.sum(A[..., 3] > 0, l, range(n + 1)); A[s[l] < 400] = 0   # the model's haze around the gate

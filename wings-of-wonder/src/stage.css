@@ -27852,8 +27852,15 @@ html body #stage#stage#stage #main#main#main :is(.fx-cp,.fx-cp *,.tl-over small,
 html body #stage#stage#stage #main#main#main .sy-room{background:var(--rm-hall) 50% 0/cover no-repeat #efd9c0!important}
 /* the old veils over loud paintings are gone: a watercolour needs none */
 html body #stage#stage#stage #main#main .rl-v2 .rl-stage::before{background:radial-gradient(ellipse 56% 20% at 50% 92%,#ffffff8c,#fff0 70%)!important}
-html body #stage#stage#stage #main#main :is(.hh-room,.lr-room,.dfl-room,.rr-room,.vw-room,.bb-room)::before{background:none!important}
+html body #stage#stage#stage #main#main :is(.hh-room,.lr-room,.dfl-room,.rr-room,.vw-room)::before{background:none!important}
 html body #stage#stage#stage #main#main .tm-room{background:var(--tm-bg) 50% 20%/cover no-repeat #f3e8ff!important}
 html body #stage#stage#stage #main#main .rk-room{background:var(--rm-hall) 50% 0/cover no-repeat #efd9c0!important}
 html body #stage#stage#stage #main#main .tl-nav{background:none!important}
 html body[data-screen=rites] #stage#stage #main#main .ra-room:not(.ss-room)::before{filter:none!important}
+html body #stage#stage#stage #main#main#main :is(.fm-room.vn-room .wg-cp,.fm-room.vn-room .wg-cp *,.cwm-head p,.ww-orb b,.ww-orb small,.mz-tank>p){color:#3d1f6e!important;-webkit-text-fill-color:#3d1f6e!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0!important}
+/* the festival under a light sky: free words violet too; words on silk, boards and signs stay cream */
+html body #stage#stage#stage #main#main :is(.prd-top>:not(.prd-got),.prd-wish small,.fq-list,#main .fq-list h3,.vw-room .fst-t,.prd-room .fst-t){color:#3d1f6e!important;-webkit-text-stroke:0!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0!important}
+html body #stage#stage#stage #main#main :is(.prd-top>b,.fq-list h3,.fq-list i,.fq-list u,.fq-list .me){color:#8a3a12!important;-webkit-text-stroke:0!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fffffff0,0 0 9px #ffffffd0,0 0 14px #ffffffa0!important}
+html body #stage#stage#stage #main#main .fq-list s{color:#6a5490!important}
+/* the Atlas needs a sky a little deeper than its painting, or the star lines are lost */
+html body #stage#stage#stage #main#main#main .cat-stage{background-color:#a99fe4!important;background-blend-mode:multiply}

@@ -199,6 +199,7 @@ const pierDate = now => new Date(pierDay(now) * 864e5 + 432e5).toLocaleDateStrin
 function pierOpen(from) { pierFrom = from || 'worldMap'; go('pier'); }
 function pierBack() { go(pierFrom); if (pierFrom === 'vow') vowGo('witness'); }
 function showPier() {
+  if (typeof vowArtVars === 'function') vowArtVars();   // the painted signs
   const now = Date.now();
   $('#main').innerHTML = `<section class="prd-room" style="--prw:url('${artPath('parade-wide')}');--prt:url('${artPath('parade-tall')}')"><canvas id="prdCv" aria-label="The ship of the best pairs"></canvas>
    <div class="prd-top"><b>Festival Pier</b><span>Two Wings, ${pierDate(now)}</span></div>
