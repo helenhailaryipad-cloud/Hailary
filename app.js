@@ -1165,7 +1165,7 @@ function reinaFaceUrl(){
   let top=0;for(let j=0;j<H&&!top;j+=2)for(let i=Math.floor(W*.3);i<W*.7;i+=2)if(op(i,j)){top=j;break}
   let bot=H-1;for(let j=H-1;j>top;j-=4){let hit=false;for(let i=0;i<W;i+=4)if(op(i,j)){hit=true;break}if(hit){bot=j;break}}
   const fh=bot-top,band=top+fh*.15;let sx=0,n=0;for(let j=Math.floor(top+fh*.1);j<band;j+=2)for(let i=Math.floor(W*.25);i<W*.75;i+=2)if(op(i,j)){sx+=i;n++}
-  const cx=n?sx/n:W/2,side=fh*.16,cy=top+fh*.095,o=document.createElement('canvas');o.width=o.height=256;
+  const cx=n?sx/n:W/2,side=fh*.195,cy=top+fh*.08,/* the whole head, its top inside the round frame too */o=document.createElement('canvas');o.width=o.height=256;
   const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,cx-side/2,cy-side/2,side,side,0,0,256,256);
   const url=o.toDataURL('image/png');reinaFaceCache.set(key,url);return url;
  }catch{reinaFaceCache.set(key,'');return ''}
