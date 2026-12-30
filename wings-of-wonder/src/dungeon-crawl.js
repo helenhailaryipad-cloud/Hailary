@@ -368,8 +368,8 @@ function crawlInfo(g){
  let task='';try{if(typeof MustDo!=='undefined'&&g.mode!=='chest'&&g.mode!=='cloud'){const id=g.mode==='exp'?'exp':'dungeon',r=MustDo.list(S,typeof level==='function'?level():1,now).find(x=>x.id===id);
   if(r)task=`<div class="ci-task"><span>${esc(r.name)}</span><em>${r.n}/${r.times}</em></div>`}}catch{}
  // the same strip as on the home screen (homeChat): same words, same look, same size
- let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){socialArtVars();const lines=WonderGear.chatFeed(S,'Globe',now,2).map(c=>`<div><small>Globe</small> ${c.kind==='sys'?'✦ '+esc(c.text):(c.from==='me'?esc(heroNm()):esc(typeof folk==='function'?(folk(c.from)?.name||'Adventurer'):c.from))+': '+esc(c.text)}</div>`).join('');
-  chat=`<div class="ci-chat" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${socIcon(6)}</div>`}}catch{}
+ let chat='';try{if(typeof WonderGear!=='undefined'&&WonderGear.chatFeed){socialArtVars();const lines=chatStripLines();
+  chat=`<div class="ci-chat chat-strip" role="button" tabindex="0" onclick="chatSheetOpen()">${lines}${socIcon(6)}</div>`}}catch{}
  paintGameHTML('#crawlInfo',task+chat);
 }
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
