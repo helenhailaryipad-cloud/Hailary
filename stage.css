@@ -28416,6 +28416,9 @@ html body #stage#stage#stage#stage #main#main#main .sup-center>.sup-head{positio
 html body #stage#stage#stage#stage #main#main#main .sup-bigdeco{flex:none!important;height:auto!important;min-height:0!important;margin:auto!important;display:grid!important;place-items:center!important}
 html body #stage#stage#stage#stage #main#main#main .sup-center>.sup-head:not(.pface)>img{position:absolute!important;width:270%!important;height:auto!important;max-width:none!important;max-height:none!important;left:50%!important;top:-13%!important;margin:0!important;transform:translateX(-50%)!important;object-fit:contain!important}
 html body #stage#stage#stage#stage #main#main#main .sup-center>.sup-head.pface>img{position:absolute!important;inset:4%!important;width:92%!important;height:92%!important;max-width:none!important;left:4%!important;top:4%!important;margin:0!important;transform:none!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main .sup-bigdeco{width:100%!important}
+html body #stage#stage#stage#stage #main#main#main .sup-bigdeco .pb{width:100%!important;height:auto!important;aspect-ratio:1.6!important;font-size:clamp(24px,calc(var(--sw,814px)*.062),58px)!important}
+html body #stage#stage#stage#stage #main#main#main .sup-bigdeco .sup-frame.pf,html body #stage#stage#stage#stage #main#main#main .sup-bigdeco .sup-frame{width:min(100%,calc(var(--sh,900px)*.46))!important;height:auto!important;aspect-ratio:1!important}
 html body #stage#stage#stage#stage #main#main#main .sup-side>.sup-tile>b{z-index:4!important;-webkit-text-stroke:3px #fff3cf!important;paint-order:stroke fill!important}
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .sup-side>.sup-tile .sup-lock{width:20px!important;height:20px!important;left:3px!important;bottom:3px!important;overflow:hidden!important}
 }
