@@ -65,8 +65,8 @@ const PET_FLOOR=[232,378],PET_LEFT=34;
 function petSpot(h,i,shift=0){
  const ys=PET_SPOTS.map(o=>o[1]),lo=h.y+Math.min(...ys),hi=h.y+Math.max(...ys);
  const dy=hi>PET_FLOOR[1]?PET_FLOOR[1]-hi:lo<PET_FLOOR[0]?PET_FLOOR[0]-lo:0;
- const far=-Math.min(...PET_SPOTS.map(o=>o[0])),room=h.x+shift-PET_LEFT,sx=room<far?Math.max(.4,room/far):1;
- return [Math.max(PET_LEFT,h.x+shift+PET_SPOTS[i][0]*sx),h.y+PET_SPOTS[i][1]+dy];
+ const far=-Math.min(...PET_SPOTS.map(o=>o[0])),ox=crawlView().OX,left=PET_LEFT-Math.min(130,ox),/* a lying iPad shows more floor: the pets stand clear of her wings there */want=far*(ox>100?1.35:1),room=h.x+shift-left,sx=(room<want?Math.max(.4*far,room):want)/far;
+ return [Math.max(left,h.x+shift+PET_SPOTS[i][0]*sx),h.y+PET_SPOTS[i][1]+dy];
 }
 function movePets(g,dt){
  const a=g.crawl,h=a.hero,shift=g.ally?-44:0;
@@ -418,7 +418,7 @@ for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;cons
 const beam=g.effects.findLast?.(f=>f.type==='beam');/* only the newest hit light: several on one spot added up to a white ball that swallowed the foe */for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge'||fx.type==='beam'&&beam&&fx!==beam)continue;c.save();c.globalAlpha=Math.min(1,fx.life*2)*(fx.type==='beam'?.5:1);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
- if(p.dmg){crawlNumber(c,p);continue}
+ if(p.dmg){/* the stack walks with the foe, so rows never run into each other */c.save();c.translate(p.ex!==undefined?e.x-p.ex:0,p.ey!==undefined?e.y-p.ey:0);crawlNumber(c,p);c.restore();continue}
  if(p.bossDamage){
   const age=1-p.life, moving=motionAllowed();
   const x=p.x+(moving?p.direction*36*age:0);
