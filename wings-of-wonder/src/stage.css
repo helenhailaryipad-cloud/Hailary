@@ -28300,4 +28300,4 @@ html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{grid-tem
 html body #stage#stage#stage #main#main#main .ph-room .ph-card{gap:3px!important}
 html body #stage#stage#stage #main#main#main .ph-room .ph-card>svg{display:none!important}
 }
-@media (max-width:560px){html body #stage#stage#stage #main#main#main .ph-room .ph-card b{font-size:12px!important;letter-spacing:-.3px}}
+@media (max-width:560px){html body #stage#stage#stage #main#main#main .ph-room>.kit-one{margin:8px 8px 0!important}html body #stage#stage#stage #main#main#main .ph-room>.kit-one>.ph-grid{gap:18px 2px!important}html body #stage#stage#stage #main#main#main .ph-room .ph-card b{letter-spacing:-.4px}}
