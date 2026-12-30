@@ -3,7 +3,7 @@
 // sprites) run up a floating causeway on their own; one finger steers the crowd left and right. Gates add, multiply, take away or
 // halve the crowd; lost skylings join when the crowd runs through them; spinning beams, saws, axes, spike plates, rolling logs,
 // narrow bridges and crumbling tiles pop members that touch them; gloomling crowds fight one for one; the front of the crowd shoots
-// light bolts at barrels, logs and gloomlings. At the end a castle falls if the crowd outnumbers its defenders. Coins (the game's own,
+// light bolts at barrels, logs and gloomlings. At the end a boss guards the castle: he falls if the crowd is bigger than his health. Coins (the game's own,
 // kept in S.swarm) buy upgrades and costumes. Rules in `Swarm` (pure, no DOM, tested in scripts/test.mjs); UI below SWARM_UI.
 // All numbers are placeholders.
 const Swarm = {
@@ -18,7 +18,7 @@ const Swarm = {
   shotSpeed: 720,          // bolts fly visibly (units a second) and home in on their target
   volMax: 8, aimSide: 300, // bolts a volley at most; how far to the side the front still aims
   coinBarrel: 3, coinLog: 2,
-  castleK(n) { return Math.min(1.5, .35 + .032 * (n - 1)); },       // defenders = ideal crowd x this
+  bossK(n) { return Math.min(.78, .34 + .02 * (n - 1)); },         // the boss's health = ideal crowd x this: always below what a good run brings, so he can always be beaten without upgrades
   levelSecs(n) { return Math.min(120, 58 + 2 * (n - 1)); },
   mults: [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 5],          // bonus staircase after a capture
   // Upgrades: id, name, base cost, what a level does (now -> next shown in the lobby)
@@ -31,7 +31,7 @@ const Swarm = {
     { id: 'rate', name: 'Fire rate', base: 40, icon: 5, fx: l => .42 / (1 + .08 * l), txt: v => (1 / v).toFixed(1) + ' volleys / s' },
     { id: 'coin', name: 'Coin bonus', base: 50, icon: 6, fx: l => 1 + .1 * l, txt: v => '+' + Math.round((v - 1) * 100) + '% coins' }],
   upMax: 20,
-  upCost(id, lv) { const u = this.ups.find(x => x.id === id); return u && lv < this.upMax ? Math.round(u.base * Math.pow(1.38, lv) / 5) * 5 : Infinity; },
+  upCost(id, lv) { const u = this.ups.find(x => x.id === id); return u && lv < this.upMax ? Math.round(u.base * Math.pow(1.44, lv) / 5) * 5 : Infinity; },
   // Costumes (cosmetic): hat = cell of swarm-hats (-1 none), tint = [hue, saturation x, lightness x] for the blue body (null = classic)
   costumes: [
     { id: 'classic', name: 'Classic', cost: 0, hat: -1, tint: null },
@@ -48,8 +48,8 @@ const Swarm = {
   // fork = a tree divides the road: coins on one way, a spring mushroom and lost skylings on the other; ice = the crowd slides, snowballs roll down;
   // vent = three fire vents in a row burn one after another.
   worldEvery: 3,
-  worlds: [{ id: 'garden', name: 'Flower Road' }, { id: 'sweet', name: 'Sweet Land', own: ['jelly'] }, { id: 'sea', name: 'Warm Sea', own: ['wave', 'crab'] },
-    { id: 'night', name: 'Lantern Forest', own: ['fork'] }, { id: 'frost', name: 'Snowy Peaks', own: ['ice'] }, { id: 'ember', name: 'Dragon Mountain', own: ['vent'] }],
+  worlds: [{ id: 'garden', name: 'Flower Road', boss: 'Thornking' }, { id: 'sweet', name: 'Sweet Land', boss: 'Candy Baron', own: ['jelly'] }, { id: 'sea', name: 'Warm Sea', boss: 'Tide Tyrant', own: ['wave', 'crab'] },
+    { id: 'night', name: 'Lantern Forest', boss: 'Lantern Ogre', own: ['fork'] }, { id: 'frost', name: 'Snowy Peaks', boss: 'Frost Yeti', own: ['ice'] }, { id: 'ember', name: 'Dragon Mountain', boss: 'Ember Dragon', own: ['vent'] }],
   worldOf(n) { return Math.floor((Math.max(1, n | 0) - 1) / this.worldEvery) % this.worlds.length; },
   worldLv(i) { return i * this.worldEvery + 1; },                 // the level a world opens at
   worldOpen(v, i) { return (v && v.lv || 0) + 1 >= this.worldLv(i); },
@@ -78,16 +78,19 @@ const Swarm = {
     let y = 900, ideal = 10, beat = 0, lastHaz = '';
     const kinds = ['spin', 'spike'].concat(n >= 2 ? ['saw'] : [], n >= 3 ? ['bridge'] : [], n >= 4 ? ['axe', 'crumble'] : [], n >= 5 ? ['log'] : []);
     const gate = () => {
-      const good = () => { const xOk = ideal < 150 ? .32 : ideal < 400 ? .15 : 0; if (r() < xOk) return { op: 'x', v: n >= 3 && r() < .25 ? 3 : 2 }; return { op: '+', v: Math.round(4 + r() * 6 + n * .6 + ideal * .12) }; };
-      const bad = () => r() < .3 && ideal > 12 ? { op: '/', v: 2 } : { op: '-', v: Math.max(2, Math.round(3 + r() * 5 + n * .5 + ideal * .15)) };
-      let a = good(), b = r() < .6 ? bad() : good(); if (r() < .5) [a, b] = [b, a];
-      if (b.op === a.op && b.v === a.v) b = { op: '+', v: a.v + 3 };
+      // always one good and one clearly bad side (user 2026-12-30: "+21 or +19 is ridiculous: one good, one really bad")
+      // the crowd grows evenly towards `goal`: a good side brings it back to that line (no ×3 at the very end that would make the boss a giant)
+      const goal = Math.min(700, 80 + 13 * n), want = (12 + (goal - 12) * Math.pow(Math.min(1, y / (L - 900)), 1.15)) * rr(.9, 1.12), q = want / Math.max(1, ideal);
+      const m = r(), good = q > 2.6 && n >= 3 && y < L * .7 && m < .5 ? { op: 'x', v: 3 } : q > 1.6 && y < L * .8 && m < .5 ? { op: 'x', v: 2 } : { op: '+', v: Math.max(Math.round(5 + r() * 5 + n * .4), Math.round(want - ideal)) };
+      const bad = r() < .3 && ideal > 12 ? { op: '/', v: n >= 4 && r() < .4 ? 3 : 2 } : { op: '-', v: Math.max(4, Math.round(ideal * (.32 + r() * .28))) };
+      const [a, b] = r() < .5 ? [good, bad] : [bad, good];
       const mv = n >= 6 && r() < .35 ? rr(50, 110) : 0;
       items.push({ k: 'gate', y, a, b, mv, sp: rr(.8, 1.4), ph: r() * 6 });
       ideal = Math.max(this.gateApply(ideal, a), this.gateApply(ideal, b)); return 260;
     };
     const neut = () => { const c = Math.round(3 + r() * 5 + n * .4); items.push({ k: 'neut', x: rr(-HW + 50, HW - 50), y, n: c, r: 16 + Math.sqrt(c) * 6 }); ideal = Math.min(this.countMax, ideal + c); return 220; };
-    const coins = () => { const x = rr(-HW + 40, HW - 40); for (let i = 0; i < 5; i++) items.push({ k: 'coin', x, y: y + i * 40, v: 1 }); return 260; };
+    // a coin feast: a diamond of coins around a ruby coin (worth 5)
+    const coins = () => { const x = rr(-HW + 110, HW - 110); [1, 2, 3, 2, 1].forEach((m, i) => { for (let j = 0; j < m; j++) { const mid = i === 2 && j === 1; items.push({ k: 'coin', x: x + (j - (m - 1) / 2) * 50, y: y + i * 46, v: mid ? 5 : 1 }); } }); return 250; };
     const barrels = () => { const hp = 6 + 2 * n, lanes = [-140, 0, 140], free = Math.floor(r() * 3);
       lanes.forEach((x, i) => { if (i !== free && r() < .8) items.push({ k: 'barrel', x: x + rr(-15, 15), y: y + rr(-20, 20), hp, hp0: hp, r: 26 }); }); return 280; };
     const foe = () => { const e = Math.max(3, Math.min(400, Math.round(Math.min(ideal * (.2 + .008 * n), ideal - 4)))); if (ideal - e < 3) return neut();
@@ -113,10 +116,10 @@ const Swarm = {
       if (k === 'axe') { items.push({ k, y, A: HW - 105, r: 34, sp: 1.6 + .02 * n, ph: r() * 6 }); ideal *= .86; return 240; }
       if (k === 'log') { const x = r() < .5 ? -HW / 2 : HW / 2; items.push({ k, x, y: y + 300, y0: y + 300, w: HW - 10, hp: 4 + n, hp0: 4 + n, v: 170, on: 0 }); ideal *= .96; return 380; }
       if (k === 'bridge') { const len = rr(380, 560), bx = rr(-60, 60), hw = Math.max(55, 95 - n * 1.5); items.push({ k, y, y1: y + len, x: bx, hw }); if (ideal > 40) ideal *= .9; return len + 140; }
-      // crumble: 5 columns x 4 rows; one cracked tile a row (more rows on later levels), never on the safe column of the row
+      // crumble: 5 columns x 4 rows; one or two cracked tiles a row (more rows on later levels), never on the safe columns of the row
       const rows = n < 10 ? 4 : 5, cols = 5, cw = 2 * HW / cols, rh = 92, bad = []; let safe = Math.floor(r() * cols);
       for (let i = 0; i < rows; i++) { const s2 = Math.max(0, Math.min(cols - 1, safe + (r() < .5 ? -1 : 1))); const keep = new Set([safe, s2]);
-        const opts = [...Array(cols).keys()].filter(c => !keep.has(c)); for (let j = 0; j < 1 && opts.length; j++) bad.push([i, opts.splice(Math.floor(r() * opts.length), 1)[0]]); safe = s2; }
+        const opts = [...Array(cols).keys()].filter(c => !keep.has(c)); for (let j = 0, m = r() < .3 + .03 * n ? 2 : 1; j < m && opts.length; j++) bad.push([i, opts.splice(Math.floor(r() * opts.length), 1)[0]]); safe = s2; }
       items.push({ k: 'crumble', y, y1: y + rows * rh, cw, rh, cols, bad }); ideal *= .92; return rows * rh + 160;
     };
     const plan = n === 1 ? ['gate', 'neut', 'coins', 'haz', 'gate', 'barrels', 'neut', 'haz'] : [];
@@ -127,8 +130,15 @@ const Swarm = {
       if (!t) t = beat % 3 === 0 ? 'gate' : pick(['haz', 'haz', 'neut', 'coins', 'barrels'].concat(n >= 2 && beat > 3 ? ['foe', 'foe'] : n === 1 && beat > 10 ? ['foe'] : []));
       y += ({ gate, neut, coins, barrels, foe, haz })[t]() + 160; beat++;
     }
+    // coins all along the way: every free stretch of road gets a trail (wave, bow, zigzag, slant), now and then with a ruby coin at its end
+    const shut = items.filter(it => it.k !== 'cp').map(it => it.k === 'coin' ? [it.y - 40, it.y + 40] : it.k === 'spin' ? [it.y - it.len - 40, it.y + it.len + 40] : it.k === 'log' ? [it.y0 - 330, it.y0 + 40] : [it.y - 70 - (it.h || 0) / 2, (it.y1 || it.y) + 70 + (it.h || 0) / 2]).sort((a, b) => a[0] - b[0]);
+    let from = 420, cx = 0; for (const [p, q] of shut.concat([[L - 330, L]])) { const len = p - from; if (len >= 130) {
+        const m = Math.min(12, Math.floor(len / 44) + 1), kind = Math.floor(r() * 4), to = rr(-HW + 50, HW - 50), amp = rr(60, 120) * (r() < .5 ? -1 : 1), ruby = r() < .4;
+        for (let i = 0; i < m; i++) { const t = m > 1 ? i / (m - 1) : 0, base = cx + (to - cx) * t, x = kind === 0 ? base + Math.sin(t * 6.283) * amp * .6 : kind === 1 ? base + Math.sin(t * 3.1416) * amp : kind === 2 ? base + (Math.abs((t * 2) % 1 - .5) * 4 - 1) * amp * .5 : base;
+          items.push({ k: 'coin', x: Math.max(-HW + 28, Math.min(HW - 28, x)), y: from + i * 44, v: ruby && i === m - 1 ? 5 : 1 }); } cx = to; }
+      from = Math.max(from, q); }
     items.sort((a, b) => a.y - b.y);
-    const def = Math.max(5, Math.min(Math.round(this.countMax * .8), Math.ceil(ideal * this.castleK(n))));
+    const def = Math.max(5, Math.min(Math.round(this.countMax * .8), Math.ceil(ideal * this.bossK(n))));
     return { n, w, L, items, def, ideal: Math.round(ideal) };
   },
   create(n, v, seed = 1, w) {
@@ -196,7 +206,7 @@ const Swarm = {
     let dx; if (ice) { g.vx += ((g.tx - g.cx) * 9 - g.vx * 2.2) * dt; dx = Math.max(-HW + 10 - g.cx, Math.min(HW - 10 - g.cx, g.vx * dt)); }   // ice: they slide on and swing over
     else { dx = (g.tx - g.cx) * Math.min(1, this.steerRate * dt); g.vx = dx / dt; } g.cx += dx;
     const B = g.bodies, sp = this.spacing, cr = this.crowdR(g);
-    for (const b of B) { b.rx -= dx * this.lag; b.ph += dt * 9; if (b.safe > 0) b.safe -= dt; }
+    for (const b of B) { b.rx -= dx * this.lag; b.ph += dt * 9; if (b.safe > 0) b.safe -= dt; if (b.hang > 0) b.hang -= dt; }
     // formation: spring to the centre (looser front to back) + no overlap (spatial grid)
     let bridge = null; for (const it of items) { if ((it.k === 'bridge' || it.k === 'jelly') && g.y > it.y - 140 && g.y < it.y1 + 40 && Math.abs(g.cx - it.x) < it.hw + 40) { bridge = it; break; } if (it.y > g.y + 200) break; }
     for (const b of B) { b.rx -= b.rx * this.spring * dt; b.ry -= b.ry * this.spring * .75 * dt;
@@ -206,9 +216,10 @@ const Swarm = {
     // skylings step off cracked tiles that start to shake (they flow around the holes); the ones still on a tile when it falls are lost
     const holes = [];
     for (const it of items) { if (it.y > g.y + cr + 120) break; if (it.k !== 'crumble' || it.y1 < g.y - cr - 20) continue;
-      for (const [rw, c] of it.bad) if (this.tileState(it, rw, g.y)) holes.push([-HW + c * it.cw, -HW + (c + 1) * it.cw, it.y + rw * it.rh - 60, it.y + (rw + 1) * it.rh + 6]); }
+      for (const [rw, c] of it.bad) if (this.tileState(it, rw, g.y)) { let c0 = c, c1 = c; while (it.bad.some(([r2, q]) => r2 === rw && q === c0 - 1)) c0--; while (it.bad.some(([r2, q]) => r2 === rw && q === c1 + 1)) c1++;   // neighbouring holes are one chasm: they run to its open side
+        holes.push([-HW + c0 * it.cw, -HW + (c1 + 1) * it.cw, it.y + rw * it.rh - 120, it.y + (rw + 1) * it.rh + 6]); } }
     if (holes.length) for (const b of B) { const wx = g.cx + b.rx, wy = g.y + b.ry;
-      for (const [x0, x1, y0, y1] of holes) if (wy > y0 && wy < y1 && wx > x0 - 3 && wx < x1 + 3) { let e = wx - x0 < x1 - wx ? x0 - 6 : x1 + 6; if (Math.abs(e) > HW - 8) e = e < 0 ? x1 + 6 : x0 - 6; b.rx += Math.sign(e - wx) * Math.min(Math.abs(e - wx), 320 * dt); } }
+      for (const [x0, x1, y0, y1] of holes) if (wy > y0 && wy < y1 && wx > x0 - 3 && wx < x1 + 3) { let e = wx - x0 < x1 - wx ? x0 - 6 : x1 + 6; if (Math.abs(e) > HW - 8) e = e < 0 ? x1 + 6 : x0 - 6; b.rx += Math.sign(e - wx) * Math.min(Math.abs(e - wx), 520 * dt); } }
     // no overlap: a fixed bucket grid (typed arrays, reused) around the crowd centre
     const G = 64, hG = 32, head = this._head || (this._head = new Int32Array(G * G)), next = this._next && this._next.length >= B.length ? this._next : (this._next = new Int32Array(this.bodyMax + 64));
     head.fill(-1); const cOf = v => { const c = Math.floor(v / sp) + hG; return c < 0 ? 0 : c >= G ? G - 1 : c; };
@@ -221,7 +232,7 @@ const Swarm = {
     // things around the crowd
     const lo = g.y - cr - 60, hi = g.y + cr + 420;
     for (const it of items) {
-      if (it.y > hi && it.k !== 'log') break;
+      if (it.y > hi && it.k !== 'log') { if (it.y > hi + 1400) break; continue; }
       if ((it.y1 || it.y) < lo - 200 && it.k !== 'log') continue;
       if (it.k === 'gate' && !it.done && g.y >= it.y) {
         it.done = this.gateSide(it, g.cx, g.t); const gt = it[it.done], before = g.count; g.count = this.gateApply(g.count, gt); g.gates++;
@@ -230,7 +241,7 @@ const Swarm = {
       } else if (it.k === 'neut' && !it.done && Swarm.hyp(it.x - g.cx, it.y - g.y) < cr + it.r) {
         it.done = 1; g.count = Math.min(this.countMax, g.count + it.n); g.recruited += it.n; out.push({ e: 'recruit', x: it.x, y: it.y, n: it.n, r: it.r }); this.sync(g, it.x - g.cx, it.y - g.y);
       } else if (it.k === 'coin' && !it.done && Math.abs(it.x - g.cx) < cr + 12 && Math.abs(it.y - g.y) < cr) {
-        it.done = 1; g.coins += it.v; out.push({ e: 'coin', x: it.x, y: it.y });
+        it.done = 1; g.coins += it.v; out.push({ e: 'coin', x: it.x, y: it.y, v: it.v });
       } else if (it.k === 'cp' && !it.done && g.y >= it.y) {
         it.done = 1; g.shield = Math.max(g.shield, g.shieldMax); out.push({ e: 'cp', x: g.cx, y: it.y });
       } else if (it.k === 'foe' && it.n > 0) {
@@ -264,7 +275,7 @@ const Swarm = {
         else if (it.k === 'log') { if (it.on && Math.abs(y - it.y) < 20 && Math.abs(x - it.x) < it.w / 2) { kind = 'hit'; break; } }
         else if (it.k === 'bridge') { if (y > it.y && y < it.y1 && Math.abs(x - it.x) > it.hw) { kind = 'fall'; break; } }
         else if (it.k === 'crumble') { if (y < it.y || y > it.y1) continue; const row = Math.floor((y - it.y) / it.rh), col = Math.floor((x + HW) / it.cw);
-          if (it.bad.some(([rw, c]) => rw === row && c === col) && this.tileState(it, row, g.y) === 2) { kind = 'fall'; break; } }
+          if (it.bad.some(([rw, c]) => rw === row && c === col) && this.tileState(it, row, g.y) === 2) { b.hang = (b.hang || 0) + dt * 2; if (b.hang > .32) { kind = 'fall'; break; } } }   // they paddle in the air for a moment: whoever reaches the edge is saved
       }
       if (!kind && Math.abs(x) > HW + 4 && !(bridge && y > bridge.y && y < bridge.y1)) kind = 'fall';
       if (kind) this.hurt(g, i, kind, out);
@@ -346,11 +357,12 @@ const SW_PATH = { garden: 500, sweet: 536, sea: 540, night: 536, frost: 532, emb
 // planks of the narrow bridge and the broken edge of a road, per world: [side beam, plank, plank, post, rope, earth]
 const SW_WOOD = { garden: ['#8a5a34', '#c48a55', '#b67b48', '#6a4024', '#e8d2a8', '#9a7556'], sweet: ['#a8683a', '#edc07a', '#e2ad62', '#d8607c', '#fff3e0', '#c98a56'], sea: ['#7a5c40', '#d2b48c', '#c4a47a', '#5c4630', '#f0e2c4', '#a88a64'],
   night: ['#4a3828', '#94704c', '#866342', '#3a2a1c', '#e8c878', '#4c4a44'], frost: ['#6a6a80', '#b9a894', '#aa9884', '#8fb4d8', '#ffffff', '#9fb6d2'], ember: ['#3c2a26', '#8a5c48', '#7a4e3c', '#c8863c', '#e8b468', '#4a3834'] };
-const SW_MARCH = 2.1, SW_CAPTURE = 1.4, SW_STAIRS = 1.6;   // castle march, capture, bonus staircase (seconds)
-const SW_ART = ['swarm-run', 'swarm-foes', 'swarm-hazards', 'swarm-hats', 'swarm-icons', 'swarm-props'];
+const SW_MARCH = 3.4, SW_CAPTURE = 1.7, SW_STAIRS = 1.6;   // the fight with the boss, his fall, bonus staircase (seconds)
+const SW_BOSS_Y = 118, SW_GATE_Y = 200, SW_BOSS_H = 250, SW_LAND = 620;   // where the boss stands behind the finish line, the castle's gate behind him, how tall he is drawn, how far before the end he jumps down (world units)
+const SW_ART = ['swarm-run', 'swarm-foes', 'swarm-hazards', 'swarm-hats', 'swarm-icons', 'swarm-props', 'swarm-coins', 'swarm-cracks', 'swarm-abyss'];
 function swWorldId(w) { return Swarm.worlds[w] ? Swarm.worlds[w].id : 'garden'; }
 function swWorldArt(w, what) { const id = swWorldId(w); return id === 'garden' ? 'swarm-' + (what === 'won' ? 'castle-won' : what) : 'swarm-' + id + '-' + what; }   // what: path | sky | castle | won
-function swWorldList(w) { return ['path', 'sky', 'castle', 'won'].map(x => swWorldArt(w, x)).concat(swWorldId(w) === 'night' ? ['swarm-tree'] : swWorldId(w) === 'sea' ? ['swarm-wave'] : []); }
+function swWorldList(w) { return ['path', 'sky', 'castle', 'won'].map(x => swWorldArt(w, x)).concat('swarm-boss-' + swWorldId(w)).concat(swWorldId(w) === 'night' ? ['swarm-tree'] : swWorldId(w) === 'sea' ? ['swarm-wave'] : []); }
 // which world to run in: the journey (the level's own world) or the one she has chosen in the lobby (kept on this device)
 function swChoice(v) { let c = -1; try { c = parseInt(localStorage.getItem('wow-sw-world') ?? '-1', 10); } catch (e) { } return Swarm.worlds[c] && Swarm.worldOpen(v, c) ? c : -1; }
 function swWorldNow(v, n) { const c = swChoice(v); return c < 0 ? Swarm.worldOf(n) : c; }
@@ -358,6 +370,7 @@ function swWorldPick(i) { const v = swarmState(); if (i >= 0 && !Swarm.worldOpen
 function swarmState() { const v = Swarm.state(S.swarm); S.swarm = v; return v; }
 function swArt(id) { const i = typeof artBitmap === 'function' ? artBitmap(id) : null; return i && i.complete && i.naturalWidth ? i : null; }
 function swWhenReady(ids, cb) { let left = 0; ids.forEach(id => { const i = artBitmap(id); if (i && !(i.complete && i.naturalWidth)) { left++; i.addEventListener('load', () => { if (--left === 0) cb(); }, { once: true }); } }); return left === 0; }
+function swBossPic(w) { return `<u class="sw2-boss" style="--bs:url('${artPath('swarm-boss-' + swWorldId(w))}')" aria-hidden="true"></u>`; }
 function swIcon(n, cls = '') { return `<i class="sw2-ic ${cls}" style="--sx:${n % 4};--sy:${n >> 2};--sw2-ic:url('${artPath('swarm-icons')}')" aria-hidden="true"></i>`; }
 const SW_CACHE = new Map();
 // bounding boxes of the pieces of an atlas (alpha > 40), so a picture can be drawn without its empty margin
@@ -414,7 +427,7 @@ function showSwarm() {
     <div class="sw2-card"><div class="sw2-coverbox"><img class="sw2-cover" src="${artPath('swarm-cover')}" alt=""></div>
       <h1>Skyling Rush</h1>
       <p class="sw2-where">${Swarm.worlds[W].name}</p>
-      <div class="sw2-next"><span class="sw2-lvl">Level <b>${n}</b></span><span class="sw2-castle"><img src="${artPath(swWorldArt(W, 'castle'))}" alt="">Castle holds <b>${fmt(lvl.def)}</b></span></div>
+      <div class="sw2-next"><span class="sw2-lvl">Level <b>${n}</b></span><span class="sw2-castle">${swBossPic(W)}${Swarm.worlds[W].boss} <b>${fmt(lvl.def)}</b></span></div>
       <div class="sw2-crowd">${crowd}</div>
       <button class="sw2-gold sw2-play" onclick="swarmStart()">${denPlain}${left ? 'Play level ' + n : 'Practice level ' + n}</button>
       <p class="sw2-stats"><span>Best level <b>${v.lv}</b></span><span>Rewarded runs <b>${left}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}</b></span><span>${cos.name}</span></p></div>
@@ -431,8 +444,8 @@ function swHowPanel(ready) {
   const run = ready ? swCostumeUrl(swarmState().wear, 0) : '';
   return `<ol class="sw2-how">
     <li><span class="sw2-pic">${run ? `<img src="${run}" alt="">` : ''}<em>👆</em></span><b>Drag to steer</b><small>Your skylings run on their own. Slide one finger left and right.</small></li>
-    <li><span class="sw2-pic"><i class="sw2-gate g">×2</i><i class="sw2-gate r">−5</i></span><b>Grow the crowd</b><small>Pick the blue gates and run through lost skylings. Dodge traps; your crowd shoots barrels.</small></li>
-    <li><span class="sw2-pic"><img src="${artPath('swarm-castle')}" alt=""></span><b>Take the castle</b><small>Arrive with more skylings than its defenders. Coins buy upgrades and costumes.</small></li></ol>`;
+    <li><span class="sw2-pic"><i class="sw2-gate g">×2</i><i class="sw2-gate r">−5</i></span><b>Grow the crowd</b><small>Blue gates are good, red ones are bad. Collect coins for upgrades.</small></li>
+    <li><span class="sw2-pic">${swBossPic(0)}</span><b>Beat the boss</b><small>Arrive with more skylings than he has health.</small></li></ol>`;
 }
 function swUpPanel(v) {
   return `<div class="sw2-ups">${Swarm.ups.map(u => { const lv = v.up[u.id] || 0, max = lv >= Swarm.upMax, c = Swarm.upCost(u.id, lv), ok = c <= v.coins;
@@ -452,7 +465,7 @@ function swarmStart(n) {
   $('#main').innerHTML = `<section class="sw2-room sw2-play" id="swRoom">
     <canvas id="swCanvas"></canvas>
     <div class="sw2-top"><button class="sw2-back" data-back onclick="swarmPause()" aria-label="Pause">‹</button>
-      <div class="sw2-prog"><b>Level ${n}</b><i><s id="swBar"></s></i><img src="${artPath(swWorldArt(W, 'castle'))}" alt=""></div>
+      <div class="sw2-prog"><b>Level ${n}</b><i><s id="swBar"></s></i>${swBossPic(W)}</div>
       <span class="sw2-wallet sw2-run">${swIcon(7)}<b id="swCoins">0</b></span>
       <button class="sw2-pause" onclick="swarmPause()" aria-label="Pause">${denPlain}<i></i><i></i></button></div>
     <p class="sw2-hint" id="swHint">Hold and drag to steer</p>
@@ -502,7 +515,7 @@ function swDebris(e, piece) {   // a broken barrel or log: pieces of its own pic
   for (let j = 0; j < n; j++) { const a = j / n * 6.283 + Math.random() * .6, sp = 80 + Math.random() * 130;
     swFx.push({ k: 'shard', x: e.x + (Math.random() - .5) * (piece === 5 ? 120 : 20), y: e.y + (piece === 6 ? 20 : 0), t: 0, life: .9, piece, cell: j % 9, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .75, vz: 230 + Math.random() * 180, rot: Math.random() * 6, vr: (Math.random() - .5) * 16 }); }
 }
-function swCoinFly(x, y, n) { for (let j = 0; j < Math.min(5, n); j++) swFx.push({ k: 'coinfly', x: x + (Math.random() - .5) * 26, y: y + 20 + Math.random() * 16, t: 0, life: .75, d: j * .07 }); }
+function swCoinFly(x, y, n, ruby) { for (let j = 0; j < Math.min(5, n); j++) swFx.push({ k: 'coinfly', ruby: ruby && !j, x: x + (Math.random() - .5) * 26, y: y + 20 + Math.random() * 16, t: 0, life: .75, d: j * .07 }); }
 function swDmg(e) {   // one number a target: quick hits add up and the number pops again
   const old = swFx.find(f => f.k === 'dmg' && f.it === e.it && f.t < .32);
   if (old) { old.v += e.dmg; old.t = Math.min(old.t, .06); old.pop = swClk; return; }
@@ -518,7 +531,7 @@ function swEvent(g, e) {
   else if (e.e === 'gate') { fx('word', { life: 1.1, text: e.text, c: e.good ? '#ffffff' : '#ffd0d6', big: 1, y: e.y + 40, x: e.x }); if (e.it) e.it.flash = swClk; swCheer = { t: swClk, good: e.good };
     fx('burst', { life: .7, c: e.good ? '#bfe6ff' : '#ffc2cc', y: e.y + 10 }); }
   else if (e.e === 'recruit') { fx('spark', { life: .7, c: '#fff3b0' }); fx('ring', { life: .5, c: '#fff3b0', r: e.r }); fx('word', { life: .9, text: '+' + e.n, c: '#fff6c0', y: e.y + 30 }); }
-  else if (e.e === 'coin') { fx('word', { life: .6, text: '+1', c: '#ffe27a', small: 1 }); swCoinFly(e.x, e.y - 20, 1); }
+  else if (e.e === 'coin') { fx('coinpop', { life: .45, big: e.v > 1 }); swCoinFly(e.x, e.y - 20, e.v > 1 ? 3 : 1, e.v > 1); if (e.v > 1) fx('word', { life: .8, text: '+' + e.v, c: '#ffe27a' }); if (typeof wowSfx === 'function') wowSfx(e.v > 1 ? 'prism' : 'pick'); }
   else if (e.e === 'barrel' || e.e === 'logDown') { swDebris(e, e.e === 'barrel' ? 6 : 5); fx('poof', { life: .55, c: [214, 190, 150], small: 1 }); fx('word', { life: .9, text: '+' + e.coins, c: '#ffe27a', y: e.y + 40 }); swCoinFly(e.x, e.y, e.coins); if (e.shot) swShake = Math.max(swShake, .12); }
   else if (e.e === 'clash') { if (R() < .5) fx('clash', { life: .35 }); if (R() < .35) fx('poof', { life: .5, small: 1, x: e.x + (R() - .5) * 40, y: e.y + 10 + R() * 20 }); }
   else if (e.e === 'foeHit') { fx('poof', { life: .5, small: 1 }); if (R() < .7) fx('tumble', { life: .75, vx: (R() - .5) * 220, vz: 200 + R() * 120, rot: (R() - .5) * 14 }); }
@@ -534,7 +547,7 @@ function swEndStart(g, now) {
   let got = null; if (paid) got = gain(prize.gold, prize.pearls, prize.xp); else save();
   if (typeof trailTick === 'function') trailTick('swarm');
   const atCastle = g.y >= g.L;
-  swEnd = { t: 0, won, res, coins, paid, got, atCastle, n0: g.count, dur: atCastle ? SW_MARCH + (won ? SW_CAPTURE + (res.steps ? SW_STAIRS : 0) : .9) : 1.4, fw: [] };
+  swEnd = { t: 0, won, res, coins, paid, got, atCastle, def: g.def, n0: g.count, dur: atCastle ? SW_MARCH + (won ? SW_CAPTURE + (res.steps ? SW_STAIRS : 0) : 1.6) : 1.4, fw: [] };
 }
 function swHud(g) {
   const b = $('#swBar'); if (b) b.style.width = Math.min(100, g.y / g.L * 100).toFixed(1) + '%';
@@ -551,7 +564,7 @@ function swHintCovers(g, h) {
 function swHintText(g) {
   if (swEnd) return '';
   if (!g.started) return g.n === 1 ? 'Hold and drag left and right to steer' : 'Drag to start';
-  if (g.L - g.y < 700) return `Capture the castle: you need more than ${fmt(g.def)}`;
+  if (g.L - g.y < 700) return `Boss: you need more than ${fmt(g.def)}`;
   let it = null; for (const x of g.lvl.items) { if ((x.y1 || x.y) < g.y - 40 || x.done || x.k === 'coin' || x.k === 'cp' || x.k === 'spring' || (x.hp !== undefined && x.hp <= 0) || (x.k === 'foe' && x.n <= 0)) continue; if (x.y > g.y + 640) break; it = x; break; }
   if (!it) return '';
   if (it.k === 'gate') { const a = Swarm.gateApply(g.count, it.a), b = Swarm.gateApply(g.count, it.b); return `Pick the ${a >= b ? 'left' : 'right'} gate: ${fmt(Math.max(a, b))} skylings`; }
@@ -564,7 +577,7 @@ function swDraw(cv, g, T) {
   const pw = Math.round(W * dpr), ph = Math.round(H * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high';
   if (swShake > 0) { const a = swShake * 26; c.translate((Math.random() - .5) * a, (Math.random() - .5) * a); }
-  const k = W / SW_VIEW, cy = Math.min(g.y, g.L), sx = x => W / 2 + x * k, sy = y => H * SW_CROWD_Y - (y - cy) * k, top = cy + H * SW_CROWD_Y / k + 60, bot = cy - H * (1 - SW_CROWD_Y) / k - 60;
+  const k = W / SW_VIEW, pan = swEnd && swEnd.atCastle ? Math.min(1, swEnd.t / .9) : 0, cy = Math.min(g.y, g.L) + Math.max(0, SW_BOSS_Y + SW_BOSS_H + 90 - H * SW_CROWD_Y / k) * pan * pan * (3 - 2 * pan), sx = x => W / 2 + x * k, sy = y => H * SW_CROWD_Y - (y - cy) * k, top = cy + H * SW_CROWD_Y / k + 60, bot = cy - H * (1 - SW_CROWD_Y) / k - 60;
   const wl = $('#swCoins'); if (wl) { const r = wl.getBoundingClientRect(); swWalletAt = [r.left - box.left + r.width * .2, r.top - box.top + r.height / 2]; }
   // sky: a slower layer; the picture tiles top to bottom by itself (never mirrored)
   const wid = swWorldId(g.w), wood = SW_WOOD[wid], sky = swArt(swWorldArt(g.w, 'sky')); c.fillStyle = '#bfe2ff'; c.fillRect(-20, -20, W + 40, H + 40);
@@ -573,9 +586,9 @@ function swDraw(cv, g, T) {
   skyPaint();
   // the causeway, without the bridge gaps (the path picture tiles by itself: its stones stay lit from above)
   const path = swArt(swWorldArt(g.w, 'path')), items = g.lvl.items, bridges = items.filter(it => (it.k === 'bridge' || it.k === 'jelly') && it.y1 > bot && it.y < top);
-  if (path) { const pwW = SW_PATH[wid], ptH = pwW * path.naturalHeight / path.naturalWidth; c.save(); c.beginPath(); c.rect(sx(-pwW / 2) - 2, sy(Math.min(top, g.L + 260)), pwW * k + 4, (Math.min(top, g.L + 260) - Math.max(bot, -400)) * k);
+  if (path) { const pwW = SW_PATH[wid], ptH = pwW * path.naturalHeight / path.naturalWidth; c.save(); c.beginPath(); c.rect(sx(-pwW / 2) - 2, sy(Math.min(top, g.L + 360)), pwW * k + 4, (Math.min(top, g.L + 360) - Math.max(bot, -400)) * k);
     for (const b of bridges) { c.rect(sx(pwW / 2) + 2, sy(b.y1), -pwW * k - 4, (b.y1 - b.y) * k); } c.clip('evenodd');
-    for (let i = Math.floor(Math.max(bot, -400) / ptH); i * ptH < Math.min(top, g.L + 260); i++) c.drawImage(path, sx(-pwW / 2), sy((i + 1) * ptH), pwW * k, ptH * k + .5);
+    for (let i = Math.floor(Math.max(bot, -400) / ptH); i * ptH < Math.min(top, g.L + 360); i++) c.drawImage(path, sx(-pwW / 2), sy((i + 1) * ptH), pwW * k, ptH * k + .5);
     c.restore();
     for (const b of bridges) { const x0 = sx(-pwW / 2), w = pwW * k, ye = sy(b.y1); const gr = c.createLinearGradient(0, ye, 0, ye + 18 * k); gr.addColorStop(0, wood[5]); gr.addColorStop(1, wood[5] + '00'); c.fillStyle = gr; c.fillRect(x0, ye, w, 18 * k);
       c.fillStyle = 'rgba(70,50,40,.35)'; c.fillRect(x0, sy(b.y) - 3, w, 3); } }
@@ -592,15 +605,7 @@ function swDraw(cv, g, T) {
       c.fillStyle = wood[0]; c.fillRect(x0, y0, x1 - x0, y1 - y0); for (let y = it.y - 10; y < it.y1 + 10; y += 22) { c.fillStyle = (Math.floor(y / 22) & 1) ? wood[1] : wood[2]; c.fillRect(x0 + 4, sy(y + 18), x1 - x0 - 8, 16 * k); }
       c.fillStyle = wood[3]; for (let y = it.y; y < it.y1 + 1; y += 90) { c.beginPath(); c.arc(x0, sy(y), 5 * k, 0, 7); c.arc(x1, sy(y), 5 * k, 0, 7); c.fill(); }
       c.strokeStyle = wood[4]; c.lineWidth = 3 * k; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y1); c.moveTo(x1, y0); c.lineTo(x1, y1); c.stroke(); }
-    else if (it.k === 'crumble') { const rows = Math.round((it.y1 - it.y) / it.rh);
-      c.strokeStyle = 'rgba(120,100,80,.35)'; c.lineWidth = 2; for (let r = 0; r < rows; r++) for (let q = 0; q < it.cols; q++) c.strokeRect(sx(-Swarm.HW + q * it.cw), sy(it.y + (r + 1) * it.rh), it.cw * k, it.rh * k);
-      for (const [r, q] of it.bad) { const st = Swarm.tileState(it, r, g.y), x0 = -Swarm.HW + q * it.cw, y0 = it.y + r * it.rh, jit = st === 1 ? Math.sin(T * 60 + q) * 2 : 0;
-        if (st < 2) { c.fillStyle = st ? 'rgba(160,120,90,.5)' : 'rgba(150,120,95,.32)'; c.fillRect(sx(x0) + jit, sy(y0 + it.rh), it.cw * k, it.rh * k); c.strokeStyle = '#5a3e2c'; c.lineWidth = 2.2; c.beginPath();
-          c.moveTo(sx(x0 + it.cw * .2) + jit, sy(y0 + it.rh * .8)); c.lineTo(sx(x0 + it.cw * .45) + jit, sy(y0 + it.rh * .5)); c.lineTo(sx(x0 + it.cw * .35) + jit, sy(y0 + it.rh * .3)); c.lineTo(sx(x0 + it.cw * .7) + jit, sy(y0 + it.rh * .15));
-          c.moveTo(sx(x0 + it.cw * .45) + jit, sy(y0 + it.rh * .5)); c.lineTo(sx(x0 + it.cw * .8) + jit, sy(y0 + it.rh * .6)); c.stroke(); }
-        else { c.save(); c.beginPath(); c.rect(sx(x0), sy(y0 + it.rh), it.cw * k, it.rh * k); c.clip(); skyPaint(); c.fillStyle = 'rgba(70,110,170,.18)'; c.fillRect(sx(x0), sy(y0 + it.rh), it.cw * k, it.rh * k);
-          const gr = c.createLinearGradient(0, sy(y0 + it.rh), 0, sy(y0 + it.rh) + 18); gr.addColorStop(0, 'rgba(60,40,30,.55)'); gr.addColorStop(1, 'rgba(60,40,30,0)'); c.fillStyle = gr; c.fillRect(sx(x0), sy(y0 + it.rh), it.cw * k, 18); c.restore();
-          c.strokeStyle = '#7a5a40'; c.lineWidth = 2.5; c.setLineDash([7, 4]); c.strokeRect(sx(x0) + 1, sy(y0 + it.rh) + 1, it.cw * k - 2, it.rh * k - 2); c.setLineDash([]); } } }
+    else if (it.k === 'crumble') swCrumble(c, g, it, sx, sy, k, T, wid, path);
     else if (it.k === 'jelly') { prop(0, sx(it.x), sy(it.y - 30), (2 * it.hw + 40) * k, 0, 1, squash(it)); }
     else if (it.k === 'ice') { const x0 = sx(-Swarm.HW + 26), w = (2 * Swarm.HW - 52) * k, y0 = sy(it.y1), h = (it.y1 - it.y) * k, gr = c.createLinearGradient(x0, y0, x0 + w, y0 + h); gr.addColorStop(0, 'rgba(150,205,240,.62)'); gr.addColorStop(.45, 'rgba(205,234,252,.55)'); gr.addColorStop(.55, 'rgba(240,250,255,.8)'); gr.addColorStop(.65, 'rgba(190,226,248,.55)'); gr.addColorStop(1, 'rgba(140,196,236,.62)');
       c.fillStyle = gr; c.beginPath(); c.roundRect(x0, y0, w, h, 46 * k); c.fill(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4 * k; c.stroke();
@@ -613,7 +618,7 @@ function swDraw(cv, g, T) {
     else if (it.art === 'crab') { }
     else if (it.k === 'saw' || it.k === 'axe') { c.fillStyle = 'rgba(90,70,60,.28)'; const r = 12 * k; c.beginPath(); c.roundRect(sx(-it.A - it.r), sy(it.y) - r / 2, (2 * it.A + 2 * it.r) * k, r, r / 2); c.fill(); }
     else if (it.k === 'cp') { const a = it.done ? .35 : 1; c.save(); c.globalAlpha = a; const gr = c.createLinearGradient(sx(-Swarm.HW), 0, sx(Swarm.HW), 0); gr.addColorStop(0, 'rgba(255,240,170,0)'); gr.addColorStop(.5, 'rgba(255,240,170,.9)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = gr; c.fillRect(sx(-Swarm.HW), sy(it.y) - 4, 2 * Swarm.HW * k, 8); c.restore(); }
-    else if (it.k === 'coin' && !it.done) { const ic = swArt('swarm-icons'); if (ic) { const s = 26 * k, sc = Math.abs(Math.cos(T * 4 + it.y * .01)), cw = ic.naturalWidth / 4, hov = Math.sin(T * 3 + it.y * .02) * 3 * k; shadow(sx(it.x), sy(it.y) + 8 * k, 9 * k * (.6 + .4 * sc), 3 * k, .14); c.drawImage(ic, 3 * cw, cw, cw, cw, sx(it.x) - s * sc / 2, sy(it.y) - s / 2 - hov, s * sc, s); } }
+    else if (it.k === 'coin' && !it.done) swCoin(c, sx(it.x), sy(it.y), (it.v > 1 ? 52 : 40) * k, it.v > 1, T, it.y, k);
   }
   // finish line at the castle
   if (g.L - 40 < top && g.L - 40 > bot) { for (let q = 0; q < 22; q++) for (let r = 0; r < 2; r++) { c.fillStyle = (q + r) & 1 ? '#fff' : '#5a3a8a'; c.fillRect(sx(-Swarm.HW + q * 20), sy(g.L - 40 + (r + 1) * 10), 20 * k, 10 * k); } }
@@ -638,16 +643,17 @@ function swDraw(cv, g, T) {
   // standing things, farthest first: barrels, groups, gates, castle and our crowd
   const draw = [];
   for (const it of items) { if (it.y < bot - 80 || it.y > top + 220) continue; if ((it.k === 'barrel' && it.hp > 0) || it.k === 'spring' || it.k === 'vent' && Swarm.ventOn(it, g.t) || it.k === 'neut' && !it.done || it.k === 'foe' && it.n > 0 || it.k === 'gate') draw.push([it.y, 1, it]); }
-  if (g.L + 140 < top + 900) draw.push([g.L + 150, 2, null]);
+  if (g.L + 140 < top + 900) { draw.push([g.L + SW_GATE_Y + 80, 2, null]); if (g.y > g.L - SW_LAND) draw.push([g.L + SW_BOSS_Y, 3, null]); }
   const fr = swFrames('run', swarmState().wear, SW_BODY * k * dpr * 1.12);
   if (fr) for (let i = 0; i < B.length; i++) { const b = B[i]; let x = g.cx + b.rx, y = g.y + b.ry, a = 1;
-    if (mid) { const p = Math.min(1, mid * 1.4 - (i / B.length) * .4); if (p > 0) { x += (0 - x) * p; y += (g.L + 70 - y) * p; a = p > .85 ? (1 - p) / .15 : 1; } }
+    if (mid) { const u = swStrike(i, B.length); if (u > 0) { x += ((i % 5 - 2) * 26 - x) * u; y += (g.L + SW_BOSS_Y - 16 - y) * u; if (u >= 1) a = 0; else b.leap = u; } else b.leap = 0; }
     if (a > .02) draw.push([y, 0, b, x, a, i]); }
   draw.sort((p, q) => q[0] - p[0]);
   const foeF = swFrames('foe', '', SW_BODY * k * dpr * 1.1), neuF = swFrames('neut', '', SW_BODY * k * dpr * 1.1);
   for (const d of draw) {
     if (d[1] === 0) { swBody(c, g, d[2], d[5], sx(d[3]), sy(d[0]), d[4], S2, fr, T); continue; }
     if (d[1] === 2) { swCastle(c, g, sx, sy, k, T); continue; }
+    if (d[1] === 3) { swBoss(c, g, sx, sy, k, T); continue; }
     const it = d[2];
     if (it.k === 'spring') { shadow(sx(it.x), sy(it.y) + 6 * k, 58 * k, 20 * k, .22); prop(3, sx(it.x), sy(it.y) - 26 * k, 128 * k, 0, 1, squash(it)); }
     else if (it.k === 'vent') { const p = Swarm.ventPh(it, g.t), a = Math.min(1, p * 8, (1.1 - p) * 6), h = 150 * k * (.8 + .2 * Math.sin(T * 17 + it.x)) * a; if (pb && h > 4) { const b = pb[6], w = 70 * k * (1 + .08 * Math.sin(T * 23)); c.save(); c.globalAlpha = Math.min(1, a * 1.4); c.drawImage(pr, b.x, b.y, b.w, b.h, sx(it.x) - w / 2, sy(it.y) + 6 * k - h, w, h); c.restore(); } }
@@ -700,6 +706,8 @@ function swBody(c, g, b, i, x, y, alpha, S2, fr, T) {
   let fi = run ? Math.floor(ph) % 4 : 0, lift = run ? Math.abs(Math.sin(ph * Math.PI / 2)) * 3.2 : Math.abs(Math.sin(T * 2.4 + i)) * 1.2, sqx = 1, sqy = 1, rot = 0;
   if (run) { const land = 1 - Math.abs(Math.sin(ph * Math.PI / 2)); sqx = 1 + land * .05; sqy = 1 - land * .05; }
   if (b.air) { const q = Math.max(0, Math.min(1, (g.y + b.ry - b.air[0]) / (b.air[1] - b.air[0]))); lift += Math.sin(q * Math.PI) * b.air[2]; rot += Math.sin(q * Math.PI * 2) * .35 * (i & 1 ? 1 : -1); fi = 1; }   // thrown by the jelly or a mushroom
+  if (b.leap > 0) { lift += Math.sin(b.leap * Math.PI) * 88; rot += b.leap * 5 * (i & 1 ? 1 : -1); fi = 1; }   // leaps at the boss
+  if (swEnd && swEnd.won && swEnd.t > SW_MARCH) { fi = 4 + (i + Math.floor(T * 3)) % 4; lift += Math.abs(Math.sin(T * 7 + i)) * 14; }   // the winners cheer
   const ha = swClk - b.hop; if (ha >= 0 && ha < .56) { if (ha < .44) { const p = ha / .44; lift += Math.sin(p * Math.PI) * 30; sqy = 1 + Math.sin(p * Math.PI) * .08; sqx = 1 - Math.sin(p * Math.PI) * .05; } else { const q = 1 - (ha - .44) / .12; sqx = 1 + .2 * q; sqy = 1 - .18 * q; } }
   if (swCheer) { const ca = swClk - swCheer.t - (i % 11) * .03; if (ca > 0 && ca < .5) { const p = ca / .5; if (swCheer.good) { lift += Math.sin(p * Math.PI) * 15; rot += Math.sin(p * Math.PI * 2 + i) * .1; } else rot += Math.sin(ca * 34 + i) * .22 * (1 - p); } }
   const wa = swClk - (b.wob || -9); if (wa < .35) rot += Math.sin(wa * 42) * .32 * (1 - wa / .35);
@@ -724,15 +732,39 @@ function swGate(c, g, it, sx, sy, k, T) {
 }
 function swCastle(c, g, sx, sy, k, T) {
   const won = swEnd && swEnd.won && swEnd.t > SW_MARCH, im = swArt(swWorldArt(g.w, won ? 'won' : 'castle')) || swArt(swWorldArt(g.w, 'castle')); if (!im) return;
-  const w = 520 * k, h = w * im.naturalHeight / im.naturalWidth, gx = sx(0), gy = sy(g.L + 70);   // the gate at L + 70; it sits at 77% down the picture
+  const w = 520 * k, h = w * im.naturalHeight / im.naturalWidth, gx = sx(0), gy = sy(g.L + SW_GATE_Y);   // the gate sits at 77% down the picture
   c.drawImage(im, gx - w / 2, gy - h * .77, w, h);
-  let def = g.def; if (swEnd && swEnd.atCastle) def = Math.max(0, g.def - Math.round(Math.min(swEnd.n0, g.def) * Math.min(1, swEnd.t / SW_MARCH)));
-  if (!won) swPill(c, '🛡 ' + fmt(def), gx, gy - h * .52, '#ffe2ea', '#8a2a4a', k, true);
+}
+// the fight: skyling i of n leaps in turn; one for one with his health, so with a bigger crowd some never have to
+function swStrike(i, n) { const e = swEnd; if (!e || !e.atCastle) return 0; const used = Math.min(1, g0(e)), at = .45 + (i / Math.max(1, n)) / Math.max(.02, used) * (SW_MARCH - 1.15); return i / Math.max(1, n) >= used ? 0 : Math.max(0, Math.min(1, (e.t - at) / .42)); }
+function g0(e) { return e.def / Math.max(1, e.n0); }
+function swBossHp(g) { const e = swEnd; if (!e || !e.atCastle) return g.def; const p = Math.max(0, Math.min(1, (e.t - .87) / (SW_MARCH - 1.15))); return Math.max(0, g.def - Math.round(Math.min(e.n0, g.def) * p)); }
+function swBoss(c, g, sx, sy, k, T) {
+  const im = swArt('swarm-boss-' + swWorldId(g.w)); if (!im) return; const cw = im.naturalWidth / 3, H = SW_BOSS_H * k, W = H, x = sx(0), y = sy(g.L + SW_BOSS_Y), e = swEnd;
+  if (g.bossT === undefined) { g.bossT = swClk; } const t = swClk - g.bossT, drop = Math.max(0, 1 - t / .5), up = drop * drop * 520 * k;   // he jumps down from the wall and the ground shakes
+  if (t > .5 && !g.bossDown) { g.bossDown = 1; swShake = Math.max(swShake, .45); if (typeof wowSfx === 'function') wowSfx('stomp'); for (let j = 0; j < 8; j++) swFx.push({ k: 'dustup', x: (j - 3.5) * 34, y: g.L + SW_BOSS_Y - 6, t: 0, life: .9 }); swFx.push({ k: 'ring', x: 0, y: g.L + SW_BOSS_Y, t: 0, life: .7, c: '#fff0c0', r: 90 }); }
+  const hp = swBossHp(g), beat = e && e.won && e.t > SW_MARCH, lost = e && e.atCastle && !e.won && e.t > SW_MARCH, fight = e && e.atCastle && !beat && !lost && e.t > .5;
+  let f = 0, sqx = 1, sqy = 1, rot = 0, jx = 0; const land = t > .5 && t < .85 ? 1 - (t - .5) / .35 : 0; sqx += land * .16; sqy -= land * .2;
+  const br = Math.sin(T * 2.6) * .015; sqy += br; sqx -= br;
+  if (drop > 0) f = 1;
+  if (fight) { const p = (e.t - .5) % .95; f = p < .5 ? 1 : 0; if (p >= .5 && Math.floor((e.t - .5) / .95) !== e.sm) { e.sm = Math.floor((e.t - .5) / .95); swShake = Math.max(swShake, .2); swFx.push({ k: 'ring', x: 0, y: g.L + SW_BOSS_Y - 24, t: 0, life: .5, c: '#ffd9a0', r: 70 }); if (typeof wowSfx === 'function') wowSfx('stomp'); }
+    if (hp < (e.hpV ?? g.def)) { e.hitT = swClk; if (Math.random() < .55) swFx.push({ k: 'impact', x: (Math.random() - .5) * 120, y: g.L + SW_BOSS_Y + 40 + Math.random() * 120, t: 0, life: .3, c: [255, 236, 170] }); if (typeof wowSfx === 'function') wowSfx('hit'); } e.hpV = hp; }
+  const hit = e && swClk - (e.hitT || -9) < .1; if (hit) { jx = Math.sin(T * 90) * 4 * k; sqx += .03; }
+  if (beat) { const q = e.t - SW_MARCH; f = 2; const b = Math.max(0, 1 - q / .4); sqy = 1 - b * .25 * Math.cos(q * 20); if (!e.down) { e.down = 1; swShake = .4; if (typeof wowSfx === 'function') wowSfx('stomp'); for (let j = 0; j < 9; j++) swFx.push({ k: 'dustup', x: (j - 4) * 34, y: g.L + SW_BOSS_Y - 8, t: 0, life: 1 }); } }
+  if (lost) { f = Math.floor((e.t - SW_MARCH) * 3) & 1; sqy += Math.abs(Math.sin(T * 9)) * .04; }
+  c.fillStyle = `rgba(50,35,60,${(.3 * (1 - drop * .7)).toFixed(2)})`; c.beginPath(); c.ellipse(x, y - 2 * k, W * .36 * (1 - drop * .5), W * .09 * (1 - drop * .5), 0, 0, 7); c.fill();
+  c.save(); c.translate(x + jx, y - up); c.rotate(rot); c.scale(sqx, sqy); c.drawImage(im, f * cw, 0, cw, im.naturalHeight, -W / 2, -H * .974, W, H); if (hit) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3; c.drawImage(im, f * cw, 0, cw, im.naturalHeight, -W / 2, -H * .974, W, H); } c.restore();
+  if (beat) { c.fillStyle = '#ffe27a'; for (let j = 0; j < 5; j++) { const a = T * 3 + j * 1.257; swStar(c, x + Math.cos(a) * 52 * k, y - H * .8 + Math.sin(a) * 13 * k, 9 * k, a); } return; }
+  if (drop > 0 || lost) return;
+  const bw = 190 * k, bh = 20 * k, bx = x - bw / 2, by = y - H - 20 * k; c.fillStyle = '#4a2430'; c.beginPath(); c.roundRect(bx - 3 * k, by - 3 * k, bw + 6 * k, bh + 6 * k, 13 * k); c.fill(); c.fillStyle = '#7a4a52'; c.beginPath(); c.roundRect(bx, by, bw, bh, 10 * k); c.fill();
+  const w = Math.max(0, bw * hp / Math.max(1, g.def)); if (w > 1) { const gr = c.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ff9a8a'); gr.addColorStop(1, '#d8403c'); c.fillStyle = gr; c.beginPath(); c.roundRect(bx, by, w, bh, Math.min(10 * k, w / 2)); c.fill(); }
+  swNum(c, hp, x, by + bh / 2 + 1, 21 * k, '#fff'); c.font = `900 ${Math.round(20 * k)}px Georgia,serif`; c.textAlign = 'center'; c.lineWidth = 4 * k; c.lineJoin = 'round'; c.strokeStyle = '#4a2430'; c.strokeText(Swarm.worlds[g.w].boss, x, by - 10 * k); c.fillStyle = '#fff3d0'; c.fillText(Swarm.worlds[g.w].boss, x, by - 10 * k);
 }
 function swDrawFx(c, g, sx, sy, k, T, fr, hz, hb) {
   const foeF = swFrames('foe', '', SW_BODY * k * (Math.min(2, window.devicePixelRatio || 1)) * 1.1);
   for (const f of swFx) { if (f.k === 'dust') continue; const tt = f.t - (f.d || 0); if (tt < 0) continue; const q = tt / (f.life || .6), x = sx(f.x), y = sy(f.y); c.save();
-    if (f.k === 'pop') { c.globalAlpha = 1 - q; c.strokeStyle = '#ffffff'; c.lineWidth = 3 * (1 - q) + 1; c.beginPath(); c.arc(x, y - 10 * k, (6 + q * 16) * k, 0, 7); c.stroke(); c.fillStyle = f.c; for (let j = 0; j < 6; j++) { const a = j * 1.05 + f.x, d = (6 + q * 24) * k; c.beginPath(); c.arc(x + Math.cos(a) * d, y - 10 * k + Math.sin(a) * d - q * 8 * k, 3.2 * k * (1 - q), 0, 7); c.fill(); } }
+    if (f.k === 'dustup') { const rr = (12 + q * 30) * k; c.globalAlpha = (1 - q) * .6; const gr = c.createRadialGradient(x, y - q * 34 * k, 0, x, y - q * 34 * k, rr); gr.addColorStop(0, 'rgba(236,216,190,.95)'); gr.addColorStop(1, 'rgba(220,196,170,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y - q * 34 * k, rr, 0, 7); c.fill(); }
+    else if (f.k === 'pop') { c.globalAlpha = 1 - q; c.strokeStyle = '#ffffff'; c.lineWidth = 3 * (1 - q) + 1; c.beginPath(); c.arc(x, y - 10 * k, (6 + q * 16) * k, 0, 7); c.stroke(); c.fillStyle = f.c; for (let j = 0; j < 6; j++) { const a = j * 1.05 + f.x, d = (6 + q * 24) * k; c.beginPath(); c.arc(x + Math.cos(a) * d, y - 10 * k + Math.sin(a) * d - q * 8 * k, 3.2 * k * (1 - q), 0, 7); c.fill(); } }
     else if (f.k === 'fall' && fr) { const s = SW_BODY * k * (1 - q * .8); c.globalAlpha = 1 - q; c.translate(x, y + q * 24 * k); c.rotate(q * 4); c.drawImage(fr[0], -s / 2, -s / 2, s, s); }
     else if (f.k === 'ring') { c.globalAlpha = 1 - q; c.strokeStyle = f.c; c.lineWidth = 4 * (1 - q) + 1; c.beginPath(); c.ellipse(x, y - 10 * k, ((f.r || 10) + q * 26) * k, ((f.r || 10) + q * 26) * k * .8, 0, 0, 7); c.stroke(); }
     else if (f.k === 'spark' || f.k === 'clash') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - q; c.fillStyle = f.k === 'clash' ? '#ffb070' : f.c;
@@ -748,13 +780,62 @@ function swDrawFx(c, g, sx, sy, k, T, fr, hz, hb) {
       const gr = c.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.4, `rgba(${r0},${g0},${b0},.7)`); gr.addColorStop(1, `rgba(${r0},${g0},${b0},0)`); c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
       c.strokeStyle = `rgba(${r0},${g0},${b0},.9)`; c.lineWidth = 2.2 * k; c.lineCap = 'round'; c.beginPath(); for (let j = 0; j < 6; j++) { const a = j * 1.047 + f.x * .1, d0 = (5 + q * 14) * k, d1 = (12 + q * 24) * k; c.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); c.lineTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1); } c.stroke(); }
     else if (f.k === 'muzzle') { const mx = sx(g.cx + f.rx), my = sy(g.y + f.ry); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - q; c.fillStyle = '#fff4c8'; swStar(c, mx, my, (9 + q * 6) * k, q * 2); c.fillStyle = 'rgba(255,210,120,.5)'; c.beginPath(); c.arc(mx, my, 8 * k * (1 + q), 0, 7); c.fill(); }
-    else if (f.k === 'coinfly' && swWalletAt) { const ic = swArt('swarm-icons'); if (ic) { const e = 1 - Math.pow(1 - q, 2.2), x0 = x, y0 = y - 18 * k, [x1, y1] = swWalletAt, px = x0 + (x1 - x0) * e, py = y0 + (y1 - y0) * e - Math.sin(q * Math.PI) * 60 * k, s = 22 * k * (1 - q * .35), cw = ic.naturalWidth / 4;
-        c.globalAlpha = q > .85 ? (1 - q) / .15 : 1; c.drawImage(ic, 3 * cw, cw, cw, cw, px - s / 2, py - s / 2, s, s); } }
+    else if (f.k === 'coinfly' && swWalletAt) { const ic = swArt('swarm-coins'); if (ic) { const e = 1 - Math.pow(1 - q, 2.2), x0 = x, y0 = y - 18 * k, [x1, y1] = swWalletAt, px = x0 + (x1 - x0) * e, py = y0 + (y1 - y0) * e - Math.sin(q * Math.PI) * 60 * k, s = (f.ruby ? 38 : 28) * k * (1 - q * .35), cw = ic.naturalWidth / 4;
+        c.globalAlpha = q > .85 ? (1 - q) / .15 : 1; c.drawImage(ic, 0, f.ruby ? cw : 0, cw, cw, px - s / 2, py - s / 2, s, s); } }
+    else if (f.k === 'coinpop') { c.globalCompositeOperation = 'lighter'; const n = f.big ? 12 : 7, R = (f.big ? 46 : 30) * k; c.globalAlpha = 1 - q; c.strokeStyle = '#ffd76a'; c.lineWidth = 3.5 * k * (1 - q); c.beginPath(); c.arc(x, y, R * (.35 + q * .6), 0, 7); c.stroke(); c.fillStyle = '#fff0b0'; for (let j = 0; j < n; j++) { const a = j / n * 6.283 + f.y, d = R * (.4 + q); swStar(c, x + Math.cos(a) * d, y + Math.sin(a) * d - q * 10 * k, (f.big ? 7 : 5) * k * (1 - q * .8), a); } }
     else if (f.k === 'dmg') { const pa = swClk - f.pop, sc = 1 + Math.max(0, .12 - pa) * 4, fs = Math.round(19 * k * sc), yy = y - q * 30 * k, txt = '-' + (Math.round(f.v * 10) / 10); c.globalAlpha = q > .65 ? (1 - q) / .35 : 1;
       c.font = `900 ${fs}px Arial,Helvetica,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(3, fs / 5); c.strokeStyle = '#5a2a1a'; c.strokeText(txt, x, yy); c.fillStyle = '#fff2b0'; c.fillText(txt, x, yy); }
     else if (f.k === 'word') { const a = q > .7 ? (1 - q) / .3 : Math.min(1, q * 8); c.globalAlpha = a; const fs = Math.round((f.big ? 44 : f.small ? 18 : 26) * k * (f.big ? (1 + Math.max(0, .25 - q) * 1.6) : (1 + Math.max(0, .12 - q) * 2))); c.font = `900 ${fs}px Arial,Helvetica,sans-serif`; c.textAlign = 'center';
       c.lineWidth = Math.max(3, fs / 6); c.strokeStyle = '#3a2a6a'; c.lineJoin = 'round'; const yy = y - q * 40 * k; c.strokeText(f.text, x, yy); c.fillStyle = f.c; c.fillText(f.text, x, yy); }
     c.restore(); }
+}
+// a coin that turns: four painted steps and their mirror pictures, a soft golden light under it, a glint that runs over it now and then
+function swCoin(c, x, y, s, ruby, T, seed, k) {
+  const im = swArt('swarm-coins'); if (!im) return; const cw = im.naturalWidth / 4, p0 = (T * .95 + seed * .0023) % 1, f = p0 < .4 ? 0 : p0 < .56 ? 1 : p0 < .67 ? 2 : p0 < .73 ? 3 : p0 < .84 ? 4 : 5, col = [0, 1, 2, 3, 2, 1][f], hov = Math.sin(T * 3.2 + seed * .02) * 3.5 * k;
+  let gl = SW_CACHE.get('coinglow'); if (!gl) { gl = document.createElement('canvas'); gl.width = gl.height = 64; const q = gl.getContext('2d'), gr = q.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,150,.85)'); gr.addColorStop(.5, 'rgba(255,205,90,.3)'); gr.addColorStop(1, 'rgba(255,190,60,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); SW_CACHE.set('coinglow', gl); }
+  c.fillStyle = 'rgba(60,40,60,.2)'; c.beginPath(); c.ellipse(x, y + s * .5, s * [.42, .36, .24, .1, .24, .36][f], s * .13, 0, 0, 7); c.fill();
+  const G = s * (ruby ? 2.3 : 1.8); c.drawImage(gl, x - G / 2, y - hov - G / 2, G, G);
+  c.save(); c.translate(x, y - hov); if (f > 3) c.scale(-1, 1); c.drawImage(im, col * cw, ruby ? cw : 0, cw, cw, -s / 2, -s / 2, s, s); c.restore();
+  const p = (T * .8 + seed * .013) % 1; if (p < .22) { const q = Math.sin(p / .22 * Math.PI); c.fillStyle = 'rgba(255,255,255,' + q.toFixed(2) + ')'; swStar(c, x - s * .2, y - hov - s * .24, s * .24 * q + .1, .4); }
+}
+// the cracking floor: the road itself breaks into slabs. Far away fine cracks run through the tile, near the slabs shake over a dark chasm, then they
+// drop one after another, turning and shrinking into the depth. Corners are shared between tiles, so neighbouring holes are one chasm.
+function swCrumble(c, g, it, sx, sy, k, T, wid, path) {
+  const HW = Swarm.HW, W2 = 2 * HW, ab = swArt('swarm-abyss'), cr = swArt('swarm-cracks'), key = q => swHash(Math.round(it.y) * 31 + q);
+  const pt = (gx, gy) => { const j = gx * 7 + gy * 131, ed = gx === 0 || gx === it.cols * 2; return [-HW + gx * it.cw / 2 + (ed ? -6 : 1) * key(j) * 10 * (ed ? 1 : key(j + 5) < .5 ? -1 : 1), it.y + gy * it.rh / 2 + (key(j + 9) - .5) * 18]; };   // jagged grid of half tiles
+  const ring = (r, q) => [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]].map(([a, b]) => pt(q * 2 + a, r * 2 + b));
+  const poly = P => { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(sx(x), sy(y)) : c.moveTo(sx(x), sy(y))); c.closePath(); };
+  const isBad = (r, q) => it.bad.some(([a, b]) => a === r && b === q), pwW = SW_PATH[wid], ptH = path ? pwW * path.naturalHeight / path.naturalWidth : 1, wood = SW_WOOD[wid];
+  const road = () => { if (!path) return; for (let i = Math.floor((it.y - 30) / ptH); i * ptH < it.y1 + 30; i++) c.drawImage(path, sx(-pwW / 2), sy((i + 1) * ptH), pwW * k, ptH * k + .5); };
+  const st = it.st || (it.st = {}), far = it.y - g.y;
+  for (const [r, q] of it.bad) {
+    const id = r + '.' + q, z = Swarm.tileState(it, r, g.y), P = ring(r, q), mx = -HW + (q + .5) * it.cw, my = it.y + (r + .5) * it.rh, ty = it.y + r * it.rh;
+    if (z === 0) {   // fine cracks grow while the crowd comes nearer
+      const grow = Math.max(0, Math.min(1, (900 - (ty - g.y)) / 420)); if (!cr || grow <= 0) continue; const s = it.cw * (.5 + .72 * grow) * k; c.save(); c.translate(sx(mx), sy(my)); c.rotate(key(r * 9 + q) * 6.28);
+      c.globalAlpha = Math.min(1, .5 + grow); c.drawImage(cr, 0, 0, cr.naturalWidth / 2, cr.naturalHeight, -s / 2, -s / 2, s, s); if (grow > .75) { c.globalAlpha = (grow - .75) * 4; c.drawImage(cr, cr.naturalWidth / 2, 0, cr.naturalWidth / 2, cr.naturalHeight, -s / 2, -s / 2, s, s); } c.restore(); continue; }
+    if (z >= 1 && !st[id]) st[id] = { a: swClk }; if (z === 2 && !st[id].b) { st[id].b = swClk; if (it.y1 > g.y - 60) { swShake = Math.max(swShake, .22); if (typeof wowSfx === 'function') wowSfx('quake'); for (let j = 0; j < 4; j++) swFx.push({ k: 'dustup', x: mx + (key(j + r) - .5) * it.cw, y: my + (key(j + 7) - .5) * it.rh, t: 0, life: .8, d: j * .05 }); } }
+    const open = Math.min(1, (swClk - st[id].a) / .35), age = st[id].b ? swClk - st[id].b : -1;
+    // the chasm: one painting under the whole cracked stretch, a little slower than the road (it lies deep below)
+    c.save(); poly(P); c.clip(); c.fillStyle = '#120a1e'; c.fillRect(sx(mx - it.cw), sy(my + it.rh), 2 * it.cw * k, 2 * it.rh * k);
+    const D = Math.max(W2 + 90, it.y1 - it.y + 120); if (ab) c.drawImage(ab, sx(-D / 2), sy((it.y + it.y1) / 2 + D / 2 - far * .12 - 30), D * k, D * k);
+    if (!isBad(r + 1, q)) { const e = [pt(q * 2, r * 2 + 2), pt(q * 2 + 1, r * 2 + 2), pt(q * 2 + 2, r * 2 + 2)], h = 24; c.beginPath(); e.forEach(([x, y], i) => i ? c.lineTo(sx(x), sy(y)) : c.moveTo(sx(x), sy(y))); [...e].reverse().forEach(([x, y], i) => c.lineTo(sx(x) + (i - 1) * 3, sy(y - h - 6 * key(i + q)))); c.closePath();   // the broken wall on the far side
+      const y0 = sy(it.y + (r + 1) * it.rh), gr = c.createLinearGradient(0, y0 - 6 * k, 0, y0 + 32 * k); gr.addColorStop(0, wood[5]); gr.addColorStop(1, '#1c1026'); c.fillStyle = gr; c.fill(); }
+    c.restore();
+    // a dull red glow breathes in the depth
+    c.save(); poly(P); c.clip(); c.globalCompositeOperation = 'lighter'; { const R = it.cw * .75 * k, gr = c.createRadialGradient(sx(mx), sy(my), 0, sx(mx), sy(my), R), al = (age < 0 ? .5 : .2) + .1 * Math.sin(T * 5 + q); gr.addColorStop(0, `rgba(210,50,50,${al.toFixed(2)})`); gr.addColorStop(1, 'rgba(120,20,80,0)'); c.fillStyle = gr; c.fillRect(sx(mx) - R, sy(my) - R, 2 * R, 2 * R); } c.restore();
+    // the slabs: six thick pieces cut from the road's own picture
+    const j1 = key(r + 40) - .5, j2 = key(q + 50) - .5, M1 = [mx - it.cw * (.2 + j1 * .14), my - it.rh * (.06 + j2 * .3)], M2 = [mx + it.cw * (.2 + j2 * .14), my + it.rh * (.06 + j1 * .3)];
+    const slabs = [[P[0], P[1], M1, P[7]], [P[1], P[2], M2, M1], [P[2], P[3], M2], [P[3], P[4], P[5], M2], [P[5], P[6], M1, M2], [P[6], P[7], M1]];
+    for (let i = 0; i < 6; i++) { const Q = slabs[i], cxx = Q.reduce((a, v) => a + v[0], 0) / Q.length, cyy = Q.reduce((a, v) => a + v[1], 0) / Q.length, dl = key(i * 3 + r * 17 + q) * .36, u = age < 0 ? 0 : Math.max(0, age - dl) / .8; if (u >= 1) continue;
+      const jit = u > 0 ? 0 : age < 0 ? open : 1, jx = Math.sin(T * 61 + i * 2.1) * 2.2 * jit, jy = Math.cos(T * 53 + i * 1.7) * 2.2 * jit, sink = .08 * open + .06 * open * Math.max(0, Math.sin(T * 9 + i * 1.9)), sc = (1 - sink) * (1 - u) * (1 - u * .25) + .04 * u, rot = (Math.sin(T * 34 + i) * .035 + (key(i + 60) - .5) * .1) * open + u * (i & 1 ? 1.5 : -1.5), pull = u * u;
+      const X = sx(cxx + (mx - cxx) * pull) + jx * k, Y = sy(cyy + (my - cyy) * pull) + jy * k + u * 12 * k;
+      const shape = off => { c.beginPath(); Q.forEach(([x, y], h) => { const px = sx(x) - sx(cxx), py = sy(y) - sy(cyy) + off; h ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); };
+      c.save(); c.translate(X, Y); c.rotate(rot); c.scale(sc, sc); c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#2b1a26'; shape(6 * k); c.fill(); c.lineWidth = 1.5 * k; c.stroke();
+      shape(0); c.save(); c.clip(); c.translate(-sx(cxx), -sy(cyy)); road(); c.restore();
+      if (u > 0) { c.fillStyle = `rgba(18,8,30,${Math.min(.92, u * 1.25).toFixed(2)})`; shape(0); c.fill(); } else { c.fillStyle = 'rgba(70,24,34,.3)'; shape(0); c.fill(); c.strokeStyle = 'rgba(255,244,220,.45)'; c.lineWidth = 1.2 * k; shape(0); c.stroke(); } c.restore(); }
+    if (age < 0 && cr) { const s = it.cw * 1.22 * k; c.save(); c.translate(sx(mx) + Math.sin(T * 57) * 1.5 * k, sy(my)); c.rotate(key(r * 9 + q) * 6.28); c.globalAlpha = .9; c.drawImage(cr, cr.naturalWidth / 2, 0, cr.naturalWidth / 2, cr.naturalHeight, -s / 2, -s / 2, s, s); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .55 + .35 * Math.sin(T * 16); c.drawImage(cr, cr.naturalWidth / 2, 0, cr.naturalWidth / 2, cr.naturalHeight, -s / 2, -s / 2, s, s); c.restore(); }
+    c.strokeStyle = 'rgba(40,22,30,.8)'; c.lineWidth = 2.2 * k; c.lineJoin = 'round'; for (const [dr, dq, i0] of [[-1, 0, 0], [0, 1, 2], [1, 0, 4], [0, -1, 6]]) if (!isBad(r + dr, q + dq)) { c.beginPath(); for (let j = 0; j < 3; j++) { const [x, y] = P[(i0 + j) % 8]; j ? c.lineTo(sx(x), sy(y)) : c.moveTo(sx(x), sy(y)); } c.stroke(); }
+  }
 }
 function swStar(c, x, y, r, a) { c.beginPath(); for (let j = 0; j < 8; j++) { const rr = j & 1 ? r * .38 : r, aa = a + j * Math.PI / 4; c.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } c.closePath(); c.fill(); }
 function swDrawEnd(c, g, W, H, k, T, sx, sy) {
@@ -763,21 +844,21 @@ function swDrawEnd(c, g, W, H, k, T, sx, sy) {
   if (e.won && t > SW_MARCH) { const tt = t - SW_MARCH;   // fireworks over the castle
     if (e.fw.length < 14 && Math.random() < .25) e.fw.push({ x: (Math.random() - .5) * 360, y: g.L + 260 + Math.random() * 220, t0: tt, c: ['#ffd36a', '#9fe0ff', '#ff9ad0', '#b9ffb0', '#d8b6ff'][e.fw.length % 5] });
     c.save(); c.globalCompositeOperation = 'lighter'; for (const f of e.fw) { const q = (tt - f.t0) / 1.1; if (q < 0 || q > 1) continue; c.globalAlpha = 1 - q; c.fillStyle = f.c; for (let j = 0; j < 14; j++) { const a = j * .449, d = q * 70 * k; c.beginPath(); c.arc(sx(f.x) + Math.cos(a) * d, sy(f.y) + Math.sin(a) * d + q * q * 30 * k, 3.4 * k, 0, 7); c.fill(); } } c.restore();
-    swBanner(c, W, H * .2, 'Castle captured!', '#fff3b0', Math.min(1, tt * 3), k);
+    swBanner(c, W, H * .2, Swarm.worlds[g.w].boss + ' is beaten!', '#fff3b0', Math.min(1, tt * 3), k);
     if (e.res.steps && tt > SW_CAPTURE) { const st = Math.min(e.res.steps, Math.floor((tt - SW_CAPTURE) / SW_STAIRS * 14)), x0 = W / 2 - 5 * 30 * k;
       for (let i = 1; i <= 10; i++) { const on = i <= st, bx = x0 + (i - 1) * 30 * k, bh = (18 + i * 6) * k, by = H * .36; c.fillStyle = on ? `hsl(${40 + i * 25},85%,70%)` : 'rgba(255,255,255,.45)'; c.beginPath(); c.roundRect(bx, by - bh, 27 * k, bh, 5 * k); c.fill();
         c.font = `900 ${Math.round(10 * k)}px Arial`; c.textAlign = 'center'; c.fillStyle = on ? '#3a2a1a' : '#7a7a9a'; c.fillText('×' + Swarm.mults[i], bx + 13.5 * k, by - 4 * k); }
       swBanner(c, W, H * .44, 'Bonus ×' + Swarm.mults[st], '#ffe27a', 1, k * .7); } }
-  else if (!e.won && t > SW_MARCH) swBanner(c, W, H * .3, 'The castle held!', '#ff9aaa', Math.min(1, (t - SW_MARCH) * 3), k);
+  else if (!e.won && t > SW_MARCH) swBanner(c, W, H * .16, `${fmt(g.def - e.n0 + 1)} more skylings needed!`, '#ffe0c8', Math.min(1, (t - SW_MARCH) * 3), k * .8);
 }
-function swBanner(c, W, y, text, col, a, k) { c.save(); c.globalAlpha = a; const fs = Math.round(42 * k); c.font = `900 ${fs}px Georgia,serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + fs * 1.6;
-  c.fillStyle = 'rgba(255,253,246,.92)'; c.beginPath(); c.roundRect(W / 2 - w / 2, y - fs * .8, w, fs * 1.6, fs * .8); c.fill(); c.strokeStyle = '#e9cf8a'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#5a3a8a'; c.fillText(text, W / 2, y + 2); c.restore(); }
+// words over the picture are letters, no plate: cream with a plum edge
+function swBanner(c, W, y, text, col, a, k) { c.save(); c.globalAlpha = a; let fs = Math.round(46 * k); c.font = `900 ${fs}px Georgia,serif`; const w = c.measureText(text).width; if (w > W * .92) { fs = Math.floor(fs * W * .92 / w); c.font = `900 ${fs}px Georgia,serif`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = fs * .22; c.strokeStyle = '#4a2440'; c.strokeText(text, W / 2, y); c.fillStyle = col; c.fillText(text, W / 2, y); c.restore(); }
 function swResult(g) {
   const e = swEnd, tile = (icon, v, name, hue, i) => `<span class="wr-prize" style="--rarity:${hue};--d:${1.2 + i * .15}s">${icon}<b>${v}</b><small>${name}</small></span>`, tiles = [tile(swIcon(7), '+' + fmt(e.coins), 'Coins', '#ffcf5a', 0)];
   if (e.paid && e.got) { tiles.push(tile(uiIcon('gold'), '+' + fmt(e.got.gold), 'Gold', '#ffcf5a', 1), tile(uiIcon('exp'), '+' + xpFmt(e.got.xp), 'XP', '#8fd0ff', 2)); if (e.got.pearls) tiles.push(tile(uiIcon('pearl'), '+' + fmt(e.got.pearls), 'Moon Pearls', '#9fd6ff', 3)); }
   const body = `<div class="wr-prizes">${tiles.join('')}</div>${e.paid ? '' : (typeof PRACTICE_NOTE === 'string' ? PRACTICE_NOTE : '')}`;
-  if (e.won) resultShow({ win: true, title: 'Castle captured!', kicker: `Level ${g.n} · ${fmt(e.res.left)} skylings left${e.res.steps ? ' · bonus ×' + e.res.mult : ''}`, stars: e.res.stars, score: e.res.points, label: 'Points', body,
+  if (e.won) resultShow({ win: true, title: 'Boss beaten!', kicker: `Level ${g.n} · ${fmt(e.res.left)} skylings left${e.res.steps ? ' · bonus ×' + e.res.mult : ''}`, stars: e.res.stars, score: e.res.points, label: 'Points', body,
     buttons: [['Next level', 'gold', 'swarmStart()'], ['Lobby', 'violet', "swarmLobby('how')"]] });
-  else resultShow({ win: false, title: e.atCastle ? 'The castle held' : 'Out of skylings', kicker: `Level ${g.n} · ${Math.round(Math.min(1, g.y / g.L) * 100)}% of the way${e.atCastle ? ' · it had ' + fmt(g.def) : ''}`, body: body + '<p class="wr-line">Upgrades make your crowd stronger.</p>',
+  else resultShow({ win: false, title: e.atCastle ? 'The boss won' : 'Out of skylings', kicker: `Level ${g.n} · ${Math.round(Math.min(1, g.y / g.L) * 100)}% of the way${e.atCastle ? ' · ' + fmt(g.def - e.n0 + 1) + ' skylings were missing' : ''}`, body: body + '<p class="wr-line">Upgrades make your crowd stronger.</p>',
     buttons: [['Upgrades', 'gold', "swarmLobby('up')"], ['Try again', 'violet', 'swarmStart(' + g.n + ')']] });
 }
