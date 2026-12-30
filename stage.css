@@ -28717,3 +28717,8 @@ html body[data-screen=citySocial] #stage#stage#stage#stage #main#main#main .chat
 html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big{row-gap:5px!important}
 html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon.city-icon{height:auto!important}
 html body #stage#stage#stage #main#main .city-hud .city-left-events.lf-big .city-icon :is(.city-caption,small.city-time){line-height:1.08!important}
+/* FIGHT, LYING IPAD */ /* THE FIGHT (user photo, 2026-12-30): the chat strip stands above the wings of the dock; the city's list shows whole names, the colour of the rim says who is who */
+html body[data-screen=dungeon]:has(.fight-dock) #stage#stage#stage #main#main .crawl-info{margin-bottom:104px!important}
+@media (max-width:560px){html body[data-screen=dungeon]:has(.fight-dock) #stage#stage#stage #main#main .crawl-info{margin-bottom:84px!important}html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list{max-height:28%!important}html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row em{display:none!important}}
+html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row:not(.now,.down) em{display:none!important}
+html body[data-screen=dungeon] #stage#stage#stage #main#main .crawl-list.cloud-list .cl-row b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
