@@ -431,7 +431,7 @@ function marksPass() {
       else if (b.matches('.wg-fe,.cu-charm')) kind = b.querySelector('.qf-plus.n:not(.full)') ? 'up' : '';
       else if (held && /^(\w+Upgrade|cuBackUp)\(/.test(on)) kind = '';
       else if (Marks.actUp.test(on)) kind = /\b(off|pale|locked)\b/.test(b.className) ? '' : 'up';
-      else kind = b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
+      else kind = b.dataset.mk || b.querySelector(MARK_OLD) || b.matches('.ra-seal.due') ? 'get' : Marks.kindOf(on, ask);
     }
     if (kind || b.querySelector(':scope>.mk')) put.push([b, kind]);
   }

@@ -103,15 +103,11 @@ let cascadeLoop = 0;
 function cascadeTile(kind) { return '<i class="cas-gem" style="background-position:' + (kind % 4) / 3 * 100 + '% ' + Math.floor(kind / 4) * 100 + '%"></i>'; }
 function showCascade() { if (typeof screenChangedAt !== "undefined") screenChangedAt = Date.now(); cascadePreload(); cascadeArtVars();
   cascadeStop();
-  const left = Cascade.runsLeft(S);
-  $('#main').innerHTML = `<section class="cas-lobby" style="background-image:url('${artPath('cascade-cover')}')">
-    <h1>Crystal Cascade</h1><p class="cas-sub">A falling-crystal puzzle · very easy!</p>
-    <div class="cas-card">
-      <div class="cas-how">${[[0, 'Move'], [1, 'Turn'], [2, 'Drop']].map(([n, t]) => `<span><i class="cas-hico" style="--bp:${casBp(n)}"></i>${t}</span>`).join('')}<span><i class="cas-hrow">${[0, 1, 2, 3].map(cascadeTile).join('')}</i>Fill a row</span></div>
-      <p class="cas-runs">Rewarded runs today <b>${left} / ${Cascade.dailyRuns}</b> · Best <b>${fmt(S.cascadeBest || 0)}</b></p>
-      <div class="cas-chestrow">${Cascade.chests.map((c, i) => `<span><i class="cas-chest c${i}"></i><small>${fmt(c.at)}</small></span>`).join('')}</div>
-      ${S.casRun ? `<div class="cas-two"><button class="cas-play" onclick="openCascade(true)">${denPlain}Continue<small>${fmt(S.casRun.s)} points</small></button><button class="cas-play alt" onclick="cascadeNewAsk()">${denPlain}New game</button></div>` : `<button class="cas-play" onclick="openCascade()">${denPlain}Play</button>`}</div>
-    <button class="cas-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button></section>`;
+  const ico = n => `<i class="cas-hico gm-s" style="--bp:${casBp(n)}"></i>`, run = S.casRun;
+  const steps = [[ico(0), 'Move', 'Drag it left and right.'], [ico(1), 'Turn', 'Tap the well.'], [ico(2), 'Drop', 'Flick down.'], [`<i class="gm-r">${[0, 1, 2, 3].map(cascadeTile).join('')}</i>`, 'Fill a row', 'It bursts and gives points.']];
+  gmLobby({ id: 'cascade', title: 'Crystal Cascade', bg: 'cascade-cover', steps, foot: 'Full to the top: the game ends.', ranked: 'cascade',
+    frame: [gmlSteps(steps), `<div class="gml-prize">${Cascade.chests.map((c, i) => `<span><i class="cas-chest c${i}"></i><b>${fmt(c.at)}</b></span>`).join('')}</div>`, run ? gmlLine(`Your game waits: ${fmt(run.s)} points`) : gmlLine('Points open the chests'),
+      gmlPlay(run ? 'Continue' : 'Play', run ? 'openCascade(true)' : 'openCascade()', run ? gmlSide(wico('renew'), 'New game', 'cascadeNewAsk()') : ''), gmlBest([['Best', fmt(S.cascadeBest || 0)], ['Rewards today', Cascade.runsLeft(S) + '/' + Cascade.dailyRuns]])] });
 }
 function cascadeStop() { if (cascadeLoop) cancelAnimationFrame(cascadeLoop); cascadeLoop = 0; if (game?.cascade) game.running = false; document.removeEventListener('keydown', cascadeKey); }
 const casBp = n => `${(n % 4) * 100 / 3}% ${Math.floor(n / 4) * 100}%`;

@@ -108,17 +108,11 @@ const WD_MODES = [['classic', 'Classic', 'One bump ends the flight'], ['hearts',
 function wdPick() { try { const m = localStorage.getItem('wow-dash-mode'); return m === 'hearts' ? 'hearts' : 'classic'; } catch { return 'classic'; } }
 function dashMode(m) { try { localStorage.setItem('wow-dash-mode', m); } catch {} showDash(); }
 function showDash() {
-  const st = dashState(), left = typeof runsLeft === 'function' ? runsLeft('dash') : 2, kid = typeof Family !== 'undefined' && Family.kid('dash'), pick = wdPick();
-  $('#main').innerHTML = `<section class="wd-room wd-lobby" style="--wd-bg:url('${artPath('dash-sky')}')">
-    <button class="wd-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <div class="wd-card"><img class="wd-cover" src="${artPath('dash-cover')}" alt="">
-      <h1>Starwing Dash</h1><p class="wd-line">Tap to beat your wings. Fly between the crystal rocks and catch the stars. How far can you go?</p>
-      <div class="wd-tips"><span><b class="wd-tap">👆</b>Tap = fly up</span><span>${wdItem(0)}Stars</span><span>${wdItem(1)}Prism star +5</span></div>
-      ${kid ? '' : `<div class="wd-modes">${WD_MODES.map(([id, name, sub]) => `<button class="${pick === id ? 'on' : ''}" onclick="dashMode('${id}')" aria-pressed="${pick === id}">${denPlain}<b>${id === 'hearts' ? '<i class="wd-mh">❤❤❤</i> ' : ''}${name}</b><small>${sub}</small></button>`).join('')}</div>`}
-      <p class="wd-stats"><span>Best <b>${fmt(st.best)}</b></span><span>Rocks <b>${st.bg}</b></span><span>Rewarded runs <b>${left}/2</b></span></p>
-      <button class="wd-gold" onclick="dashStart('${kid ? 'kid' : pick}')">${denPlain}${kid ? wico('bear') + ' Fly!' : left ? 'Fly!' : 'Practice flight'}</button></div>
-    ${typeof familyBar === 'function' ? familyBar('dash') : ''}
-  </section>`;
+  const st = dashState(), kid = typeof Family !== 'undefined' && Family.kid('dash'), pick = wdPick();
+  const steps = [[GML_HAND(), 'Tap to fly up', 'Every tap is one beat of the wings.'], [wdItem(0, 'gm-s') + wdItem(1, 'gm-s'), 'Catch the stars', 'A prism star counts five.'], [gmlImg('dash-up-amethyst'), 'Mind the rocks', 'The sky gets faster and faster.']];
+  gmLobby({ id: 'dash', title: 'Starwing Dash', cover: 'dash-cover', bg: 'dash-sky', steps, foot: 'How far can you go?', ranked: 'dash', bar: [['friends', 'Duo', "familyDuoPop('dash')"]],
+    frame: [gmlSteps(steps), gmlKids('dash', WD_MODES.map(([id, name]) => [name, `dashMode('${id}')`, pick === id])), gmlLine(kid ? 'A slower sky, bumps cost nothing' : WD_MODES.find(m => m[0] === pick)[2]),
+      gmlPlay('Fly!', `dashStart('${kid ? 'kid' : pick}')`), gmlBest([['Best', fmt(st.best)], ['Rocks', st.bg], ['Rewards today', gmlLeft('dash')]])] });
 }
 function dashDuo() { if (typeof famEnsure === 'function') famEnsure('dash'); wdTurn = 0; dashStart('duo'); }
 function dashStart(mode) {

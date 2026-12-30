@@ -183,24 +183,15 @@ const RC_BACK = .78, RC_BACK_UP = 120;   // the rivals' back lane: scale about t
 const RC_PIPE = [[.1, .7], [.1, .7], [.08, .71], [.07, .71], [.1, .63], [.06, .58], [.1, .72], [.08, .71]];
 function rcCar(n, cls = '') { return `<i class="rc-car ${cls}" style="--a:url('${artPath('race-cars')}');--x:${n % 4};--y:${n >> 2}"></i>`; }
 function showRacers() {
-  const b = Racers.best(), car = b.car | 0, tr = Math.min(Racers.tracks.length - 1, b.track | 0);
-  $('#main').innerHTML = `<section class="rc-room rc-lobby" style="--rc-bg:url('${artPath('glide-bg')}')">
-    <button class="rc-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <h1 class="rc-title">Rainbow Racers</h1>
-    <div class="rc-card"><p class="rc-h">Choose your car <span class="rc-bank">${wico('star')} ${b.bank | 0}</span></p>
-      <div class="rc-cars">${Racers.cars.map((n, i) => `<button class="rc-pick ${i === car ? 'on' : ''}" onclick="rcPickCar(${i})">${denPlain}${rcCarImg(i)}<small>${n}</small></button>`).join('')}</div>
-      <button class="rc-garbtn" onclick="rcGarage()">${denPlain}${wico('wrench')} <b>Garage</b><small>Upgrades and paint for ${Racers.cars[car]}</small></button>
-      <p class="rc-h">Choose a track <small class="rc-note">a new track every race</small></p>
-      <div class="rc-tracks">${Racers.tracks.map((t, i) => `<button class="rc-trk t${i} ${i === tr ? 'on' : ''}" onclick="rcPickTrack(${i})">${denPlain}<i class="rc-sw" style="${rcSwatch(t)}"></i><b>${t.name}</b><small>${t.tag}</small></button>`).join('')}</div>
-      <button class="rc-gold" onclick="racersStart()">${denPlain}${wico('flag')} Race!</button></div>
-    ${typeof familyBar === 'function' ? `<div class="fam-bar"><button class="fam-duo" onclick="familyDuoPop('racers')">${denPlain}<i>${wico('friends')}</i><span><b>Play together</b><small>Two cars side by side, one iPad</small></span></button></div>` : ''}
-  </section>`;
+  const b = Racers.best(), car = b.car | 0, tr = Math.min(Racers.tracks.length - 1, b.track | 0), steps = [[wico('rocket'), 'Hold Boost', 'Let go before a big jump if you like.'], [wico('star'), 'Stars fill Turbo', 'Then tap Turbo for a rush.'], [wico('flag'), 'Be first', 'Every race has a new track.']];
+  gmLobby({ id: 'racers', title: 'Rainbow Racers', cover: 'race-cover', bg: 'glide-bg', steps, foot: 'Stars pay for upgrades and paint in the Garage.', bar: [['wrench', 'Garage', 'rcGarage()'], ['friends', 'Duo', "familyDuoPop('racers')"]],
+    frame: [gmlTiles(Racers.cars.map((n, i) => [rcCarImg(i), n, `rcPickCar(${i})`, i === car])), gmlLine(`<b>${Racers.cars[car]}</b>`), gmlTabs(Racers.tracks.map((t, i) => [t.name, `rcPickTrack(${i})`, i === tr])), gmlLine(`${Racers.tracks[tr].tag} · a new track every race`), gmlPlay('Race!', 'racersStart()'), gmlBest([['Stars for the Garage', fmt(b.bank | 0)]])] });
 }
 function rcSwatch(t) { const [e, b, top] = t.col; return b === 'rainbow' ? 'background:linear-gradient(90deg,#ff5a5a,#ffb23a,#ffe94a,#5ad46a,#4aa8ff,#a86aff);box-shadow:0 0 0 3px #fff' : `background:linear-gradient(${top},${b} 40%,${e})`; }
 // a car picture in its paint (canvas copy, see rcPaintCanvas), as an <img> for the lobby / garage
 let rcImgWait = 0;
 function rcCarImg(n, paint) { const id = paint || Racers.carUp(n).paint; if (id === 'classic') return rcCar(n); const cv = rcPaintCanvas(n, id);
-  if (!cv) { if (!rcImgWait) rcImgWait = setTimeout(() => { rcImgWait = 0; if (screen === 'racers' && rcImg('race-cars')) $('.rc-garage') ? rcGarage() : $('.rcmini') ? racersDuo() : $('.rc-lobby') && !rc && showRacers(); }, 500); return rcCar(n); }
+  if (!cv) { if (!rcImgWait) rcImgWait = setTimeout(() => { rcImgWait = 0; if (screen === 'racers' && rcImg('race-cars')) $('.gml-garage') ? rcGarage() : $('.rcmini') ? racersDuo() : $('.gml-racers') && !rc && showRacers(); }, 500); return rcCar(n); }
   return `<img class="rc-car" alt="" src="${cv.dataUrl || (cv.dataUrl = cv.toDataURL())}">`; }
 // Paint = recolour the car's painted body (saturated, not dark pixels) in pixels; iPad Safari has no ctx.filter. Cached.
 const rcPaintCache = {};
@@ -225,21 +216,16 @@ function rcPaintCanvas(n, id) {
 }
 // Garage: four upgrades with five levels each and eight paints, paid with the stars collected in races.
 function rcGarage() {
-  const b = Racers.best(), n = b.car | 0, u = Racers.carUp(n, b), m = Racers.mods(n, b), bank = b.bank | 0;
-  $('#main').innerHTML = `<section class="rc-room rc-lobby rc-garage" style="--rc-bg:url('${artPath('glide-bg')}')">
-    <button class="rc-back" data-back onclick="showRacers()" aria-label="Back">‹</button>
-    <h1 class="rc-title">Garage</h1>
-    <div class="rc-card"><div class="rc-ghead"><div class="rc-gbig">${rcCarImg(n)}</div><div><b class="rc-gname">${Racers.cars[n]}</b><span class="rc-bank big">${wico('star')} ${bank}</span><small class="rc-note">Collect stars in races to upgrade</small></div></div>
-      <div class="rc-ups">${Racers.ups.map((x, i) => { const lv = u.lv[i], max = lv >= Racers.upMax, cost = Racers.upCost[lv];
-        return `<div class="rc-up"><i>${wico(x.ico)}</i><span><b>${x.name}</b><small>${x.text}</small><em>${Array.from({ length: Racers.upMax }, (_, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</em></span>
-          <button class="rc-buy" ${max || bank < cost ? 'disabled' : ''} onclick="rcBuyUp('${x.id}')">${denPlain}${max ? 'Max' : wico('star') + ' ' + cost}</button></div>`; }).join('')}</div>
-      <p class="rc-h">Paint</p>
-      <div class="rc-paints">${Racers.paints.map(p => { const own = !p.cost || u.own.includes(p.id), on = u.paint === p.id;
-        return `<button class="rc-paint ${on ? 'on' : ''} ${own ? '' : 'lock'}" ${!own && bank < p.cost ? 'disabled' : ''} onclick="rcBuyPaint('${p.id}')">${denPlain}${rcCarImg(n, p.id)}<small>${p.name}</small><em>${on ? '✓' : own ? '' : wico('star') + ' ' + p.cost}</em></button>`; }).join('')}</div>
-    </div></section>`;
+  const b = Racers.best(), n = b.car | 0, u = Racers.carUp(n, b), bank = b.bank | 0, price = c => wico('star') + fmt(c);
+  gmLobby({ id: 'garage', title: 'Garage', bg: 'glide-bg', back: 'showRacers()', top: [[wico('star'), fmt(bank)]], pic: `<div class="gml-trio rc-gbig">${rcCarImg(n)}</div>`,
+    frame: [`<div class="gml-shop">${Racers.ups.map((x, i) => { const lv = u.lv[i], max = lv >= Racers.upMax, cost = Racers.upCost[lv];
+      return `<button class="${max ? 'max' : bank >= cost ? 'can' : ''}" onclick="rcBuyUp('${x.id}')" aria-label="${x.name}: ${x.text}">${denPlain}${wico(x.ico)}<b>${x.name}</b><small>${lv}/${Racers.upMax}</small><span>${max ? 'Max' : price(cost)}</span></button>`; }).join('')}</div>`,
+      `<div class="gml-shop">${Racers.paints.map(p => { const own = !p.cost || u.own.includes(p.id), on = u.paint === p.id;
+        return `<button class="${on ? 'on' : !own && bank >= p.cost ? 'can' : ''}" onclick="rcBuyPaint('${p.id}')" aria-label="${p.name}">${denPlain}${rcCarImg(n, p.id)}<b>${p.name}</b><span>${on ? 'On' : own ? 'Yours' : price(p.cost)}</span></button>`; }).join('')}</div>`,
+      gmlLine('Races bring the stars')] });
 }
-function rcBuyUp(k) { const n = Racers.best().car | 0; if (Racers.buyUp(n, k)) { if (typeof wowSfx === 'function') wowSfx('levelup'); rcGarage(); } }
-function rcBuyPaint(id) { const n = Racers.best().car | 0; if (Racers.buyPaint(n, id)) { if (typeof wowSfx === 'function') wowSfx('coin'); rcGarage(); } }
+function rcBuyUp(k) { const n = Racers.best().car | 0; if (Racers.buyUp(n, k)) { if (typeof wowSfx === 'function') wowSfx('levelup'); rcGarage(); } else toast(Racers.carUp(n).lv[Racers.ups.findIndex(x => x.id === k)] >= Racers.upMax ? 'This part is at the top level' : 'Not enough stars: races bring them'); }
+function rcBuyPaint(id) { const n = Racers.best().car | 0; if (Racers.buyPaint(n, id)) { if (typeof wowSfx === 'function') wowSfx('coin'); rcGarage(); } else toast('Not enough stars: races bring them'); }
 function rcPickCar(i) { Racers.saveBest({ car: i }); if (typeof wowSfx === 'function') wowSfx('tap'); showRacers(); }
 function rcPickTrack(i) { Racers.saveBest({ track: i }); if (typeof wowSfx === 'function') wowSfx('tap'); showRacers(); }
 function rcTime(t) { return (t || 0).toFixed(1) + ' s'; }

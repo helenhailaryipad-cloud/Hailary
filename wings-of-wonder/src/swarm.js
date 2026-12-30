@@ -349,7 +349,7 @@ const Swarm = {
 if (typeof module !== 'undefined') module.exports = { Swarm };
 
 // SWARM_UI
-let swG = null, swRaf = 0, swLast = 0, swFx = [], swPtr = null, swTab = 'worlds', swEnd = null, swHintAt = 0;
+let swG = null, swRaf = 0, swLast = 0, swFx = [], swPtr = null, swTab = 'go', swEnd = null, swHintAt = 0;
 const SW_VIEW = 560;            // world units across the screen
 const SW_CROWD_Y = .74;         // the crowd's place down the screen
 const SW_BODY = 42;             // a skyling drawn this tall (world units)
@@ -415,49 +415,39 @@ function swFrames(kind, cos, px) {
 }
 function swCostumeUrl(cos, frame = 4, px = 140) { const k = 'url:' + cos + ':' + frame + ':' + px; if (SW_CACHE.has(k)) return SW_CACHE.get(k); const f = swFrames('run', cos, px); if (!f) return ''; const u = f[frame].toDataURL('image/png'); SW_CACHE.set(k, u); return u; }
 function swarmLobby(tab) { if (tab) swTab = tab; if (screen === 'swarm') showSwarm(); else go('swarm'); }
+let swSel = '', swUpSel = '';
 function showSwarm() {
-  swarmStop(); const v = swarmState(), n = v.lv + 1, W = swWorldNow(v, n), lvl = Swarm.level(n, W), left = typeof runsLeft === 'function' ? runsLeft('swarm') : 2;
+  swarmStop(); const v = swarmState(), n = v.lv + 1, W = swWorldNow(v, n), lvl = Swarm.level(n, W);
   const ready = swWhenReady(['swarm-run', 'swarm-hats', 'swarm-icons'], () => { if (screen === 'swarm' && !swG) showSwarm(); });
-  const cos = Swarm.costumes.find(c => c.id === v.wear), can = Swarm.ups.some(u => Swarm.upCost(u.id, v.up[u.id]) <= v.coins);
-  const crowd = ready ? [5, 4, 6, 4, 7].map((f, i) => `<img class="sw2-mini m${i}" src="${swCostumeUrl(v.wear, f)}" alt="">`).join('') : '';
-  const tabs = [['worlds', 'Worlds'], ['how', 'Rules'], ['up', 'Upgrades'], ['cos', 'Costumes']].map(([id, t]) => `<button class="sw2-tab${swTab === id ? ' on' : ''}" onclick="swarmLobby('${id}')">${denPlain}${t}${id === 'up' && can ? '<i class="sw2-dot"></i>' : ''}</button>`).join('');
-  $('#main').innerHTML = `<section class="sw2-room sw2-lobby" style="--sw2-bg:url('${artPath(swWorldArt(W, 'sky'))}')">
-    <button class="sw2-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <span class="sw2-wallet">${swIcon(7)}<b>${fmt(v.coins)}</b></span>
-    <div class="sw2-card"><div class="sw2-coverbox"><img class="sw2-cover" src="${artPath('swarm-cover')}" alt=""></div>
-      <h1>Skyling Rush</h1>
-      <p class="sw2-where">${Swarm.worlds[W].name}</p>
-      <div class="sw2-next"><span class="sw2-lvl">Level <b>${n}</b></span><span class="sw2-castle">${swBossPic(W)}${Swarm.worlds[W].boss} <b>${fmt(lvl.def)}</b></span></div>
-      <div class="sw2-crowd">${crowd}</div>
-      <button class="sw2-gold sw2-play" onclick="swarmStart()">${denPlain}${left ? 'Play level ' + n : 'Practice level ' + n}</button>
-      <p class="sw2-stats"><span>Best level <b>${v.lv}</b></span><span>Rewarded runs <b>${left}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}</b></span><span>${cos.name}</span></p></div>
-    <div class="sw2-tabs">${tabs}</div>
-    <div class="sw2-panel">${swTab === 'worlds' ? swWorldPanel(v, n) : swTab === 'up' ? swUpPanel(v) : swTab === 'cos' ? swCosPanel(v, ready) : swHowPanel(ready)}</div>
-  </section>`;
+  const can = Swarm.ups.some(u => Swarm.upCost(u.id, v.up[u.id]) <= v.coins), wear = Swarm.costumes.find(c => c.id === v.wear), run = ready ? `<img src="${swCostumeUrl(v.wear, 0)}" alt="">` : '';
+  const crowd = ready ? [5, 4, 6, 4, 7].map((f, i) => `<img class="m${i}" src="${swCostumeUrl(v.wear, f, 260)}" alt="">`).join('') : '';
+  const steps = [[run + GML_HAND(), 'Drag to steer', 'Your skylings run on their own.'], ['<i class="sw2-gate g">×2</i><i class="sw2-gate r">−5</i>', 'Grow the crowd', 'Blue gates are good, red ones are bad.'], [swBossPic(W), 'Beat the boss', 'Bring more skylings than he has health.']];
+  if (!['up', 'cos'].includes(swTab)) swTab = 'go';
+  const body = swTab === 'up' ? swUpPanel(v) : swTab === 'cos' ? swCosPanel(v, ready) : gmlSteps(steps) + swWorldPanel(v, n);
+  gmLobby({ id: 'swarm', title: 'Skyling Rush', bg: swWorldArt(W, 'sky'), top: [[swIcon(7), fmt(v.coins)]], steps, foot: 'Coins on the road pay for upgrades and costumes.',
+    bar: [['flag', 'Run', "swarmLobby('go')", 0, swTab === 'go'], ['rocket', 'Upgrades', "swarmLobby('up')", can, swTab === 'up'], ['gown', 'Costumes', "swarmLobby('cos')", 0, swTab === 'cos']],
+    pic: `<div class="gml-crowd"><img class="cas" src="${artPath(swWorldArt(W, 'castle'))}" alt="">${crowd}</div>`,
+    frame: [`<div class="gml-body t-${swTab}">${body}</div>`, gmlPlay('Play', 'swarmStart()'), gmlBest([['Level', n], [Swarm.worlds[W].boss, fmt(lvl.def)], ['Rewards today', gmlLeft('swarm')]])] });
 }
 function swWorldPanel(v, n) {
-  const c = swChoice(v), own = Swarm.worldOf(n), pic = i => `<i class="sw2-wpic" style="--wx:${i % 3};--wy:${i / 3 | 0};--sw2-cards:url('${artPath('swarm-cards')}')"></i>`;
-  return `<div class="sw2-worlds"><button class="sw2-w road${c < 0 ? ' on' : ''}" onclick="swWorldPick(-1)">${denPlain}<b>Journey</b><small>A new world every ${Swarm.worldEvery} levels · now ${Swarm.worlds[own].name}</small></button>${Swarm.worlds.map((w, i) => { const open = Swarm.worldOpen(v, i);
-    return `<button class="sw2-w${c === i ? ' on' : ''}${open ? '' : ' shut'}" onclick="swWorldPick(${i})">${denPlain}${pic(i)}<b>${w.name}</b>${open ? '' : `<em>${wico('lock')}Level ${Swarm.worldLv(i)}</em>`}</button>`; }).join('')}</div>`;
-}
-function swHowPanel(ready) {
-  const run = ready ? swCostumeUrl(swarmState().wear, 0) : '';
-  return `<ol class="sw2-how">
-    <li><span class="sw2-pic">${run ? `<img src="${run}" alt="">` : ''}<em>👆</em></span><b>Drag to steer</b><small>Your skylings run on their own. Slide one finger left and right.</small></li>
-    <li><span class="sw2-pic"><i class="sw2-gate g">×2</i><i class="sw2-gate r">−5</i></span><b>Grow the crowd</b><small>Blue gates are good, red ones are bad. Collect coins for upgrades.</small></li>
-    <li><span class="sw2-pic">${swBossPic(0)}</span><b>Beat the boss</b><small>Arrive with more skylings than he has health.</small></li></ol>`;
+  const c = swChoice(v), own = Swarm.worldOf(n), pic = i => `<i class="sw2-wpic gm-s" style="--wx:${i % 3};--wy:${i / 3 | 0};--sw2-cards:url('${artPath('swarm-cards')}')"></i>`;
+  return gmlTiles([[wico('flag'), 'Journey', 'swWorldPick(-1)', c < 0], ...Swarm.worlds.map((w, i) => [pic(i), w.name, `swWorldPick(${i})`, c === i, Swarm.worldOpen(v, i) ? '' : 'Lv.' + Swarm.worldLv(i)])])
+    + gmlLine(c < 0 ? `<b>Journey</b> · now ${Swarm.worlds[own].name}` : `<b>${Swarm.worlds[c].name}</b>`);
 }
 function swUpPanel(v) {
-  return `<div class="sw2-ups">${Swarm.ups.map(u => { const lv = v.up[u.id] || 0, max = lv >= Swarm.upMax, c = Swarm.upCost(u.id, lv), ok = c <= v.coins;
-    return `<div class="sw2-up">${swIcon(u.icon, 'big')}<div class="sw2-upt"><b>${u.name}</b><small>Lv ${lv}/${Swarm.upMax} · ${u.txt(u.fx(lv))}${max ? '' : ` → <em>${u.txt(u.fx(lv + 1))}</em>`}</small></div>
-      <button class="sw2-buy${ok && !max ? '' : ' off'}" onclick="swUpBuy('${u.id}')"${max ? ' disabled' : ''}>${denPlain}${max ? 'Max' : swIcon(7) + fmt(c)}</button></div>`; }).join('')}</div>`;
+  const s = Swarm.ups.find(u => u.id === swUpSel), sl = s ? v.up[s.id] || 0 : 0;
+  return `<div class="gml-shop">${Swarm.ups.map(u => { const lv = v.up[u.id] || 0, max = lv >= Swarm.upMax, c = Swarm.upCost(u.id, lv);
+    return `<button class="${max ? 'max' : c <= v.coins ? 'can' : ''}" onclick="swUpBuy('${u.id}')">${denPlain}${swIcon(u.icon, 'gm-s')}<b>${u.name}</b><small>Lv.${lv}</small><span>${max ? 'Max' : swIcon(7) + fmt(c)}</span></button>`; }).join('')}</div>`
+    + gmlLine(s ? `<b>${s.name}</b> · ${s.txt(s.fx(sl))}${sl < Swarm.upMax ? ' → ' + s.txt(s.fx(sl + 1)) : ''}` : 'Tap one to make it better');
 }
 function swCosPanel(v, ready) {
-  return `<div class="sw2-cos">${Swarm.costumes.map(c => { const own = v.own.includes(c.id), wear = v.wear === c.id, ok = v.coins >= c.cost;
-    return `<button class="sw2-cosb${wear ? ' wear' : ''}${!own && !ok ? ' off' : ''}" onclick="swCos('${c.id}')">${denPlain}<span class="sw2-cpic">${ready ? `<img src="${swCostumeUrl(c.id, 4)}" alt="">` : ''}</span><b>${c.name}</b><small>${wear ? 'Wearing' : own ? 'Wear' : swIcon(7) + fmt(c.cost)}</small></button>`; }).join('')}</div>`;
+  const s = Swarm.costumes.find(c => c.id === (swSel || v.wear)), own = v.own.includes(s.id);
+  return gmlTiles(Swarm.costumes.map(c => [ready ? `<img src="${swCostumeUrl(c.id, 4)}" alt="">` : '', c.name, `swCos('${c.id}')`, c.id === s.id, v.own.includes(c.id) ? '' : wico('lock')]))
+    + (own ? gmlLine(`<b>${s.name}</b> · on`) : `<div class="gml-buy"><b>${s.name}</b>${gmlSide(swIcon(7), fmt(s.cost), `swCosBuy('${s.id}')`)}</div>`);
 }
-function swUpBuy(id) { const v = swarmState(), u = Swarm.ups.find(x => x.id === id); if (!Swarm.buyUp(v, id)) { toast(Swarm.upCost(id, v.up[id]) === Infinity ? u.name + ' is at the top level' : 'Not enough coins: play a run to earn more'); return; } save(); showSwarm(); }
-function swCos(id) { const v = swarmState(), c = Swarm.costumes.find(x => x.id === id); if (v.own.includes(id)) { v.wear = id; save(); showSwarm(); return; } if (!Swarm.buyCos(v, id)) { toast('Not enough coins for ' + c.name); return; } save(); showSwarm(); }
+function swUpBuy(id) { const v = swarmState(), u = Swarm.ups.find(x => x.id === id); swUpSel = id; if (!Swarm.buyUp(v, id)) toast(Swarm.upCost(id, v.up[id]) === Infinity ? u.name + ' is at the top level' : 'Not enough coins: play a run to earn more'); else save(); showSwarm(); }
+function swCos(id) { const v = swarmState(); swSel = id; if (v.own.includes(id)) { v.wear = id; save(); } showSwarm(); }
+function swCosBuy(id) { const v = swarmState(), c = Swarm.costumes.find(x => x.id === id); if (!Swarm.buyCos(v, id)) { toast('Not enough coins for ' + c.name); return; } save(); showSwarm(); }
 function swarmStart(n) {
   if (typeof resultClose === 'function') resultClose(); swarmStop();
   const v = swarmState(); n = n || v.lv + 1; const W = swWorldNow(v, n); swG = Swarm.create(n, v, (Date.now() ^ 0x2c1b3c6d) >>> 0, W); swFx = []; swEnd = null; swCheer = null; swCnt = { v: -1, t: -9, up: true }; swShake = 0; swPtr = null; swLast = performance.now(); screenChangedAt = Date.now();
@@ -858,7 +848,7 @@ function swResult(g) {
   if (e.paid && e.got) { tiles.push(tile(uiIcon('gold'), '+' + fmt(e.got.gold), 'Gold', '#ffcf5a', 1), tile(uiIcon('exp'), '+' + xpFmt(e.got.xp), 'XP', '#8fd0ff', 2)); if (e.got.pearls) tiles.push(tile(uiIcon('pearl'), '+' + fmt(e.got.pearls), 'Moon Pearls', '#9fd6ff', 3)); }
   const body = `<div class="wr-prizes">${tiles.join('')}</div>${e.paid ? '' : (typeof PRACTICE_NOTE === 'string' ? PRACTICE_NOTE : '')}`;
   if (e.won) resultShow({ win: true, title: 'Boss beaten!', kicker: `Level ${g.n} · ${fmt(e.res.left)} skylings left${e.res.steps ? ' · bonus ×' + e.res.mult : ''}`, stars: e.res.stars, score: e.res.points, label: 'Points', body,
-    buttons: [['Next level', 'gold', 'swarmStart()'], ['Lobby', 'violet', "swarmLobby('how')"]] });
+    buttons: [['Next level', 'gold', 'swarmStart()'], ['Lobby', 'violet', "swarmLobby('go')"]] });
   else resultShow({ win: false, title: e.atCastle ? 'The boss won' : 'Out of skylings', kicker: `Level ${g.n} · ${Math.round(Math.min(1, g.y / g.L) * 100)}% of the way${e.atCastle ? ' · ' + fmt(g.def - e.n0 + 1) + ' skylings were missing' : ''}`, body: body + '<p class="wr-line">Upgrades make your crowd stronger.</p>',
     buttons: [['Upgrades', 'gold', "swarmLobby('up')"], ['Try again', 'violet', 'swarmStart(' + g.n + ')']] });
 }

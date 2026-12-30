@@ -112,21 +112,9 @@ const PAIRS_NAMES = ['Sun Peach', 'Moon Berries', 'Spotcap', 'Lucky Clover', 'Cr
 
 // Lobby: host, rules, today's rewarded runs and the ranking board.
 function showPairs() {
-  const left = Pairs.runsLeft(S), best = S.pairsBest ? Pairs.clock(S.pairsBest) : '—';
-  $('#main').innerHTML = `<section class="pairs-screen pairs-lobby">
-    <img class="pairs-lobby-bg" src="${artPath('pairs-lobby')}" alt="">
-    <h1>Harvest Pairs</h1>
-    <img class="pairs-lobby-host" src="${reinaLookPath(false)}" alt="Reina">
-    <div class="pairs-rules pairs-quick"><p class="pq-tag">Match pairs · beat the clock!</p><div class="pq-how">
-      <span><i class="pq-pair"><img src="${artPath('pairs-tile-3')}" alt=""><img src="${artPath('pairs-tile-3')}" alt=""></i>Tap two the same</span>
-      <span><i class="pq-path"><svg viewBox="0 0 60 40"><path d="M8 32 V10 H52 V30" fill="none" stroke="#ffe27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></i>Line with ≤ 2 turns</span>
-      <span><i class="pq-num">${Pairs.stages.length}</i>Baskets, fast!</span></div>
-      <p class="pq-prize">${uiIcon('gold')}300 · +200 under ${Pairs.clock(Pairs.bonusSeconds)} · ${uiIcon('exp')}30</p></div>
-    <p class="pairs-runs">Rewarded runs today: <b>${left} / ${Pairs.dailyRuns}</b> · Best time <b>${best}</b></p>
-    <button class="primary pairs-go" onclick="openPairsBoard()">${denPlain}Play</button>
-    <button class="pairs-rank" onclick="pairsRanking()"><img src="${artPath('hud-rank')}" alt=""><span>Rankings</span></button>
-    <button class="pairs-exit" data-back onclick="go('games')" aria-label="Leave Harvest Pairs">‹</button>
-  </section>`;
+  const t = n => gmlImg('pairs-tile-' + n), steps = [[t(3) + t(3), 'Tap two alike', 'They go into the basket.'], ['<svg class="gm-s" viewBox="0 0 60 40"><path d="M8 34 V9 H52 V32" fill="none" stroke="#d99a1c" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/></svg>', 'Two turns at most', 'The line between them may bend twice.'], [wico('time'), 'Beat the clock', Pairs.stages.length + ' baskets, one clock.']];
+  gmLobby({ id: 'pairs', title: 'Harvest Pairs', cover: 'pairs-cover', bg: 'pairs-lobby', steps, foot: `300 gold, and 200 more under ${Pairs.clock(Pairs.bonusSeconds)}.`, bar: [['cup', 'Ranking', 'pairsRanking()']],
+    frame: [gmlSteps(steps), `<div class="gml-prize"><span>${uiIcon('gold')}<b>300</b></span><span>${uiIcon('exp')}<b>30</b></span><span>${wico('time')}<b>${Pairs.clock(Pairs.bonusSeconds)} = +200</b></span></div>`, gmlPlay('Play', 'openPairsBoard()'), gmlBest([['Best time', S.pairsBest ? Pairs.clock(S.pairsBest) : '–'], ['Rewards today', Pairs.runsLeft(S) + '/' + Pairs.dailyRuns]])] });
   preloadPairsArt();
 }
 function preloadPairsArt() { for (let n = 1; n <= Pairs.kinds; n++) { const image = new Image(); image.src = artPath('pairs-tile-' + n); image.decode?.().catch(() => {}); } }
