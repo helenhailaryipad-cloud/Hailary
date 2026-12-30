@@ -35,7 +35,7 @@ const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage', '.comp-modes'], ['.wg-r
   ['.fx-room', 0, '.fx-tabs', '.fx-panel', '.fx-grid'], ['.tt2', 0, '.tt2-chips', '.tt2-grid'], ['.ra-room', 0, '.ra-tiers', '.ra-luck', '.ra-btns', '.ra-auto'], ['.ti-room', 0, '.ti-panel', '.ti-strip'], ['.gd2-room', 0, '.gd2-body'],
   ['.satchel.ga-room', 0, '.ga-tabs', '.gv-bar', '.ga-list'], ['.satchel.gw', 0, '.gw-side', '.gw-panel'], ['.satchel.gld:not(.ga-room)', 0, '.gld-tabs', '.gi-panel', '.gld-card', '.gld-acdetail'], ['.gq-room', 0, '.gq-nav', '.gq-mine', '.gq-list'],
   ['.den-body:has(>.den-modes)', 0, '.den-modes', '.den-plate', '.den-lineup'], ['.den-body:has(>.den-strip)', 0, '.den-plate', '.den-strip', '.den-filters'], ['.den-body:has(>.den-wares)', 0, '.den-slots', '.den-wares'], ['.den-body:has(>.den-primary)', 0, '.den-grow'], ['.den-body:has(>.den-synth)', 0, '.den-tiers', '.den-plate'], ['.ph-room', 0, '.ph-grid'],
-  ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room', '.rc-top', '.rc-panel'], ['.mi-room', '.mi-top,.mi-stage', '.mi-tabs'], ['.sl-room', '.sl-top,.sl-mid', '.sl-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], ['.cat-room', '.cat-top,.cat-stage', '.cat-tabs'],
+  ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room:has(>.rc-panel)', '.rc-top', '.rc-panel'], ['.mi-room', '.mi-top,.mi-stage', '.mi-tabs'], ['.sl-room', '.sl-top,.sl-mid', '.sl-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], ['.cat-room', '.cat-top,.cat-stage', '.cat-tabs'],
   ['.gl-altar', '.gl-top,.gl-lock,.gl-stage', '.gl-bagwrap'], ['.pc-pact', '.pc-top,.pc-stage', '.pc-sel'], ['.mu-room:has(>.mu-swfoot)', 0, '.mu-list', '.mu-swfoot'], ['.tw-lobby', '.satchel-top,.tw-stage,.satchel-nav', '.tw-preview']];
 function kitFrame(room, out, first, parts) {
   if (room.querySelector(':scope>.kit-one')) return; const kids = [...room.children];
@@ -59,4 +59,38 @@ function kitPass() {
   const wear = document.querySelector('#main .sup-stats>.sup-wear'); if (wear) { const m = document.createElement('div'); m.className = 'sup-more'; wear.before(m); m.append(wear); document.querySelectorAll('#main .sup-stage>.sup-round').forEach((b, i) => { const svg = b.querySelector('svg'); b.textContent = i ? 'Stars' : 'Preview'; if (svg) b.prepend(svg); m.append(b); }); }
   document.querySelectorAll('#main :is(.wg-priv,.cu-privbon)').forEach(b => { if (/^\s*Privilege/.test(b.textContent)) b.hidden = true; });
   document.querySelectorAll('#main .cu-why').forEach(e => { if (/^Each /.test(e.textContent.trim())) e.hidden = true; });
+}
+// The lobby of every mini game (2026-12-30, user: "everything in one style"): one painting with the name on it, ONE golden frame, the golden wing bar. Styles .gml-* at the end of stage.css; Pet Merge (party.js) has the same parts by hand.
+// o = { id, title, cover (painting on top, 3:2), bg (what goes on below it), top: [[icon, text]], pic (figures instead of a cover), steps: [[picture, two or three words, one line for Rules]], foot, frame: [html], bar: [[wico, word, onclick, mark, open]], ranked }
+let gmlHow = null;
+function gmLobby(o) {
+  gmlHow = { t: o.title, s: (o.steps || []).map(([p, h, l]) => [`<span class="gml-pict" style="${o.css || ''}">${p}</span>`, h, l]), f: o.foot || '' };
+  const bar = [...(o.bar || [])]; if (o.ranked) bar.push(['cup', 'Ranking', `gmlRanking('${o.ranked}')`]); if (o.steps && !o.noRules) bar.push(['scroll', 'Rules', 'gmlRules()']);
+  $('#main').innerHTML = `<section class="gml gml-${o.id}${o.top ? '' : ' no-top'}" style="--ppbg:url('${artPath(o.bg)}');${o.css || ''}">
+   ${o.cover ? `<div class="gml-cov" style="background-image:url('${artPath(o.cover)}')"></div>` : ''}<div class="gml-top"><button data-back aria-label="Back to Mini Games" onclick="${o.back || "go('games')"}">‹</button>${(o.top || []).map(([i, t]) => `<span class="gml-w">${i}<b>${t}</b></span>`).join('')}</div>
+   <div class="gml-pic"><h1 class="gml-title">${o.title}</h1>${o.pic || ''}</div>
+   <div class="gml-f">${(o.frame || []).filter(Boolean).join('')}</div>
+   ${bar.length ? `<div class="pp-bar ico-bar">${bar.map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}<i>${wico(i)}</i><small>${t}</small></button>`).join('')}</div>` : ''}</section>`;
+}
+function gmlSteps(list) { return `<ol class="gml-steps n${list.length}">${list.map(([p, t]) => `<li><span>${p}</span><b>${t}</b></li>`).join('')}</ol>`; }
+function gmlTabs(list) { return `<div class="gml-tabs">${list.map(([t, f, on]) => `<button class="${on ? 'on' : ''}" onclick="${f}" aria-pressed="${!!on}">${denPlain}${t}</button>`).join('')}</div>`; }
+function gmlTiles(list) { return `<div class="gml-tiles">${list.map(([p, name, f, on, lock]) => `<button class="${on ? 'on' : ''}${lock ? ' shut' : ''}" onclick="${f}" aria-label="${name}">${denPlain}${p}${lock ? `<em>${lock}</em>` : ''}</button>`).join('')}</div>`; }
+function gmlPlay(text, f, left = '', right = '') { return `<div class="gml-go">${left || '<i></i>'}<button class="gml-play" onclick="${f}">${denPlain}<b>${text}</b></button>${right || '<i></i>'}</div>`; }
+function gmlSide(p, text, f, on) { return `<button class="gml-2 ${on ? 'on' : ''}" onclick="${f}">${denPlain}${p}<span>${text}</span></button>`; }
+function gmlLine(t) { return `<p class="gml-line">${t}</p>`; }
+function gmlBest(rows) { return `<p class="gml-best">${rows.map(([a, b]) => `${a} <b>${b}</b>`).join(' · ')}</p>`; }
+function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
+// one cell of an atlas as a picture of the step size
+function gmlCell(id, c, r, n, cls = '') { return `<i class="gm-s ${cls}" style="background-image:url('${artPath(id)}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}%"></i>`; }
+function gmlImg(id) { return `<img src="${artPath(id)}" alt="">`; }
+const GML_HAND = () => gmlImg('tut-hand');
+function gmlRules() { if (gmlHow) howPop(gmlHow.t, gmlHow.s, gmlHow.f); }
+// Kids | Normal: the kid switch of family.js as two words
+function gmlKids(game, more = []) { const kid = Family.kid(game); return gmlTabs([['Kids', `gmlKid('${game}',1)`, kid], ...(more.length ? more.map(([t, f, on]) => [t, `gmlKid('${game}',0,1);${f}`, !kid && on]) : [['Normal', `gmlKid('${game}',0)`, !kid]])]); }
+function gmlKid(game, on, quiet) { if (Family.kid(game) !== !!on) Family.setKid(game, !!on); if (!quiet) famCall(FAM_LOBBY[game]); }
+// The ranking of the event game; another game says when its turn comes.
+function gmlRanking(game) {
+  if (ARCADE.game(ARCADE.slot()) === game) return arcadeRanks();
+  const now = MINI_GAMES.find(r => r[0] === ARCADE.game(ARCADE.slot())), row = MINI_GAMES.find(r => r[0] === game);
+  popup(`<h2>Ranking</h2><p>${row[2]} has its turn in <b>${partyClock(ARCADE.nextStart(game) - Date.now()).replace(/ \d+m( \d+s)?$/, '').replace(/ \d+s$/, '')}</b>.</p><p>The event game now is ${now[2]}.</p>`);
 }

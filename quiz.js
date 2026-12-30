@@ -96,13 +96,12 @@ function showQuiz() {
   const now = Date.now(), v = Quiz.state(S, now), done = !qzShown && v.n >= Quiz.daily, q = qzShown ? qzShown.q : done ? null : Quiz.ask(v.n, now), no = qzShown ? v.n : v.n + 1;
   const dots = Array.from({ length: Quiz.daily }, (_, i) => `<i class="${v.a[i] === 1 ? 'ok' : v.a[i] === 0 ? 'no' : i === v.n ? 'on' : ''}">${v.a[i] === 1 ? '✓' : v.a[i] === 0 ? '·' : i + 1}</i>`).join('');
   const board = q ? `<b>${esc(q.q)}</b>` : `<b>${v.r} of ${Quiz.daily} right</b><span>New questions in ${ggClock((Quiz.dayNo(now) + 1) * 864e5 - now).replace(/:\d\d$/, '')} h</span>`;
-  const answers = q ? `<div class="qz-ans">${q.a.map((t, i) => { const r = qzShown?.res, cls = !r ? '' : i === r.right ? 'right' : i === qzShown.choice ? 'wrong' : 'dim'; return `<button class="${cls}" ${r ? 'disabled' : ''} onclick="quizPick(${i})">${denPlain}${esc(t)}</button>`; }).join('')}</div>` : '';
-  const foot = qzShown ? `<p class="qz-say ${qzShown.res.ok ? 'ok' : ''}">${qzShown.res.ok ? `Right! +${fmt(Quiz.right.gold)} gold · +${Quiz.right.pearls} Moon Pearls` : `Now you know: ${esc(q.a[qzShown.res.right])}`}</p><button class="qz-gold" onclick="quizNext()">${denPlain}${qzShown.res.done ? 'Finish' : 'Next question'}</button>`
-    : done ? `<button class="qz-gold" onclick="gatherOpen()">${denPlain}Evening quiz · ${ggLocal(Gathering.next(now).start)}</button>` : '';
+  const answers = q ? `<div class="gml-ans">${q.a.map((t, i) => { const r = qzShown?.res, cls = !r ? '' : i === r.right ? 'right' : i === qzShown.choice ? 'wrong' : 'dim'; return `<button class="${cls}" ${r ? 'disabled' : ''} onclick="quizPick(${i})">${denPlain}${esc(t)}</button>`; }).join('')}</div>` : '';
+  const foot = qzShown ? gmlLine(qzShown.res.ok ? `Right! +${fmt(Quiz.right.gold)} gold · +${Quiz.right.pearls} Moon Pearls` : `Now you know: ${esc(q.a[qzShown.res.right])}`) + gmlPlay(qzShown.res.done ? 'Finish' : 'Next', 'quizNext()')
+    : done ? gmlLine(`The evening quiz starts at ${ggLocal(Gathering.next(now).start)}`) + gmlPlay('Moonpool', 'gatherOpen()') : '';
   const at = Quiz.miles.findIndex(([n], i) => !v.g.includes(i)), m = Quiz.miles[at];
-  const mile = m ? `<div class="qz-mile"><span>Right answers <b>${fmt(v.t)} / ${fmt(m[0])}</b></span><i><u style="width:${Math.min(100, v.t / m[0] * 100)}%"></u></i>${v.t >= m[0] ? `<button class="qz-gold" onclick="quizMileClaim(${at})">${denPlain}Take ${bagIcon('ascendShard')} ${m[1]}</button>` : `<em>${bagIcon('ascendShard')} ${m[1]}</em>`}</div>` : '';
-  $('#main').innerHTML = `<section class="qz-room"><div class="qz-top"><button data-back aria-label="Back" onclick="go(qzFrom==='games'?'games':qzFrom)">‹</button><h2>Sky Quiz</h2><div class="qz-dots">${dots}</div></div>
-    <div class="qz-pic" style="background-image:url('${artPath('blessings-banner')}')"><div class="qz-board">${board}</div></div>${answers}<div class="qz-foot">${foot}</div>${mile}</section>`;
+  const mile = m ? `<div class="gml-mile"><span>Right answers <b>${fmt(v.t)} / ${fmt(m[0])}</b></span><i><u style="width:${Math.min(100, v.t / m[0] * 100)}%"></u></i>${v.t >= m[0] ? gmlSide(bagIcon('ascendShard'), 'Take ' + m[1], `quizMileClaim(${at})`, 1) : `<em>${bagIcon('ascendShard')} ${m[1]}</em>`}</div>` : '';
+  gmLobby({ id: 'quiz', title: 'Sky Quiz', cover: 'blessings-banner', bg: 'room-hall', back: "go(qzFrom==='games'?'games':qzFrom)", pic: `<div class="gml-board">${board}</div>`, frame: [`<div class="gml-dots">${dots}</div>`, answers, foot, mile] });
 }
 function quizPick(i) {
   if (qzShown) return; const q = Quiz.ask(Quiz.state(S).n), res = Quiz.answer(S, i); if (!res) return;

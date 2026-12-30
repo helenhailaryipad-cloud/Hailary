@@ -126,34 +126,14 @@ function burrowBoard(v, rows = 99) {
 }
 function showBurrow() {
   burrowPreload(); bagArtVars?.();
-  const v = burrowState(), left = Burrow.runsLeft(v), rank = Burrow.rankOf(v.day, burrowNames(), v.best, bbFrac());
-  $('#main').innerHTML = `<section class="bb-room bb-lobby" style="--bb-bg:url('${artPath('burrow-bg')}');--bb-crit:url('${artPath('burrow-critters')}');--bb-hole:url('${artPath('burrow-hole')}')">
-    <h1 class="bb-title"><span>Burrow Blitz</span></h1>
-    <div class="bb-scene">
-      <i class="bb-light"></i>
-      <span class="bb-deco d1"><img src="${artPath('burrow-hole')}" alt="">${bbCritter(3)}</span>
-      <span class="bb-deco d2"><img src="${artPath('burrow-hole')}" alt="">${bbCritter(1)}</span>
-      <span class="bb-deco d3"><img src="${artPath('burrow-hole')}" alt="">${bbCritter(5)}</span>
-      <img class="bb-host" src="${reinaLookPath(false)}" alt="Reina">
-    </div>
-    <div class="bb-mid"><div class="bb-ranks"><h2>Rankings</h2><ol>${burrowBoard(v)}</ol><p>My points <b>${fmt(v.best)}</b><span>${rank ? 'No.' + rank : 'None'}</span></p></div>
-    <div class="bb-rules"><h2><span>Rules</span></h2>
-      <p>${bbCritter(1, 'mini')}<span><b>Tap friendly critters</b> fast</span></p>
-      <p>${bbCritter(4, 'mini')}<span><b>Frost critters</b> freeze you ${Burrow.freeze} s</span></p>
-      <p><i class="bb-x">×5</i><span><b>Keep the streak:</b> up to ×5 points</span></p></div></div>
-    <div class="bb-play">
-      <p class="bb-tries">Attempts left: <b>${left}/${Burrow.freeRuns + (v.extra || 0)}</b><button class="bb-plus" onclick="burrowBuy()" aria-label="Buy an attempt">${denPlain}+</button></p>
-      <button class="bb-go" onclick="openBurrowBoard()">${denPlain}${left ? 'Challenge' : 'Practice'}</button>
-      ${left ? '' : '<small class="bb-prac">Practice runs pay nothing and do not rank</small>'}
-    </div>
-    <div class="bb-tools">
-      <button onclick="burrowScoring()">${denPlain}<span class="bb-tool">${bbCritter(1)}</span><span>Scoring Rules</span></button>
-      <button onclick="burrowRankRewards()">${denPlain}<span class="bb-tool"><img src="${artPath('hud-rank')}" alt=""></span><span>Ranking Rewards</span></button>
-      <button onclick="burrowPointRewards()">${denPlain}<span class="bb-tool">${bagIcon('chest2')}</span><span>Point Rewards</span></button>
-    </div>
-    <button class="bb-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-  </section>`;
+  const v = burrowState(), left = Burrow.runsLeft(v), rank = Burrow.rankOf(v.day, burrowNames(), v.best, bbFrac()), top = Burrow.field(v.day, burrowNames(), bbFrac()).slice(0, 3);
+  const steps = [[bbCritter(1, 'gm-s') + bbCritter(0, 'gm-s'), 'Tap friends', 'The faster the better.'], [bbCritter(4, 'gm-s') + bbCritter(5, 'gm-s'), 'Not the frosty ones', `They freeze you for ${Burrow.freeze} seconds.`], ['<i class="gm-w big">×5</i>', 'Keep the streak', 'Up to five times the points.']];
+  gmLobby({ id: 'burrow', title: 'Burrow Blitz', cover: 'burrow-cover', bg: 'burrow-bg', css: `--bb-crit:url('${artPath('burrow-critters')}')`, steps, foot: 'Your best run of the day ranks. Prizes come by mail.',
+    bar: [['cup', 'Ranking', 'burrowRanks()'], ['gift', 'Prizes', 'burrowRankRewards()'], ['casket', 'Points', 'burrowPointRewards()'], ['paw', 'Critters', 'burrowScoring()']],
+    frame: [gmlSteps(steps), `<div class="gml-podium">${top.map((r, i) => `<span><i>${i + 1}</i>${esc(r.name)} <b>${fmt(r.score)}</b></span>`).join('')}</div>`, left ? '' : gmlLine('Practice: no reward, no place'),
+      gmlPlay('Play', 'openBurrowBoard()', Burrow.canBuy(v) ? gmlSide(uiIcon('prism'), `${Burrow.extraPrice} · one more`, 'burrowBuy()') : ''), gmlBest([['My points', fmt(v.best)], ['Place', rank || '–'], ['Attempts', left + '/' + (Burrow.freeRuns + (v.extra || 0))]])] });
 }
+function burrowRanks() { const v = burrowState(), r = Burrow.rankOf(v.day, burrowNames(), v.best, bbFrac()); bbPop('Ranking', `<ol class="bb-rlist">${burrowBoard(v)}</ol>`, `My points ${fmt(v.best)} · ${r ? 'place ' + r : 'no place yet'}`); }
 function bbPop(title, body, foot = '') {
   popup(`<div class="bb-pop" style="--bb-crit:url('${artPath('burrow-critters')}')"><div class="bb-pop-head"><h2>${title}</h2><button class="bb-pop-x" onclick="$('#modal').close()" aria-label="Close">${denPlain}×</button></div><div class="bb-pop-body">${body}</div>${foot ? `<p class="bb-pop-foot">${foot}</p>` : ''}</div>`);
 }

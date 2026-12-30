@@ -167,14 +167,12 @@ function petalTotalStars() { return Object.values(petalState().st).reduce((a, b)
 // The map: a winding sand-stone road joins the levels; cleared ones are rose medallions with their stars in a pill under them, the next one
 // is big and gold with a "Play" flag and its goal flower, later ones are pale with a padlock; a gift every 5th level.
 function showPetal() {
-  const p = petalState(), next = p.lv + 1, kid = typeof Family !== 'undefined' && Family.kid('petal');
-  $('#main').innerHTML = `<section class="ps-room ps-map ps3" style="--ps-bg:url('${artPath('petal-bg')}');--ps-tiles:url('${artPath('petal-tiles')}')">
-    <button class="ps-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <div class="ps3-head"><h1 class="ps3-title">Petal Swap</h1><p class="ps3-sum"><span>Level <b>${next}</b></span><span><em>★</em> <b>${petalTotalStars()}</b></span></p></div>
-    <div class="ps3-road" id="ptRoad"><div class="ps3-path" id="ptPath"></div></div>
-    <div class="ps3-dock">${typeof familyBar === 'function' ? familyBar('petal') : ''}
-      <button class="ps-gold ps3-play" onclick="petalOpen(${next})">${denPlain}${kid ? wico('bear') + ' ' : ''}Play level ${next}</button></div>
-  </section>`;
+  const p = petalState(), next = p.lv + 1, kid = typeof Family !== 'undefined' && Family.kid('petal'), L = Petal.level(next), rw = Petal.reward(next), t = k => ptTileHtml(k, 'gm-s');
+  const steps = [[t(0) + '<i class="gm-w">➜</i>', 'Slide a flower', 'Swap two that stand side by side.'], [`<i class="gm-r tri">${t(0) + t(0) + t(0)}</i>`, 'Three alike', 'They bloom and are collected.'], [t(7), 'Four or five', 'Make a flower that clears a whole line.']];
+  gmLobby({ id: 'petal', title: 'Petal Swap', bg: 'petal-bg', css: `--ps-tiles:url('${artPath('petal-tiles')}')`, steps, foot: 'Collect the flowers of the level before the moves run out.', bar: [['friends', 'Duo', "familyDuoPop('petal')"]],
+    pic: '<div class="ps3-road" id="ptRoad"><div class="ps3-path" id="ptPath"></div></div>',
+    frame: [`<div class="gml-goal"><b>Level ${next}</b>${L.goals.map(x => `<span>${t(x.k)}<b>${x.n}</b></span>`).join('')}</div>`, gmlKids('petal'), gmlLine(kid ? 'No move limit, quick hints' : `${L.moves} moves · first clear ${fmt(rw.gold)} gold`),
+      gmlPlay('Play', `petalStart(${next},'${kid ? 'kid' : 'solo'}')`), gmlBest([['Stars', petalTotalStars()], ['Levels', p.lv]])] });
   ptMapLayout();
   if (!ptMapRs) { ptMapRs = true; addEventListener('resize', () => { const r = $('#ptRoad'); if (r && $('#ptPath') && r.clientWidth !== ptMapW) ptMapLayout(); }); }
 }

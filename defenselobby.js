@@ -178,39 +178,30 @@ function showDefenseLobby() {
   const now = Date.now(), v = DefLobby.state(S, now), due = DefLobby.due(S, now), c = v.c;
   const best = S.defenseClear ? clockText(S.defenseClear) : '—', rank = dflRank();
   const md = tdMode();
-  const nav = [['Rewards', 'gift', "dflRewards('pts')", DefLobby.readyPts(v).length > 0], ['Rankings', 'ranking', 'dflRankings()', false],
-    ['Gift Pack', 'chest', 'dflPacks()', false], ['Gallery', 'star', 'dflGallery()', false]];
-  const navHtml = `<div class="dfl-nav">${nav.map(([n, ic, act, dot]) => `<button onclick="${act}">${denPlain}${dot ? '<i class="dfl-dot"></i>' : ''}${uiIcon(ic)}<span>${n}</span></button>`).join('')}</div>`;
-  const top = `<div class="dfl-top"><button class="dfl-back" data-back aria-label="Back" onclick="${dflPage === 'pass' ? "dflGo('home')" : "go('games')"}">‹</button>
-    <span class="dfl-time">${wico('time')} <b>${dflClock(DefLobby.ends(now) - now)}</b></span><span class="dfl-chip">${dflPrism()}${fmt(S.scales || 0)}</span></div>`;
-  let body;
-  if (dflPage === 'pass') body = dflPassPage(v);
-  else body = `<div class="dfl-side"><button class="dfl-round" onclick="dflRules()" aria-label="Rules">${denPlain}?</button>
-      <button class="dfl-prembadge" onclick="dflGo('pass')">${denPlain}${DefLobby.readyPass(v).length ? '<i class="dfl-dot"></i>' : ''}${uiIcon('laurel')}<span>Premium</span></button></div>
-    <div class="dfl-center">
-      <h1 class="dfl-title">Guard the Grove</h1><small class="dfl-sub">Castle Defense · ${TD_WAVES} waves</small>
-      <div class="dfl-plate"><span>My points: <b>${fmt(v.total)}</b></span><span>My Rank: <b>${rank || '—'}</b></span></div>
-      <div class="dfl-stats"><div><small>Best run</small><b>${fmt(v.best)}</b><em>points</em></div><div><small>Fastest clear</small><b>${best}</b><em>20 waves</em></div></div>
-      <div class="dfl-chances">Chances today: <b class="${c ? '' : 'none'}">${c}/${DefLobby.maxChances}</b><button onclick="dflTicketPop()" aria-label="Use a Grove Ticket">${denPlain}+${DefLobby.bagN(S, 'tdTicket') ? '<i class="dfl-dot"></i>' : ''}</button></div>
-      <div class="dfl-modes">${Object.keys(TD_MODES).map(k => `<button class="${md === k ? 'on' : ''}" onclick="dflMode('${k}')">${denPlain}<b>${TD_MODES[k].name}</b></button>`).join('')}</div>
-      <small class="dfl-modeline">${TD_MODES[md].line}</small>
-      ${S.defRun ? `<button class="dfl-start dfl-cont" onclick="dflStart(true)">${denPlain}<b>Continue</b><small>Wave ${S.defRun.w + 1} · ${TD_MODES[S.defRun.m].name}</small></button>` : ''}<button class="dfl-start ${S.defRun ? 'dfl-new' : ''}" onclick="dflStart()">${denPlain}<b>${S.defRun ? 'New run' : 'Start'}</b>${md === 'kid' ? '<small>Kids mode</small>' : c ? '' : '<small>No chances left · practice run</small>'}</button>
-      ${due ? '<button class="dfl-claim" onclick="dflClaimAll()">' + denPlain + 'Claim all rewards</button>' : ''}</div>`;
-  $('#main').innerHTML = `<section class="dfl-room p-${dflPage}"><img class="dfl-bg" src="${artPath('td2-cover')}" alt="">${top}${body}${navHtml}</section>`;
+  const base = { bg: 'td2-cover', top: [[wico('time'), dflClock(DefLobby.ends(now) - now)], [uiIcon('prism'), fmt(S.scales || 0)]],
+    bar: [['gift', 'Rewards', "dflRewards('pts')", DefLobby.readyPts(v).length > 0], ['cup', 'Rankings', 'dflRankings()'], ['casket', 'Gift Pack', 'dflPacks()'], ['book', 'Gallery', 'dflGallery()'], ['crown', 'Premium', "dflGo('pass')", DefLobby.readyPass(v).length > 0, dflPage === 'pass'], ['scroll', 'Rules', 'dflRules()']] };
+  if (dflPage !== 'pass') {
+    const run = S.defRun, steps = dflSteps();
+    return gmLobby({ ...base, id: 'defense', title: 'Guard the Grove', cover: 'td2-cover',
+      frame: [gmlSteps(steps), gmlTabs(Object.keys(TD_MODES).map(k => [TD_MODES[k].name, `dflMode('${k}')`, md === k])), gmlLine(run ? `Your run waits: Wave ${run.w + 1} · ${TD_MODES[run.m].name}` : md !== 'kid' && !c ? 'No chances left · practice run' : TD_MODES[md].line),
+        gmlPlay(run ? 'Continue' : 'Start', run ? 'dflStart(true)' : 'dflStart()', run ? gmlSide(wico('renew'), 'New run', 'dflStart()') : gmlSide(bagIcon('tdTicket'), `Chances ${c}/${DefLobby.maxChances}`, 'dflTicketPop()'), due ? gmlSide(wico('gift'), 'Claim all', 'dflClaimAll()', 1) : ''),
+        gmlBest([['Points', fmt(v.total)], ['Place', rank || '–'], ['Fastest', best]])] });
+  }
+  gmLobby({ ...base, id: 'defpass', title: 'Grove Gifts', back: "dflGo('home')", frame: dflPassPage(v) });
 }
 function dflGo(p) { dflPage = p; showDefenseLobby(); }
 function dflStart(cont = false, ok = false) {
   if (!cont && S.defRun && !ok) { const kid = tdMode() === 'kid', c = DefLobby.state(S).c; return sureAsk('Start a new run?', [['lose', `Your open run at wave ${S.defRun.w + 1}. It pays nothing.`], kid ? null : ['know', c ? `A new run takes a chance of today (${c} left).` : 'No chances left today: a new run is practice.']], 'New run', () => dflStart(false, true), { no: 'Keep it' }); }
   dflPage = 'home'; defResume = !!cont; if (cont && S.defRun) { try { localStorage.setItem('wow-def-mode', S.defRun.m); } catch (e) {} } openScreen('defense'); }
 function dflMode(k) { try { localStorage.setItem('wow-def-mode', k); } catch (e) {} showDefenseLobby(); }
-function dflRules() {
-  const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;
-  howPop('How to play', [
+function dflSteps() {
+  const pic = (n, w = 64, h = 64) => `<span class="dfr-pic td2" style="--dw:${w}px;--dh:${h}px;width:${w}px;height:${h}px;${td2CardBg(n, w, h)}"></span>`;
+  return [
     [pic('slug-walk', 92, 64), 'Stop the zombies', 'They walk to your gate.'],
     [pic('dwarf-1-shoot', 28, 40) + '<i>+</i>' + pic('dwarf-1-shoot', 28, 40) + '<i>=</i>' + pic('dwarf-2-shoot', 34, 48), 'Merge heroes', 'Two alike make a stronger one.'],
-    [pic('goblin-1-shoot', 56, 60) + '<span class="dfr-coin"></span>', 'Win coins', 'Every cleared wave pays. Buy new cards.']],
-    DefLobby.recoverText(), [['Kids', 'just for fun'], ['Normal', 'daily rewards'], ['Ranked', 'fastest 20 waves wins']]);
+    [pic('goblin-1-shoot', 56, 60) + '<span class="dfr-coin"></span>', 'Win coins', 'Every cleared wave pays. Buy new cards.']];
 }
+function dflRules() { howPop('How to play', dflSteps(), DefLobby.recoverText(), [['Kids', 'just for fun'], ['Normal', 'daily rewards'], ['Ranked', 'fastest 20 waves wins']]); }
 function dflTicketPop() {
   const have = DefLobby.bagN(S, 'tdTicket'); dflQty = Math.max(1, Math.min(dflQty, have || 1));
   dflPop(`<h2>Item Use</h2><div class="dfl-item">${bagIcon('tdTicket')}<b>Grove Ticket</b><small>You have ${have}</small></div><p class="dfl-note">Use to add chances to Castle Defense.</p>
@@ -278,12 +269,9 @@ function dflPassPage(v) {
   };
   const rows = DefLobby.rows.map((r, k) => `<div class="dfl-prow${v.total >= r.at ? ' on' : ''}">${cell('base', r, k)}<span class="dfl-at"><b>${fmt(r.at)}</b></span>${cell('adv', r, k)}${cell('prem', r, k)}</div>`).join('');
   const p = DefLobby.passes;
-  return `<div class="dfl-pass"><h1 class="dfl-ptitle">Grove Gifts</h1>
-    <div class="dfl-phead"><span>Base</span><span></span><span>Advanced${v.hasAdv ? ' ✓' : ' ' + wico('lock')}</span><span>Premium${v.hasPrem ? ' ✓' : ' ' + wico('lock')}</span></div>
-    <div class="dfl-plist">${rows}</div>
-    <div class="dfl-ptotal">Total points this week: <b>${fmt(v.total)}</b></div>
-    <div class="dfl-buys"><button class="adv" ${v.hasAdv ? 'disabled' : ''} onclick="dflBuyAsk('adv')">${denPlain}<b>Advanced</b><small>${v.hasAdv ? 'Owned' : euro(p.adv.eur)}</small></button>
-      <button class="prem" ${v.hasPrem ? 'disabled' : ''} onclick="dflBuyAsk('prem')">${denPlain}<b>Premium</b><small>${v.hasPrem ? 'Owned' : euro(p.prem.eur)}</small></button></div></div>`;
+  const buy = (k, n, own, eur) => gmlSide(wico(k === 'adv' ? 'medal' : 'crown'), own ? n + ' ✓' : `${n} · ${euro(eur)}`, own ? "toast('It is yours')" : `dflBuyAsk('${k}')`, own);
+  return [`<div class="dfl-phead"><span>Base</span><span></span><span>Advanced</span><span>Premium</span></div>`, `<div class="dfl-plist">${rows}</div>`, gmlBest([['Points this week', fmt(v.total)]]),
+    `<div class="gml-two">${buy('adv', 'Advanced', v.hasAdv, p.adv.eur)}${buy('prem', 'Premium', v.hasPrem, p.prem.eur)}</div>`];
 }
 function dflPassClaim(tr, k) {
   const g = DefLobby.claimPass(S, tr, k); if (!g) return;

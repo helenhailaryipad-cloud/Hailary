@@ -127,23 +127,14 @@ function blkHandStop() { try { blkHandA?.cancel(); } catch (e) {} blkHandA = nul
 // ---- lobby ----
 function showBlocks() {
   blkClean(); blkSel = -1; blkSettleOld();
-  const st = blocksState(), left = runsLeft('blocks'), kid = typeof Family !== 'undefined' && Family.kid('blocks'); blkMode = 'solo';
-  const row = [0, 1, 2, 4, 3].map((k, i) => blkTile(k, i === 4 ? 'last' : '')).join('');
-  $('#main').innerHTML = `<section class="bk-room bk-lobby bz-lobby" style="--bk-bg:url('${artPath('blocks-bg')}');--bk-tiles:url('${artPath('blocks-tiles')}')">
-    <button class="bk-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <h1 class="bk-title">Bloom Blocks</h1>
-    <div class="bz-cover"><img src="${artPath('blocks-cover')}" alt=""></div>
-    <div class="bz-how"><p class="bz-howh">How to play</p>
-      <div class="bz-steps">
-        <div class="bz-step"><div class="bz-ill"><div class="bz-mini">${blkPieceHtml({ s: 11, k: 1 })}</div><i class="bz-arrow">↓</i></div><b>1. Drag a piece</b><small>from the tray onto the board</small></div>
-        <div class="bz-step"><div class="bz-ill"><div class="bz-line">${row}</div></div><b>2. Fill a line</b><small>a whole row, column or 3 × 3 square</small></div>
-        <div class="bz-step"><div class="bz-ill"><div class="bz-pop">✿<em>+20</em></div></div><b>3. It blooms!</b><small>the line bursts and gives points</small></div>
-      </div>
-      <p class="bz-howf">No timer. The game ends when no piece fits on the board.</p></div>
-    <div class="bz-stats"><span>Best<b>${fmt(st.best)}</b></span><span>Rewarded games today<b>${left}/${RUN_DAILY}</b></span></div>
-    ${typeof familyBar === 'function' ? familyBar('blocks') : ''}
-    <div class="bk-acts">${kid ? `<button class="bk-gold" onclick="blocksNew()">${denPlain}${wico('bear')} Play</button>` : st.run && !st.run.over ? `<button class="bk-gold" onclick="blocksPlay()">${denPlain}Continue · ${fmt(st.run.score)}</button><button class="bk-lilac" onclick="blocksNewAsk()">${denPlain}New game</button>` : `<button class="bk-gold" onclick="blocksNew()">${denPlain}${left ? 'Play' : 'Practice'}</button>`}</div>
-  </section>`;
+  const st = blocksState(), left = runsLeft('blocks'), kid = typeof Family !== 'undefined' && Family.kid('blocks'), run = !kid && st.run && !st.run.over; blkMode = 'solo';
+  const t = k => gmlCell('blocks-tiles', 4, 2, k, 'q'), steps = [
+    [`<i class="gm-4">${t(1).repeat(4)}</i>`, 'Drag a piece', 'Or tap it, then tap the board.'],
+    [`<i class="gm-r">${[0, 1, 2, 4, 3].map(t).join('')}</i>`, 'Fill a line', 'A row, a column or a 3 × 3 square.'],
+    [gmlCell('blocks-tiles', 4, 2, 0) + '<i class="gm-w">+20</i>', 'It blooms', 'One after another builds a streak.']];
+  gmLobby({ id: 'blocks', title: 'Bloom Blocks', cover: 'blocks-cover', bg: 'blocks-bg', steps, foot: 'No timer. No room for any piece: the game ends.', ranked: 'blocks', bar: [['friends', 'Duo', "familyDuoPop('blocks')"]],
+    frame: [gmlSteps(steps), gmlKids('blocks'), gmlLine(kid ? 'Simple pieces, the board never fills up' : run ? `Your game waits: ${fmt(st.run.score)} points` : 'No timer, take your time'),
+      gmlPlay(run ? 'Continue' : 'Play', run ? 'blocksPlay()' : 'blocksNew()', run ? gmlSide(wico('renew'), 'New game', 'blocksNewAsk()') : ''), gmlBest([['Best', fmt(st.best)], ['Rewards today', gmlLeft('blocks')]])] });
 }
 function blocksNewAsk() { sureAsk('Start a new game?', [['lose', `Your open game with ${fmt(blocksState().run?.score || 0)} points. It pays nothing.`]], 'New game', blocksNew, { no: 'Keep it' }); }
 function blocksNew() {

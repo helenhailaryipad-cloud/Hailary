@@ -64,18 +64,12 @@ function ckWord(x, y, text, col = '#e0407a', big = false) { ckFxEl('ck-word' + (
 function ckStars(el, n = 14) { if (!el) return; const r = ckRel(el.getBoundingClientRect()); for (let i = 0; i < n; i++) ckFxEl('ck-twinkle', r.x + r.w * (.1 + Math.random() * .8), r.y + r.h * (.05 + Math.random() * .7), `--dl:${Math.random() * .7}s;--sz:${14 + Math.random() * 18}px`, '', 2000); }
 function ckSay(text) { const el = $('#ckSay'); if (!el) return; el.innerHTML = `<span>${text}</span>`; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 // ---- lobby ----
+let bkrPick = 0;
+function bakeryPick(i) { bkrPick = i; ckSfx('tap'); showBakery(); }
 function showBakery() {
-  bkr = null; const n = Bakery.count();
-  $('#main').innerHTML = `<section class="ck-room ck-lobby" id="ckRoom" style="--ck-bg:url('${artPath('bake-bg')}')">
-    <button class="ck-back" data-back onclick="go('games')" aria-label="Back to Mini Games">‹</button>
-    <div class="ck-lcard"><img class="ck-cover" src="${artPath('bake-cover')}" alt=""><h1>Cloud Bakery</h1>
-      <p>Mix, bake, decorate and eat your own cake!</p>
-      <div class="ck-lsteps">${CK_STEPS.slice(1).map(([t, e]) => `<span><i>${wico(e)}</i>${t}</span>`).join('<b>›</b>')}</div>
-      <p class="ck-pick">Which cake shall we bake?</p>
-      <div class="ck-flavs">${Bakery.flavours.map((f, i) => `<button class="ck-flav f${i}" onclick="bakeryStart(${i})">${denPlain}${ckA('bake-cakes', f.cake)}<b>${f.name}</b></button>`).join('')}</div>
-      ${n ? `<p class="ck-cnt">${wico('cake')} Cakes baked: <b>${n}</b></p>` : ''}</div>
-    <div class="ck-fx" id="ckFx"></div>
-  </section>`;
+  bkr = null; const n = Bakery.count(), f = Bakery.flavours[bkrPick], steps = CK_STEPS.slice(1).map(([t, e]) => [wico(e), t]);
+  gmLobby({ id: 'bakery', title: 'Cloud Bakery', cover: 'bake-cover', bg: 'bake-bg', steps, noRules: true,
+    frame: [gmlSteps(steps), gmlTiles(Bakery.flavours.map((x, i) => [ckA('bake-cakes', x.cake, 'gm-s'), x.name, `bakeryPick(${i})`, i === bkrPick])), gmlLine(`<b>${f.name} cake</b>`), gmlPlay('Bake!', `bakeryStart(${bkrPick})`), n ? gmlBest([['Cakes baked', n]]) : ''] });
 }
 function bakeryStart(f) { bkr = { stage: 'add', f, added: 0, stir: 0, ang: 0, dist: 0, tops: [], top: 0, busy: false }; screenChangedAt = Date.now(); ckSfx('tap'); ckDraw(); }
 function ckStep(i) { const s = Bakery.steps[i], f = Bakery.flavours[bkr.f]; return s.id === 'flav' ? { ...s, name: f.name.toLowerCase(), cell: f.item, c: f.c, how: f.how } : s; }
