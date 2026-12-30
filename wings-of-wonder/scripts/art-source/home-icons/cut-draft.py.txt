@@ -1,0 +1,12 @@
+from PIL import Image
+import numpy as np,os
+from scipy import ndimage as nd
+S=os.environ['S'];os.makedirs(S+'/hi/c',exist_ok=True)
+N={'c':['garden','home','challenge','daily','gameplay','bounty','hunting','auto','mount','claim','parade','pool'],'a':['topup','starter','mythic','holiday','limited','shop','blessings','summon','hunt','fest','treasure','sprint'],'b':['rally','rites','siege','wings','boutique','wishwell','ball','pass','fishing','games','war','more']}
+for k,L in N.items():
+    im=Image.open(f'{S}/hi/{k}.png').convert('RGBA');a=np.array(im);m=a[...,3]>60;lab,c=nd.label(nd.binary_dilation(m,iterations=3));sl=nd.find_objects(lab);sz=nd.sum(m,lab,range(1,c+1))
+    for i,n in enumerate(L):
+        cx,cy=(i%4+.5)*720,(i//4+.5)*640;best=[j for j,s in enumerate(sl) if s and abs((s[1].start+s[1].stop)/2-cx)<360 and abs((s[0].start+s[0].stop)/2-cy)<320 and sz[j]>3000]
+        keep=np.isin(lab,[j+1 for j in best]);b=a.copy();b[~keep]=0;t=Image.fromarray(b);t=t.crop(t.getbbox());w,h=t.size
+        # the same visual size: equal area, never wider or higher than the box
+        f=min(384/w,384/h,(384*384*.80/(w*h))**.5);t=t.resize((round(w*f),round(h*f)),Image.LANCZOS);o=Image.new('RGBA',(400,400));o.alpha_composite(t,((400-t.width)//2,392-t.height if t.height>300 else (400-t.height)//2));o.save(f'{S}/hi/c/{n}.png');print(n,len(best),t.size,end=' | ')
