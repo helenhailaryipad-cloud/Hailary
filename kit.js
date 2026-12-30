@@ -110,3 +110,20 @@ function shopShow(o) {
 function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k) || /^(accuracy|dodge|critResistance|critRate)$/.test(k); }
 function shopStats(st, mul = 1, gain = 0) { const L = WonderGear.labels || {}, f = (k, n) => shopPct(k) ? +n.toFixed(2) + '%' : fmt(Math.round(n)); return Object.entries(st || {}).map(([k, n]) => [k === 'penetration' ? 'ARP' : k === 'finalPercent' ? 'All Stats' : esc(L[k] || k), '+' + f(k, n * mul), gain ? f(k, n * gain) : '']); }
 function shopWings(id, fx) { return `<img src="${artPath(id)}" alt="">${typeof supWingFx === 'function' ? supWingFx(fx || (typeof supWingFxKind === 'function' && supWingFxKind(id)) || 'spark', [.04, .1, .92, .8], 18) : ''}`; }
+// ONE HALL FOR EVERY DUNGEON (2026-12-30, thirteen photos of hers and "every dungeon is made by one principle: a boss, what we get on the right, each for the upgrade of one system, then levels, and so many entries a day"):
+// Guardian Hunt, gear halls, resource realms, Treasure Gallop and the Forgotten Realm share the frame, the boss cards and the line. Only the boss, the prize, the system and the entries differ. Styles at the end of stage.css ("ONE HALL").
+// [system, what opens it]: the word in the line under the boss cards.
+const HALL_FOR = {
+  guardian: ['Gear', "go('cityBag')"], gallop: ['Gear', "forgeGo('Forge','Enhance')"], solo: ['Gear', "go('cityBag')"], deep: ['Jewellery', "go('cityBag')"], maze: ['Gear Sets', "forgeGo('Set','Aurora Set')"],
+  pet: ['Pets', "petMode='Feeding';go('cityPet')"], totem: ['Companions', "go('cityCompanion')"], rune: ['Titans', "titanOpen('shrine')"], realm: ['Titans', "titanOpen('shrine')"], mirage: ['Relics', "relicsOpen('realms')"],
+  isle: ['Pet Evolution', "petOpen('Evolve',PetEvo.first(S))"], element: ['Gems', 'gemsOpen()'], dawn: ['Dreamlight', "mindOpen('realms')"], wyrm: ['Spirit Dragon', "dragonRoomOpen('up','realms')"],
+  gold: ['Everything', "go('powerHall')"], crystal: ['Enhance', "forgeGo('Forge','Enhance')"], gem: ['Crafting', "go('cityCraft')"], essence: ['Crafting', "go('cityCraft')"], shard: ['Pet Gear', "petMode='Gear';go('cityPet')"],
+  seal: ['Pet Talents', "petMode='Talent';go('cityPet')"], beast: ['New Pets', "go('citySummon')"], wish: ['New Pets', "go('citySummon')"]
+};
+function hallFor(id) { const h = HALL_FOR[id]; return h ? `<button class="rl-for" onclick="${h[1]}">${denPlain}<i class="w">For:</i> <b>${h[0]}</b></button>` : ''; }
+// a boss's face in its round frame: FOE_FACE says where it is in the painting (middle x, y, width in shares)
+function bossFace(art) { const f = (typeof FOE_FACE !== 'undefined' && FOE_FACE[art]) || [.5, .25, .4]; return `<span class="rl-dia"><img src="${artPath(art)}" alt="" style="--iw:${(100 / (f[2] * 1.15)).toFixed(1)}%;--fx:${-f[0] * 100}%;--fy:${-f[1] * 100}%"></span>`; }
+// on a card the name without the hall's word in front ("Moonlit Mossback Tusk" = "Mossback Tusk"); the whole name stands under the painting
+function bossShort(n) { const w = n.replace(/ the .*$/i, '').replace(/^The /, '').split(' '); return w.slice(-2).join('<br>'); }
+// o = { art, face (html instead of art), name, on, off (cannot be fought yet), dead, tag (corner), st [class, html], act, dis }
+function bossCard(o) { return `<button class="rl-bc ${o.on ? 'on' : ''} ${o.off ? 'lock' : ''} ${o.dead ? 'dead' : ''}" ${o.dis ? 'disabled' : ''} aria-label="${o.name}" onclick="${o.act}">${denPlain}${o.tag || ''}${o.face || bossFace(o.art)}<b>${bossShort(o.name)}</b><small class="${o.st[0]}" ${o.st[2] || ''}>${o.st[1]}</small></button>`; }

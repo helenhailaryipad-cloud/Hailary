@@ -114,7 +114,7 @@ function guildDeedsPop() {
 }
 function guildDeedClaim(key) { const g = GuildLife.claimDeed(S, key); if (!g) return; save(); glfRefresh(); guildDeedsPop(); toast(`+${g.coins} guild coins · ` + Object.entries(g.items).map(([id, n]) => WonderGear.bagItemById[id].name + ' ×' + n).join(', ')); }
 // Hunter's Pick: the pill in Guardian Hunt and its choice card
-function hunterPickPill() { const H = HunterPick, r = H.ready(S), n = H.n(S) - r * H.need; return `<button class="hpk-pill" onclick="hunterPickPop()">${denPlain}Hunter's Pick <b>${r ? 'Ready!' : n + ' / ' + H.need}</b></button>`; }
+function hunterPickPill() { const H = HunterPick, r = H.ready(S), n = H.n(S) - r * H.need; return `<button class="hpk-pill" onclick="hunterPickPop()">${denPlain}<span><i class="w">Hunter's </i>Pick</span> <b>${r ? 'Ready!' : n + ' / ' + H.need}</b></button>`; }
 function hunterPickPop() {
   const H = HunterPick, r = H.ready(S), n = Math.min(H.need, H.n(S)); bagArtVars();
   popup(`<div class="glf-pop"><h2>Hunter's Pick</h2><p>Every ${H.need} guardians you choose a rare find yourself. Sweeps count too.</p><div class="glf-bar"><i style="width:${n / H.need * 100}%"></i><em>${n} / ${H.need}</em></div>${r > 1 ? `<p class="glf-now"><b>${r}</b> picks ready</p>` : ''}

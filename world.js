@@ -128,9 +128,9 @@ function dungeonLobby(){clearInterval(worldTimer);
   </div>
   <div class="rl-panel kit-plate">
    <div class="rl-floors">${tiers.map(t=>`<button class="rl-ft ${t===lobbyTier?'on':''} ${t>open?'lock':''}" onclick="lobbyTierPick(${t})">${denPlain}${dgTier(t)}</button>`).join('')}</div>
-   <div class="rl-cards five">${row.map(x=>`<button class="rl-bc ${x.id===d.id?'on':''} ${need(x)?'':'lock'}" onclick="lobbyPick('${x.id}')">${denPlain}${need(x)?'':'<i class="rl-tag red">Locked</i>'}${WonderGear.bossTryout(x.id)?'<i class="rl-tag try">Try-out</i>':`<i class="rl-en">${uiIcon('energy')}${cost(x)}</i>`}${tryDone(x)?'<i class="rl-def">Defeated</i>':''}<span class="rl-dia"><img src="${art(x)}" alt=""></span><i class="rl-lv">${dgTier(x.tier)}</i><b>${x.boss}</b><small>Lv. ${x.recommended}</small>${tag(x)}</button>`).join('')}</div>
-   <div class="rl-line"><span>${uiIcon('energy')} Energy <b>${WonderAdventure.energyLeft(S)}</b> / ${WonderAdventure.energyCap(S)}</span><span>${WonderGear.bossTryout(d.id)?'Try-out: free, once a day':'Entry: <b>'+cost(d)+'</b> energy'}</span>${typeof hunterPickPill==='function'?hunterPickPill():''}</div>
-   <div class="rl-act"><span></span>${enter}<button class="rl-sweep" onclick="sweepPop()" aria-label="Boss Sweep">${denPlain}<i>${uiIcon('attack')}</i><span>Boss Sweep</span></button><button class="rl-help" onclick="dungeonRules()" aria-label="How dungeons work">${denPlain}?</button></div>
+   <div class="rl-cards five">${row.map(x=>bossCard({art:x.art||x.id,name:x.boss,on:x.id===d.id,off:!need(x),dead:tryDone(x),act:`lobbyPick('${x.id}')`,tag:WonderGear.bossTryout(x.id)?'<i class="rl-tag try">Try-out</i>':`<i class="rl-en">${uiIcon('energy')}${cost(x)}</i>`,st:tryDone(x)?['wait','Defeated']:[need(x)?'ready':'far','Lv. '+x.recommended]})).join('')}</div>
+   <div class="rl-line">${hallFor('guardian')}<span>${WonderGear.bossTryout(d.id)?'Free, once a day':`Entry: ${uiIcon('energy')}<b>${cost(d)}</b>`}</span>${typeof hunterPickPill==='function'?hunterPickPill():''}</div>
+   <div class="rl-act"><span></span>${enter}<button class="rl-sweep" onclick="sweepPop()" aria-label="Boss Sweep">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep</span></button><button class="rl-help" onclick="dungeonRules()" aria-label="How dungeons work">${denPlain}?</button></div>
   </div>
   <div class="rl-strip">${typeof rlStrip==='function'?rlStrip('guardian'):''}</div>
  </section>`;

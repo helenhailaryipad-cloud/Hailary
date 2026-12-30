@@ -258,9 +258,8 @@ function showRealm(id) {
     return `<button class="rl-ft ${n === f ? 'on' : ''} ${o ? '' : 'lock'} ${dn ? 'done' : ''}" onclick="realmFloor=${n};realmBoss=0;showRealm('${id}')">${denPlain}${rlF(id, n)}${dn ? '<i>✓</i>' : ''}</button>`; }).join('');
   const rooms = !!R.rooms; if (rooms && realmBoss > 2) realmBoss = 0;
   const cards = (rooms ? [0, 1, 2] : [0, 1, 2, 3]).map(b => { const x = Realms.boss(id, f, b), dead = rooms ? 0 : Realms.respawn(S, id, f, b, now), fb = !rooms && Realms.focused(S, id, f, b), got = mask & (1 << b), rd = Realms.ready(S, id, f, b, power);
-    return `<button class="rl-bc ${b === realmBoss ? 'on' : ''} ${lock ? 'lock' : ''} ${dead ? 'dead' : ''}" onclick="realmBoss=${b};showRealm('${id}')">${denPlain}${lock ? '<i class="rl-tag red">Locked</i>' : fb ? '<i class="rl-tag">Focused</i>' : ''}${!got && !lock ? '<i class="rl-x2">×2</i>' : ''}
-     <span class="rl-dia"><img src="${artPath(x.art)}" alt=""></span><i class="rl-lv">${rooms ? 'Hall ' + (b + 1) : rlF(id, f)}</i><b>${x.name}</b><small>${rooms ? `<img class="chh-c" src="${artPath('trek-chest')}" alt=""> ${ChestHall.chests[b]} ${b ? 'chests' : 'chest'}` : 'Lv. ' + x.lv}</small>
-     <em class="${lock ? 'lk' : dead ? 'wait' : rd ? 'ready' : 'strong'}" ${dead && !lock ? `data-until="${dead}"` : ''}>${lock ? (gear ? 'Lv. ' + Realms.tierLv(f) : 'Floor ' + (f - 1) + ' first') : dead ? rlClock(dead - now) : rd ? 'Ready' : gear ? 'Lv. ' + x.lv + ' to unlock' : 'Too strong'}</em></button>`; }).join('');
+    const st = rooms ? [rd && !lock ? 'ready' : 'far', `${ChestHall.chests[b]} ${b ? 'chests' : 'chest'}`] : lock ? ['far', gear ? 'Lv. ' + x.lv : rlF(id, f - 1) + ' first'] : dead ? ['wait', rlClock(dead - now), `data-until="${dead}"`] : [rd ? 'ready' : 'far', 'Lv. ' + x.lv];
+    return bossCard({ art: x.art, name: x.name, on: b === realmBoss, off: lock || !rd, dead, act: `realmBoss=${b};showRealm('${id}')`, st, tag: fb ? '<i class="rl-x2 fo">Focus</i>' : !got && !lock ? '<i class="rl-x2">×2</i>' : '' }); }).join('');
   const strip = rlStrip(id);
   const goBtn = lock ? `<button class="rl-go" disabled>${denPlain}${gear ? 'Opens at Lv. ' + Realms.tierLv(f) : 'Clear ' + (f - 1) + 'F first'}</button>` : `<button class="rl-go" onclick="realmGo('${id}')">${denPlain}Proceed Now</button>`;
   $('#main').innerHTML = `<section class="rl-room rl-v2" style="--rlbg:url('${rlArt(id)}')">
@@ -276,9 +275,9 @@ function showRealm(id) {
    <div class="rl-panel kit-plate">
     <div class="rl-floors">${floors}</div>
     <div class="rl-cards ${rooms ? 'three' : ''}">${cards}</div>
-    <div class="rl-line"><span>${rooms ? 'Beat the boss, collect the chests, run on' : R.arches ? 'Six portals, five bosses jump out' : `${uiIcon('party')} Adventurers here: <b>${Realms.crowd(id, now)}</b> <small>AI</small>`}</span>
+    <div class="rl-line">${hallFor(id)}
      <span>Entries: <i class="rl-cnt"><b class="${left ? '' : 'none'}">${left}</b>/${tot}</i><button class="rl-plus" onclick="realmNotice('${id}')" aria-label="More entries">${denPlain}+</button>${R.paid && (v.bought[id] || 0) < Realms.paidMax ? `<small class="rl-price"><img src="${artPath('ui-pearl')}" alt="">${fmt(Realms.price(S, id))}</small>` : ''}</span>
-     ${rooms ? '' : `<span class="rl-merge">Merge<button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span>`}</div>
+     ${rooms ? '' : `<span class="rl-merge"><i class="w">Merge</i><button onclick="realmMergeStep(-1)" ${realmMerge > 1 ? '' : 'disabled'}>${denPlain}−</button><b>${realmMerge}</b><button onclick="realmMergeStep(1)" ${realmMerge < left ? '' : 'disabled'}>${denPlain}+</button></span>`}</div>
     <div class="rl-act"><span></span>${goBtn}${rooms ? '<span></span>' : `<button class="rl-sweep" ${best ? '' : 'disabled'} onclick="realmSweep('${id}')">${denPlain}<i>${uiIcon('attack')}</i><span>Sweep${best ? ' ' + rlF(id, best) : ''}</span></button>`}<button class="rl-help" onclick="${rooms ? 'chhRules()' : R.arches ? 'arcRules()' : 'realmRules()'}" aria-label="Rules">${denPlain}?</button></div>
    </div>
    <div class="rl-strip">${strip}</div>
