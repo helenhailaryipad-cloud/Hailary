@@ -202,15 +202,9 @@ def save_painted(name, P, m, erase, s=1):
     save('fit-control-'+name+'-erase', to_frame(img(e), s), 50)
     return layer
 
-def build_grove():      # Emerald Leaves, painted at 500 x 750
-    P = arr(to_frame(Image.open(SRC/'fitting-control/a.png')))
-    m, erase = painted_layer(P, B)
-    m[146:153, 208:215] = False     # retouch: a stray stub poking above the collar rim
-    return save_painted('grove', P, m, erase)
-
-def build_frostlace():  # Amethyst Lace, painted at 500 x 750
-    P = arr(to_frame(Image.open(SRC/'fitting-control/b.png')))
-    return save_painted('frostlace', P, *painted_layer(P, B))
+# Emerald Leaves and Amethyst Lace were the last two at 500 x 750 (blurred beside the others, the gold rim of the collar cut off; user, 2026-12-30): repainted at 1024 x 1536 like the rest.
+def build_grove(): return build_painted('grove')
+def build_frostlace(): return build_painted('frostlace')
 
 PAINTED = ['emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow', 'stardust', 'pearl', 'sapphire',
            'aurora', 'rosethorn', 'seafoam', 'ravenwing', 'sunflower', 'frostqueen', 'autumn', 'starlit', 'coral', 'jade',
@@ -223,7 +217,13 @@ PAINTED = ['emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow'
            'xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'hdqipao', 'hdlion', 'hdharlequin', 'hdvenice', 'hdcupid', 'hdrose', 'jnicelan', 'jnaurora']   # Holiday Shop costumes (2026-12-16, season.js)
 def build_painted(name):  # repainted on the base body at 1024 x 1536
     P = arr(Image.open(SRC/'fitting-control/painted'/(name+'.png')))
-    return save_painted(name, P, *painted_layer(P, arr(body_hi)), s=HI)
+    free = None
+    if name == 'grove':       # its collar stands as high as the chin: left of the jaw it is cloth, not head
+        yy, xx = np.mgrid[0:P.shape[0], 0:P.shape[1]]; free = (yy > 204) & (xx < 468)
+    m, erase = painted_layer(P, arr(body_hi), free=free)
+    if name == 'grove': m &= ~(skin_like(P) & (yy > 212) & (yy < 236) & (xx > 474) & (xx < 514) & (P[..., 2] > 125))   # re-shaded skin under the chin
+    if name == 'frostlace': m &= ~(skin_like(P) & skin_like(arr(body_hi)) & (diff(P, arr(body_hi)) < 60))   # re-shaded skin above the corset
+    return save_painted(name, P, m, erase, s=HI)
 
 # ---------- Leaflight: painted on the base body at 1024 x 1536, with hair and bow ----------
 LEAF = {

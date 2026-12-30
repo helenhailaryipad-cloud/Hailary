@@ -62,17 +62,28 @@ def lock(N,n):
     m=nd.binary_dilation(nd.binary_opening((res>34)&z,disk),iterations=2)&z;lab,c=nd.label(m);size=nd.sum(m,lab,range(1,c+1));m=nd.binary_fill_holes(lab==1+int(np.argmax(size)))
     inner=nd.binary_erosion(m,iterations=2);iy,ix=nd.distance_transform_edt(~inner,return_distances=False,return_indices=True);near=nd.binary_dilation(m,iterations=2);c=p.copy();rim=near&~inner&(deep|(yy0>262));c[rim]=p[iy[rim],ix[rim]]*.72
     a=np.clip(nd.gaussian_filter(m.astype(np.float32),.8),0,1)[...,None]*near[...,None];na=N[...,3:4]/255;o=a+na*(1-a);N[...,:3]=np.where(o>0,(c*a+N[...,:3]*na*(1-a))/np.maximum(o,1e-6),N[...,:3]);N[...,3]=o[...,0]*255;return N
+def ear13(N):
+    """13: her ear, the lock before it and the strand under it in one piece from the painting (the ear had been half see-through)."""
+    P=frame(H+'hair/hair-13.webp');z=Image.new('L',(1000,1600));ImageDraw.Draw(z).polygon([(330+x/4.333,170+y/4.333) for x,y in [(98,126),(180,120),(380,175),(480,170),(508,240),(520,370),(500,465),(478,478),(440,545),(430,607),(420,680),(345,680),(340,590),(372,500),(385,462),(238,352),(186,240)]],fill=255)
+    a=nd.gaussian_filter((np.array(z)>0).astype(np.float32),.9)[...,None]*P[...,3:4]/255;n=N[...,3:4]/255;o=a+n*(1-a);N[...,:3]=np.where(o>0,(P[...,:3]*a+N[...,:3]*n*(1-a))/np.maximum(o,1e-6),N[...,:3]);N[...,3]=o[...,0]*255;return N
 LONG=(12,13,19,20,22)
 def shoulders(N):
     """Long hair lies behind her shoulders (the mane): what was left of it in front of them goes."""
     yy,xx=np.mgrid[0:1600,0:1000];face=~zone&(yy<314)&(xx>440)&(xx<530);w=nd.binary_dilation(ba,iterations=6)&(yy>296)&~face
     N[...,3]*=1-nd.gaussian_filter(w.astype(np.float32),1.2);return N
+def braid11():
+    """11, her own braid: it runs on a little behind her ear and neck (a light slit of the background showed beside them)."""
+    f=G+'fit-control-hair-11-back.webp';F=np.array(Image.open(G+'fit-control-hair-11.webp').convert('RGBA')).astype(np.float32);m=F[...,3]>200;yy=np.mgrid[0:F.shape[0],0:F.shape[1]][0]
+    g=nd.binary_dilation(m,iterations=12)&nd.binary_dilation(ba,iterations=7)&(yy>170)&(yy<460)&(np.arange(1000)<470)&(np.arange(1000)>335)&~m;iy,ix=nd.distance_transform_edt(~nd.binary_erosion(m,iterations=2),return_distances=False,return_indices=True)
+    F[g,:3]=F[iy[g],ix[g],:3]*.8;F[g,3]=255;Image.fromarray(np.clip(F,0,255).astype(np.uint8)).save(f,quality=95,method=6)
 if __name__=='__main__':
     import sys
+    if '11' in sys.argv: braid11();sys.argv=[a for a in sys.argv if a!='11'];(len(sys.argv)>1 or sys.exit())
     for n in [int(a) for a in sys.argv[1:]] or [n for n in range(1,27) if n!=11]:
-        f=G+f'fit-control-hair-{n}.webp';F=np.array(Image.open(f).convert('RGBA')).astype(np.float32);N=neck(face(F,n) if n<11 else F,n)
+        f=G+f'fit-control-hair-{n}.webp';F=np.array(Image.open(f).convert('RGBA')).astype(np.float32);N=neck(face(F,n) if n<11 or n==13 else F,n)
         if n in (13,14,15,16,18,23,25,26): N=crown(N)
         if n in LONG: N=shoulders(N)
         if n in LOCKS: N=lock(N,n)
+        if n==13: N=ear13(N)
         N[N[...,3]<8]=0
         Image.fromarray(np.clip(N,0,255).astype(np.uint8)).save(f,quality=95,method=6);print(n,end=' ',flush=True)
