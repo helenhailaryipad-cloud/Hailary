@@ -1102,8 +1102,28 @@ async function previewRegisteredEquipment(category,id){
 async function renderRegisteredLook(dress,hair,weapon,wings='',tag=wardrobeExtrasTag()){
  return (await composeWardrobeCanvas(dress,hair,weapon,wings,tag)).toDataURL('image/png');
 }
+// A hairstyle for sale or on a card (2026-12-30, user: "the hair must be seen whole, not part of an ear or a cut head"): the picture is cut out by the HAIR's own bounds, however long it is, with the head and as much of the figure as stands
+// beside it; below it fades away, so nothing ends in a hard line. `only` = slots to draw (the cards show the bare figure). Src keys: #hairshot-<dress>-<hair>, #hairlook-<picture of a painted class>.
+function hairShotPath(dress,hair){const k='wardrobe-placeholder.svg#hairshot-'+dress+'-'+hair;return readyRegisteredLooks.get(k)||k}
+function hairLookPath(id){const k='wardrobe-placeholder.svg#hairlook-'+id;return readyRegisteredLooks.get(k)||k}
+function alphaBox(cv,y0=0,y1=1){const w=cv.width,h=cv.height,a=Math.floor(h*y0),b=Math.ceil(h*y1),d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,a,w,b-a).data;let l=w,r=0,t=h,u=0;for(let j=0;j<b-a;j+=2)for(let i=0;i<w;i+=2)if(d[(j*w+i)*4+3]>50){if(i<l)l=i;if(i>r)r=i;if(j+a<t)t=j+a;if(j+a>u)u=j+a}return {l,r,t,b:u}}
+function fadeCut(src,l,t,r,b,fade=.2){const c=document.createElement('canvas');c.width=Math.round(r-l);c.height=Math.round(b-t);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,-l,-t);x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,c.height*(1-fade),0,c.height);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);return c}
+async function renderHairShot(dress,hair,only=null){
+ const full=await composeWardrobeCanvas(dress,hair,0,'','',only),mane=await composeWardrobeCanvas(dress,hair,0,'','',['hairBack','hairFront']),H=full.height,h=alphaBox(mane),f=alphaBox(full),fh=f.b-f.t,m=fh*.015;
+ const top=Math.max(0,h.t-m),bottom=Math.min(H,Math.max(h.t+fh*.3,h.b+fh*.07)),side=alphaBox(full,top/H,bottom/H),l=Math.max(0,Math.min(h.l,side.l)-m),r=Math.min(full.width,Math.max(h.r,side.r)+m);
+ return fadeCut(full,l,top,r,bottom,.16);
+}
+async function renderHairLook(id){
+ const im=await styleImage(artPath(id)),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);
+ // men wear it short: head and shoulders; a woman's may hang to her waist
+ const f=alphaBox(c),fh=f.b-f.t,b=f.t+fh*(/^(male|rogue|pal)-/.test(id)?.27:.4),s=alphaBox(c,f.t/c.height,b/c.height),m=fh*.015;return fadeCut(c,Math.max(0,s.l-m),Math.max(0,f.t-m),Math.min(c.width,s.r+m),b,.2);
+}
 document.addEventListener('load',async event=>{
   const img=event.target;if(img.tagName!=='IMG')return;
+  const shot=img.src.match(/#hair(shot|look)-(.+)$/);
+  if(shot){const src=img.src,key='wardrobe-placeholder.svg#hair'+shot[1]+'-'+shot[2],p=shot[2].match(/^([a-z0-9_]+)-(\d+)$/);
+   if(!styleRenderCache.has(key))styleRenderCache.set(key,(shot[1]==='look'?renderHairLook(shot[2]):renderHairShot(p[1],+p[2])).then(c=>c.toDataURL('image/png')));
+   try{const u=await styleRenderCache.get(key);readyRegisteredLooks.set(key,u);if(img.src===src)img.src=u}catch{styleRenderCache.delete(key);img.alt='Hairstyle'}return}
   const src=img.src,icon=src.match(/#leaflight-icon-(hair|dress|bow)$/);
   if(icon){try{if(!styleRenderCache.has(src))styleRenderCache.set(src,renderLeaflightIcon(icon[1]));const result=await styleRenderCache.get(src);readyRegisteredLooks.set(src,result);if(img.src===src)img.src=result;}catch{img.alt='Style';}return;}
   if(typeof saberRideLoad==='function'&&saberRideLoad(img,src))return;
@@ -1370,7 +1390,7 @@ function registeredFashionRoom(){
   const price=isHair?400:(outfitCatalog[chosen]?.gold??1200),setHair=isHair&&!owned?SET_HAIRS[chosen]:null;
   const cards=choices.map(([id,name])=>fashionCard(name,id==='leaflight'?leaflightIcon('dress'):isHair?artPath('fit-icon-hair-'+id):(id==='base'?registeredLookPath('base',look.hair):artPath('fit-icon-'+id)),chosen===id,isHair?`previewRegisteredHair(${id})`:`previewRegisteredDress('${id}')`)).join('');
   const bonus=isHair?(chosen?styleSets.Hair.bonus:''):(!['base','grove'].includes(chosen)?'+'+WonderGear.fashionTraits.clothing+' Defense':'');
-  return fashionShowcase({portrait:registeredLookPath(dyeOn(dress),hair),alt:'Reina · '+choices.find(([id])=>id===chosen)[1],title:choices.find(([id])=>id===chosen)[1],bonus,owned,price,equipped:chosen===(isHair?look.hair:look.dress),action:`wearRegisteredLook('${dress}',${hair})`,cards,excl:setHair?'With the '+setHair.name:'',alt2:!isHair&&owned&&chosen in DYE_TONES&&screen==='fashion'&&Marks.isOpen('yard')?`<button class="fx-btn alt fx-dye" onclick="dyGown='${chosen}';dyesOpen(screen,'wear')">${denPlain}Dye</button>`:''});
+  return fashionShowcase({portrait:isHair&&screen==='fashion'?hairShotPath(dyeOn(dress),hair):registeredLookPath(dyeOn(dress),hair),alt:'Reina · '+choices.find(([id])=>id===chosen)[1],title:choices.find(([id])=>id===chosen)[1],bonus,owned,price,equipped:chosen===(isHair?look.hair:look.dress),action:`wearRegisteredLook('${dress}',${hair})`,cards,excl:setHair?'With the '+setHair.name:'',alt2:!isHair&&owned&&chosen in DYE_TONES&&screen==='fashion'&&Marks.isOpen('yard')?`<button class="fx-btn alt fx-dye" onclick="dyGown='${chosen}';dyesOpen(screen,'wear')">${denPlain}Dye</button>`:''});
 }
 function wearRegisteredLook(dress,hair){
   if(screen!=='fashion'||!fittingDresses.some(([id])=>id===dress)||!fittingHairs.some(([id])=>id===hair))return;
