@@ -4043,7 +4043,7 @@ vm.runInContext(`{const L=Lake,F=MoonwaterFish,day=864e5,t=Date.UTC(2027,0,3,12)
 console.log('PASS: Moonwater Lake: ten casts that wait, guests of the month, golden fish, basket for aquarium, kitchen and orders, no ranking');
 vm.runInContext(`{ // the list of today behind the next-task line
  const s=defaults(),now=Date.UTC(2027,0,15,12);s.xp=WonderProgress.xpAt(120);const first=NextTask.pick(s,120,now),l=NextTask.today(s,120,now,first);if(l.length!==NextTask.todayMax||l[0]!==first||new Set(l.map(t=>t.go)).size!==l.length||l.some(t=>!t.go||!t.text))throw Error('List of today');
- if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday()')||ntRows().length>3)throw Error('Line');
+ if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday()')||ntRows().length<3||new Set(ntRows().map(t=>t.go)).size!==ntRows().length)throw Error('Line');
 }`,context);console.log('PASS The list of today');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,Y=Dyes,ok=()=>Forage.valid(S.walk)&&Dyes.valid(S.dyes)&&valid(S);S=defaults();S.gold=1e5;

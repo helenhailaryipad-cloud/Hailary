@@ -1609,8 +1609,9 @@ function homeLeftFit(){try{
  for(let g=cap;g>=low;g-=g>40?2:1){size(g);if(end(li)<=floor()&&end(ri)<=chat())break}
  // the short list of today: above To do, or beside it where the icons leave no room there (then never as far as the pet, never over the chat)
  const nl=hud.querySelector('.nt-list'),td=four.find(b=>b.matches('.city-todo'));if(nl&&td){const r=(td.querySelector('img')||td).getBoundingClientRect(),top=end(li)+4,B=Math.min(HR.height*.2,W*.4),put=(l,w)=>{nl.style.left=l+'px';nl.style.width=w+'px';return nl.offsetHeight},
-  w0=Math.max(150,Math.min(230,phone?W*.6-B*.42:W*.54-B*.95));let h=put(4,w0),y=r.top-6-h;if(y<top&&!phone){const l=td.getBoundingClientRect().right-HR.left+5;h=put(l,Math.min(220,Math.max(165,W*.545-B*.94-l)));y=Math.min(r.top-2,chatTop()-6-h)}
-  while(y<top&&phone&&nl.children.length>1){nl.lastElementChild.remove();y=r.top-6-nl.offsetHeight}nl.style.top=y-HR.top+'px'}
+  w0=Math.max(150,Math.min(230,phone?W*.6-B*.42:W*.54-B*.95)),fit=max=>{const k=[...nl.children],one=k[0].offsetHeight+2,all=nl.scrollHeight,h=Math.min(all,max,Math.max(one,k.slice(0,3).reduce((s,x)=>s+x.offsetHeight+2,0)+(all>one*3.3?one*.42:4)));nl.style.height=h+'px';nl.classList.toggle('more',all>h+3);return h};nl.style.height='auto';put(4,w0);
+  let room=r.top-6-top,h,y;const need=Math.min(nl.children.length,phone?1:3)*nl.children[0].offsetHeight;nl.classList.toggle('one',phone&&room<need*2.4);if(room>=need||phone){h=fit(room);y=r.top-6-h}else{const l=td.getBoundingClientRect().right-HR.left+5;put(l,Math.min(220,Math.max(165,W*.545-B*.94-l)));h=fit(chatTop()-6-r.top+24);y=Math.min(r.top-2,chatTop()-6-h)}
+  nl.style.top=y-HR.top+'px';nl.scrollTop=ntAt}
 }catch{}}
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).
