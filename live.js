@@ -18,8 +18,9 @@ const LiveFig = {
   // Where the floating islands of the other players hang: [x, y of the feet, size]. A wide sky = two far ones in the middle, two near ones at the sides (her wings and
   // name stay free between them); a narrow one = a zig-zag of up to three. g = {left, right, y0, B}.
   isles(n, g) {
-    const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.45) return [at(.17, 1.27, .56), at(.83, 1.31, .56), at(.30, 2.08, .45), at(.70, 2.16, .45)].slice(0, n);
-    return [at(.68, 2.18, .40), at(.33, 1.66, .41), at(.34, 2.72, .38)].slice(0, n);
+    const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.7) return [at(.17, 1.27, .56), at(.83, 1.31, .56), at(.30, 2.08, .45), at(.70, 2.16, .45)].slice(0, n);
+    const K = Math.min(1, (g.y0 - 100 - g.B * .45) / g.B / 2.72);   // a low phone: closer together under the balances, or only two of them
+    return K < .88 ? [at(.68, Math.min(2.15, 2.72 * K), .40), at(.33, 1.5, .41)].slice(0, n) : [at(.68, 2.18 * K, .40), at(.33, 1.66 * K, .41), at(.34, 2.72 * K, .38)].slice(0, n);
   },
 };
 if (typeof globalThis !== 'undefined') globalThis.LiveFig = LiveFig;
@@ -188,7 +189,7 @@ function scHeroName(x, y, px) {
 // the other players: each stands on a floating island of this place (2026-12-25, user: "she stands on a pedestal and all the others just hang in the clouds")
 const SC_ISLE = { garden: [0, 5], grove: [1], fortress: [2], bay: [3], spire: [4], snow: [6, 11], oasis: [7], crystal: [8], roost: [9], star: [10] };   // cells of place-isles (3 x 2, build-isles.py): the rosette at 50% / 43.4%; from 6 on the taller cells of place-isles2
 function scFlyers() {
-  const g = strollGeo, B = g.B0 || g.B, small = tgSmall(g), live = (tg.isles || []).length, slots = small && strollHud()?.classList.contains('rx-two') ? 2 : Together.islands[small ? 0 : 1] /* a phone with events in the right column has room for two */, list = [...(tg.isles || []), ...(typeof nbNow !== 'undefined' ? nbNow : [])].slice(0, slots), cells = SC_ISLE[placeNow().id] || [0], tall = cells[0] > 5, T = scTex(tall ? 'place-isles2' : 'place-isles'), seen = new Set(), draw = [];
+  const g = strollGeo, B = g.Bi || g.B0 || g.B, small = tgSmall(g), live = (tg.isles || []).length, slots = Together.islands[small ? 0 : 1] /* a phone with events in the right column has room for two */, list = [...(tg.isles || []), ...(typeof nbNow !== 'undefined' ? nbNow : [])].slice(0, slots), cells = SC_ISLE[placeNow().id] || [0], tall = cells[0] > 5, T = scTex(tall ? 'place-isles2' : 'place-isles'), seen = new Set(), draw = [];
   LiveFig.isles(list.length, { left: g.left, right: g.right, y0: g.y0, B }).forEach(([x, y, size], i) => { const p = list[i], k = nbLookKey(p.look), shot = nbShots.get(k); seen.add(p.id); if (!shot) nbWant(p.look); if (!shot || !T) return; const seed = Neighbors.frac('fly' + p.id), f = sc.flyers.get(p.id) || { a: 0, flap: seed * 20 }; f.a = 1; f.i = i; sc.flyers.set(p.id, f); draw.push({ p, i, shot, k, x, y: y + Math.sin(sc.t * .7 + seed * 9) * B * .012, h: B * size * (p.look.m ? .9 : 1), f, seed }); });
   for (const id of sc.flyers.keys()) if (!seen.has(id)) sc.flyers.delete(id);
   for (const { p, i, shot, k, x, y, h: H, f, seed } of draw.sort((a, b) => a.y - b.y)) {
