@@ -28377,9 +28377,10 @@ html body #stage#stage#stage #main#main .gfl-o .gfl-crop{position:absolute;left:
 #main .gfl-bub.eat{background:radial-gradient(circle at 40% 30%,#fff,#dff0c8);box-shadow:0 0 0 2px #7fae4c,0 3px 7px #3a255555}#main .gfl-bub.eat::after{border-top-color:#7fae4c}#main .gfl-bub.no{background:radial-gradient(circle at 40% 30%,#fff,#f6d5cc);box-shadow:0 0 0 2px #c9685a,0 3px 7px #3a255555}#main .gfl-bub.no::after{border-top-color:#c9685a}#main .gfl-bub.no em{-webkit-text-stroke-color:#a03a30}
 html body #stage#stage#stage #main#main .gfl-sign{width:max(44px,calc(var(--u)*60));height:max(44px,calc(var(--u)*56));transform:translate(-50%,-100%)}
 #main .gfl-s{position:absolute;width:calc(var(--u)*20);height:calc(var(--u)*20);background:#fff6c4;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);pointer-events:none}#main .gfl-s.a{left:12%;top:4%}#main .gfl-s.b{right:8%;top:20%}#main .gfl-s.c{right:24%;top:-10%}
-html body #stage#stage#stage #main#main .gfl-map .gfl-board{left:81%;top:54.4%;width:9%;height:8.8%;z-index:560;display:flex;align-items:center;justify-content:center;gap:4%}#main .gfl-board>i{width:28%;aspect-ratio:.84;background:#fff8e4;display:grid;place-items:center;box-shadow:0 2px 3px #0004}#main .gfl-board>i img{width:88%}
+html body #stage#stage#stage #main#main .gfl-map .gfl-board{left:82.6%;top:66.8%;width:5.8%;height:5.2%;z-index:1100;display:flex;align-items:center;justify-content:center;gap:4%}#main .gfl-board>i{width:28%;aspect-ratio:.84;background:#fff8e4;display:grid;place-items:center;box-shadow:0 2px 3px #0004}#main .gfl-board>i img{width:88%}
 #main .gfl-chest .gfl-t{bottom:calc(var(--u)*-12)}
-#main .gfl-me{position:absolute;width:calc(var(--u)*134)!important;transform:translate(-50%,-100%);pointer-events:none}#main .gfl-me img{display:block;width:100%}
+#main .gfl-me{position:absolute;transform:translate(-50%,-100%);pointer-events:none}#main .gfl-me img{display:block;width:100%}
+#main .gfl-me i{position:absolute;left:99%;top:1%;width:1.5px;height:92%;background:linear-gradient(#fff9,#fff)}#main .gfl-me i::after{content:'';position:absolute;left:50%;bottom:0;width:calc(var(--u)*13);height:calc(var(--u)*13);transform:translate(-50%,40%);border-radius:50%;background:linear-gradient(#e0473c 50%,#fff 50%);box-shadow:0 0 0 calc(var(--u)*7) #ffffff30,0 0 0 calc(var(--u)*15) #ffffff18}
 #main .gfl-up{position:absolute;z-index:2000;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;pointer-events:none;animation:gfl-up 1.25s ease-out both}#main .gfl-up img{width:calc(var(--u)*56);height:calc(var(--u)*56);object-fit:contain}#main .gfl-up b{font:800 max(18px,calc(var(--u)*28))/1 WonderRound,Arial,sans-serif;color:#fff6d8;-webkit-text-stroke:5px #4a2466;paint-order:stroke fill}
 @keyframes gfl-up{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 #main .gfl-top{position:absolute;left:0;right:0;top:0;height:0;z-index:20}
@@ -28417,15 +28418,9 @@ html body #stage#stage#stage #modal#modal#modal .gfl-seeds .gfl-q img.eat{inset:
 /* what she has stands beside the bar, not over the island; upright screens: pages and their pictures */
 #main .gfl-low{display:flex;align-items:center;gap:26px}
 @media (min-width:561px) and (min-aspect-ratio:11/10){#main .gfl-foot{width:min(816px,61%)}#main .gfl-low{position:absolute;left:0;right:0;bottom:36px;height:0;pointer-events:none}#main .gfl-low>.kit-tag{position:absolute;bottom:-20px}#main .gfl-low>:first-child{right:calc(100% + 24px)}#main .gfl-low>.gfl-w{left:calc(100% + 10px)}#main .gfl-low>.gfl-g{left:calc(100% + 112px);margin:0!important}}
-@media (max-aspect-ratio:11/10){#main .gfl-low{justify-content:center;margin-bottom:4px;gap:18px;padding-right:0}#main .gfl-low>.gfl-w{order:0}#main .gfl-low>.gfl-pages{order:1}#main .gfl-low>.gfl-g{order:2}#main .gfl-low .gfl-g{margin:0!important}
-#main .gfl-view.pg{scroll-snap-type:x mandatory;overflow-y:hidden}#main .gfl-snap{position:absolute;top:0;height:1px;scroll-snap-align:start;pointer-events:none}
-#main .gfl-under{position:absolute;left:0;background:var(--land) 0 0/100% 100% no-repeat;transform:scaleY(-1)}
-#main .gfl-pages{display:flex;justify-content:center;gap:12px;margin:0 6px}
-html body #stage#stage#stage #main#main .gfl-pages button{position:relative;width:58px;height:54px;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;outline:none;opacity:.86;transform:scale(.8);-webkit-appearance:none;appearance:none}
-html body #stage#stage#stage #main#main .gfl-pages button.on{opacity:1;transform:none}
-#main .gfl-pages img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fffc)}#main .gfl-pages .on img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd76a) drop-shadow(0 0 10px #ffd76a)}
-#main .gfl-pages .mk{position:absolute;right:-6px;top:-6px}}
-html body #stage#stage#stage #main#main .gfl-low .gfl-w{padding:0 20px!important}@media (max-width:560px){#main .gfl-low>.gfl-w{display:none!important}#main .gfl-low{gap:10px!important}html body #stage#stage#stage #main#main .gfl-pages button{width:52px;height:50px}#main .gfl-pages{gap:2px!important;margin:0!important}}
+@media (max-aspect-ratio:11/10){#main .gfl-low{justify-content:center;margin-bottom:4px;gap:18px;padding-right:0}#main .gfl-low>.gfl-w{order:0}#main .gfl-low>.gfl-g{order:2}#main .gfl-low .gfl-g{margin:0!important}
+}
+html body #stage#stage#stage #main#main .gfl-low .gfl-w{padding:0 20px!important}@media (max-width:560px){#main .gfl-low>.gfl-w{display:none!important}#main .gfl-low{gap:10px!important}}
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .kit-gfl-bar{padding:0 56px!important}html body #stage#stage#stage #main#main .gfl-low .kit-tag{padding:0 15px!important;font-size:14px!important}}
 #main#main .gfl-hive .gfl-t{bottom:calc(var(--u)*-15)}
 #main .gfl-hive .gfl-bee{position:absolute;left:62%;top:8%;width:30%;animation:gfl-bee 7s ease-in-out infinite;pointer-events:none}#main .gfl-hive .gfl-bee.b{left:-8%;top:34%;animation-duration:9s;animation-delay:-4s}#main#main#main .gfl-hive .gfl-bee>img{width:100%;height:auto;display:block}
@@ -28434,12 +28429,29 @@ html body #stage#stage#stage #main#main .gfl-low .gfl-w{padding:0 20px!important
 #main#main .gfl-hive .gfl-bub{bottom:92%}#main .gfl-house[aria-label="Juice Stand"] .gfl-zz{left:14%;bottom:92%}
 html body #stage#stage#stage #main#main .gfl-low .kit-tag{padding:0 24px!important;min-width:98px;justify-content:center;box-sizing:border-box}
 #main .gfl-far{aspect-ratio:1}#main .gfl-far .gfl-t{bottom:14%}
-@media (min-aspect-ratio:11/10){#main .gfl-map{--foot-tone:picture}}
+
 @media (max-height:500px) and (min-aspect-ratio:11/10){#main .gfl-foot{width:58%}#main .gfl-low{bottom:22px}html body #stage#stage#stage #main#main .gfl-low .kit-tag{--ph:34px;font-size:13px!important;padding:0 14px!important;min-width:0;gap:4px}#main .gfl-low .kit-tag>:is(img,.gpt-icon,.w-i){width:18px!important;height:18px!important}#main .gfl-low>.gfl-w{display:none!important}#main .gfl-low>.gfl-g{left:calc(100% + 6px)}html body #stage#stage#stage #main#main .gfl-low .kit-tag i:last-child:not(.gpt-icon):not(.w-i){display:none}}
 /* the dresser: its name on the beam, clear of the emerald; a golden rim also while the frame is still on its way; no pill around what is needed */
 #main .gfl-shelf h3{top:17.2%;font-size:calc(var(--dw)*.031)!important}
 #main .gfl-rec{background:linear-gradient(#fffdf5,#fffdf5) center/calc(100% - 26px) calc(100% - 22px) no-repeat,linear-gradient(#e2b34a,#c98f2a) center/calc(100% - 20px) calc(100% - 16px) no-repeat!important}
 html body #stage#stage#stage #main#main .gfl-in .gd-need,html body #stage#stage#stage #main#main .gfl-in .gd-need:is(:focus,:active,:focus-visible){background:none!important;border:0!important;box-shadow:none!important;outline:none!important}
+
+/* THE BIG LAND (2026-12-31): 2400 x 1600 points, it slides under the finger and goes on below the page; clocks run by the second */
+#main .gfl-view{position:fixed;left:0;right:0;top:0;bottom:auto}
+body[data-screen=garden] #pageFoot{display:none!important}
+#main .gfl-t:has(.gfl-ln){flex-direction:column;gap:2px}
+#main .gfl-ln{display:block;width:max(46px,calc(var(--u)*64));height:6px;border-radius:4px;background:linear-gradient(90deg,#ffd34d var(--p),#4a2466cc var(--p));box-shadow:0 0 0 1.5px #4a2466}
+#main .gfl-mk{position:absolute;left:50%;bottom:88%;width:0;pointer-events:none}#main#main .gfl-mk .gfl-bub{bottom:calc(var(--u)*24 + 12px)}#main#main#main .gfl-mk .gfl-t{bottom:0}
+#main .gfl-bub.wk{background:radial-gradient(circle at 40% 30%,#fbf6ff,#dccff2);box-shadow:0 0 0 2px #a58bd0,0 3px 7px #3a255555}#main .gfl-bub.wk em{-webkit-text-stroke-color:#5a3f92}
+#main .gfl-line .w em{position:absolute;right:2%;top:0;font:800 calc(var(--dw)*.03)/1 WonderRound,Arial,sans-serif;font-style:normal;color:#fff6d8;-webkit-text-stroke:5px #4a2b12;paint-order:stroke fill}
+#main#main .gfl-line .gfl-t{flex-direction:column}#main .gfl-line .gfl-ln{width:calc(var(--dw)*.1);background:linear-gradient(90deg,#ffd34d var(--p),#4a2b12aa var(--p));box-shadow:0 0 0 1.5px #4a2b12}
+#main .gfl-in{flex-direction:column;gap:8px}
+#main .gfl-calc{display:flex;align-items:center;justify-content:center;gap:14px}#main .gfl-calc>span{display:grid;justify-items:center;width:78px;color:#2e7a3a;cursor:pointer}#main .gfl-calc>span.no{color:#a5382c}#main .gfl-calc>.out{color:#4a2b12;cursor:default}
+#main .gfl-calc img{width:46px;height:46px;object-fit:contain}#main#main#main .gfl-calc b{font:800 22px/1 WonderRound,Arial,sans-serif!important;color:inherit!important}#main#main#main .gfl-calc small{font:800 14px/1.25 WonderRound,Arial,sans-serif!important;color:#6b5540!important;white-space:nowrap}#main .gfl-calc .no small{color:#a5382c!important}#main .gfl-calc .tri{color:#c98f2a;font-size:18px}
+#main .gfl-do{display:flex;align-items:center;justify-content:center;gap:12px}#main#main#main .gfl-do>b{min-width:30px;text-align:center;font:800 26px/1 WonderRound,Arial,sans-serif!important;color:#4a2b12!important}
+html body #stage#stage#stage #main#main .gfl-pm{width:46px;height:46px;min-width:0;min-height:0;margin:0;padding:0 0 4px;border:0;border-radius:14px;background:linear-gradient(#ffeebd,#e9b94e);box-shadow:0 0 0 2px #c98f2a,inset 0 0 0 2px #fff6;outline:none;color:#4a2b12;font:800 30px/1 WonderRound,Arial,sans-serif}#main#main .gfl-pm:disabled{filter:saturate(.1);opacity:.45}#main .gfl-pm::before,#main .gfl-pm::after{content:none!important}
+@media (max-width:560px){#main .gfl-calc{gap:6px}#main .gfl-calc>span{width:66px}#main .gfl-calc img{width:38px;height:38px}#main .gfl-do{gap:8px}}
+#main#main#main .gfl-t>.gfl-ln{position:static;flex:none;width:max(46px,calc(var(--u)*64))!important;height:6px!important;min-width:0!important;aspect-ratio:auto!important;inset:auto;transform:none}#main#main#main .gfl-line .gfl-ln{width:calc(var(--dw)*.1)!important}
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}

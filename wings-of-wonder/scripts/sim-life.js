@@ -27,7 +27,7 @@ function lifeGarden(t, gap) {
     for (const f of G.friends || ['nyra', 'kael', 'pip', 'vesper', 'briar']) G.friendWater(S, typeof f === 'string' ? f : f.id, t); });
   const ask = {}; for (const o of v.orders) for (const [k, c] of Object.entries(o.need)) ask[k] = Math.max(0, (ask[k] || 0) + c);
   simTry('g:work', () => { for (const w of G.shopsList) { if (!v.shops[w.id]) continue; for (let j = 0; j < G.queue; j++) {
-    const l = w.recipes.map((rc, r) => [rc, r, w.cook ? (rc.cexp || 0) + (G.have(S, rc.out) < 2 ? 50 : 0) : (ask[rc.out] > G.have(S, rc.out) ? 1000 : 0) + G.goods[rc.out].sell / Math.max(1, G.have(S, rc.out)) - lifeWorth(rc.need) * .5]).sort((a, b) => b[2] - a[2]); if (!l.some(x => G.make(S, w.id, x[1], t))) break; } } });
+    const l = w.recipes.map((rc, r) => [rc, r, w.cook ? (rc.cexp || 0) + (G.have(S, rc.out) < 2 ? 50 : 0) : (ask[rc.out] > G.have(S, rc.out) ? 1000 : 0) + G.goods[rc.out].sell / Math.max(1, G.have(S, rc.out)) - lifeWorth(rc.need) * .5]).sort((a, b) => b[2] - a[2]); if (!l.some(x => G.make(S, w.id, x[1], t, w.cook ? 1 : Math.max(1, G.makeMax(S, x[0]))))) break; } } });
 }
 function lifeSell(t) { simTry('g:sell', () => { const v = Garden.state(S, t); for (const [k, n] of [...Object.entries(v.feed), ...Object.entries(v.store)]) { const keep = Garden.goods[k].cook ? 4 : Garden.goods[k].sell < 30 ? 40 : 14; if (n > keep) Garden.sell(S, k, n - keep); } }); }
 function lifeYard(t) {
