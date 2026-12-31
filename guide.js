@@ -62,7 +62,7 @@ const Guide = {
       { name: 'Home', pic: 'drawer-yard', u: 'yard', go: "yardOpen('guide')", text: 'Your house and four neighbours: build, visit, furnish.' },
       { name: 'Sewing', pic: 'garden-loom', u: 'garden', go: "sewingOpen('guide')", text: 'Sew your own gowns from found patterns.' },
       { name: 'Museum', pic: 'mz-isle', u: 'yard', go: "museumOpen('guide')", text: 'Your fish, cards and relics on show, at Home.' },
-      { name: 'Walk and dyes', pic: 'garden-moonbell', u: 'yard', go: "dyesOpen('guide')", text: 'Gather plants, make dyes, colour your gowns.' },
+      { name: 'The Walk', pic: 'garden-moonbell', u: 'yard', go: 'walkOpen()', text: 'Gather plants, cook dishes that make you stronger.' },
       { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'Become friends: outfits and a bonus.' },
       { name: 'Day Plan', pic: 'mustdo-bag-1', go: "go('mustdo')", text: 'Today\'s list; Activity opens chests.' },
       { name: 'Wayfarer Quests', pic: 'hud-bounty', go: "go('cityTrail')", text: 'Daily quests in three tiers.' },

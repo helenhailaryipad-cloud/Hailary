@@ -141,7 +141,7 @@ function tglBuild() {
       const A = RIDE_AT.mounts?.[id], R = RIDE_AT[HERO_ART[S.hero.cls].art]?.[saberLook().id]; if (!A || !R) return;
       const [a, b] = await Promise.all([artPath('male-mounts-' + A[0]), artPath(HERO_ART[S.hero.cls].art + '-riders-' + R[0])].map(styleImage)), put = (c, im, n) => c.getContext('2d').drawImage(im, 1024 * (n % 4), 936 * (n >> 2), 1024, 936, 0, 44, 1024, 936);
       still = cv(); put(still, a, A[1]); put(still, b, R[1]); if (has) { rider = cv(); put(rider, b, R[1]); }
-    } else { const L = dyedLook(); still = await composeMountedCanvas(L.dress, L.hair, id); if (has) rider = await scRider(L.dress, L.hair); wid = fashionWing()?.id || ''; }
+    } else { const L = registeredLook(); still = await composeMountedCanvas(L.dress, L.hair, id); if (has) rider = await scRider(L.dress, L.hair); wid = fashionWing()?.id || ''; }
     const wing = wid ? await styleImage(artPath(wid)).catch(() => null) : null; if (key !== tglKey) return;
     tglFig = { id, fig: scFigure(still, 1024, 980, true), body: scShrink(still, 1024, 980, .5), rider: rider && scShrink(rider, 1024, 980, .5), wid, wing: wing && scShrink(wing, wing.naturalWidth, wing.naturalHeight, Math.min(1, 640 / wing.naturalWidth)) };
   })().catch(() => { tglKey = ''; });

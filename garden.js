@@ -99,8 +99,10 @@ const Garden = {
     nectar: { name: 'Honey nectar', sell: 310 }, ginger: { name: 'Gingerbread', sell: 215 }, honeycake: { name: 'Honey cake', sell: 460 },
     cloth: { name: 'Linen cloth', sell: 400 }, lace: { name: 'Lace', sell: 300 },   // for Sewing (sewing.js)
     tomsoup: { name: 'Tomato Soup', sell: 230, art: 'd-tomsoup', cook: true }, pizza: { name: 'Garden Pizza', sell: 390, art: 'd-pizza', cook: true }, honeyfish: { name: 'Honey Fish', sell: 330, art: 'd-honeyfish', cook: true },
-    // from outside the garden (2026-12-27): fish lie in the basket of Moonwater Lake (lake.js), herbs come home from the Walk (forage.js, kept with the dyes; `herb` = not for sale here)
+    // from outside the garden (2026-12-27): fish lie in the basket of Moonwater Lake (lake.js), plants come home from the Walk (forage.js, kept there; `herb` = not for sale here)
     fish: { name: 'Fish', sell: 25, pic: 'lake-basket' }, dewleaf: { name: 'Dewleaf', sell: 4, art: 'dewleaf', herb: true }, lotus: { name: 'Lotus', sell: 4, art: 'lotus', herb: true }, sunpetal: { name: 'Sunpetal', sell: 4, art: 'sunpetal', herb: true },
+    moonbell: { name: 'Moonbell', sell: 4, art: 'moonbell', herb: true }, redberry: { name: 'Starberry', sell: 4, art: 'starberry', herb: true }, emberroot: { name: 'Emberroot', sell: 4, art: 'emberroot', herb: true }, skybloom: { name: 'Skybloom', sell: 6, art: 'wishblossom', herb: true },
+    starpie: { name: 'Starberry Pie', sell: 190, art: 'd-starpie', cook: true }, mooncake: { name: 'Moon Cakes', sell: 210, art: 'd-mooncake', cook: true }, curry: { name: 'Ember Curry', sell: 180, art: 'd-curry', cook: true }, parfait: { name: 'Sky Parfait', sell: 300, art: 'd-parfait', cook: true },
     fingers: { name: 'Fish Fingers', sell: 150, art: 'd-fingers', cook: true }, grill: { name: 'Grilled Fish', sell: 160, art: 'd-grill', cook: true }, fishsoup: { name: "Fisherman's Soup", sell: 210, art: 'd-fishsoup', cook: true },
     fishpie: { name: 'Fish Pie', sell: 340, art: 'd-fishpie', cook: true }, burger: { name: 'Fish Burger', sell: 400, art: 'd-burger', cook: true }, salad: { name: 'Herb Salad', sell: 110, art: 'd-salad', cook: true },
     tea: { name: 'Lotus Tea', sell: 140, art: 'd-tea', cook: true }, herring: { name: 'Winter Herring', sell: 420, art: 'd-herring', cook: true },
@@ -149,6 +151,11 @@ const Garden = {
       { out: 'tomsoup', min: 12, need: { tomato: 3, bread: 1, cream: 1 }, clv: 3, cexp: 24, buff: { k: 'speed', fx: { speed: 14 }, h: 2, text: 'Speed +14' } },
       { out: 'honeyfish', min: 18, need: { fish: 3, honey: 1, dewleaf: 1 }, clv: 4, cexp: 30, buff: { k: 'all', fx: { finalPercent: 1 }, h: 2, text: 'All stats +1%' } },
       { out: 'pizza', min: 22, need: { flour: 2, tomato: 3, cheese: 1 }, clv: 5, cexp: 38, buff: { k: 'shield', fx: { shieldHealthPercent: 8 }, h: 2, text: 'Shield HP +8%' } },
+      // from the plants of the Walk (2026-12-31, instead of the dyes)
+      { out: 'starpie', min: 10, need: { redberry: 3, flour: 1, butter: 1 }, clv: 2, cexp: 18, buff: { k: 'pie', fx: { healthPercent: 3 }, h: 2, text: 'HP +3%' } },
+      { out: 'mooncake', min: 12, need: { moonbell: 3, flour: 1, egg: 1 }, clv: 3, cexp: 22, buff: { k: 'moon', fx: { accuracy: 2, dodge: 2 }, h: 2, text: 'Accuracy, Dodge +2%' } },
+      { out: 'curry', min: 15, need: { emberroot: 3, potato: 2, milk: 1 }, clv: 4, cexp: 28, buff: { k: 'ember', fx: { attackPercent: 3 }, h: 2, text: 'ATK +3%' } },
+      { out: 'parfait', min: 20, need: { skybloom: 2, redberry: 1, cream: 1, honey: 1 }, clv: 6, cexp: 42, buff: { k: 'sky', fx: { critDamage: 10 }, h: 2, text: 'Crit DMG +10%' } },
     ] },
   ],
   queue: 3, batch: 5,   // one place on the shelf holds up to `batch` of the same thing, made one after another (job.n)
@@ -158,7 +165,7 @@ const Garden = {
   orderBundles: 2, orderGrow: 100,
   bundleLeft(s, now = Date.now()) { const t = Garden.state(s, now).today; return Math.max(0, Garden.orderBundles - (t.p || 0)); },
   orderPay(s, o, now = Date.now()) { const lv = globalThis.WonderProgress?.level ? WonderProgress.level(s.xp || 0) : 1; return { gold: Math.round((40 + (o.gold - 40) * (1 + lv / Garden.orderGrow)) * (1 + Garden.perk(s, 'orders'))), bundle: o.prisms && Garden.bundleLeft(s, now) ? 1 : 0 }; },
-  herbs(s, w) { const D = globalThis.Dyes; return D ? (w ? D.state(s) : D.look(s)).f : {}; },
+  herbs(s, w) { return globalThis.Forage?.plants(s, w) || {}; },
   have(s, id) { if (id === 'fish') return globalThis.Lake?.basket(s) || 0; if (Garden.goods[id]?.herb) return Garden.herbs(s)[id] || 0; const v = Garden.state(s); return Garden.feeds.some(f => f.id === id) ? v.feed[id] || 0 : v.store[id] || 0; },
   take(s, id, n) { if (id === 'fish') { Lake.state(s).k -= n; return; } if (Garden.goods[id]?.herb) { const f = Garden.herbs(s, true); f[id] = (f[id] || 0) - n; return; } const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) - n; },
   put(s, id, n) { const v = Garden.state(s), box = Garden.feeds.some(f => f.id === id) ? v.feed : v.store; box[id] = (box[id] || 0) + n; },
