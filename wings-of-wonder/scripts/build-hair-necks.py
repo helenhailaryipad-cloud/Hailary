@@ -87,3 +87,13 @@ if __name__=='__main__':
         if n==13: N=ear13(N)
         N[N[...,3]<8]=0
         Image.fromarray(np.clip(N,0,255).astype(np.uint8)).save(f,quality=95,method=6);print(n,end=' ',flush=True)
+
+# Last of all (2026-12-31): scraps of the painting far below the chin (a pale speck on the chest of hairs 6 and 7) are no hair.
+from scipy import ndimage as _N
+import numpy as _np
+for _f in sorted((Path(__file__).resolve().parent.parent / 'src/assets/generated').glob('fit-control-hair-*.webp')):
+    _im = Image.open(_f).convert('RGBA'); _a = _np.array(_im); _l, _n = _N.label(_a[..., 3] > 0, _np.ones((3, 3)))
+    if _n < 2: continue
+    _s = _N.sum(_a[..., 3] > 20, _l, range(1, _n + 1)); _o = _N.find_objects(_l)
+    _bad = [k + 1 for k in range(_n) if 12 < _s[k] < .03 * _s.max() and _o[k][0].start > 330 * _im.height / 1600]
+    if _bad: _a[_np.isin(_l, _bad)] = 0; Image.fromarray(_a).save(_f, quality=95, method=6); print('scraps gone', _f.name)
