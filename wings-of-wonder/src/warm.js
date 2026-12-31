@@ -49,7 +49,7 @@ const WARM = {
  "go('topup')":["topup-banner","room-hall"],
  "go('worldMap')":["place-map"],
  "homePetPick='d0';go('cityPet')":["room-petgarden"],
- "if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')":["garden-bg","garden-plot","garden-can"],
+ "if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')":["garden-land","garden-plot","garden-can"],
  "if(ntToday(event))return;cityBagFilter='Common';go('cityBag')":["guardian-t15","mustdo-bag-1","challenge-training"],
  "mrPetsOpen('','home')":["room-petgarden","familiar-65u","familiar-65","familiar-64"],
  "mustTab='daily';go('mustdo')":["mustdo-rows"],

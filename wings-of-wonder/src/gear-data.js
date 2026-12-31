@@ -552,6 +552,7 @@ function stats(save,extra){const b=bonuses(save);
  if(typeof Titans!=='undefined')for(const [key,n] of Object.entries(Titans.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Grace!=='undefined')for(const [key,n] of Object.entries(Grace.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof cloudLaurelBonus==='function')for(const [key,n] of Object.entries(cloudLaurelBonus(save)))b[key]=(b[key]||0)+n;
+ if(typeof Lake!=='undefined'&&Lake.bonus)for(const [key,n] of Object.entries(Lake.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Garden!=='undefined'&&Garden.bonus)for(const [key,n] of Object.entries(Garden.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Vow!=='undefined')for(const [key,n] of Object.entries(Vow.bonus(save)))b[key]=(b[key]||0)+n;
  if(typeof Talents!=='undefined')for(const [key,n] of Object.entries(Talents.bonus(save)))b[key]=(b[key]||0)+n;

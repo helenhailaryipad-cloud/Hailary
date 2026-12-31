@@ -32,7 +32,7 @@ vm.runInContext(fs.readFileSync('src/challenge.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/trail.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/heroes.js','utf8'),context);vm.runInContext(fs.readFileSync('src/tutorial.js','utf8'),context);vm.runInContext(fs.readFileSync('src/guide.js','utf8'),context);vm.runInContext(fs.readFileSync('src/settings.js','utf8'),context);vm.runInContext(fs.readFileSync('src/testlog.js','utf8'),context);vm.runInContext(fs.readFileSync('src/bots.js','utf8'),context);vm.runInContext(fs.readFileSync('src/neighbors.js','utf8'),context);vm.runInContext(fs.readFileSync('src/stroll.js','utf8'),context);vm.runInContext(fs.readFileSync('src/place.js','utf8'),context);vm.runInContext(fs.readFileSync('src/live.js','utf8'),context);vm.runInContext(fs.readFileSync('src/skyrally.js','utf8'),context);vm.runInContext(fs.readFileSync('src/schedule.js','utf8'),context);vm.runInContext(fs.readFileSync('src/audio.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/app.js','utf8'),context);
-vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/garden.js','utf8'),context);vm.runInContext(fs.readFileSync('src/farmland.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/compup.js','utf8'),context);
@@ -4163,6 +4163,11 @@ vm.runInContext(String.raw`{const keep=[S,screen,Math.random];S=defaults();S.tut
 const own=lost('dungeon',300),above=lost('dungeon',400),low=lost('dungeon',150),st=lost('stage',300);if(!(own[0]>.03&&own[0]<.1)||!(low[0]>0&&low[0]<own[0]/8)||!(st[0]>.05))throw Error('Blows that cost health '+[own,low,st]);if(above[1]<STRIKE_KEEP-.01||above[1]>STRIKE_KEEP+.05||own[1]<.9||st[1]<.7)throw Error('They never decide a fight; at her own level she never stands worse than the foe '+[own,above,st]);[S,screen]=keep}`,context);
 console.log('PASS: every blow costs health, none decides the fight by itself');
 console.log('PASS: Auto off waits for the player');
+// the garden as one place (farmland.js): every thing of the game has its place on the painting, golden fish make her stronger
+vm.runInContext(String.raw`{const keep=[S,screen];S=defaults();S.xp=WonderProgress.xpAt(200);for(const w of Garden.shopsList)if(!GFL_HOUSE[w.id])throw Error('Garden: a house without a place '+w.id);for(const a of Garden.animals)if(!GFL_HERD[a.k])throw Error('Garden: a herd without a place '+a.k);for(const p of Garden.petsList)if(!GFL_PET[p.id])throw Error('Garden: a pet without a place '+p.id);if(GFL_BED.length!==Garden.beds)throw Error('Garden: beds');
+const v=Garden.state(S),n=Date.now();S.gold=1e7;v.exp=1e5;while(Garden.buyAnimal(S,n-1e9));while(Garden.buyBed(S));for(const w of Garden.shopsList)Garden.buyShop(S,w.id);for(let i=0;i<6;i++)Garden.plant(S,i,'wheat',n-1e9);screen='garden';gflAll();if(v.plots.some(Boolean)||v.harvests!==6||!v.store.egg||v.store.milk!==6)throw Error('Garden: Collect takes everything '+JSON.stringify(v.store));
+for(const w of Garden.shopsList)if(!gflDresser(w.id,v,n).includes('gfl-go'))throw Error('Garden: dresser '+w.id);if(!valid(S))throw Error('Garden: save');
+const a=WonderGear.stats(S).attack;S.fishCards={};for(const f of MoonwaterFish.species.slice(0,20))S.fishCards[f.id]={count:10,best:1};if(Lake.goldens(S)!==20||Lake.bonus(S).attackPercent!==1||!(WonderGear.stats(S).attack>a))throw Error('Golden fish give strength');[S,screen]=keep}`,context);console.log('PASS Garden as one place: every bed, herd, house and pet has its spot, Collect takes everything, golden fish give strength');
 // Sky Flight (skyflight.js)
 vm.runInContext(String.raw`{const keep=[S,screen],F=SkyFlight;S=defaults();S.tut={d:1};if(!F.due(S)||S.skyfl)throw Error('Sky Flight: a look must not write');
 let eggs=0;for(let d=20800;d<20860;d++){const a=F.sky(d,d%2>0);if(a.length!==12||a.filter(o=>o.hid).length!==1||!a[11].hid||a[11].k!==F.gate||new Set(a.map(o=>o.k)).size!==12)throw Error('Sky Flight: eleven islands and the gate '+d);
