@@ -325,7 +325,7 @@ const Marks = {
   memo: null, copy: null, memoAt: 0, keepMs: 30000,
   stale() { this.memo = null; },
   look() {
-    if (!this.memo || screen !== 'home' || Date.now() - this.memoAt > this.keepMs) { this.memo = new Map(); this.copy = JSON.parse(JSON.stringify(S)); this.memoAt = Date.now(); }
+    if (!this.memo || screen !== 'home' && screen !== 'dungeon' || Date.now() - this.memoAt > this.keepMs) { this.memo = new Map(); this.copy = JSON.parse(JSON.stringify(S)); this.memoAt = Date.now(); }
     const memo = this.memo, copy = this.copy, where = screen;
     return (i, arg) => { const k = where + i + ':' + (arg ?? ''); if (!memo.has(k)) { let v = false; const real = S; try { S = copy; v = !!Marks.rules[i][2](arg); } catch (e) { Marks.errors[Marks.rules[i][1]] = e.message; } finally { S = real; } memo.set(k, v); } return memo.get(k); };
   },
@@ -374,7 +374,7 @@ globalThis.Marks = Marks;
 
 // MARKS_UI
 const MARK_OLD = '.ah-dot,.al-dot,.ap-dot,.av-dot,.city-notice,.cloud-dot,.cu-dot,.dfl-dot,.dr-dot,.feat-dot,.fp-dot,.fx-dot,.ga-dot,.gl-dot,.gld-dot,.gm-dot,.gq-dot,.gr-dot,.gs-dot,.gw-dot,.job-dot,.loom-dot,.mi-dot,.mu-dot,.pc-dot,.pe-dot,.ph-dot,.ra-accd,.reina-dot,.rl-badge,.sh-dot,.sk2-dot,.skp-dot,.sky-dot,.sl-red,.soc-dot,.sp-dot,.ssv-dot,.sw2-dot,.sy-dot,.th-dot,.ti-dot,.tm-dot,.tp-dot,.tz-dot,.wg-dot,.wu-dot,i.rc-dot,.sg-bar em:empty,.pp-bar em:empty,.rt-side button em:empty,.vw-nav em:empty,.vw-big em:empty,.tl-sky em:empty,.tl-branches em:empty,.tl-pages em:empty,.ww-nav em:empty,.bl-nav em:empty,.ra-nav em:empty,.tt-side button em:empty,.ch-tool em:empty,.hm-row i:empty,.gd-tabs i:empty,.ra-accgo i:empty,.mbl-bar em:empty,.cat-tabs em:empty,.cat-bar em:empty,.ssv-bar em:empty,.tt2-chips em:empty,.td-cardbtn i:empty,.tq-tabs button em';
-const MARK_SKIP = ['dungeon', 'title', 'heroes', 'heroNew'];
+const MARK_SKIP = ['title', 'heroes', 'heroNew'];
 // where the mark stands: at the upper right corner of the button's picture, else in the button's own corner, never on its words
 let MARK_D = 18;   // 14 on a phone (stage.css)
 function markSpot(b, k, W, H, cs, at) {
@@ -418,10 +418,12 @@ function markPlace(b, kind) {
 const markTry = f => { try { return f(); } catch { return false; } };
 function marksPass() {
   if (typeof S === 'undefined' || !S || typeof document.querySelectorAll !== 'function' || MARK_SKIP.includes(screen)) return;
+  // in a fight only the doors of the dock and of Menu are looked at, every few seconds (the fight itself must not wait for it)
+  const hall = screen === 'dungeon'; if (hall && (!document.querySelector('.fgm-btn') || Date.now() - markHall < 4000 && !document.querySelector('.fgm-box:not([hidden])'))) return; if (hall) markHall = Date.now();
   // the essence is saved for its Sky Cup day: the room's Upgrade button stays quiet too
   const held = [...document.querySelectorAll('#main .wg-ess, #main .cu-ess')].some(b => RankRush.held(S, /'i:(\w+)'/.exec(b.getAttribute('onclick') || '')?.[1]));
   const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
-  for (const b of document.querySelectorAll('#main button, #main .mg-event, #modal[open] button')) {
+  for (const b of document.querySelectorAll(hall ? '#main .fight-dock button, #main .fgm-btn, #main .fgm-box button' : '#main button, #main .mg-event, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
     const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.rl-for,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
@@ -448,11 +450,13 @@ function marksPass() {
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
   if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
+  const fm = document.querySelector('.fgm-btn'), fb = document.querySelector('.fgm-box');   // Menu in a fight: marked while any of its doors is
+  if (fm && fb) { const l = put.filter(([b]) => fb.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([fm, k]); }
   MARK_D = innerWidth <= 560 ? 14 : 18;
   for (const [b, k] of put) markPlace(b, k);
 }
 if (typeof addEventListener === 'function') addEventListener('resize', () => marksSoon());
-let markTimer = 0;
+let markTimer = 0, markHall = 0;
 function marksSoon() { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; marksPass(); }, 90); }
 
 // Under the room (2026-12-29): on her iPad the page is ~20 px longer than <body>. That strip takes the colour the room ends with: the lowest thing with a plain colour or gradient of
