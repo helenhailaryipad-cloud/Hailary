@@ -74,7 +74,8 @@ const REINA_AIM_HOLD=1.4,REINA_SNAP=.07,REINA_RELOAD=.17,REINA_FLASH=.16,REINA_S
 // Where her arrows leave the bow for a figure drawn by drawReina(c,g,x,floor,width,height): the grip of the shooting pose.
 function reinaBowPoint(x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber()){const k=Math.min(width/450,height/740);return [x+150*k,floor-420*k]}const k=Math.min(width/450,height/740),geo=typeof registeredShootBitmap==='function'?registeredShootBitmap()?.geom:null,[fx,fy]=geo?[geo.gx+12,geo.gy]:[420,330];return [x-250*k+fx*k,floor-740*k-40*k+fy*k]}
 function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&heroSaber())return saberDraw(c,g,x,floor,width,height);const pose=reinaFrame(g),costume=equippedRanger(),aim=pose.shooting&&g.crawl?.enemy&&motionAllowed()?dungeonBowAim(g):null;
- const registered=typeof registeredCombatBitmap==='function'?registeredCombatBitmap():null;
+ const bare=g.freeHands&&typeof registeredBareBitmap==='function'?registeredBareBitmap():null;/* gathering the prizes: no bow in her hand */
+ const registered=bare||(typeof registeredCombatBitmap==='function'?registeredCombatBitmap():null);
  if(registered){
   // One complete silhouette: do not warp or cut its head/arm to animate a shot.
   const scale=Math.min(width/450,height/740),w=500*scale,h=740*scale;
@@ -91,7 +92,7 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
   // In a fight she takes the shooting pose (registeredShootBitmap: bow arm toward the foe, the other hand at her
   // cheek): the string is drawn back to that hand with an arrow on it; at each release the string snaps straight and
   // the arrow is gone for a moment. Outside a fight she stands as painted, the bow lowered.
-  const age=(g.clock||0)-(g.heroShotAt??-100),fight=age>=0&&age<REINA_AIM_HOLD,shoot=fight&&typeof registeredShootBitmap==='function'?registeredShootBitmap():null;
+  const age=(g.clock||0)-(g.heroShotAt??-100),fight=!bare&&age>=0&&age<REINA_AIM_HOLD,shoot=fight&&typeof registeredShootBitmap==='function'?registeredShootBitmap():null;
   if(shoot){const im=shoot.image,sw=im.width/2,sh=im.height/2,sside=(sw-500)/2,stop=sh-800,ox=-w/2,oy=-h-40*v,P=([fx,fy])=>[ox+fx*u,oy+fy*v];
    if(shoot.glow){c.save();c.shadowBlur=0;c.globalAlpha=.6+.4*Math.sin((g.clock||0)*2.6);c.drawImage(shoot.glow,ox-sside*u,oy-stop*v,sw*u,sh*v);c.restore()}   // the bow glows, pulsing
    if(shoot.glow&&shoot.box){const [bx,by,bw,bh]=shoot.box,X=ox-sside*u,Y=oy-stop*v,W=sw*u,H=sh*v,T=g.clock||0;   // sparks rising off the bow

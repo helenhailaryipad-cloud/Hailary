@@ -1196,6 +1196,15 @@ function registeredCombatBitmap(noWings){
  if(image)lastRegisteredCombatImage=image;
  return image||lastRegisteredCombatImage;
 }
+// Her whole look without the bow: she gathers the prizes of a fight with free hands (user 2027-01-01). Null until it is painted.
+const registeredBareCache=new WardrobeCache(3);
+function registeredBareBitmap(){
+ if(typeof document==='undefined'||typeof WonderWardrobe==='undefined')return null;
+ const {dress,hair}=registeredLook(),tag=wardrobeExtrasTag(),wings=fashionWing()?.id||'',weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),key=dress+'/'+hair+'/'+tag+'/'+wings;
+ if(!registeredBareCache.has(key)){const entry={image:null};registeredBareCache.set(key,entry);
+  composeWardrobeCanvas(dress,hair,weapon,wings,tag,WonderWardrobe.slots.filter(s=>!['weapon','weaponBack','gripFingers'].includes(s))).then(im=>{entry.image=im}).catch(()=>registeredBareCache.delete(key))}
+ return registeredBareCache.get(key)?.image||null;
+}
 // Jungle Trek animates the shot: it needs the figure without her bow, the bow alone, and the fingers that close over
 // the grip, all in the same 500 x 800 frame (canvases at 2x, no wings). Null until all three are painted.
 const registeredCombatParts=new WardrobeCache(4);
