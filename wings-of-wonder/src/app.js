@@ -1554,6 +1554,16 @@ function toggleCityDrawer(){
   fold.setAttribute('aria-expanded','false');fold.setAttribute('aria-label','Show events');
  }
 }
+// The left side of home in two groups (2026-12-31, user: "what is sold stands at the very top ... what does not happen every day need not stand there all the time"): what is sold, then what is played.
+// Two Wings shows on its day and the day before, Sky Rally and the evening Gathering from an hour before, Pet Siege while something is left to do there today; the rest of the time they wait in More.
+const HOME_SALE=['top-up','first','season','edition','shop','elite','mrpet','skypass','fest'],HOME_PLAY=['gacha','benefits','summon','hunt','treasure','snow','siege','vow','rally','gather','race'],HOME_SOON=36e5;
+function homeRests(icon,now=Date.now()){try{switch(icon){
+ case 'vow':return !Vow.open(now)&&Vow.day(Vow.next(now))-Vow.day(now)>1;
+ case 'rally':{const a=SkyRally.live(now);return !a&&!((SkyRally.next(now)?.start??Infinity)-now<=HOME_SOON)}
+ case 'gather':return !Gathering.live(now)&&Gathering.next(now).start-now>HOME_SOON;
+ case 'siege':{const x=Marks.siege();return !(x.quest||x.point||x.at)}
+}}catch{}return false}
+function homeEvent(icon){return icon==='gacha'?homeGacha():icon==='gather'?(typeof gatherHomeIcon==='function'?gatherHomeIcon():''):cityIcon(cityGroups[0].concat(cityGroups[1]).find(i=>i[0]===icon),'left-')}
 let returnToDrawer=false;
 // Hero select opened from the home drawer: its back button returns home (from the title screen it returns to the title).
 var heroesBack='';
@@ -1573,7 +1583,7 @@ function cityDrawerAction(index){
  modal('<h2>'+label+'</h2><p>This section is in development.</p>');
 }
 function cityDrawerMarkup(){
- return '<nav class="city-drawer" id="city-drawer" aria-label="More activities" hidden>'+cityDrawerItems.map(([icon,label,target],i)=>'<button class="city-icon" data-go="'+(target||'')+'" onclick="cityDrawerAction('+i+')"><span class="city-glyph"><img'+(icon==='heroes'?' class="drawer-face" src="'+(reinaFaceUrl()||homeArt('reina-avatar')):' src="'+homeArt('drawer-'+icon))+'" alt=""></span>'+(!['summon','treasure'].includes(icon)&&cityDue(icon)?'<i class="city-notice" aria-hidden="true">!</i>':'')+'<span class="city-caption">'+label+'</span></button>').join('')+'</nav>';
+ return '<nav class="city-drawer" id="city-drawer" aria-label="More activities" hidden>'+cityDrawerItems.map(([icon,label,target],i)=>'<button class="city-icon" data-go="'+(target||'')+'" onclick="cityDrawerAction('+i+')"><span class="city-glyph"><img'+(icon==='heroes'?' class="drawer-face" src="'+(reinaFaceUrl()||homeArt('reina-avatar')):' src="'+homeArt('drawer-'+icon))+'" alt=""></span>'+(!['summon','treasure'].includes(icon)&&cityDue(icon)?'<i class="city-notice" aria-hidden="true">!</i>':'')+'<span class="city-caption">'+label+'</span></button>').join('')+HOME_PLAY.filter(k=>homeRests(k)).map(homeEvent).join('')+'</nav>';
 }
 function cityAction(target,label){
  if(target==='sale')go('eliteSale');
@@ -1599,18 +1609,22 @@ function homeLeftFit(){try{
  const icons=[...e.querySelectorAll('.city-icon')].filter(x=>x.offsetParent),n=icons.length;if(n<=4)return;
  const set=c=>{e.style.setProperty('--cols',c);e.classList.toggle('cols3',c===3)};
  const pets=[...document.querySelectorAll('.city-pet')].map(p=>p.getBoundingClientRect()).filter(r=>r.width),g=document.querySelector('.city-garden'),gTop=g?g.getBoundingClientRect().top:1e9;
- const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;
+ // right under the power plate; on a phone clear of her wings and of the pet, too (nothing ever lies on a hero)
+ const hud=e.closest('.city-hud'),HR=hud.getBoundingClientRect();e.style.removeProperty('top');
+ {const pb=Math.max(...['.city-status','.city-svip','[onclick*="patron"]'].map(q=>{const x=hud.querySelector(q),r=x?.getBoundingClientRect();return r&&r.width&&(q==='.city-status'||r.left<HR.left+HR.width*.5&&HR.width<=560)?Math.max(r.bottom,...(q==='.city-status'?[]:[...x.querySelectorAll('*')].map(c=>c.getBoundingClientRect().bottom))):0})),t=pb-HR.top+(HR.width<=560?9:4);if(pb&&t<e.getBoundingClientRect().top-HR.top)e.style.setProperty('top',t+'px','important')}
+ const B=Math.min(HR.height*.2,HR.width*.4),y0=HR.top+Math.max(HR.height*.655,HR.height*.72),free=HR.width>560?null:[[HR.left+HR.width*.6-B*.3,y0-B*1.4],[HR.left+HR.width*.22,HR.top+HR.height*.65]];
+ const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;if(free&&free.some(([l,t])=>r.right>l&&r.bottom+14>t))return true;
   return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
  // Pictures as big as the room allows (2026-12-30, user: "the icons on the left are tiny"): three columns, every row only as high as what is in it; measured once at 36 px, the rest is arithmetic (one layout of home costs a lot).
- for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k);e.classList.remove('lf-big','lf-s1','lf-s2','lf-s3');
+ for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k);e.classList.remove('lf-big','lf-nb','lf-s1','lf-s2','lf-s3');
  // Close together and in proportion to the screen (2026-12-31, user: "move all icons closer to each other; on the phone they are as big as on the iPad"): the caption goes with the picture, a column is just as wide as its longest caption.
  {const W=e.closest('#stage')?.clientWidth||800,phone=W<=560,cap=phone?Math.round(W*.087):Math.min(54,Math.round(W*.064)),low=phone?24:34,rows=Math.ceil(n/3);
   if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>{e.style.setProperty('--hglyph',g+'px');e.style.setProperty('--hcap',Math.max(phone?(innerHeight<740?9.6:10.4):11.4,Math.min(14.2,g*.27)).toFixed(1)+'px')};size(cap);
    const words=[...e.querySelectorAll('.city-caption,small.city-time')].filter(x=>x.offsetParent);
-   for(let g=cap,k=0;g>=low&&k<8;k++){size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?13:19):3))}
+   for(let g=cap,k=0,nb=0;k<12;k++){if(g<low){if(nb)break;nb=1;e.classList.add('lf-nb');g=cap}size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?13:19):3))}
     e.style.setProperty('max-width','none','important');e.style.setProperty('width',Math.ceil(w*3)+'px','important');if(!hits())return;
     const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom));g-=Math.max(2,Math.floor((last-gTop+4)/rows/1.35))}
-   e.classList.remove('lf-big');for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k)}}
+   if(phone)return;e.classList.remove('lf-big','lf-nb');for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k)}}
  // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled
  // four columns with Wishwell alone on the pet)
  const S4=['','lf-s1','lf-s2','lf-s3'],clr=()=>e.classList.remove(...S4.filter(Boolean));
@@ -1762,14 +1776,14 @@ function home(){if(typeof petFill==='function')petFill();
  // Beside Reina stand exactly the pets placed in the three Primary Pet slots (Pet -> Formation), each in its own spot.
  const pets=WonderGear.petTeam(S).slice(0,3).map((id,slot)=>id?{...item(id),slot}:null).filter(Boolean);
  const short=[cityGroups[0][0],cityGroups[1].find(i=>i[0]==='elite'),cityGroups[0].find(i=>i[0]==='edition')].filter(Boolean);// Limited Editions stay in sight when the column is folded (cityIcon draws nothing when no collection runs)
- const evH=cityGroups[0].map(item=>cityIcon(item,'left-')).join(''),prH=homeGacha()+cityGroups[1].map(item=>cityIcon(item,'left-')).join('')+(typeof gatherHomeIcon==='function'?gatherHomeIcon():''),hN=(evH+prH).split('class="city-icon').length-1,hCols=homeCols(hN);
+ const evH=HOME_SALE.map(homeEvent).join(''),prH=HOME_PLAY.filter(k=>!homeRests(k)).map(homeEvent).join(''),hN=(evH+prH).split('class="city-icon').length-1,hCols=homeCols(hN);
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}" style="${placeBgStyle()}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(heroNm())}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(heroNm())}</b><span class="${fmt(st.power).length>11?'pf2-long':''}"><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(p=>p.cur/p.need*100)(WonderProgress.into(S.xp)))}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>${xpPotHome()}
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span title="Gold ${fmt(S.gold||0)}">${uiIcon('gold')}<b>${homeNum(S.gold)}</b></span><span class="cw-free" title="Moon Pearls ${fmt(S.pearls||0)}"><img src="${artPath('ui-pearl')}" alt="Moon Pearls"><b>${homeNum(S.pearls)}</b></span><button class="cw-paid" onclick="go('topup')" aria-label="Prisms, top up"><img src="${artPath('ui-prism')}" alt="Prisms"><b>${homeNum(S.scales)}</b><i>+</i></button></div>${typeof scheduleHome==='function'?scheduleHome():''}<button class="city-place" onclick="go('worldMap')"><img src="${artPath('place-map')}" alt="">${esc(placeNow().name)}</button>
  ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(heroNm())}</strong></button>`}
  ${typeof unlockPreview==='function'?unlockPreview():''}
  <div class="city-left-events${hCols===3?' cols3':''}" style="--cols:${hCols}"><div class="city-top">${evH}</div><div class="city-top city-compact">${short.map(item=>cityIcon(item,'left-')).join('')}${homeGacha()}</div>
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
- <div id="city-promotions" class="city-promos">${prH}</div></div>
+ <div id="city-promotions" class="city-promos"><i class="lf-br"></i>${prH}</div></div>
  <div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img src="${homeArt('fishing-crowned-goldfish')}" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${cityIcon(['more','More','more'])}${cityIcon(['cloud-war-citadel','Cloud War','cloudWar'])}</div>
  ${scene?'':`${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding${/^w[0-3]$/.test(fashionWing().id)?' starter':''}${wingRainbow(fashionWing().id)?' rb':''}">${(id=>{const base=artImage(id,'Reina’s wings'),fire=wingFire(id)?`<img class="ff-fire" src="${artPath(wingFire(id))}" alt="">`:'';return wingFlap(id)?base.replace('<img','<img data-wfhide="1"')+flapHalves(`<img src="${artPath(id)}" alt="">${fire}`,[50,wingFlap(id)*100]):base+fire})(fashionWing().id)}</div>`:''}<div class="city-id">${homeNameplate()}${typeof editionTag==='function'?editionTag():''}</div>`}${wingTryPill()||(typeof placePeekPill==='function'?placePeekPill():'')}${scene?'':`${cityCompanionEffects(['footprint'])}${pets.map(pet=>{const evo=typeof PetEvo!=='undefined'?PetEvo.stage(S,pet.id):0;const rk=HOME_PET_RAR[pet.rarity]||'r';return `<div class="city-pet city-pet-${pet.slot} pr-${rk}${evo?' pe-lit pe-l'+evo:''}"${evo?` style="--pe:${PetEvo.stages[evo].col}"`:''} title="${esc(pet.name)}">${homePetGlow(rk)}${typeof petAuraHome==='function'?petAuraHome():''}${evo?petEvoAura(pet.id,'pe-home'):''}${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`}).join('')}<div class="city-hero${mount?' riding':''}"${(w=>w?` style="--sh:${w.hue};--sh2:${w.hue2}"`:'')(!mount&&typeof supWornSet==='function'?supWornSet():null)}>${typeof homeSupAura==='function'?homeSupAura():''}${!mount&&typeof radianceHome==='function'?radianceHome():''}${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):(heroPaintedLive()||`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`))(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}`}
  <div class="city-jobs">${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','dungeons']].map(([name,id])=>`<button onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')"><img src="${homeArt('wing-menu-'+name.toLowerCase())}" alt="">${name}${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<em class="job-dot"></em>':''}</button>`).join('')}</div>
