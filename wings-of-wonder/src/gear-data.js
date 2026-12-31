@@ -1022,7 +1022,8 @@ function validBag(s){
 // Festival pays Star Orbs and tokens for Basic summons made today; tokens open the month's milestones.
 // Optional save field `summon`; every number here is a placeholder.
 const summonWells={
- basic:{name:'Basic Summon',unit:200,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
+ // Basic = little things for pets, many of them, and now and then shards of a simple pet (user 2026-12-31: "Advanced is the pet summon, Basic just some materials"); goods: [bag item, how many, chance].
+ basic:{name:'Basic Summon',unit:200,goods:[['petTreat',3,.24],['badgeOre',1,.12],['gold1',1,.09],['spiritEmber',1,.07],['sealbag',1,.05],['rebirthStone',1,.03]],odds:[['Common',.21],['Rare',.14],['Epic',.04],['Super Rare',.01]]},
  advanced:{name:'Advanced Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
  featured:{name:'Featured Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
 };
@@ -1095,7 +1096,9 @@ function summonDraw(s,kind,count=1,rng=Math.random,now=Date.now()){
  if(pay.item){const bag=bagOf(s);if(bag[pay.item]>pay.n)bag[pay.item]-=pay.n;else delete bag[pay.item];s.bag=bag}
  if(pay.pearls)s.pearls-=pay.pearls;if(pay.scales)s.scales-=pay.scales;if(pay.orbs)v.orbs-=pay.orbs;
  for(let i=0;i<count;i++){
-  let roll=rng(),rarity=well.odds[well.odds.length-1][0];
+  let roll=rng(),rarity=well.odds[well.odds.length-1][0],goods=null;
+  for(const g of well.goods||[]){if(roll<g[2]){goods=g;break}roll-=g[2]}
+  if(goods){v.gala.basic++;bagAdd(s,goods[0],goods[1]);results.push({item:goods[0],n:goods[1]});continue}
   for(const [name,chance] of well.odds){if(roll<chance){rarity=name;break}roll-=chance}
   if(kind==='advanced'){
    v.adv++;v.pityE++;v.pityS++;

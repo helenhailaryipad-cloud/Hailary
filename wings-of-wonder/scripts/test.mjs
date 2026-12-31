@@ -773,9 +773,9 @@ vm.runInContext(`{
  petLeave();if(screen!=='collection'||filter!=='wings')throw Error('Its back arrow returns to Wonders (Wings)');
  chooseSectionPage('collection');if(screen!=='cityPet')throw Error('The Pets section tab opens the Pets room');
  openScreen('home');openScreen('cityPet');if(petBack!=='')throw Error('Opened from the city, it returns to the city');
- petTab('Summon');if(!$('#main').innerHTML.includes('summonPets(10)'))throw Error('Summon page is inside the room');
+ petTab('Summon');if(screen!=='citySummon')throw Error('Drawing pets lives in the Summon room');openScreen('cityPet');
  S.pearls=2000;const had=S.owned.length,keep=Math.random;Math.random=()=>.99;summonPets(10);Math.random=keep;
- if(S.pearls!==0||S.owned.length!==had+1||screen!=='cityPet'||petPage!=='Summon')throw Error('Summoning spends wishes and stays in the room');
+ if(S.pearls!==0||S.owned.length!==had+1||screen!=='cityPet')throw Error('Summoning spends wishes and stays in the room');
  const pulled=S.owned[S.owned.length-1];if(S.petShards[pulled]!==50||S.petSpares?.[pulled]||!valid(S))throw Error('Ten draws of one Super Rare pet: 100 shards, 50 unlock it, 50 stay');
  for(const id of ['d0','d1','d2','d3'])if(dragonSVG(item(id)).includes('<svg')||!dragonSVG(item(id)).includes(id+'.webp'))throw Error('Painted art for '+id);
  if(!dragonSVG(item('d1'),5).includes('<svg'))throw Error('Evolution preview keeps its star forms');
@@ -2137,9 +2137,11 @@ vm.runInContext(`
  S=defaults();if(S.summon!==undefined||!valid(S)||r.summonLevel(S).level!==1||r.summonState(S,T0).gala.basic!==0)throw Error('Fresh summon record');
  // Basic: a Wish Ticket first, then wishes; every draw counts for the Festival; Rare and finer leave a mark.
  S.pearls=3000;if(r.summonDraw(S,'basic',3).ok||r.summonDraw(S,'nope',1).ok||JSON.stringify(r.summonPay(S,'basic',1))!=='{"pearls":200}')throw Error('Draw sizes and payment');
- r.bagAdd(S,'wish',1);let wishes=S.pearls,draw=r.summonDraw(S,'basic',1,()=>.5,T0);
+ r.bagAdd(S,'wish',1);let wishes=S.pearls,draw=r.summonDraw(S,'basic',1,()=>.9,T0);
  if(!draw.ok||draw.pay.item!=='wish'||r.bagCount(S,'wish')||S.pearls!==wishes||draw.results[0].rarity!=='Rare'||S.summon.marks.r!==1||S.summon.gala.basic!==1)throw Error('Ticket draw');
  draw=r.summonDraw(S,'basic',10,()=>.99,T0);if(S.pearls!==wishes-2000||draw.results.some(x=>x.rarity!=='Super Rare')||S.summon.marks.s!==10||S.summon.gala.basic!==11||draw.results.filter(x=>x.isNew).length!==1||r.petShards(S,draw.results[0].id)!==50||!valid(JSON.parse(JSON.stringify(S))))throw Error('Ten draws for wishes');
+ // Basic is mostly goods for pets (user 2026-12-31); its chances add up to one
+ const g0=defaults();g0.pearls=2000;const treats=r.bagCount(g0,'petTreat');draw=r.summonDraw(g0,'basic',10,()=>.1,T0);if(draw.results.some(x=>x.item!=='petTreat')||r.bagCount(g0,'petTreat')!==treats+30||g0.summon.gala.basic!==10||Math.abs([...r.summonWells.basic.goods.map(g=>g[2]),...r.summonWells.basic.odds.map(o=>o[1])].reduce((a,b)=>a+b,0)-1)>1e-9)throw Error('Basic goods');
  S.pearls=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
  // Advanced: Star Orbs or prisms; guarantees and the Summon Level.
  if(r.summonPay(S,'advanced',1)||r.summonDraw(S,'advanced',1,Math.random,T0).ok)throw Error('Advanced needs orbs or prisms');
