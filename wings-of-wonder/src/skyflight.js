@@ -16,7 +16,8 @@ const SkyFlight = {
     coins: { c: 4, name: 'Gold', pay: L => ({ gold: Math.round(52 + L * .33) * 10 }) }, pearl: { c: 5, name: 'Moon Pearls', pay: L => ({ tickets: 40 + Math.round(L / 6) }) },
     basket: { c: 6, name: 'Pet Treats', pay: () => ({ items: { petTreat: 3 } }) }, flame: { c: 7, name: 'Awakening Crystal', pay: () => ({ items: { awakenCore: 1 } }) },
     jade: { c: 8, name: 'Ascension Shard', pay: () => ({ items: { ascendShard: 1 } }) }, egg: { c: 9, name: 'Pet Egg', pay: () => ({ items: { petEgg: 1 } }) },
-    chest: { c: 10, name: 'Moon Chest', pay: () => ({ items: { chest2: 1 } }) }, copper: { c: 11, name: 'Badge Ore', pay: () => ({ items: { badgeOre: 2 } }) }
+    chest: { c: 10, name: 'Moon Chest', pay: () => ({ items: { chest2: 1 } }) }, copper: { c: 11, name: 'Badge Ore', pay: () => ({ items: { badgeOre: 2 } }) },
+    thread: { c: 2, of: 'sew-items', cols: 4, rows: 2, name: 'Dawn Thread', pay: () => ({ thread: 1 }) }   // about every sixth day (sewing.js)
   },
   lie: ['crystal', 'crystal', 'crystal', 'crystal', 'crystal', 'coins', 'coins', 'coins', 'star', 'star', 'star', 'pearl', 'pearl', 'pearl', 'basket', 'basket', 'ore', 'ore', 'copper', 'flame', 'feather', 'feather'],
   day: (now = Date.now()) => Math.floor(now / 864e5),
@@ -28,6 +29,7 @@ const SkyFlight = {
     const at = c => [((c % this.cols) + .5) * cw + (r() - .5) * cw * .26, (Math.floor(c / this.cols) + .56) * ch + (r() - .5) * ch * .30];
     const out = cells.map((c, i) => { const [x, y] = at(c); return { k: kinds[i], x, y, f: [lie[i * 2], lie[i * 2 + 1]], hid: false }; });
     if (day % this.nestEvery === 0) { const nest = out.find(o => o.k === 4); nest.f[1] = 'egg'; }
+    if (globalThis.Sewing && day % Sewing.threadEvery === 2) { const o = out[1 + day % (out.length - 1)]; o.f[0] = 'thread'; }
     const [x, y] = at(hid); out.push({ k: this.gate, x, y, f: ['chest', 'jade'], hid: true }); return out;
   },
   wings: s => !globalThis.Unlocks || !!globalThis.WOW_NO_GATE || Unlocks.open(s, 'wings'),
@@ -91,7 +93,7 @@ function skfStop() { const r = skfR; if (r) { r.on = false; skfR = null; save();
 function skfNext() { const m = Math.ceil((864e5 - Date.now() % 864e5) / 6e4); return m >= 60 ? Math.floor(m / 60) + 'h ' + m % 60 + 'm' : m + 'm'; }
 function skfRules() { howPop('Sky Flight', [[howPic('tut-hand'), 'Hold a finger', 'She flies where it is.'], [howPic('hi-flight'), 'Let go at an island', 'She lands and picks what lies there.'], [howPic('hi-daily'), 'New islands every day', 'Look behind the clouds too.']], 'No clock: the lights show the next island.'); }
 function showSkyFlight() {
-  skfStop(); const v = SkyFlight.state(S), isles = SkyFlight.sky(v.d, SkyFlight.wings(S)); ['skf-sky', 'skf-isles-a', 'skf-isles-b', 'skf-finds', 'skf-clouds', ...(v.b || v.p[11] ? [] : ['skf-guard'])].forEach(a => artBitmap(a));
+  skfStop(); const v = SkyFlight.state(S), isles = SkyFlight.sky(v.d, SkyFlight.wings(S)); ['skf-sky', 'skf-isles-a', 'skf-isles-b', 'skf-finds', 'sew-items', 'skf-clouds', ...(v.b || v.p[11] ? [] : ['skf-guard'])].forEach(a => artBitmap(a));
   $('#main').innerHTML = `<section class="skf-room"><canvas id="skfCv" aria-label="Sky with floating islands. Hold a finger where she should fly."></canvas>
     <button class="skf-n kit-tag" onclick="skfRules()" aria-label="How it works">${denPlain}<img src="${artPath('hi-flight')}" alt=""><b id="skfN">${SkyFlight.done(S)} / ${SkyFlight.kinds}</b></button><div class="skf-top"><button data-back aria-label="Back" onclick="skfBack()">‹</button></div>
     <div class="skf-say" id="skfSay" hidden></div>${v.n ? '' : `<div class="skf-hand" id="skfHand"><img src="${artPath('tut-hand')}" alt=""><b>Hold a finger: she flies there</b></div>`}</section>`;
@@ -140,8 +142,9 @@ function skfStep(r, dt) {
 function skfBurst(r, x, y, n, col) { for (let i = 0; i < n; i++) { const w = Math.random() * 6.28, s = 80 + Math.random() * 190; r.fx.push({ x, y, vx: Math.cos(w) * s, vy: Math.sin(w) * s, t: 0, l: .45 + Math.random() * .35, s: 5 + Math.random() * 6, c: i % 3 ? col : '#ffffff' }); } }
 function skfMotes(r) { r.to = SkyFlight.next(r.g); }
 function skfPick(r, e) {
-  const a = SkyFlight.pick(S, e.i, e.f, level()); if (!a) return; if (a.add.gold) a.add.gold = Math.round(a.add.gold * Realms.goldMul()); Realms.give(S, a.add.tickets ? { ...a.add, tickets: a.add.tickets * 5 } : a.add); r.got = Realms.add(r.got, a.add); save();
-  const n = a.add.gold || a.add.stone || a.add.shard || a.add.tickets || Object.values(a.add.items || {})[0]; r.fly.push({ id: a.id, x: e.x, y: e.y, t: 0, n, text: `+${fmt(n)} ${SkyFlight.finds[a.id].name}` });
+  const a = SkyFlight.pick(S, e.i, e.f, level()); if (!a) return; if (a.add.gold) a.add.gold = Math.round(a.add.gold * Realms.goldMul()); if (a.add.thread) Sewing.state(S).t += a.add.thread; const piece = a.id === 'chest' && typeof Sewing !== 'undefined' ? Sewing.piece(S) : null; Realms.give(S, a.add.tickets ? { ...a.add, tickets: a.add.tickets * 5 } : a.add); r.got = Realms.add(r.got, a.add); save();
+  const n = a.add.gold || a.add.stone || a.add.shard || a.add.tickets || a.add.thread || Object.values(a.add.items || {})[0]; r.fly.push({ id: a.id, x: e.x, y: e.y, t: 0, n, text: `+${fmt(n)} ${SkyFlight.finds[a.id].name}` });
+  if (piece) r.fly.push({ id: a.id, x: e.x + 90, y: e.y - 70, t: -.5, n: 1, text: piece.gown ? `Pattern complete: ${piece.gown.name}!` : `Pattern piece ${piece.n}/${piece.of}`, art: [7, 'sew-items', 4, 2] });
   for (let i = 0; i < 11; i++) { const w = Math.random() * 6.28, s = 60 + Math.random() * 130; r.fx.push({ x: e.x, y: e.y - 40, vx: Math.cos(w) * s, vy: Math.sin(w) * s - 40, t: 0, l: .5 + Math.random() * .3, s: 4 + Math.random() * 5, c: ['#fff2b8', '#ffd76a', '#ffffff'][i % 3] }); } wowSfx?.(['chest', 'egg', 'jade'].includes(a.id) ? 'prism' : 'star');
 }
 // --- pictures
@@ -166,11 +169,13 @@ function skfDraw(r) {
   c.globalAlpha = 1; if (g.foe) skfFoe(r, c); skfHero(r, c); if (g.foe) skfShots(r, c); for (const p of r.fx) { const [x, y] = skfAt(r, p.x, p.y); c.fillStyle = p.c; skfStar(c, x, y, p.s * u * (1 + p.t), 1 - p.t / p.l); }
   if (r.num.length) { const z = r.W < 560 ? .7 : 1; for (const p of r.num) { p.life -= 1 / 60; if (p.life <= 0) continue; const [x, y] = skfAt(r, p.x, p.y); c.save(); c.translate(x, y); c.scale(z, z); crawlNumber(c, { ...p, x: 0, y: 0 }); c.restore(); } r.num = r.num.filter(p => p.life > 0); }
   // what she picked flies to the counter, its name rises
-  for (const p of r.fly) { const [x, y] = skfAt(r, p.x, p.y - 60), e = Math.min(1, p.t / .8), z = 96 * u * (1 - e * .55), q = e * e, X = x + (r.aimAt[0] - x) * q, Y = y - 60 * u * Math.sin(e * 3.14) + (r.aimAt[1] - y) * q, n = F.finds[p.id].c; if (fi && e < 1) { const cw = fi.naturalWidth / 4, ch = fi.naturalHeight / 3; c.drawImage(fi, n % 4 * cw, (n >> 2) * ch, cw, ch, X - z / 2, Y - z / 2, z, z * ch / cw); }
+  for (const p of r.fly) { const [x, y] = skfAt(r, p.x, p.y - 60), e = Math.min(1, p.t / .8), z = 96 * u * (1 - e * .55), q = e * e, X = x + (r.aimAt[0] - x) * q, Y = y - 60 * u * Math.sin(e * 3.14) + (r.aimAt[1] - y) * q, A = skfCell(p.id, p.art); if (p.t < 0) continue; if (A && e < 1) c.drawImage(...A.a, X - z / 2, Y - z / 2, z, z * A.k); 
     const a = Math.min(1, p.t * 6, (1.5 - p.t) * 3), ty = Math.max(96, y - 74 * u - p.t * 34); c.globalAlpha = Math.max(0, a); c.font = `800 ${Math.max(18, 25 * u)}px WonderRound, Arial, sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#4a2466'; c.strokeText(p.text, x, ty); c.fillStyle = '#fff3cf'; c.fillText(p.text, x, ty); c.globalAlpha = 1; }
   // a thin near cloud passes below her now and then
   for (let i = 0; i < 4; i++) { const px = ((i * 1370 + T * 16) % (F.W + 1200)) - 600, py = 500 + i * 720; cloud(i % 2 ? 0 : 3, (px - r.cam[0]) * u * 1.25 + W / 2, (py - r.cam[1]) * u * 1.25 + H * .72, 560 * u, .5); }
 }
+// the picture of a find: a cell of its atlas
+function skfCell(id, art) { const f = SkyFlight.finds[id], [n, of, cols, rows] = art || [f.c, f.of || 'skf-finds', f.cols || 4, f.rows || 3], im = skfPic(of); if (!im) return null; const w = im.naturalWidth / cols, h = im.naturalHeight / rows; return { a: [im, n % cols * w, Math.floor(n / cols) * h, w, h], k: h / w }; }
 function skfFind(r, fi, o, f, sx, sy, T) {
   if (!fi) return; const c = r.c, u = r.u, g = r.g, n = SkyFlight.finds[o.f[f]].c, k = g.k && g.k.i === o.i && g.k.f === f ? g.k.t / SkyFlight.take : 0, x = sx + SkyFlight.spots[f] * u, y = sy, cw = fi.naturalWidth / 4, ch = fi.naturalHeight / 3, z = 104 * u * (1 + k * .16), h = z * ch / cw, wob = k ? Math.sin(T * 38) * .05 * k : 0;
   if (k) { c.lineWidth = 6 * u; c.strokeStyle = 'rgba(122,84,190,.35)'; c.beginPath(); c.ellipse(x, y, 62 * u, 24 * u, 0, 0, 7); c.stroke(); c.lineCap = 'round'; c.strokeStyle = '#8d5bd8'; c.beginPath(); c.ellipse(x, y, 62 * u, 24 * u, 0, Math.PI / 2, Math.PI / 2 + k * 6.283); c.stroke(); const q = Math.PI / 2 + k * 6.283; c.fillStyle = '#fff'; skfStar(c, x + Math.cos(q) * 62 * u, y + Math.sin(q) * 24 * u, 15 * u, 1); c.fillStyle = '#ffd76a'; skfStar(c, x + Math.cos(q) * 62 * u, y + Math.sin(q) * 24 * u, 11 * u, 1); }

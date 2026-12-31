@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # `--hero mage` builds the Caster from art-source/fitting-control/mage (looks + fight frames only; CASTER_FIGHT).
 # `--hero rogue` builds the Assassin the same way (ROGUE_FIGHT, third frame 'strike').
 HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else 'male'
+ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''   # `--only sew`: just the looks whose id starts so; everything else and its places stay untouched
 MAGE = HERO == 'mage'
 PREFIX, CONST, LAST = {'male': ('male', 'SABER_FIGHT', 'slash'), 'mage': ('mage', 'CASTER_FIGHT', 'cast'), 'rogue': ('rogue', 'ROGUE_FIGHT', 'strike'), 'summ': ('summ', 'SUMMON_FIGHT', 'cast'), 'pal': ('pal', 'PALADIN_FIGHT', 'smash')}[HERO]
 # Face boxes for heroes whose weapon or spell rises above the head (every look keeps the base framing).
@@ -54,7 +55,7 @@ def clean(a):
 def save(name, a, q=93):
     im = img(clean(a)); im.save(OUT / f'{name}.webp', quality=q, method=6); return im
 
-if HERO == 'male':
+if HERO == 'male' and not ONLY:
     B = arr(SRC / 'base.webp')
     H, W = B.shape[:2]; yy = np.mgrid[0:H, 0:W][0]
     save('male-body', B)
@@ -112,7 +113,7 @@ if HERO == 'male':
 
 # The looks shown in the game: one full painting per outfit set (outfit + hairstyle + sword), image-model edits of the
 # composed first look so his right fist really grips the sword: male/looks/<id>.webp -> male-look-<id>, face male-face-<id>.
-for lp in sorted((SRC / 'looks').glob('*.webp')):
+for lp in sorted((SRC / 'looks').glob(ONLY + '*.webp')):
     L = Image.open(lp).convert('RGBA')
     if FACE_BOX:   # the staff / rune circle rises above the head, so the face box is fixed
         L.crop(FACE_BOX).resize((256, 256), Image.LANCZOS).save(OUT / f'{PREFIX}-face-{lp.stem}.webp', quality=93, method=6)
@@ -129,7 +130,7 @@ for lp in sorted((SRC / 'looks').glob('*.webp')):
 # the slash done. One sheet `male-fight-<dress>` of three 1536 x 1024 rows; FIGHT meta = feet centre x and ground y per
 # frame (the game anchors every frame on his feet), printed for app code (SABER_FIGHT in heroes.js).
 FIGHT = {}; SHEETS = {}
-for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready.webp')}):
+for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob(ONLY + '*-ready.webp')}):
     sheet = Image.new('RGBA', (1536, 3072)); meta = []
     for k, f in enumerate(('ready', 'windup', LAST)):
         F = Image.open(SRC / 'fight' / f'{dress}-{f}.webp').convert('RGBA').resize((1536, 1024), Image.LANCZOS)
@@ -142,12 +143,12 @@ for dress in sorted({p.name.split('-')[0] for p in (SRC / 'fight').glob('*-ready
     print(f'{PREFIX} fight {dress}', meta); FIGHT[dress] = meta
 # Two looks per file (`<prefix>-fights-<n>`, 2304 x 2304): the chat artifact allows only 511 files. AT = look -> [file, column].
 AT = {}
-for old in OUT.glob(f'{PREFIX}-fight-*.webp'): old.unlink()
-for old in OUT.glob(f'{PREFIX}-fights-*.webp'): old.unlink()
+for old in OUT.glob(f'{PREFIX}-fight-*.webp') if not ONLY else []: old.unlink()
+for old in OUT.glob(f'{PREFIX}-fights-*.webp') if not ONLY else []: old.unlink()
 # Supreme looks pair up in their own files from number 100 (full size, asset store); the others stay as they were.
 # Star Pact looks (2026-12-15) pair up from number 200 the same way.
 # Holiday Shop looks (`xm...`, 2026-12-16, season.js) from number 300; the Jan-Feb holidays (`hd...`, 2026-12-20) from 400, the Ice Lantern Festival (`jn...`) from 500.
-for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pact', 'xm', 'hd', 'jn'))], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100), ([d for d in sorted(SHEETS) if d.startswith('pact')], 200), ([d for d in sorted(SHEETS) if d.startswith('xm')], 300), ([d for d in sorted(SHEETS) if d.startswith('hd')], 400), ([d for d in sorted(SHEETS) if d.startswith('jn')], 500)):
+for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pact', 'xm', 'hd', 'jn', 'sew'))], 0), ([d for d in sorted(SHEETS) if d.startswith('sup')], 100), ([d for d in sorted(SHEETS) if d.startswith('pact')], 200), ([d for d in sorted(SHEETS) if d.startswith('xm')], 300), ([d for d in sorted(SHEETS) if d.startswith('hd')], 400), ([d for d in sorted(SHEETS) if d.startswith('jn')], 500), ([d for d in sorted(SHEETS) if d.startswith('sew')], 600)):
     for n in range(0, len(group), 2):
         pair = group[n:n + 2]; W = SHEETS[pair[0]].width; num = first + n // 2
         atlas = Image.new('RGBA', (W * len(pair), SHEETS[pair[0]].height))
@@ -158,6 +159,9 @@ for group, first in (([d for d in sorted(SHEETS) if not d.startswith(('sup', 'pa
 # Write the anchors and the atlas places into heroes.js (e.g. SABER_FIGHT, SABER_FIGHT_AT).
 import json, re
 H = ROOT / 'src/heroes.js'; t = H.read_text()
+if ONLY:   # keep what stands there, add the new ones
+    par = lambda name: json.loads(re.sub(r'(\w+):', r'"\1":', re.search(r'const ' + name + r' = (\{[^\n]*\});', t).group(1)))
+    FIGHT = {**par(CONST), **FIGHT}; AT = {**par(CONST + '_AT'), **AT}
 js = lambda o: json.dumps(o, separators=(', ', ': ')).replace('"', '')
 t = re.sub(r'const ' + CONST + r' = \{[^\n]*\};', 'const ' + CONST + ' = ' + js(FIGHT) + ';', t)
 line = 'const ' + CONST + '_AT = ' + js(AT) + ';'

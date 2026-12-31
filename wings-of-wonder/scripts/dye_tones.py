@@ -16,7 +16,7 @@ def tone(im):
     share = (m & (hd(H, k) < 40)).sum() / max(1, n); gold = (op & (H > 28) & (H < 58) & (Sa > .3)).sum() / max(1, n)
     k2 = -1 if share < .16 else round(float(k)); cl = (m & (hd(H, k) < 40)) if k2 >= 0 else (op & (Sa < .3))
     return k2, round(float(V[cl].mean()), 2), round(float(share), 2)
-OWN = dict(thteaparty=(-1, .62), thoasis=(36, .7), thharvest=(36, .7))   # by eye: grey-green cloth, gold cloth
+OWN = dict(sewlinen=(-1, .79), thteaparty=(-1, .62), thoasis=(36, .7), thharvest=(36, .7))   # by eye: grey-green cloth, gold cloth
 DIM = dict(night=.58, copper=.86, plum=.94, sapphire=.9, violet=.95, leaf=.9)
 AIM = dict(night=.5, copper=.5, plum=.55, sapphire=.56, violet=.6, leaf=.56, snow=.9, sun=.78)   # how light the cloth should become on average (others .66)
 DYES = dict(rose=(342, .62, 1.02), coral=(12, .75, 1.05), sun=(42, .85, 1.12), leaf=(105, .6, 1), mint=(162, .6, 1.05), sky=(200, .65, 1.05), sapphire=(222, .8, 1), violet=(268, .62, 1.02), plum=(310, .6, .98), snow=(215, .12, 1.25), night=(236, .55, .55), copper=(22, .75, .9))

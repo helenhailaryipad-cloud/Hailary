@@ -96,6 +96,7 @@ const Garden = {
     // bees, tomatoes and juices (2026-12-31)
     tomato: { name: 'Tomatoes', sell: 12, art: 'i-tomato' }, honey: { name: 'Honey', sell: 65 }, jcarrot: { name: 'Carrot juice', sell: 34 }, jtomato: { name: 'Tomato juice', sell: 62 }, jberry: { name: 'Berry juice', sell: 98 }, japple: { name: 'Apple juice', sell: 145 },
     nectar: { name: 'Honey nectar', sell: 310 }, ginger: { name: 'Gingerbread', sell: 215 }, honeycake: { name: 'Honey cake', sell: 460 },
+    cloth: { name: 'Linen cloth', sell: 400 }, lace: { name: 'Lace', sell: 300 },   // for Sewing (sewing.js)
     tomsoup: { name: 'Tomato Soup', sell: 230, art: 'd-tomsoup', cook: true }, pizza: { name: 'Garden Pizza', sell: 390, art: 'd-pizza', cook: true }, honeyfish: { name: 'Honey Fish', sell: 330, art: 'd-honeyfish', cook: true },
     // from outside the garden (2026-12-27): fish lie in the basket of Moonwater Lake (lake.js), herbs come home from the Walk (forage.js, kept with the dyes; `herb` = not for sale here)
     fish: { name: 'Fish', sell: 25, pic: 'lake-basket' }, dewleaf: { name: 'Dewleaf', sell: 4, art: 'dewleaf', herb: true }, lotus: { name: 'Lotus', sell: 4, art: 'lotus', herb: true }, sunpetal: { name: 'Sunpetal', sell: 4, art: 'sunpetal', herb: true },
@@ -115,7 +116,8 @@ const Garden = {
     { id: 'dairy', name: 'Dairy', lv: 3, price: 5000, recipes: [{ out: 'butter', min: 10, need: { milk: 2 }, lv: 3 }, { out: 'cheese', min: 25, need: { milk: 3 }, lv: 4 },
       { out: 'cream', min: 8, need: { milk: 2 }, lv: 5 }, { out: 'yogurt', min: 20, need: { milk: 2, berry: 2 }, lv: 7 }, { out: 'icecream', min: 35, need: { cream: 1, sugar: 1, berry: 2 }, lv: 9 }] },
     { id: 'loom', name: 'Weaver', lv: 4, price: 8000, recipes: [{ out: 'yarn', min: 15, need: { wool: 2 }, lv: 4 }, { out: 'scarf', min: 40, need: { yarn: 2 }, lv: 5 },
-      { out: 'mittens', min: 50, need: { yarn: 2, wool: 1 }, lv: 6 }, { out: 'blanket', min: 90, need: { yarn: 4, wool: 2 }, lv: 8 }] },
+      { out: 'mittens', min: 50, need: { yarn: 2, wool: 1 }, lv: 6 }, { out: 'blanket', min: 90, need: { yarn: 4, wool: 2 }, lv: 8 },
+      { out: 'cloth', min: 25, need: { yarn: 2 }, lv: 4 }, { out: 'lace', min: 30, need: { yarn: 1, wool: 1 }, lv: 5 }] },
     { id: 'kitchen', name: 'Kitchen', lv: 5, price: 12000, recipes: [{ out: 'pie', min: 30, need: { potato: 3, flour: 1, butter: 1 }, lv: 5 }, { out: 'soup', min: 45, need: { truffle: 1, potato: 2, milk: 1 }, lv: 6 },
       { out: 'berryjam', min: 20, need: { berry: 3, sugar: 1 }, lv: 5 }, { out: 'applejam', min: 30, need: { apple: 3, sugar: 1 }, lv: 7 }, { out: 'pumpsoup', min: 40, need: { pumpkin: 1, milk: 1, butter: 1 }, lv: 8 }] },
     // the juice stand on the pier (2026-12-31)
@@ -170,7 +172,7 @@ const Garden = {
   collectShop(s, id, now = Date.now()) {
     const v = Garden.state(s, now), w = Garden.shop(id), q = v.shops[id]; if (!q) return [];
     const done = q.jobs.filter(j => now >= j.at); q.jobs = q.jobs.filter(j => now < j.at);
-    for (const j of done) { const rc = w.recipes[j.r]; Garden.put(s, rc.out, 1); v.exp += 2; if (w.cook) v.cook.exp += rc.cexp || 0; } return done.map(j => w.recipes[j.r].out);
+    for (const j of done) { const rc = w.recipes[j.r]; Garden.put(s, rc.out, 1); v.exp += 2; if (w.cook) v.cook.exp += rc.cexp || 0; } const outs = done.map(j => w.recipes[j.r].out); if (id === 'loom') globalThis.Sewing?.learn(s, outs); return outs;
   },
   sell(s, id, n = 1) { const g = Garden.goods[id]; n = Math.min(n, Garden.have(s, id)); if (!g || n < 1) return 0; Garden.take(s, id, n); s.gold += g.sell * n; return g.sell * n; },
   // the goods she can make or grow now decide what orders ask for

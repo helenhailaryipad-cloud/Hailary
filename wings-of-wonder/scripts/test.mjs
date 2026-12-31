@@ -44,7 +44,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','lake','holiday','yard','guildyard','caravan','forage','museum','dye'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','lake','holiday','yard','guildyard','caravan','forage','museum','dye','sewing'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -230,16 +230,17 @@ vm.runInContext(`{const C=Challenge,s=defaults(),t0=Date.UTC(2026,10,27,8);s.exp
  if(!valid(JSON.parse(JSON.stringify(s))))throw Error('Save with challenge rejected');}`,context);
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(reinaDresses.length!==86)throw Error('Clothing catalog');
+if(reinaDresses.length!==88)throw Error('Clothing catalog');
 for(const dress of reinaDresses){
   clothingPreview=dress.id;
   if(!reinaLookPath(false,2,dress.id).includes('#registered-'))throw Error('Old body renderer remains');
   const balance=S.gold;
   if(PREMIUM_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Supreme exclusives are never sold for gold');(S.costumes.owned??=[]).push(dress.id);}
   if(PACT_LOOKS.has(dress.id)){wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Star Pact outfits are never sold for gold');const v=Pact.state(S);v.own={...v.own,[dress.id]:1};}
+  if(SEW_LOOKS.has(dress.id)){const sc=screen;wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Sewn gowns are never sold');Sewing.state(S).g[dress.id]=3;S.sewing.k.push(dress.id);screen=sc;}
   if(SEASON_LOOKS.has(dress.id)){const sc=screen;wearOutfit('reina',dress.id,false);if(S.gold!==balance||ownsOutfit(dress.id))throw Error('Holiday costumes are never sold for gold');Season.give(S,dress.id);screen=sc;}
   wearOutfit('reina',dress.id,false);wearOutfit('reina',dress.id,false);
-  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)||PACT_LOOKS.has(dress.id)||SEASON_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
+  if(S.gold!==balance-(PREMIUM_LOOKS.has(dress.id)||PACT_LOOKS.has(dress.id)||SEASON_LOOKS.has(dress.id)||SEW_LOOKS.has(dress.id)?0:dress.gold)||!ownsOutfit(dress.id)||currentDress()!==dress.id||!valid(S))throw Error('Outfit purchase or ownership');
   if(!reinaLookPath(true).includes('#mounted-'+fittedDressId(dress.id)+'-'))throw Error('Mounted outfit');
 }
 S=defaults();
@@ -591,15 +592,16 @@ console.log('PASS: 100 collectable species, legacy catches, exact duplicate stat
 
 vm.runInContext(`
 S=defaults();S.gold=500000;openScreen('fashion');
-if(fittingDresses.length!==88||fittingHairs.length!==26)throw Error('Registered wardrobe incomplete');
+if(fittingDresses.length!==90||fittingHairs.length!==26)throw Error('Registered wardrobe incomplete');
 for(const {id,outfit,gold} of reinaDresses){
  changeFashionTab('Dresses');clothingPreview=id;
  if(!registeredFashionRoom().includes(outfit==='Moonlit Ballerina'?'Amethyst Lace':outfit))throw Error('Missing garment choice');
  if(PREMIUM_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Exclusive gown cannot be bought for gold');S.costumes??={};(S.costumes.owned??=[]).push(id)}
  if(PACT_LOOKS.has(id)){const b0=S.gold;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Star Pact outfit cannot be bought for gold');const v=Pact.state(S);v.own={...v.own,[id]:1}}
+ if(SEW_LOOKS.has(id)){const b0=S.gold,sc=screen;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('A sewn gown cannot be bought');Sewing.state(S).g[id]=3;screen=sc}
  if(SEASON_LOOKS.has(id)){const b0=S.gold,sc=screen;wearRegisteredLook(id,registeredLook().hair);if(S.gold!==b0||registeredLook().dress===id)throw Error('Holiday costume cannot be bought for gold');Season.give(S,id);screen=sc}
  const balance=S.gold;wearRegisteredLook(id,registeredLook().hair);wearRegisteredLook(id,registeredLook().hair);
- if(S.gold!==balance-(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
+ if(S.gold!==balance-(PREMIUM_LOOKS.has(id)||PACT_LOOKS.has(id)||SEASON_LOOKS.has(id)||SEW_LOOKS.has(id)?0:gold)||registeredLook().dress!==id||currentDress()!==id)throw Error('Registered garment purchase '+id);
  for(let hair=1;hair<=10;hair++){
   changeFashionTab('Hair');const before=S.gold,owned=hair===1||styleOwned(styleSets.Hair,hair);
   wearRegisteredLook(id,hair);wearRegisteredLook(id,hair);
@@ -4189,6 +4191,14 @@ S.garden.hives=[1,2,3,4];if(Garden.valid(S.garden))throw Error('Four hives');S.g
 for(const w of Garden.shopsList)for(const rc of w.recipes)for(const k of [rc.out,...Object.keys(rc.need)])if(!Garden.goods[k])throw Error('No such good '+k);for(const k of ['honey','jtomato','tomato','pizza'])if(!ydWhence(k).length)throw Error('Where from '+k);
 for(const [w,o] of [['juice','nectar'],['bakery','honeycake'],['cook','pizza']]){const q=Garden.shop(w),r=q.recipes.findIndex(x=>x.out===o),worth=Object.entries(q.recipes[r].need).reduce((a,[k,c])=>a+Garden.goods[k].sell*c,0);if(worth>=Garden.goods[o].sell)throw Error(o+' is worth less than what goes in')}
 S=keep[0];screen=keep[1];}`,context);console.log('PASS Bees, tomatoes, juices');
+vm.runInContext(String.raw`{const keep=[S,screen,sewId];S=defaults();S.xp=WonderProgress.xpAt(120);S.gold=1e6;const g=Garden.state(S);g.exp=2600;const W=Sewing;
+if(W.next(S).id!=='sewdawn'||W.has(S,'sewlinen')||S.sewing)throw Error('Sewing: a new hero');Garden.buyShop(S,'loom');Garden.give(S,{crop:{yarn:8,wool:9}});const n=Date.now(),r=Garden.shop('loom').recipes.findIndex(x=>x.out==='cloth');for(let i=0;i<3;i++)Garden.make(S,'loom',r,n);Garden.collectShop(S,'loom',n+9e6);
+if(W.level(S).lv!==2||!W.has(S,'sewlinen')||Garden.have(S,'cloth')!==3)throw Error('The Weaver teaches sewing');Garden.give(S,{crop:{yarn:2,lace:2}});for(let i=0;i<3;i++){const a=W.make(S,'sewlinen');if(!a||a.whole!==(i===2))throw Error('Step '+i)}if(!W.owns(S,'sewlinen')||!ownsOutfit('sewlinen')||premiumLocked('sewlinen')||!premiumLocked('sewdawn')||W.make(S,'sewlinen')||Garden.have(S,'cloth'))throw Error('The sewn gown is hers');
+if(WonderGear.stats(S).attack<=WonderGear.stats({...S,sewing:undefined}).attack)throw Error('Its stats');let got=null;for(let i=0;i<W.piecesFor;i++)got=W.piece(S);if(got.gown.id!=='sewdawn'||W.piece(S)||S.sewing.p)throw Error('25 pieces are a pattern, then none');if(!W.why(S,'sewdawn').includes('Lv'))throw Error('Needs its level');
+S.scales=300;if(!W.threadBuy(S,n)||W.threadBuy(S,n)||S.scales!==300-W.threadPrice||S.sewing.t!==1)throw Error('One thread a week');if(!valid(S))throw Error('A save with sewing');if(W.valid({x:1,p:0,k:['none'],g:{},t:0}))throw Error('Unknown pattern');
+let th=0;for(let d=20000;d<20060;d++)th+=SkyFlight.sky(d).filter(o=>o.f.includes('thread')).length;if(th!==10)throw Error('Dawn Thread every sixth day '+th);
+for(const x of W.gowns){if(!fittingDresses.some(([i])=>i===x.id)||!SHOOT_META[x.id]||!FX_CARD_IDS.includes(x.id))throw Error('Art of '+x.id);for(const a of ['male','mage','rogue','summ','pal'])for(const f of ['look-'+x.id,'face-'+x.id])if(!globalThis.__has(a+'-'+f))throw Error(a+' '+x.id);for(const m of ['','-m'])if(!globalThis.__has('sew-'+x.id.slice(3)+m))throw Error('Form '+x.id)}
+sewId='sewdawn';screen='sewing';showSewing();if(!$('#main').innerHTML.includes('sew-steps'))throw Error('Sewing page');[S,screen,sewId]=keep}`,Object.assign(context,{__has:n=>fs.existsSync('src/assets/generated/'+n+'.webp')}));console.log('PASS Sewing: the Weaver teaches, patterns from the hidden gate, three steps, a gown nobody can buy');
 // Treasure Gallop (gallop.js) and the picture of every stage boss
 {const arts=vm.runInContext(`JSON.stringify([...new Set([...MatDun.list.flatMap(d=>[0,1,2,3].map(k=>stgDungeon(matRun(d.id,k)).art)),...DUNGEONS.filter(d=>!WonderGear.bossTryout(d.id)).map(d=>stgFoeArt(d.id))])])`,context);for(const a of JSON.parse(arts))assert(fs.existsSync('src/assets/generated/'+a+'.webp'),'Stage boss has a picture: '+a);}
 vm.runInContext(String.raw`{const keep=[S,screen],G=Gallop,rng=k=>()=>(k=(k*16807)%2147483647)/2147483647;S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(30);

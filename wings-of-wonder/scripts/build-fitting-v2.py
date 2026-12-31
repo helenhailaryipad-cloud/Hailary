@@ -214,7 +214,7 @@ PAINTED = ['emberveil', 'dawnpetal', 'nightbloom', 'sunweave', 'tidal', 'willow'
            'swim',   # swimsuit for Moonpool Springs (2026-12-12, gathering.js; not sold)
            'win1', 'win2', 'win3',   # the best three pairs of Two Wings (2026-12-28, parade.js; not sold)
            'pactlantern', 'pactmoon', 'pactpicnic', 'pactcomet',   # Star Pact union outfits (2026-12-15, pact.js; not sold)
-           'xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'hdqipao', 'hdlion', 'hdharlequin', 'hdvenice', 'hdcupid', 'hdrose', 'jnicelan', 'jnaurora']   # Holiday Shop costumes (2026-12-16, season.js)
+           'xmsnow', 'xmtree', 'xmpenguin', 'xmelf', 'xmfairy', 'xmangel', 'hdqipao', 'hdlion', 'hdharlequin', 'hdvenice', 'hdcupid', 'hdrose', 'jnicelan', 'jnaurora', 'sewlinen', 'sewdawn']   # Holiday Shop costumes (2026-12-16, season.js)
 def build_painted(name):  # repainted on the base body at 1024 x 1536
     P = arr(Image.open(SRC/'fitting-control/painted'/(name+'.png')))
     free = None

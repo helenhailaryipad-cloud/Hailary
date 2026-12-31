@@ -48,16 +48,17 @@ comp = lambda a: a[..., :3] * (a[..., 3:4] / 255) + 128 * (1 - a[..., 3:4] / 255
 # the same empty tabby; the empty mounts are shared (male-mount-<mount>).
 HERO = sys.argv[sys.argv.index('--hero') + 1] if '--hero' in sys.argv else None   # mage | rogue
 MAGE = bool(HERO)
-args = [a for a in sys.argv[1:] if a not in ('--hero', HERO)]
+ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''   # `--only sew`: just this group of looks
+args = [a for a in sys.argv[1:] if a not in ('--hero', HERO, '--only', ONLY)]
 only = set(args); want = lambda n: not only or n in only
 # Without names only items missing from the cache (or older than their source) are built.
 fresh = lambda name, src: not only and (CACHE / f'{name}.png').exists() and (CACHE / f'{name}.png').stat().st_mtime >= src.stat().st_mtime
 E = arr(SRC / 'empty-silver-tabby.webp')
 RIDERS, PREFIX = (ROOT / 'scripts/art-source/fitting-control' / HERO / 'ride', HERO) if HERO else (SRC, 'male')
-for p in ([] if MAGE else sorted(SRC.glob('empty-*.webp'))):
+for p in ([] if MAGE or ONLY else sorted(SRC.glob('empty-*.webp'))):
     k = p.stem[6:]
     if want(k) and not fresh('male-mount-' + k, p): save('male-mount-' + k, arr(p)); print('mount', k)
-for p in sorted(RIDERS.glob('*.webp')):
+for p in sorted(RIDERS.glob(ONLY + '*.webp')):
     if p.stem.startswith('empty-') or not want(p.stem) or fresh(PREFIX + '-ride-' + p.stem, p): continue
     P = arr(p); d = np.maximum(np.abs(comp(P) - comp(E)).max(-1), np.where(E[..., 3] < 40, P[..., 3] - E[..., 3], 0))   # alpha too: a silver blade over the empty background is close to grey
     yy, xx = np.mgrid[0:1024, 0:1024]; HEAD = (xx >= 690) & (yy <= 520) & (E[..., 3] > 40)   # only where the cat is: a long blade over empty sky stays   # the tabby's head: the model redraws it a little; the rider never reaches it
@@ -82,15 +83,18 @@ def write_at(key, at):
     t = re.sub(r'RIDE_AT\.' + key + r' = \{[^\n]*\};', line, t) if ('RIDE_AT.' + key + ' = ') in t else t.replace('const RIDE_AT = {};', 'const RIDE_AT = {};\n' + line, 1)
     H.write_text(t)
 riders = sorted((f.stem[len(PREFIX) + 6:], f) for f in CACHE.glob(PREFIX + '-ride-*.png'))
-# Supreme looks' riders (`sup<set>`) go into their own atlases from number 100 (chat asset store).
-at = atlas([r for r in riders if not r[0].startswith(('sup', 'pact', 'xm', 'hd', 'jn'))], PREFIX + '-riders')
-at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
-at.update(atlas([r for r in riders if r[0].startswith('pact')], PREFIX + '-riders', 200, False))   # Star Pact looks (2026-12-15)
-at.update(atlas([r for r in riders if r[0].startswith('xm')], PREFIX + '-riders', 300, False))   # Holiday Shop looks (2026-12-16)
-at.update(atlas([r for r in riders if r[0].startswith('hd')], PREFIX + '-riders', 400, False))   # Jan-Feb holidays (2026-12-20)
-at.update(atlas([r for r in riders if r[0].startswith('jn')], PREFIX + '-riders', 500, False))   # Ice Lantern Festival (2026-12-20)
+if ONLY:
+    at = json.loads(re.search(r'RIDE_AT\.' + PREFIX + r' = (\{[^\n]*\});', (ROOT / 'src/heroes.js').read_text()).group(1)); at.update(atlas([r for r in riders if r[0].startswith(ONLY)], PREFIX + '-riders', {'sup': 100, 'pact': 200, 'xm': 300, 'hd': 400, 'jn': 500, 'sew': 600}[ONLY], False))
+else:
+    # Supreme looks' riders (`sup<set>`) go into their own atlases from number 100 (chat asset store).
+    at = atlas([r for r in riders if not r[0].startswith(('sup', 'pact', 'xm', 'hd', 'jn', 'sew'))], PREFIX + '-riders')
+    at.update(atlas([r for r in riders if r[0].startswith('sup')], PREFIX + '-riders', 100, False))
+    at.update(atlas([r for r in riders if r[0].startswith('pact')], PREFIX + '-riders', 200, False))   # Star Pact looks (2026-12-15)
+    at.update(atlas([r for r in riders if r[0].startswith('xm')], PREFIX + '-riders', 300, False))   # Holiday Shop looks (2026-12-16)
+    at.update(atlas([r for r in riders if r[0].startswith('hd')], PREFIX + '-riders', 400, False))   # Jan-Feb holidays (2026-12-20)
+    at.update(atlas([r for r in riders if r[0].startswith('jn')], PREFIX + '-riders', 500, False)); at.update(atlas([r for r in riders if r[0].startswith('sew')], PREFIX + '-riders', 600, False))   # Ice Lantern Festival (2026-12-20)
 write_at(PREFIX, at)
-if not HERO:
+if not HERO and not ONLY:
     # Star Rites mounts go last so the places of the older mounts stay the same.
     LAST = ['hoard-wyrm', 'ember-salamander', 'moon-swan', 'crescent-lynx', 'star-whale', 'meteor-hound', 'petal-qilin', 'bloom-capy', 'frostbell-reindeer', 'frostpaw-bear', 'fortune-lion', 'rose-fawn', 'aurora-owl', 'drake-onyx', 'drake-crimson', 'drake-prism']
     mounts = sorted(((f.stem[11:], f) for f in CACHE.glob('male-mount-*.png')), key=lambda m: (m[0] in LAST, LAST.index(m[0]) if m[0] in LAST else 0, m[0]))
