@@ -49,7 +49,7 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 // Leave the hall for the room `id`; the fight goes on.
 function bgfLeave(id) {
   const g = game;
-  if (g?.mode === 'dungeon' && g.ended && g.victoryAt && !g.bgRun) { if (lootSeen(g)) { dungeonAfter(g, id); return; } bgfDone = () => dungeonVictory(g); gamePaused = false; openScreen(id); bgfPill(); return; }
+  if (g?.mode === 'dungeon' && g.ended && g.victoryAt && !g.bgRun) { if (lootSeen(g)) { gamePaused = false; openScreen(id); return; } bgfDone = () => dungeonVictory(g); gamePaused = false; openScreen(id); bgfPill(); return; }
   if (!bgfCan()) { go(id); return; }
   const share = (a, b) => Math.max(0, Math.min(1, a / Math.max(1, b))), f0 = share(g.enemy.hp, g.enemy.maxhp), h0 = share(g.hp, g.maxhp);
   gamePaused = false; g.auto = true; g.autoHold = 0; g.bgRun = true; g.bgEnd = null;

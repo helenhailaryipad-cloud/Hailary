@@ -323,7 +323,7 @@ function autoPilot(g,dt){
 // THE LOOT LIES IN THE HALL (2026-12-31, two photos of hers from the reference: glowing globes on the floor, a beam over rare ones, the hero gathers them; ours are lilies of light).
 // Every prize of the fight falls out of the boss as a lily in the colour of its quality with its picture inside; rare ones send up a beam. She runs across and each one she passes flies to her, "+ name" beside it.
 // A tap goes straight to the result window. Pure picture: everything was paid before. Fights without a list of prizes keep the chest and the coins.
-const LOOT_SHOW=4700,LOOT_RUN=[1.55,3.7],LOOT_MAX=14;
+const LOOT_SHOW=4700,LOOT_RUN=[1.55,3.7],LOOT_BACK=[4.4,5.9],LOOT_MAX=14;
 function lootDrops(g){
  if(g.drops)return g.drops;const W=WonderGear,l=[],r=typeof bagHue==='function'?k=>bagHue(k):()=>'#b89cff';
  const item=(id,n,rare)=>{const it=W.bagItemById[id];if(it&&n)l.push({html:bagIcon(id),col:r(it.rarity),name:it.name,n,rare:!!rare})};
@@ -355,6 +355,12 @@ function lootNotes(g){
 }
 // She has seen everything in the hall: then no window follows (user 2026-12-31: "she gathers them, and that is all; then she is ready for the next boss").
 function lootSeen(g){return motionAllowed()&&typeof document.createElement==='function'&&!!g?.crawl&&lootDrops(g).length+lootNotes(g).length>0}
+// She stays in the hall (user 2026-12-31, photo of the war hall): the list beside her becomes the choice of the next boss, opened when she has gathered, or at once by a tap on the hall.
+function hallFree(g){if(g.free)return;g.free=true;crawlList(g)}
+function hallWait(g){const run=()=>{document.removeEventListener('pointerdown',tap,true);if(game===g)hallFree(g)},tap=e=>{if(e.target?.id==='game'&&performance.now()-g.victoryAt>700)run()};document.addEventListener('pointerdown',tap,true);setTimeout(run,LOOT_RUN[1]*1000+250)}
+function hallRow(o){return `<button class="cl-row cl-go ${o.cls||''}" ${o.dis?'disabled':''} onclick="${o.act}" aria-label="${o.name}">${denPlain}${foeFace(o.art)}<b>${o.name}</b><em>${o.st||''}</em></button>`}
+function hallNext(g){const d=g.dungeon,A=WonderAdventure,cost=A.bossEnergy(d.tier),L=level();
+ return DUNGEONS.filter(x=>x.tier===d.tier).map(x=>{const t=WonderGear.bossTryout(x.id),done=t&&A.tryoutDone(S,x.tier),far=L<x.recommended;return hallRow({art:x.art||x.id,name:bossShort(x.boss).replace('<br>',' '),dis:done||far,cls:done||far?'off':'',act:`lobbyDungeon='${x.id}';launchBattle('dungeon','${x.id}')`,st:done?'Defeated':far?'Lv. '+x.recommended:t?'Free':uiIcon('energy')+cost})}).join('')}
 // one small picture per prize: the thing inside the globe, the tinted lily around it (made once, when both pictures are there)
 function lootSprite(d){
  if(d.sp)return d.sp;const lily=artBitmap('loot-lily');if(!lily?.complete||!lily.naturalWidth)return null;
@@ -372,6 +378,9 @@ function drawLoot(c,g,k){
  // she runs over the floor; her pets go along
  const t=Math.max(0,Math.min(1,(k-LOOT_RUN[0])/(LOOT_RUN[1]-LOOT_RUN[0]))),q=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,was=h.x;
  if(l.length)h.x=from.x+(600-from.x)*q,h.y=from.y+(364-from.y)*Math.min(1,t*3)-(t>0&&t<1&&motionAllowed()?Math.abs(Math.sin(k*9))*7:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-was;
+ // then she walks back to her place and waits for the next boss
+ if(l.length&&k>LOOT_BACK[0]){const z=Math.min(1,(k-LOOT_BACK[0])/(LOOT_BACK[1]-LOOT_BACK[0])),r=z*z*(3-2*z),o=h.x;h.x=600+(from.x-600)*r;h.y=364+(from.y-364)*r-(z<1&&motionAllowed()?Math.abs(Math.sin(k*9))*6:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-o}
+ if(g.free&&(g.freeAt??0)<k){g.freeAt=k+2;crawlList(g)}
  const pop=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),R=88;
  for(const d of [...l].sort((x,y)=>x.y-y.y)){
   const u=(k-d.at)/.7;if(u<0)continue;const sp=lootSprite(d);let x=ex+(d.x-ex)*pop(u),y=ey+(d.y-ey)*pop(u)-Math.sin(Math.min(1,u)*Math.PI)*120,s=1,al=1;
@@ -390,12 +399,12 @@ function drawLoot(c,g,k){
 // the end of a won fight: show the result when the picture has played, or at once on a tap
 function winWait(g,fn,ms){
  let on=false;const run=()=>{if(on)return;on=true;clearTimeout(t);document.removeEventListener?.('pointerdown',tap,true);fn()},t=setTimeout(run,ms??(!lootSeen(g)?DUNGEON_WIN_SHOW:lootDrops(g).length?LOOT_SHOW:3300));
- const tap=e=>{if(e.target?.id==='game'&&game===g&&(performance.now()-g.victoryAt)>900)run()};document.addEventListener?.('pointerdown',tap,true);
+ const tap=e=>{if(!g.free&&e.target?.id==='game'&&game===g&&(performance.now()-g.victoryAt)>900)run()};document.addEventListener?.('pointerdown',tap,true);
 }
 function drawCrawlVictory(c,g){
  const now=typeof performance!=='undefined'?performance.now():Date.now(),k=g.victoryK??(now-g.victoryAt)/1000,e=g.crawl.enemy;
- if(!g.lootFrom){g.lootFrom={x:g.crawl.hero.x,y:g.crawl.hero.y,ex:e.x};if(g.foeB)g.foeB.v=0;document.querySelector?.('.crawl-actions')?.classList?.add('won')}
- const ex=g.lootFrom.ex,ey=e.y-110;if(k>1.15&&motionAllowed())e.x=2000;/* she looks where she runs */
+ if(!g.lootFrom){g.hitFX=[];g.effects=[];g.lootFrom={x:g.crawl.hero.x,y:g.crawl.hero.y,ex:e.x};if(g.foeB)g.foeB.v=0;document.querySelector?.('.crawl-actions')?.classList?.add('won')}
+ const ex=g.lootFrom.ex,ey=e.y-110;const back=lootSeen(g)?(k-LOOT_BACK[0])/(LOOT_BACK[1]-LOOT_BACK[0]):-1;if(k>1.15&&motionAllowed())e.x=back>0&&back<1?-2000:2000;/* she looks where she runs */
  const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  c.save();
  // the guardian: shake + white flash, then a fade out as it swells
@@ -431,10 +440,10 @@ function crawlHUD(g){const a=g.crawl;if(!a)return;const buttons=$('#crawlCombatB
 crawlList(g);crawlInfo(g);const route=$('#dungeonRoute');if(route)paintGameHTML('#dungeonRoute',CRAWL_ROOMS.map((label,i)=>`<span class="${i===g.stage?'current':i<g.stage?'cleared':''}">${i<g.stage?uiIcon('check'):i+1} ${label}</span>`).join('<b>›</b>'));const objective=$('#dungeonObjective');if(objective)hudText(objective,g.ended?(g.won?'Boss defeated! Your treasure is ready.':'Retreat, upgrade and try again.'):a.exitReady?'Hall cleared! Tap the glowing arrow on the right.':g.stage===2?'Final boss: '+g.enemy.name+' · Dodge the incoming strike!':a.engaged?'Defeat the guardian to open the next hall.':'Explore the hall. Tap the floor to guide REINA.');}
 // Boss List beside the skill wheel (the reference's fight shows its bosses and the energy): the three halls of this run
 // with their guardians (Defeated / Fighting / Hall n) and, in Guardian Hunt, the energy chip.
-function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}if(g.mode==='chest'){chhList(g);return}const rows=CRAWL_ROOMS.map((label,i)=>{if(g.mode==='dungeon'&&i<2)return '';const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
+function crawlList(g){if(!$('#crawlList')||g.mode==='stage')return;if(g.mode==='cloud'){cloudCrawlList(g);return}if(g.mode==='wboss'){rallyList(g);return}if(g.mode==='chest'){chhList(g);return}const free=g.free&&g.mode==='dungeon';$('#crawlList').classList?.toggle('free',!!free);const rows=free?hallNext(g):CRAWL_ROOMS.map((label,i)=>{if(g.mode==='dungeon'&&i<2)return '';const done=i<g.stage||i===g.stage&&(g.enemy.hp<=0||g.crawl.exitReady),st=done?'done':i===g.stage?'now':'next',name=g.dungeon?.enemy?.[i]||label;
  return `<div class="cl-row ${st}"><b>${i===2&&g.mode!=='dungeon'?'Boss · ':''}${name}</b><span>${st==='done'?'Defeated':st==='now'?'Fighting':'<u>Hall </u>'+(i+1)}</span></div>`}).join('');
  const en=g.mode==='dungeon'&&typeof energyChip==='function'&&typeof S!=='undefined'&&S.adventure?`<div class="cl-en"><span>Energy</span>${energyChip()}</div>`:'';
- paintGameHTML('#crawlList',`<div class="cl-head">${g.mode==='dungeon'?'Boss':'Boss List'}</div>${rows}${en}`)}
+ paintGameHTML('#crawlList',`<div class="cl-head">${free?'Next boss':g.mode==='dungeon'?'Boss':'Boss List'}</div>${rows}${en}`)}
 // Info under the fight (user 2026-12-11: "besides the fight we have no chat and no information"): the day's task for this
 // kind of fight (Day Plan row with its count, tap = nothing while fighting) and the latest Globe chat lines; a tap on
 // the chat opens the chat sheet over the hall (the fight goes on). Refreshed every CRAWL_INFO_MS.

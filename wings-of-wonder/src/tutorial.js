@@ -13,7 +13,7 @@ const Tutorial = {
       dungeons: ['.rl-go', 'The Try-out guardian is free once a day. Tap Proceed Now.'],
       dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and take the treasure.'] } },
     { id: 'back', done: (s, b, scr) => scr === 'home', at: {
-      dungeon: ['#resultCard .wr-buttons button:last-child', 'Victory! Gold, gear and a chest went into your bag. Tap Guardian Hunt.', 'Victory! Everything you gather goes into your bag.'],
+      dungeon: ['#main:has(.crawl-list.free) [data-back]', 'Victory! Everything you gather goes into your bag. Then tap the winged cross.', 'Victory!'],
       dungeons: ['[data-back]', 'Now back home: tap the winged cross.'] } },
     { id: 'pet', done: (s, b) => Tutorial.petLv(s) > b.pl, at: {
       home: ['.city-skills .home-pet:not(.empty)', 'This little dragon fights at your side. Tap it.'],
