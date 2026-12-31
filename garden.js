@@ -4,9 +4,10 @@
 // the time left, watering AI friends' gardens for a bonus, harvest -> gold / XP / materials / bag items, Garden EXP and
 // chests for total harvests. All numbers are placeholders. Optional save field S.garden (Garden.valid).
 const Garden = {
-  beds: 6,
+  beds: 12,
   openFree: 3,
-  bedPrice: [0, 0, 0, 2000, 5000, 10000],
+  // twelve beds since 2026-12-31 (six before); the last six also wait for a garden level
+  bedPrice: [0, 0, 0, 2000, 5000, 10000, 19000, 34000, 57000, 83000, 116000, 158000], bedLv: [1, 1, 1, 1, 1, 1, 3, 4, 5, 6, 7, 8],
   waterDaily: 5,
   waterCut: 0.25,          // a watering takes 25% of the time left (at least 10 minutes), once per planting
   waterMin: 30e3,             // at least 30 s sooner
@@ -150,7 +151,8 @@ const Garden = {
       { out: 'pizza', min: 22, need: { flour: 2, tomato: 3, cheese: 1 }, clv: 5, cexp: 38, buff: { k: 'shield', fx: { shieldHealthPercent: 8 }, h: 2, text: 'Shield HP +8%' } },
     ] },
   ],
-  queue: 3, orderSlots: 6, orderWait: 2 * 60e3,
+  queue: 3, batch: 5,   // one place on the shelf holds up to `batch` of the same thing, made one after another (job.n)
+  orderSlots: 6, orderWait: 2 * 60e3,
   // `orderBundles` marked orders a UTC day pay a Crystal Bundle on top (prisms until 2026-12-27: no free prisms any more; the order's flag is still called `prisms`) (turning the board over had no end), and the gold of an order grows with
   // the hero (`orderGrow` levels = once more its worth), or a day's cooking is worth nothing beside one dungeon
   orderBundles: 2, orderGrow: 100,
@@ -163,16 +165,17 @@ const Garden = {
   shop(id) { return Garden.shopsList.find(x => x.id === id); },
   buyShop(s, id) { const v = Garden.state(s), w = Garden.shop(id); if (!w || v.shops[id] || Garden.level(s).lv < w.lv || s.gold < w.price) return false; s.gold -= w.price; v.shops[id] = { jobs: [] }; return true; },
   // jobs run one after another: a new job starts when the last one in the queue ends (or now)
-  make(s, id, r, now = Date.now()) {
+  makeMax(s, rc) { return Math.min(Garden.batch, ...Object.entries(rc.need).map(([k, n]) => Math.floor(Garden.have(s, k) / n))); },
+  make(s, id, r, now = Date.now(), n = 1) {
     const v = Garden.state(s, now), w = Garden.shop(id), q = v.shops[id], rc = w?.recipes[r];
-    if (!q || !rc || Garden.recipeWhy(s, w, rc) || q.jobs.length >= Garden.queue || Object.entries(rc.need).some(([k, n]) => Garden.have(s, k) < n)) return false;
-    for (const [k, n] of Object.entries(rc.need)) Garden.take(s, k, n);
-    const start = Math.max(now, ...q.jobs.map(j => j.at)); q.jobs.push({ r, at: start + Garden.jobMs(s, rc) }); return true;
+    if (!q || !rc || Garden.recipeWhy(s, w, rc) || q.jobs.length >= Garden.queue || !(n >= 1) || n > Garden.makeMax(s, rc)) return false;
+    for (const [k, c] of Object.entries(rc.need)) Garden.take(s, k, c * n);
+    const start = Math.max(now, ...q.jobs.map(j => j.at)); q.jobs.push(n > 1 ? { r, at: start + Garden.jobMs(s, rc) * n, n } : { r, at: start + Garden.jobMs(s, rc) }); return true;
   },
   collectShop(s, id, now = Date.now()) {
     const v = Garden.state(s, now), w = Garden.shop(id), q = v.shops[id]; if (!q) return [];
     const done = q.jobs.filter(j => now >= j.at); q.jobs = q.jobs.filter(j => now < j.at);
-    for (const j of done) { const rc = w.recipes[j.r]; Garden.put(s, rc.out, 1); v.exp += 2; if (w.cook) v.cook.exp += rc.cexp || 0; } const outs = done.map(j => w.recipes[j.r].out); if (id === 'loom') globalThis.Sewing?.learn(s, outs); return outs;
+    for (const j of done) { const rc = w.recipes[j.r], n = j.n || 1; Garden.put(s, rc.out, n); v.exp += 2 * n; if (w.cook) v.cook.exp += (rc.cexp || 0) * n; } const outs = done.flatMap(j => Array(j.n || 1).fill(w.recipes[j.r].out)); if (id === 'loom') globalThis.Sewing?.learn(s, outs); return outs;
   },
   sell(s, id, n = 1) { const g = Garden.goods[id]; n = Math.min(n, Garden.have(s, id)); if (!g || n < 1) return 0; Garden.take(s, id, n); s.gold += g.sell * n; return g.sell * n; },
   // the goods she can make or grow now decide what orders ask for
@@ -210,7 +213,7 @@ const Garden = {
   seed(id) { return Garden.seeds.find(x => x.id === id); },
   state(s, now = Date.now()) {
     const v = s.garden ??= {};
-    v.open ??= Garden.openFree; v.plots ??= Array.from({ length: Garden.beds }, () => null); v.exp ??= 0; v.harvests ??= 0; v.got ??= []; v.farm ??= []; v.feed ??= {}; v.store ??= {}; v.shops ??= {}; v.hives ??= []; v.orders ??= []; v.oseq ??= 0; v.odone ??= 0; v.cook ??= { exp: 0 }; v.buffs ??= {}; v.pets ??= []; v.out ??= [];
+    v.open ??= Garden.openFree; v.plots ??= []; while (v.plots.length < Garden.beds) v.plots.push(null); v.exp ??= 0; v.harvests ??= 0; v.got ??= []; v.farm ??= []; v.feed ??= {}; v.store ??= {}; v.shops ??= {}; v.hives ??= []; v.orders ??= []; v.oseq ??= 0; v.odone ??= 0; v.cook ??= { exp: 0 }; v.buffs ??= {}; v.pets ??= []; v.out ??= [];
     const d = Garden.day(now); if (!v.today || v.today.d !== d) v.today = { d, water: 0, friends: [] };
     return v;
   },
@@ -219,7 +222,7 @@ const Garden = {
   unlocked(s, i) { return Garden.level(s).lv >= Garden.seedLv(i); },
   left(p, now = Date.now()) { return p ? Math.max(0, p.at - now) : 0; },
   ripe(p, now = Date.now()) { return !!p && now >= p.at; },
-  buyBed(s) { const v = Garden.state(s), i = v.open, price = Garden.bedPrice[i]; if (i >= Garden.beds || s.gold < price) return false; s.gold -= price; v.open++; return true; },
+  buyBed(s) { const v = Garden.state(s), i = v.open, price = Garden.bedPrice[i]; if (i >= Garden.beds || s.gold < price || Garden.level(s).lv < Garden.bedLv[i]) return false; s.gold -= price; v.open++; return true; },
   plant(s, bed, id, now = Date.now()) {
     const v = Garden.state(s, now), sd = Garden.seed(id), i = Garden.seeds.indexOf(sd);
     if (!sd || bed < 0 || bed >= v.open || v.plots[bed] || !Garden.unlocked(s, i) || s.gold < sd.price) return false;
@@ -316,10 +319,10 @@ const Garden = {
   valid(v) {
     const int = n => Number.isSafeInteger(n) && n >= 0;
     return v === undefined || (!!v && typeof v === 'object' && (v.open === undefined || int(v.open) && v.open <= Garden.beds)
-      && (v.plots === undefined || Array.isArray(v.plots) && v.plots.length === Garden.beds && v.plots.every(p => p === null || !!p && !!Garden.seed(p.seed) && int(p.at) && (p.set === undefined || int(p.set)) && (p.w === undefined || p.w === 1)))
+      && (v.plots === undefined || Array.isArray(v.plots) && v.plots.length >= 6 && v.plots.length <= Garden.beds && v.plots.every(p => p === null || !!p && !!Garden.seed(p.seed) && int(p.at) && (p.set === undefined || int(p.set)) && (p.w === undefined || p.w === 1)))
       && (v.farm === undefined || Array.isArray(v.farm) && v.farm.length <= Garden.animals.length * Garden.perKind && v.farm.every((f, i) => !!f && f.k === Garden.animals[Math.floor(i / Garden.perKind)].k && int(f.at))) && (v.goods === undefined || int(v.goods))
       && (v.store === undefined || !!v.store && typeof v.store === 'object' && Object.entries(v.store).every(([k, n]) => !!Garden.goods[k] && int(n)))
-      && (v.shops === undefined || !!v.shops && typeof v.shops === 'object' && Object.entries(v.shops).every(([k, q]) => !!Garden.shop(k) && !!q && Array.isArray(q.jobs) && q.jobs.length <= Garden.queue && q.jobs.every(j => int(j.r) && j.r < Garden.shop(k).recipes.length && int(j.at))))
+      && (v.shops === undefined || !!v.shops && typeof v.shops === 'object' && Object.entries(v.shops).every(([k, q]) => !!Garden.shop(k) && !!q && Array.isArray(q.jobs) && q.jobs.length <= Garden.queue && q.jobs.every(j => int(j.r) && j.r < Garden.shop(k).recipes.length && int(j.at) && (j.n === undefined || int(j.n) && j.n >= 1 && j.n <= Garden.batch))))
       && (v.orders === undefined || Array.isArray(v.orders) && v.orders.length <= Garden.orderSlots && v.orders.every(o => !!o && !!o.need && Object.entries(o.need).every(([k, n]) => !!Garden.goods[k] && int(n)) && int(o.gold) && int(o.gexp) && int(o.prisms) && int(o.at)))
       && (v.hives === undefined || Array.isArray(v.hives) && v.hives.length <= Garden.hives.length && v.hives.every(int))
       && (v.oseq === undefined || int(v.oseq)) && (v.odone === undefined || int(v.odone))
