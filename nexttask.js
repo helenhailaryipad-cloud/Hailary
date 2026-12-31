@@ -45,9 +45,9 @@ const NextTask = {
   task(r) { return { kind: 'task', text: this.verb[r.id] || 'Raid the ' + r.name, sub: r.id.startsWith('md-') ? 'Material Dungeon' : r.name, art: r.art || (r.mat ? 'forge-' + r.mat : 'hud-quest'), go: r.go, n: r.n, of: r.times }; },
   // the list behind the line (user 2026-12-27: yes): the next step and what is still open today, a few rows only
   todayMax: 5,
-  today(s, lv, now, first) {
+  today(s, lv, now, first, max = this.todayMax) {
     const out = first && first.kind !== 'done' ? [first] : [];
-    if (typeof MustDo !== 'undefined') for (const r of MustDo.list(s, lv, now).filter(r => !r.done && this.usable(s, r, now)).sort((a, b) => this.rank(a.id) - this.rank(b.id))) { if (out.length >= this.todayMax) break; if (!out.some(o => o.go === r.go)) out.push(this.task(r)); }
+    if (typeof MustDo !== 'undefined') for (const r of MustDo.list(s, lv, now).filter(r => !r.done && this.usable(s, r, now)).sort((a, b) => this.rank(a.id) - this.rank(b.id))) { if (out.length >= max) break; if (!out.some(o => o.go === r.go)) out.push(this.task(r)); }
     return out;
   },
   // {kind, text, sub, art, go, n, of}
@@ -94,21 +94,23 @@ function nextTaskNow() {
     return NextTask.pick(S, level(), Date.now(), { gear: gearStep(), claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
   } catch (e) { return { kind: 'done', text: 'Day Plan', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
 }
-// To do (2026-12-31, the user with two photos of a game she plays: the list of the day hangs right on the picture at the left in short lines and folds away with one tap): three short lines beside the To do icon, on the painting itself, no
+// To do (2026-12-31, the user with two photos of a game she plays: the list of the day hangs right on the picture at the left in short lines and folds away with one tap): short lines beside the To do icon, on the painting itself, no
 // window. A tap on a line leads there, a tap on the icon folds the list away or brings it back (kept per device, `wow-todo`). First the next step, then a gift that waits, then what is still open today. The whole day stands in Day Plan.
 const ntOpen = () => { try { return localStorage.getItem('wow-todo') !== '0'; } catch { return true; } };
 function homeNextTask() {
   const on = ntOpen() && !(typeof tutActive === 'function' && tutActive());
   return `<button class="city-reward city-todo" onclick="ntToday()" aria-label="To do" aria-expanded="${on}"><img src="${homeArt('home-todo')}" alt=""><small>To do</small></button>${on ? ntList() : ''}`;
 }
-function ntRows(max = 3) {
-  const first = nextTaskNow(), shut = typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE ? Unlocks.list.filter(u => !Unlocks.open(S, u)) : [], rest = NextTask.today(S, level(), Date.now(), first), out = rest.slice(0, 1);
-  const gift = (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut)).find(c => !out.some(o => o.go === c[1])); if (gift) out.push({ kind: 'claim', text: gift[0], sub: 'A gift waits', art: 'hi-claim', go: gift[1] });
-  for (const t of rest.slice(1)) if (out.length < max) out.push(t);
+let ntAt = 0;   // how far the list was scrolled: home is redrawn often
+// every open thing of today in one list: the next step, the gifts that wait, then all tasks; about three lines are seen, the finger scrolls the rest
+function ntRows() {
+  const first = nextTaskNow(), shut = typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE ? Unlocks.list.filter(u => !Unlocks.open(S, u)) : [], rest = NextTask.today(S, level(), Date.now(), first, 99), out = rest.slice(0, 1);
+  for (const c of (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut))) if (!out.some(o => o.go === c[1])) out.push({ kind: 'claim', text: c[0], sub: 'A gift waits', art: 'hi-claim', go: c[1] });
+  for (const t of rest.slice(1)) if (!out.some(o => o.go === t.go)) out.push(t);
   return out.length ? out : [first];
 }
 function ntList() {
-  return `<div class="nt-list">${ntRows().map(t => `<button class="nl-row nl-${t.kind}" onclick="${t.go.replace(/"/g, '&quot;')}">${typeof denPlain !== 'undefined' ? denPlain : ''}<img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"><span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b><small>${t.of ? t.n + ' / ' + t.of : t.sub || 'Go'}</small></span></button>`).join('')}</div>`;
+  return `<div class="nt-list" onscroll="ntAt=this.scrollTop">${ntRows().map(t => `<button class="nl-row nl-${t.kind}" onclick="${t.go.replace(/"/g, '&quot;')}">${typeof denPlain !== 'undefined' ? denPlain : ''}<img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"><span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b><small>${t.of ? t.n + ' / ' + t.of : t.sub || 'Go'}</small></span></button>`).join('')}</div>`;
 }
 function ntToday() {
   const old = document.querySelector?.('.nt-list'), btn = document.querySelector?.('.city-todo'); if (!btn) return false; try { localStorage.setItem('wow-todo', old ? '0' : '1'); } catch { /* this visit only */ }

@@ -80,7 +80,7 @@ function strollZoomKeep() { try { localStorage.setItem('wow-zoom', strollCam.z.t
 const strollWorld = (x, y) => { const c = strollCam, g = strollGeo; return [(x - g.W / 2) / c.z + c.x, (y - g.H / 2) / c.z + c.y]; };
 function strollDown(ev) {
   if (ev.button > 0 || !ev.target?.closest) return; const hud = strollHud(); if (!hud?.classList.contains('sc') || !hud.contains(ev.target) || !strollGeo) return; strollQuiet = Date.now();
-  if (ev.target.closest('button,a,input,.city-chat,.city-drawer,.hm-pop,.city-wallet,.city-rush,.city-preview,.city-dock,.chat-sheet,.herald')) return;
+  if (ev.target.closest('button,a,input,.nt-list,.city-chat,.city-drawer,.hm-pop,.city-wallet,.city-rush,.city-preview,.city-dock,.chat-sheet,.herald')) return;
   const H = hud.getBoundingClientRect(), x = ev.clientX - H.left, y = ev.clientY - H.top; strollTouch.set(ev.pointerId, [x, y]);
   if (strollTouch.size === 2) { if (strollPress) clearTimeout(strollPress.hold); strollPress = null; strollP.stick = null; const [a, b] = [...strollTouch.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; strollPinch = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z: strollCam.z, at: strollWorld(mx, my) }; return; }
   if (strollTouch.size > 2 || strollPress) return; const me = strollPress = { id: ev.pointerId, x, y, dx: 0, dy: 0, t: Date.now(), on: false }; me.hold = setTimeout(() => { if (strollPress === me) me.on = true; }, Stroll.holdMs);
