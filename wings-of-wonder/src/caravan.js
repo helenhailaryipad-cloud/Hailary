@@ -103,7 +103,8 @@ function showCaravan() {
   cvnLook(R.at[v.st], !cvnMove); ydResume(); if (!cvnT) cvnT = setInterval(() => { if (!cvnOn()) { clearInterval(cvnT); cvnT = 0; return; } const el = document.querySelector?.('#cvnClock'); if (el) { if (Caravan.tellable(Caravan.read(S))) showCaravan(); else el.textContent = cvnClock(); } }, 5000);
 }
 const cvnUp = y => y > 700;   // near the start of the road the story stands above the camp, later below it: never on it
-function cvnLook([x, y], now) { const q = document.querySelector?.('.plc-view'), m = q?.firstElementChild; if (!q?.scrollTo || !m) return; const u = m.offsetHeight / PLC_H, low = (document.querySelector('.cvn .gfl-foot')?.offsetHeight || 260); q.scrollTo({ left: (x + PLC_X) * u - q.clientWidth / 2, top: y * u - (cvnUp(y) ? q.clientHeight - 290 : (q.clientHeight - low) * .56), behavior: now ? 'instant' : 'smooth' }); }
+function cvnLook([x, y], now) { const q = document.querySelector?.('.plc-view'), m = q?.firstElementChild; if (!q?.scrollTo || !m) return; const u = m.offsetHeight / PLC_H, low = (document.querySelector('.cvn .gfl-foot')?.offsetHeight || 260); const lie = q.clientHeight < 560;   // a lying phone: the story stands at the left, the road beside it
+  q.scrollTo({ left: (x + PLC_X) * u - q.clientWidth * (lie ? .74 : .5), top: lie ? y * u - q.clientHeight * .55 : y * u - (cvnUp(y) ? q.clientHeight - 290 : (q.clientHeight - low) * .56), behavior: now ? 'instant' : 'smooth' }); }
 function cvnPanel(v) {
   const C = Caravan, H = C.halt(v), R = C.road(v); if (cvnMove) return `<div class="cvn-t"><b>On the way</b><p>The wheels creak, somebody sings.</p></div>`;
   if (v.c >= 0) { const last = v.st === 5; return `<div class="cvn-t"><b>${H[2][v.c][0]}</b><p>${H[2][v.c][1]}</p></div><div class="yd-acts one"><button class="den-gold" onclick="cvnGo()">${denPlain}${last ? 'Finish the journey' : 'Travel on'}</button></div>`; }

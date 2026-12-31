@@ -28498,6 +28498,15 @@ html body #stage#stage#stage #main#main .cvn-c .cvn-road>b{position:absolute;lef
 #main#main .cvn .cvn-p.up{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(94%,620px);margin:0}@media (max-width:760px){#main#main .cvn .cvn-p.up{top:70px}}
 @media (min-width:561px) and (min-aspect-ratio:11/10){#main#main .lak-room .gfl-low>.gfl-g{left:calc(100% + 24px)}}
 #main#main .cvn .cvn-p.up{z-index:25}
+/* names on the ribbons: the finger's place is bigger than the ribbon */
+html body #stage#stage#stage #main#main :is(.yl-map,.plc-map) button.yl-rb{padding:9px 6px}html body #stage#stage#stage#stage#stage #main#main#main .pl-map button.pl-pin{--rh:clamp(26px,4.3cqmin,30px)}
+/* A LYING PHONE (2026-12-31; "even impossible to tap"): the bar is one low line, the place keeps the height */
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main :is(.gfl-foot,.th-room) .wing-bar{--h:74px!important;height:74px!important;margin:0 auto!important;padding:0 46px!important}html body #stage#stage#stage#stage #main#main#main :is(.gfl-foot,.th-room) .wing-bar button:not([data-back]){font-size:13px!important;gap:1px!important}html body #stage#stage#stage#stage #main#main#main :is(.gfl-foot,.th-room) .wing-bar button:not([data-back])>:is(img,.wb-ic){width:30px!important;height:30px!important}
+#main#main#main .gfl-foot{width:min(64%,560px);bottom:2px}#main#main .plc-tools:has(>span){position:absolute;right:calc(100% + 4px);bottom:10px;margin:0;flex-direction:column;gap:2px}html body #stage#stage#stage #main#main .plc-room .kit-tag{--ph:34px;min-width:0;padding:0 16px!important;font-size:14px!important}
+#main#main .cvn .cvn-p.cvn-p{position:fixed;left:12px;top:10px;bottom:auto;transform:none;width:min(47%,400px);margin:0;z-index:25;padding:14px 14px 12px!important;border-image-width:36px!important}#main#main .cvn .gfl-foot{left:auto;right:8px;transform:none;width:47%}#main#main .cvn .cvn-t p{font-size:15px}#main#main#main .cvn .cvn-ans button{min-height:60px;font-size:14px!important;padding:6px 4px}}
+@media (max-height:500px) and (min-aspect-ratio:11/10){#main#main#main .lak-room .gfl-low>.gfl-g{display:none!important}
+html body #stage#stage#stage#stage #main#main#main .th-room>.th-board{top:58px!important;bottom:80px!important}html body #stage#stage#stage#stage #main#main#main .th-center{top:50%!important;width:430px!important;padding:8px 18px!important;gap:12px!important;flex-wrap:nowrap!important;border-image-width:34px!important}
+html body #stage#stage#stage#stage #main#main#main .th-center .th-die{width:58px!important;height:58px!important}html body #stage#stage#stage#stage #main#main#main .th-center .th-info>small:last-child{display:none!important}}
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}

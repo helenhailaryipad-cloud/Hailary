@@ -311,7 +311,7 @@ function thLayout() {
   const len = [0]; for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
   const total = len[len.length - 1], step = total / n; thSpots = [];
   for (let i = 0, k = 0; i < n; i++) { const want = i * step; while (k < len.length - 1 && len[k + 1] < want) k++; const f = (want - len[k]) / ((len[k + 1] - len[k]) || 1); thSpots.push([pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f]); }
-  const ts = Math.min(step * .82, W * .13, H * .1);
+  const ts = Math.min(step * .82, W * .13, H * (window.innerHeight <= 500 ? .19 : .1));   // a lying phone: tiles a finger can hit
   b.style.setProperty('--ts', ts + 'px');
   b.querySelectorAll('.th-tile').forEach((el, i) => { el.style.left = thSpots[i][0] + 'px'; el.style.top = thSpots[i][1] + 'px'; });
   const svg = b.querySelector('.th-trail'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
