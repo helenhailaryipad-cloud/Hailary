@@ -26,3 +26,13 @@ for n in ['plot', 'sprout', 'young', 'sunpetal', 'moonbell', 'dewleaf', 'starber
     a = np.array(Image.open(SRC/f'{n}.webp').convert('RGBA')); a[a[..., 3] < 16] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox())
     side = 1024 if n == 'farm-fence' else 512 if n in ('plot', 'mill', 'bakery', 'dairy', 'loom', 'kitchen', 'cookhouse') or n.startswith('pet-') else 384; f = side/max(im.size); im = im.resize((round(im.width*f), round(im.height*f)), Image.Resampling.LANCZOS)
     im.save(OUT/f'garden-{n}.webp', quality=95, method=6); print(n, im.size)
+# bees, tomatoes, juices (2026-12-31): sheets bees-a / b / c, 3 x 2 cells of 960
+BEES = {'a': ['tomato', 'young-tomato', 'sprout-tomato', 'i-tomato', 'hive', 'juice'], 'b': ['jcarrot', 'jtomato', 'jberry', 'japple', 'honey', 'bee'], 'c': ['honeycake', 'd-pizza', 'd-honeyfish', 'd-tomsoup', 'ginger', 'nectar']}
+for k, names in BEES.items():
+    if ONLY and not ONLY & set(names): continue
+    sh = Image.open(SRC/f'bees-{k}.webp').convert('RGBA')
+    for i, n in enumerate(names):
+        if ONLY and n not in ONLY: continue
+        x0 = i % 3*960 - (36 if n == 'juice' else 0); x1 = i % 3*960 + 960 - (36 if n == 'hive' else 0)   # the ivy of the stand reaches into the hive's cell
+        a = np.array(sh.crop((x0, i//3*960, x1, i//3*960 + 960))); a[a[..., 3] < 16] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox())
+        side = 512 if n in ('hive', 'juice') else 256 if n == 'bee' else 384; f = side/max(im.size); im.resize((round(im.width*f), round(im.height*f)), Image.Resampling.LANCZOS).save(OUT/f'garden-{n}.webp', quality=95, method=4); print(n, im.size)

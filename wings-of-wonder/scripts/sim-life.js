@@ -9,16 +9,16 @@ function lifeOrders(t) { let n = 0; for (let i = 0; i < Garden.orderSlots; i++) 
 function lifeGarden(t, gap) {
   const G = Garden, v = G.state(S, t), L = () => G.level(S).lv;
   simTry('g:harvest', () => { for (let i = 0; i < v.open; i++) if (G.harvest(S, i, t, simRand)) trailTick('harvest'); G.chests.forEach((_, i) => G.chestClaim(S, i)); });
-  simTry('g:farm', () => G.collectAll(S, t));
+  simTry('g:farm', () => { G.collectAll(S, t); G.honey(S, t); });
   simTry('g:work', () => { for (const id of Object.keys(v.shops)) G.collectShop(S, id, t); });
   simTry('g:orders', () => lifeOrders(t));
   // grow: never more than a tenth of the purse at once (a new hero: a half)
   simTry('g:invest', () => { const ok = c => c <= (S.gold || 0) * (simLv() < 60 ? .5 : .1); if (v.open < G.beds && ok(G.bedPrice[v.open])) G.buyBed(S); for (const w of G.shopsList) if (!v.shops[w.id] && ok(w.price)) G.buyShop(S, w.id);
-    let k = 0, a; while (k++ < 4 && (a = G.nextAnimal(S)) && ok(a.cost)) G.buyAnimal(S, t); for (const p of G.petsList) if (p.gold && ok(p.gold)) G.adopt(S, p.id, t); });
+    let k = 0, a; while (k++ < 4 && (a = G.nextAnimal(S)) && ok(a.cost)) G.buyAnimal(S, t); while (v.hives.length < 3 && ok(G.hives[v.hives.length].price) && G.buyHive(S, t)); for (const p of G.petsList) if (p.gold && ok(p.gold)) G.adopt(S, p.id, t); });
   // plant: feed the animals first, then what the workshops need, then the dearest seed that is ripe at the next visit
   simTry('g:seeds', () => {
     const eat = {}; for (const f of v.farm) { const a = G.animal(f.k); eat[a.eat] = (eat[a.eat] || 0) + Math.min(6, Math.ceil(gap / (a.min * 6e4))); }
-    const want = { wheat: 14, carrot: 8, potato: 8, corn: 8, beet: 8, berry: 8, apple: 6, pumpkin: 4 };
+    const want = { wheat: 14, carrot: 8, potato: 8, corn: 8, beet: 8, berry: 8, tomato: 6, apple: 6, pumpkin: 4 };
     for (let i = 0; i < v.open; i++) { if (v.plots[i]) continue;
       const can = G.seeds.filter((sd, j) => G.unlocked(S, j) && sd.min * 6e4 <= gap), key = sd => Object.keys(sd.give.feed || sd.give.crop || {})[0], cash = sd => (sd.give.gold || 0) + (sd.give.xp || 0) * 3 + (sd.give.stone || 0) * 10 + (sd.give.items ? 300 : 0) - sd.price;
       const coming = k => v.plots.filter(p => p && key(G.seed(p.seed)) === k).length * 3, food = can.filter(key).filter(sd => G.have(S, key(sd)) + coming(key(sd)) < (eat[key(sd)] || 0) + want[key(sd)]).sort((a, b) => b.min - a.min)[0];

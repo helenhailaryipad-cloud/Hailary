@@ -28427,6 +28427,11 @@ html body #stage#stage#stage #main#main .gfl-pages button.on{opacity:1;transform
 #main .gfl-pages .mk{position:absolute;right:-6px;top:-6px}}
 html body #stage#stage#stage #main#main .gfl-low .gfl-w{padding:0 20px!important}@media (max-width:560px){#main .gfl-low>.gfl-w{display:none!important}#main .gfl-low{gap:10px!important}html body #stage#stage#stage #main#main .gfl-pages button{width:52px;height:50px}#main .gfl-pages{gap:2px!important;margin:0!important}}
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .kit-gfl-bar{padding:0 56px!important}html body #stage#stage#stage #main#main .gfl-low .kit-tag{padding:0 15px!important;font-size:14px!important}}
+#main#main .gfl-hive .gfl-t{bottom:calc(var(--u)*-15)}
+#main .gfl-hive .gfl-bee{position:absolute;left:62%;top:8%;width:30%;animation:gfl-bee 7s ease-in-out infinite;pointer-events:none}#main .gfl-hive .gfl-bee.b{left:-8%;top:34%;animation-duration:9s;animation-delay:-4s}#main#main#main .gfl-hive .gfl-bee>img{width:100%;height:auto;display:block}
+@keyframes gfl-bee{0%,100%{transform:translate(0,0)}20%{transform:translate(45%,-55%)}45%{transform:translate(110%,10%) scaleX(-1)}70%{transform:translate(20%,60%) scaleX(-1)}85%{transform:translate(-40%,10%)}}
+@media (prefers-reduced-motion:reduce){#main .gfl-hive .gfl-bee{animation:none}}
+#main#main .gfl-hive .gfl-bub{bottom:92%}#main .gfl-house[aria-label="Juice Stand"] .gfl-zz{left:14%;bottom:92%}
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}

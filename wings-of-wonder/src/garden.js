@@ -22,6 +22,7 @@ const Garden = {
     // second pass (2026-12-05): crops for the workshops and the Cookhouse, kept in the barn store (give.crop)
     { id: 'beet', name: 'Sugar Beet', min: 20, price: 60, give: { crop: { beet: 3 } }, gexp: 3, lv: 3 },
     { id: 'berry', name: 'Berry Bush', min: 40, price: 90, give: { crop: { berry: 3 } }, gexp: 4, lv: 4 },
+    { id: 'tomato', name: 'Tomato', min: 30, price: 75, give: { crop: { tomato: 3 } }, gexp: 4, lv: 4 },
     { id: 'apple', name: 'Apple Tree', min: 120, price: 150, give: { crop: { apple: 3 } }, gexp: 7, lv: 6 },
     { id: 'pumpkin', name: 'Pumpkin', min: 180, price: 200, give: { crop: { pumpkin: 2 } }, gexp: 9, lv: 8 },
     { id: 'sunpetal', name: 'Sunpetal', min: 30, price: 50, give: { gold: 180, xp: 20 }, gexp: 5, lv: 1 },
@@ -62,6 +63,14 @@ const Garden = {
   },
   collectAll(s, now = Date.now()) { const v = Garden.state(s, now), sum = { gold: 0, xp: 0, stone: 0, essence: 0, n: 0 };
     v.farm.forEach((f, i) => { if (Garden.hungry(f)) Garden.feed(s, i, now); else if (now >= f.at) { const a = Garden.collect(s, i, now); for (const k of ['gold', 'xp', 'stone', 'essence']) sum[k] += a.give[k] || 0; sum.n++; } }); return sum; },
+  // Beehives (2026-12-31): three hives behind the beds, bought one after another; bees need no food, a hive is full after `hiveMin` and waits. While a FLOWER stands in any bed
+  // (sunpetal, moonbell, lotus, wishblossom), growing or in bloom, a full hive gives two jars of honey instead of one. v.hives = [time when full]
+  hives: [{ price: 4000, lv: 4 }, { price: 11000, lv: 6 }, { price: 26000, lv: 8 }], hiveMin: 170, flowers: ['sunpetal', 'moonbell', 'lotus', 'wishblossom'],
+  blooming(s) { return (s.garden?.plots || []).some(p => p && Garden.flowers.includes(p.seed)); },
+  hiveWhy(s) { const v = Garden.state(s), h = Garden.hives[v.hives.length]; return !h ? 'All three hives stand' : Garden.level(s).lv < h.lv ? 'Garden Lv. ' + h.lv : s.gold < h.price ? 'Not enough gold' : ''; },
+  buyHive(s, now = Date.now()) { if (Garden.hiveWhy(s)) return false; const v = Garden.state(s, now); s.gold -= Garden.hives[v.hives.length].price; v.hives.push(now + Garden.hiveMin * 60e3); return true; },
+  // every full hive at once; returns the jars
+  honey(s, now = Date.now()) { const v = Garden.state(s, now), k = Garden.blooming(s) ? 2 : 1; let n = 0; v.hives.forEach((at, i) => { if (now >= at) { n += k; v.exp += 4; v.hives[i] = now + Garden.hiveMin * 60e3; } }); if (n) Garden.put(s, 'honey', n); return n; },
   // Workshops and orders (user: "like FarmVille: lots to craft so the player stays busy"). Crops (barn feed) and animal
   // goods (store) are made into products in workshops (a queue of 3 jobs each, one after another, collect when done);
   // the Order Board asks for mixes of goods and pays gold, Garden EXP and now and then a Crystal Bundle. Goods can also be sold.
@@ -84,6 +93,10 @@ const Garden = {
     chowder: { name: 'Golden Corn Chowder', sell: 340, art: 'd-chowder', cook: true }, porridge: { name: "Scholar's Porridge", sell: 290, art: 'd-porridge', cook: true },
     roast: { name: 'Pumpkin Roast', sell: 450, art: 'd-roast', cook: true }, crumble: { name: 'Apple Crumble', sell: 380, art: 'd-crumble', cook: true },
     risotto: { name: 'Truffle Risotto', sell: 720, art: 'd-risotto', cook: true }, feast: { name: 'Starlight Feast', sell: 2200, art: 'd-feast', cook: true },
+    // bees, tomatoes and juices (2026-12-31)
+    tomato: { name: 'Tomatoes', sell: 12, art: 'i-tomato' }, honey: { name: 'Honey', sell: 65 }, jcarrot: { name: 'Carrot juice', sell: 34 }, jtomato: { name: 'Tomato juice', sell: 62 }, jberry: { name: 'Berry juice', sell: 98 }, japple: { name: 'Apple juice', sell: 145 },
+    nectar: { name: 'Honey nectar', sell: 310 }, ginger: { name: 'Gingerbread', sell: 215 }, honeycake: { name: 'Honey cake', sell: 460 },
+    tomsoup: { name: 'Tomato Soup', sell: 230, art: 'd-tomsoup', cook: true }, pizza: { name: 'Garden Pizza', sell: 390, art: 'd-pizza', cook: true }, honeyfish: { name: 'Honey Fish', sell: 330, art: 'd-honeyfish', cook: true },
     // from outside the garden (2026-12-27): fish lie in the basket of Moonwater Lake (lake.js), herbs come home from the Walk (forage.js, kept with the dyes; `herb` = not for sale here)
     fish: { name: 'Fish', sell: 25, pic: 'lake-basket' }, dewleaf: { name: 'Dewleaf', sell: 4, art: 'dewleaf', herb: true }, lotus: { name: 'Lotus', sell: 4, art: 'lotus', herb: true }, sunpetal: { name: 'Sunpetal', sell: 4, art: 'sunpetal', herb: true },
     fingers: { name: 'Fish Fingers', sell: 150, art: 'd-fingers', cook: true }, grill: { name: 'Grilled Fish', sell: 160, art: 'd-grill', cook: true }, fishsoup: { name: "Fisherman's Soup", sell: 210, art: 'd-fishsoup', cook: true },
@@ -97,13 +110,17 @@ const Garden = {
     { id: 'mill', name: 'Mill', lv: 1, price: 800, recipes: [{ out: 'flour', min: 2, need: { wheat: 3 }, lv: 1 }, { out: 'cornmeal', min: 6, need: { corn: 2 }, lv: 3 },
       { out: 'sugar', min: 5, need: { beet: 3 }, lv: 3 }, { out: 'malt', min: 12, need: { wheat: 4, corn: 1 }, lv: 6 }] },
     { id: 'bakery', name: 'Bakery', lv: 2, price: 2500, recipes: [{ out: 'bread', min: 8, need: { flour: 2, egg: 1 }, lv: 2 }, { out: 'cake', min: 20, need: { flour: 1, carrot: 2, egg: 2 }, lv: 4 },
-      { out: 'bun', min: 12, need: { flour: 2, egg: 1, milk: 1 }, lv: 3 }, { out: 'tart', min: 30, need: { flour: 2, berry: 3, sugar: 1, butter: 1 }, lv: 6 }, { out: 'puff', min: 45, need: { flour: 2, sugar: 2, cream: 1, egg: 2 }, lv: 8 }] },
+      { out: 'bun', min: 12, need: { flour: 2, egg: 1, milk: 1 }, lv: 3 }, { out: 'tart', min: 30, need: { flour: 2, berry: 3, sugar: 1, butter: 1 }, lv: 6 }, { out: 'puff', min: 45, need: { flour: 2, sugar: 2, cream: 1, egg: 2 }, lv: 8 },
+      { out: 'ginger', min: 18, need: { flour: 2, honey: 1, sugar: 1 }, lv: 5 }, { out: 'honeycake', min: 40, need: { flour: 2, honey: 2, cream: 1, egg: 1 }, lv: 7 }] },
     { id: 'dairy', name: 'Dairy', lv: 3, price: 5000, recipes: [{ out: 'butter', min: 10, need: { milk: 2 }, lv: 3 }, { out: 'cheese', min: 25, need: { milk: 3 }, lv: 4 },
       { out: 'cream', min: 8, need: { milk: 2 }, lv: 5 }, { out: 'yogurt', min: 20, need: { milk: 2, berry: 2 }, lv: 7 }, { out: 'icecream', min: 35, need: { cream: 1, sugar: 1, berry: 2 }, lv: 9 }] },
     { id: 'loom', name: 'Weaver', lv: 4, price: 8000, recipes: [{ out: 'yarn', min: 15, need: { wool: 2 }, lv: 4 }, { out: 'scarf', min: 40, need: { yarn: 2 }, lv: 5 },
       { out: 'mittens', min: 50, need: { yarn: 2, wool: 1 }, lv: 6 }, { out: 'blanket', min: 90, need: { yarn: 4, wool: 2 }, lv: 8 }] },
     { id: 'kitchen', name: 'Kitchen', lv: 5, price: 12000, recipes: [{ out: 'pie', min: 30, need: { potato: 3, flour: 1, butter: 1 }, lv: 5 }, { out: 'soup', min: 45, need: { truffle: 1, potato: 2, milk: 1 }, lv: 6 },
       { out: 'berryjam', min: 20, need: { berry: 3, sugar: 1 }, lv: 5 }, { out: 'applejam', min: 30, need: { apple: 3, sugar: 1 }, lv: 7 }, { out: 'pumpsoup', min: 40, need: { pumpkin: 1, milk: 1, butter: 1 }, lv: 8 }] },
+    // the juice stand on the pier (2026-12-31)
+    { id: 'juice', name: 'Juice Stand', lv: 4, price: 6500, recipes: [{ out: 'jcarrot', min: 4, need: { carrot: 4 }, lv: 4 }, { out: 'jtomato', min: 7, need: { tomato: 3 }, lv: 4 }, { out: 'jberry', min: 9, need: { berry: 4 }, lv: 5 },
+      { out: 'japple', min: 14, need: { apple: 3 }, lv: 6 }, { out: 'nectar', min: 25, need: { honey: 1, berry: 2, apple: 2 }, lv: 7 }] },
     // Cookhouse (second pass): dishes open by Cooking level (`clv`), give Cooking EXP (`cexp`) when collected; a dish is
     // eaten for a timed buff (`buff`: k = one buff per kind, fx = stats() keys, h = hours) or sold in the barn
     { id: 'cook', name: 'Cookhouse', lv: 2, price: 1500, cook: true, recipes: [
@@ -126,6 +143,9 @@ const Garden = {
       { out: 'fishpie', min: 20, need: { fish: 3, flour: 2, butter: 1, egg: 1 }, clv: 5, cexp: 34, buff: { k: 'arp', fx: { penetrationPercent: 5 }, h: 2, text: 'ARP +5%' } },
       { out: 'burger', min: 20, need: { fish: 3, bread: 1, cheese: 1, beet: 1 }, clv: 6, cexp: 42, buff: { k: 'block', fx: { block: 4 }, h: 2, text: 'Block +4%' } },
       { out: 'herring', min: 25, need: { fish: 5, beet: 2, potato: 2, egg: 1 }, clv: 1, month: 1, cexp: 40, buff: { k: 'guest', fx: { attackPercent: 3, healthPercent: 3 }, h: 3, text: 'ATK, HP +3%' } },
+      { out: 'tomsoup', min: 12, need: { tomato: 3, bread: 1, cream: 1 }, clv: 3, cexp: 24, buff: { k: 'speed', fx: { speed: 14 }, h: 2, text: 'Speed +14' } },
+      { out: 'honeyfish', min: 18, need: { fish: 3, honey: 1, dewleaf: 1 }, clv: 4, cexp: 30, buff: { k: 'all', fx: { finalPercent: 1 }, h: 2, text: 'All stats +1%' } },
+      { out: 'pizza', min: 22, need: { flour: 2, tomato: 3, cheese: 1 }, clv: 5, cexp: 38, buff: { k: 'shield', fx: { shieldHealthPercent: 8 }, h: 2, text: 'Shield HP +8%' } },
     ] },
   ],
   queue: 3, orderSlots: 6, orderWait: 2 * 60e3,
@@ -157,7 +177,7 @@ const Garden = {
   known(s) {
     const v = Garden.state(s), L = Garden.level(s).lv, ids = new Set();
     Garden.seeds.forEach((sd, i) => { if (L >= Garden.seedLv(i)) for (const box of [sd.give.feed, sd.give.crop]) Object.keys(box || {}).forEach(k => ids.add(k)); });
-    for (const f of v.farm) ids.add(Garden.animal(f.k).prod);
+    for (const f of v.farm) ids.add(Garden.animal(f.k).prod); if (v.hives.length) ids.add('honey');
     // a product is asked for once its workshop is built and its recipe is open (dishes are not ordered)
     for (const w of Garden.shopsList) if (v.shops[w.id] && !w.cook) w.recipes.forEach(rc => { if ((rc.lv || w.lv) <= L && Object.keys(rc.need).every(k => ids.has(k) || Garden.goods[k])) ids.add(rc.out); });
     if (s.fishCards && globalThis.Lake) ids.add('fish');   // neighbours like fish too
@@ -188,7 +208,7 @@ const Garden = {
   seed(id) { return Garden.seeds.find(x => x.id === id); },
   state(s, now = Date.now()) {
     const v = s.garden ??= {};
-    v.open ??= Garden.openFree; v.plots ??= Array.from({ length: Garden.beds }, () => null); v.exp ??= 0; v.harvests ??= 0; v.got ??= []; v.farm ??= []; v.feed ??= {}; v.store ??= {}; v.shops ??= {}; v.orders ??= []; v.oseq ??= 0; v.odone ??= 0; v.cook ??= { exp: 0 }; v.buffs ??= {}; v.pets ??= []; v.out ??= [];
+    v.open ??= Garden.openFree; v.plots ??= Array.from({ length: Garden.beds }, () => null); v.exp ??= 0; v.harvests ??= 0; v.got ??= []; v.farm ??= []; v.feed ??= {}; v.store ??= {}; v.shops ??= {}; v.hives ??= []; v.orders ??= []; v.oseq ??= 0; v.odone ??= 0; v.cook ??= { exp: 0 }; v.buffs ??= {}; v.pets ??= []; v.out ??= [];
     const d = Garden.day(now); if (!v.today || v.today.d !== d) v.today = { d, water: 0, friends: [] };
     return v;
   },
@@ -235,7 +255,7 @@ const Garden = {
     v.today.friends.push(id); s.gold += Garden.friendGift.gold; v.exp += Garden.friendGift.gexp; return Garden.friendGift;
   },
   chestClaim(s, i) { const v = Garden.state(s), c = Garden.chests[i]; if (!c || v.got.includes(i) || v.harvests < c.at) return null; if (globalThis.WonderGear?.bagAdd) WonderGear.bagAdd(s, c.id, 1); v.got.push(i); return c; },
-  due(s, now = Date.now()) { const v = Garden.state(s, now); return v.farm.some(f => f.at ? now >= f.at : v.feed[Garden.animal(f.k).eat] > 0) || Object.values(v.shops).some(q => q.jobs.some(j => now >= j.at)) || v.orders.some(o => Garden.canDeliver(s, o, now)) || v.plots.some(p => Garden.ripe(p, now)) || Garden.chests.some((c, i) => v.harvests >= c.at && !v.got.includes(i)); },
+  due(s, now = Date.now()) { const v = Garden.state(s, now); return v.hives.some(at => now >= at) || v.farm.some(f => f.at ? now >= f.at : v.feed[Garden.animal(f.k).eat] > 0) || Object.values(v.shops).some(q => q.jobs.some(j => now >= j.at)) || v.orders.some(o => Garden.canDeliver(s, o, now)) || v.plots.some(p => Garden.ripe(p, now)) || Garden.chests.some((c, i) => v.harvests >= c.at && !v.got.includes(i)); },
   // ---- second pass (2026-12-05): recipe gates, Cooking, buffs, garden pets ----
   // why a recipe cannot be started now ('' = it can): Garden level for workshop recipes, Cooking level for dishes
   recipeWhy(s, w, rc) { if (w.cook) { const c = Garden.cookLevel(s).lv; return c < (rc.clv || 1) ? 'Cooking Lv. ' + rc.clv : rc.month && !globalThis.Lake?.had(s, rc.month) ? `Catch a ${LK_MONTHS[rc.month]} guest` : ''; } const L = Garden.level(s).lv, need = rc.lv || w.lv; return L < need ? 'Garden Lv. ' + need : ''; },
@@ -299,6 +319,7 @@ const Garden = {
       && (v.store === undefined || !!v.store && typeof v.store === 'object' && Object.entries(v.store).every(([k, n]) => !!Garden.goods[k] && int(n)))
       && (v.shops === undefined || !!v.shops && typeof v.shops === 'object' && Object.entries(v.shops).every(([k, q]) => !!Garden.shop(k) && !!q && Array.isArray(q.jobs) && q.jobs.length <= Garden.queue && q.jobs.every(j => int(j.r) && j.r < Garden.shop(k).recipes.length && int(j.at))))
       && (v.orders === undefined || Array.isArray(v.orders) && v.orders.length <= Garden.orderSlots && v.orders.every(o => !!o && !!o.need && Object.entries(o.need).every(([k, n]) => !!Garden.goods[k] && int(n)) && int(o.gold) && int(o.gexp) && int(o.prisms) && int(o.at)))
+      && (v.hives === undefined || Array.isArray(v.hives) && v.hives.length <= Garden.hives.length && v.hives.every(int))
       && (v.oseq === undefined || int(v.oseq)) && (v.odone === undefined || int(v.odone))
       && (v.feed === undefined || !!v.feed && typeof v.feed === 'object' && Object.entries(v.feed).every(([k, n]) => Garden.feeds.some(x => x.id === k) && int(n)))
       && (v.exp === undefined || int(v.exp)) && (v.harvests === undefined || int(v.harvests))
