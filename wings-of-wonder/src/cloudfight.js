@@ -78,5 +78,5 @@ function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cl
 // no Next"): another defender is chosen in the city window.
 function cloudCrawlList(g){const box=$('#crawlList');if(!box)return;const r=g.cloudRun,i=r.index;
  const rows=cloudPortalSlots.map(([role],slot)=>{const down=cloudDamage(i,slot)>=cloudEnemyHealth[role],now=slot===r.slot;
-  return `<div class="cl-row role-${role.toLowerCase()} ${now?'now':''} ${down?'down':''}"><img src="${artPath(cloudDefArt(slot))}" alt=""><b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?'Defeated':role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
+  return `<div class="cl-row role-${role.toLowerCase()} ${now?'now':''} ${down?'down':''}">${foeFace(cloudDefArt(slot))}<b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?'Defeated':role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
  const html=`<b class="cl-head">${esc(cloudTerritories()[i]?.name||'City')}</b>${rows}`;if(box._clh!==html){box._clh=html;box.innerHTML=html;box.classList?.add("cloud-list")}}

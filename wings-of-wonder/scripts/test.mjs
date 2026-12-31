@@ -2303,9 +2303,9 @@ vm.runInContext(`
  if(!board.includes('stroke-dasharray="3 7"')||board.includes('stroke="#ffd86b" stroke-width="5.5"'))throw Error('Roads before opening');
  for(const i of [0,1])S.cloudWarHits[i]=[9,9,9,9,9,0,0,0,0,0];board=cloudFourBoard(cloudTerritories());
  if(!board.includes('stroke="#ffd86b" stroke-width="5.5"')||cloudOpen(0)!==2)throw Error('A road between two open cities lights up');
- cloudTerritory(7);if(!$('#modalBody').innerHTML.includes('cloud-foreign')||!$('#modalBody').innerHTML.includes('cloudGo(7)" disabled'))throw Error('Foreign city is look-only');
+ cloudTerritory(7);if(!$('#modalBody').innerHTML.includes('cwy-hint')||!$('#modalBody').innerHTML.includes('cloudGo(7)" disabled'))throw Error('Foreign city is look-only');
  cloudTerritory(3);if(!$('#modalBody').innerHTML.includes('cloudGo(3)')||$('#modalBody').innerHTML.includes('cloudGo(3)" disabled')||cloudPick.slot!==cloudNextTarget(3))throw Error('Own city: first standing defender is chosen');
- cloudChoose(3,7);if(cloudPick.slot!==7||!$('#modalBody').innerHTML.includes('Killing Rewards · '+cloudBossName(7))||!$('#modalBody').innerHTML.includes('Current points:'))throw Error('Choose on the mini-map');
+ cloudChoose(3,7);if(cloudPick.slot!==7||!$('#modalBody').innerHTML.includes('<h3>'+cloudBossName(7))||!$('#modalBody').innerHTML.includes('cwy-pts'))throw Error('Choose on the mini-map');
  S.cloudWarHits[3]=[0,0,0,0,0,0,0,9,0,0];cloudChoose(3,7);cloudTerritory(3);if(cloudPick.slot===7)throw Error('A defeated defender cannot be chosen');
  // The hall under a fight: every defender with its state (Refreshed / return clock / Fighting) and who beat it.
  S.cloudWarHits={0:[0,0,0,0,9,0,0,0,0,0]};S.cloudPatrol={hits:{0:[0,0,0,0,0,9,0,0,0,0]},last:0};
@@ -2324,7 +2324,7 @@ vm.runInContext(`
  cloudShopShow();if(shopNow!=='cloud'||!shopWares.some(w=>w.k==='wish')||!shopWares.some(w=>w.k==='flask'))throw Error('Cloud Shop');
  cloudStatusShow();if(!$('#modalBody').innerHTML.includes('Galewing (you)'))throw Error('Status window');
  cloudRankShow();if(!$('#modalBody').innerHTML.includes('Together')||!cloudTeamList(Date.UTC(2026,11,26,15)).some(x=>!x.me&&x.pts>0))throw Error('Rankings window');
- cloudTerritory(6);if(!$('#modalBody').innerHTML.includes('Killing Rewards')||!$('#modalBody').innerHTML.includes('Moon Chest'))throw Error('Territory window');
+ cloudTerritory(6);if(!$('#modalBody').innerHTML.includes('Rewards today')||!$('#modalBody').innerHTML.includes('Moon Chest'))throw Error('Territory window');
 }
 `,context);
 console.log('PASS: Cloud War: rounds keep held territories, Carnage cap, Point Rewards, Cloud Shop, map labels and windows.');
@@ -3874,7 +3874,7 @@ vm.runInContext(`{
  const r=WonderGear,T0=JSON.stringify(S);S=defaults();S.xp=WonderProgress.xpAt(300);go('cloudWar');cloudRoundCheck();
  const idx=3,boss=cloudPortalSlots.findIndex(x=>x[0]==='Boss');S.cloudPatrol={hits:{[idx]:Array(10).fill(9)},by:{[idx]:0},last:Date.now()};
  if(cloudNextTarget(idx)!==-1||!cloudEcho(idx,boss)||cloudNextPick(idx)<0)throw Error('A defender beaten by others can be joined');
- cloudPick={index:idx,slot:boss};cloudTerritory(idx);let h=$('#modalBody').innerHTML;if(!h.includes('portal-join')||!h.includes('Join in')||/cloudGo\\(3\\)" disabled/.test(h))throw Error('Join in the city window');
+ cloudPick={index:idx,slot:boss};cloudTerritory(idx);let h=$('#modalBody').innerHTML;if(!h.includes('<em>Join')||!h.includes('Join in')||/cloudGo\\(3\\)" disabled/.test(h))throw Error('Join in the city window');
  const pts=cloudFactionScores(idx).join();cloudGo(idx);if(!game?.cloudRun?.echo||game.cloudRun.frac!==CLOUD_ECHO)throw Error('Joining starts at half health');
  game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==99||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
  if(cloudEcho(idx,boss)||cloudDefeat(idx,boss,true)!==null||!valid(JSON.parse(JSON.stringify(S))))throw Error('Joined once a window');
