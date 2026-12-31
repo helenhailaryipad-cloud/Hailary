@@ -370,9 +370,9 @@ function mustRetrieve(back, wallet) {
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Missed <i>${fmt(r.missed)}×</i><small>${r.days} day${r.days > 1 ? 's' : ''}</small></span><span class="mu-rw">${mustIcons(r.full)}</span></div>
       <div class="mu-rtb"><button class="mu-rg" onclick="mustRetrieveGo('${r.id}','gold')">${denPlain}${uiIcon('gold')}<b>${fmt(r.gold)}</b><small>${pct}%</small></button>
         <button class="mu-rp" onclick="mustRetrieveGo('${r.id}','prisms')">${denPlain}${uiIcon('prism')}<b>${fmt(r.prisms)}</b><small>100%</small></button></div></div>`).join('');
-  const empty = `<div class="mu-empty"><b>Nothing to bring back</b><span>Everything from the last ${MustDo.keepDays} days is done or already retrieved. Activities left undone today show up here after 00:00 UTC.</span></div>`;
+  const empty = `<div class="mu-empty"><b>Nothing to bring back</b><span>What you miss today comes here tomorrow.</span></div>`;
   const g = MustDo.retrieveCost(S, 'gold', level()), p = MustDo.retrieveCost(S, 'prisms', level());
-  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Missed Rewards</h2><p>Bring back what you missed in the last ${MustDo.keepDays} days</p></div>
+  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Missed Rewards</h2></div>
     <div class="mu-list">${rows.length ? cards : empty}</div>
     ${rows.length ? `<div class="mu-swfoot mu-rtfoot"><div><span class="mu-rtall">Retrieve all</span>
       <button class="mu-rg" onclick="mustRetrieveAll('gold')">${denPlain}${uiIcon('gold')}<b>${fmt(g)}</b><small>${pct}%</small></button>
@@ -399,8 +399,8 @@ function mustBags(back, wallet) {
   const cards = MustDo.bags.map((b, k) => { const got = w.got.includes(k), ready = !got && pts >= b.need;
     return `<button class="mu-bag r${b.art} ${got ? 'got' : ready ? 'ready' : ''}" onclick="mustBagTap(${k})">${denPlain}<span class="mu-bagpic"><img src="${artPath('mustdo-bag-' + b.art)}" alt=""></span>
       <b>${esc(b.name)}</b><span class="mu-bagst">${got ? 'Opened ✓' : ready ? 'Open!' : `${fmt(Math.min(pts, b.need))}/${fmt(b.need)}`}</span></button>`; }).join('');
-  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Lucky Bags</h2><p>This week's Activeness opens a bag · ${d}d ${h}h left</p></div>
-    <div class="mu-wkbar"><span class="mu-act"><b>${fmt(pts)}</b><small>Week</small></span><div class="mu-wkline"><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${MustDo.bags.map(b => `<em style="left:${b.need / top * 100}%" class="${pts >= b.need ? 'on' : ''}"></em>`).join('')}</div><small>Daily Activeness adds up from Monday 00:00 UTC</small></div></div>
+  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Lucky Bags</h2><p>${d}d ${h}h left</p></div>
+    <div class="mu-wkbar"><span class="mu-act"><b>${fmt(pts)}</b><small>Week</small></span><div class="mu-wkline"><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${MustDo.bags.map(b => `<em style="left:${b.need / top * 100}%" class="${pts >= b.need ? 'on' : ''}"></em>`).join('')}</div><small>From Monday to Sunday</small></div></div>
     <div class="mu-bags">${cards}</div>`;
 }
 function mustBagTap(k) {
@@ -436,7 +436,7 @@ function mustTimed(back, wallet) {
       <div class="mu-txt"><b>${esc(w.name)}</b><span class="mu-tlh">${mustHm(sp.start, true)}–${mustHm(sp.end, true)} UTC${local ? `<small>${mustHm(sp.start)}–${mustHm(sp.end)} your time</small>` : ''}</span>
         <span class="mu-tlb">${esc(w.bonus)}</span><span class="mu-tlst" data-tl="${w.id}" data-st="${st.st}${st.joined ? 'j' : ''}">${tx.text}</span></div>${right}</div>`;
   }).join('');
-  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Time Limited</h2><p>Bonus hours every day · do the activity while it is live to join</p></div>
+  return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Time Limited</h2></div>
     <div class="mu-tltrack"><span class="mu-act"><span class="mu-actin"><b>${n}/${MustDo.timed.length}</b><small>Joined</small></span></span><div class="mu-tlsteps">${steps}</div></div>
     <div class="mu-list mu-tlist">${cards}<p class="mu-tlnote">New windows at 00:00 UTC.</p></div>`;
 }
