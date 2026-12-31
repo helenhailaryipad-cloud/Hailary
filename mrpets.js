@@ -90,7 +90,7 @@ function showMrPets() {
   const st = M.stars(S, p.id), aw = M.awaken(S, p.id), pct = M.skillPct(S, p.id) || 350, other = M.list.find(x => x.id !== p.id);
   const W = M.win(), need = M.upNeed(S, p.id), sh = M.shards(S, p.id), pk = M.packs.map(k => ({ k, w: M.why(S, p.id, k.n) })), can = pk.filter(x => !x.w), first = pk.find(x => x.k.n === 1);
   const lad = M.ladder.map(([k, t, a, f]) => `<p class="${f(st, aw) ? 'done' : ''}"><b>${k}</b> ${t} · all pets +${a}%</p>`).join('');
-  shopShow({ cls: 'mr-room', title: 'Mythic Pets', back: 'mrBack()', bg: 'room-petgarden', kind: 'pet', pic: `<img src="${pic}" alt="">`, chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: W.open ? `Limited offer · ${mrLeft(W.ends)} left` : `Sold out · back in ${mrLeft(W.next)}`,
+  shopShow({ cls: 'mr-room', title: 'Mythic Pets', back: 'mrBack()', kind: 'pet', pic: `<img src="${pic}" alt="">`, chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: W.open ? `Limited offer · ${mrLeft(W.ends)} left` : `Sold out · back in ${mrLeft(W.next)}`,
     rar: 'MR', name: esc(ult ? p.ult : p.adult), sub: own ? `${st}★${aw ? ' · Awaken ' + aw : ''} · shards ${fmt(sh)}${need ? ' of ' + need : ''}` : 'Joins you at 5★',
     more: own ? [...(need ? [[st < 6 ? 'Star-up' : 'Awaken', `mrUp('${p.id}')`, sh < need]] : []), ...can.slice(1).map(x => [`${x.k.shards} · ${mrFmtEur(x.k.eur)}`, `mrAsk('${p.id}',${x.k.n})`])] : [],
     buy: !own ? [first.w || mrFmtEur(first.k.eur), `mrAsk('${p.id}',1)`, !!first.w] : can[0] ? [`${can[0].k.shards} shards · ${mrFmtEur(can[0].k.eur)}`, `mrAsk('${p.id}',${can[0].k.n})`] : null,
