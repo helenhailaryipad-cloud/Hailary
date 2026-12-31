@@ -169,6 +169,8 @@ function sweepGo(){
 }
 // Victory: the burst plays for DUNGEON_WIN_SHOW ms in the hall, then this window (shared resultShow) shows the loot.
 const DUNGEON_WIN_SHOW=2600;
+// The loot was gathered in the hall: straight back to the guardians, she picks the next one.
+function dungeonAfter(g,id='dungeons'){if(!lootSeen(g)){dungeonVictory(g);return}gamePaused=false;openScreen(id);energyDealRoll(g.dungeon.tier)}
 function dungeonVictory(g){
  const p=g.prize||{},d=g.dungeon,loot=p.loot||{};if(typeof bagArtVars==='function')bagArtVars();if(typeof petArtVars==='function')petArtVars();
  const tile=(icon,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${1.2+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`,tiles=[];
@@ -247,7 +249,7 @@ if(won&&g.mode==='dungeon'){
  // The fight no longer cuts to the lobby (user: "it just broke off"): the guardian bursts, the loot flies out of it
  // (drawn by drawCrawlVictory), then the result window lists every reward.
  save();if(g.bgRun){g.bgShow=()=>dungeonVictory(g);return}g.particles=[];if(g.crawl)g.crawl.shots=[];g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();battleHUD();
- winWait(g,()=>{if(game===g)dungeonVictory(g)});
+ winWait(g,()=>{if(game===g)dungeonAfter(g)});
  return;
 }
 if(!won&&g.mode==='dungeon'&&typeof resultShow==='function'){save();battleHUD();const tile=(icon,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${.9+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`,d=g.dungeon,tryout=WonderGear.bossTryout(d.id);
