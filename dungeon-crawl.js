@@ -380,7 +380,7 @@ function drawLoot(c,g,k){
  if(l.length)h.x=from.x+(600-from.x)*q,h.y=from.y+(364-from.y)*Math.min(1,t*3)-(t>0&&t<1&&motionAllowed()?Math.abs(Math.sin(k*9))*7:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-was;
  // then she walks back to her place and waits for the next boss
  if(l.length&&k>LOOT_BACK[0]){const z=Math.min(1,(k-LOOT_BACK[0])/(LOOT_BACK[1]-LOOT_BACK[0])),r=z*z*(3-2*z),o=h.x;h.x=600+(from.x-600)*r;h.y=364+(from.y-364)*r-(z<1&&motionAllowed()?Math.abs(Math.sin(k*9))*6:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-o}
- if(g.free&&(g.freeAt??0)<k){g.freeAt=k+2;crawlList(g)}
+ if(g.free&&(g.freeAt??0)<k){g.freeAt=k+1;crawlList(g)}
  const pop=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),R=88;
  for(const d of [...l].sort((x,y)=>x.y-y.y)){
   const u=(k-d.at)/.7;if(u<0)continue;const sp=lootSprite(d);let x=ex+(d.x-ex)*pop(u),y=ey+(d.y-ey)*pop(u)-Math.sin(Math.min(1,u)*Math.PI)*120,s=1,al=1;
@@ -403,7 +403,7 @@ function winWait(g,fn,ms){
 }
 function drawCrawlVictory(c,g){
  const now=typeof performance!=='undefined'?performance.now():Date.now(),k=g.victoryK??(now-g.victoryAt)/1000,e=g.crawl.enemy;
- if(!g.lootFrom){g.hitFX=[];g.effects=[];g.lootFrom={x:g.crawl.hero.x,y:g.crawl.hero.y,ex:e.x};if(g.foeB)g.foeB.v=0;document.querySelector?.('.crawl-actions')?.classList?.add('won')}
+ if(!g.lootFrom){g.hitFX=[];g.effects=[];g.crawl.petFx=[];g.crawl.petShots=[];g.lootFrom={x:g.crawl.hero.x,y:g.crawl.hero.y,ex:e.x};if(g.foeB)g.foeB.v=0;document.querySelector?.('.crawl-actions')?.classList?.add('won')}
  const ex=g.lootFrom.ex,ey=e.y-110;const back=lootSeen(g)?(k-LOOT_BACK[0])/(LOOT_BACK[1]-LOOT_BACK[0]):-1;if(k>1.15&&motionAllowed())e.x=back>0&&back<1?-2000:2000;/* she looks where she runs */
  const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  c.save();

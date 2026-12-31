@@ -77,6 +77,11 @@ function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cl
 // The list at the bottom right: the city's ten defenders, information only (user: "every boss a separate fight, in any order,
 // no Next"): another defender is chosen in the city window.
 function cloudCrawlList(g){const box=$('#crawlList');if(!box)return;const r=g.cloudRun,i=r.index;box.classList?.toggle('free',!!g.free);
- const rows=g.free?cloudPortalSlots.map(([role],slot)=>{const echo=cloudEcho(i,slot),down=cloudDamage(i,slot)>=cloudEnemyHealth[role]&&!echo;return [down?1:0,hallRow({art:cloudDefArt(slot),name:esc(cloudDefName(slot)),dis:down,cls:`role-${role.toLowerCase()} ${down?'off':''}`,act:`cloudCrawl(${i},${slot})`,st:down?cloudClock():echo?'Join':''})]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(''):cloudPortalSlots.map(([role],slot)=>{const down=cloudDamage(i,slot)>=cloudEnemyHealth[role],now=slot===r.slot;
-  return `<div class="cl-row role-${role.toLowerCase()} ${now?'now':''} ${down?'down':''}">${foeFace(cloudDefArt(slot))}<b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?'Defeated':role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
- const html=`<b class="cl-head">${esc(cloudTerritories()[i]?.name||'City')}${g.free?` <i>${Math.min(WonderGear.cloudRules.openAt,cloudFactionScores(i)[cloudMine]||0)}/${WonderGear.cloudRules.openAt}</i>`:''}</b>${rows}`;if(box._clh!==html){box._clh=html;box.innerHTML=html;box.classList?.add("cloud-list")}}
+ // like her photo of the war hall: always the same order, the golden boss first; a beaten one shows when it returns and which faction beat it
+ const mine=S.cloudWarHits?.[i]||[],sector=S.cloudPatrol?.by?.[i]??(i<24?Math.floor(i/6):-1),ck='<u class="cl-ck"></u>';
+ const rows=cloudPortalSlots.map(([role],slot)=>{const lim=cloudEnemyHealth[role],down=cloudDamage(i,slot)>=lim,now=!g.free&&slot===r.slot,cls='role-'+role.toLowerCase(),echo=g.free&&cloudEcho(i,slot),by=(mine[slot]||0)>=lim?cloudMine:sector;
+  if(g.free)return hallRow({art:cloudDefArt(slot),name:esc(cloudDefName(slot)),dis:down&&!echo,cls:cls+(down&&!echo?' beat':''),act:`cloudCrawl(${i},${slot})`,st:down&&!echo?ck+(by>=0?`<s>${cloudFactions[by][0]}</s>`:''):echo?'Join':'Ready'});
+  return `<div class="cl-row ${cls} ${now?'now':''} ${down?'down':''}">${foeFace(cloudDefArt(slot))}<b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?ck:role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
+ const html=`<b class="cl-head">${esc(cloudTerritories()[i]?.name||'City')}${g.free?` <i>${Math.min(WonderGear.cloudRules.openAt,cloudFactionScores(i)[cloudMine]||0)}/${WonderGear.cloudRules.openAt}</i>`:''}</b>${rows}`;if(box._clh!==html){box._clh=html;box.innerHTML=html;box.classList?.add("cloud-list")}
+ // only the clocks run: the rows are never rebuilt under her finger
+ const t=cloudClock();for(const el of box.querySelectorAll?.(".cl-ck")||[])if(el.textContent!==t)el.textContent=t}
