@@ -23,7 +23,7 @@ function gflPages(W, H) {
 }
 function gflPage(i) { const q = document.querySelector('.gfl-view'), W = q.clientWidth, p = gflPages(W, $('#main').clientHeight); if (p) q.scrollTo({ left: p.at[i][1] * p.u - W / 2, behavior: 'smooth' }); }
 function gflPageOn() { const q = document.querySelector('.gfl-view'), b = document.querySelectorAll('.gfl-pages>button'); if (!b.length || !q) return; const W = q.clientWidth, p = gflPages(W, $('#main').clientHeight); if (!p) return; let n = 0, m = 9e9; p.at.forEach((a, i) => { const d = Math.abs(a[1] * p.u - W / 2 - q.scrollLeft); if (d < m) { m = d; n = i; } }); if (b[n].classList.contains('on')) return; b.forEach((e, i) => e.classList.toggle('on', i === n)); }
-let gflShop = '', gflRec = {}, gflX = null, gflSize = '', gflMe = [872, 610], gflUpQ = [];
+let gflShop = '', gflRec = {}, gflX = null, gflSize = '', gflMe = [1008, 640], gflUpQ = [];
 const gflPic = id => gdArt(id === 'cook' ? 'cookhouse' : id), gflAt = (x, y, w) => `left:${(x / 14.4).toFixed(2)}%;top:${(y / 9.6).toFixed(2)}%;width:${(w / 14.4).toFixed(2)}%;z-index:${Math.round(y)}`;
 const gflShort = ms => { const m = Math.ceil(ms / 6e4), h = Math.floor(m / 60); return ms < 6e4 ? Math.ceil(ms / 1e3) + 's' : h ? h + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '') : m + 'm'; };
 const gflTime = (at, now) => `<b class="gfl-t" data-gfl="${at}">${gflShort(at - now)}</b>`, gflBub = (src, n = '', cls = '') => `<i class="gfl-bub ${cls}"><img src="${src}" alt="">${n ? `<em>${n}</em>` : ''}</i>`;
@@ -49,6 +49,7 @@ function gflHerds(v, now) {
 function gflHouses(v, now, L) {
   return Garden.shopsList.map(w => {
     const [x, y] = GFL_HOUSE[w.id], q = v.shops[w.id], st = gflAt(x, y, 158);
+    if (!q && w.lv > L + 1) return w.id === 'juice' ? '' : `<button class="gfl-o gfl-house gfl-far" style="${st}" onclick="gflBuild('${w.id}')" aria-label="${w.name}">${denPlain}<b class="gfl-t off">${wico('lock')}Lv. ${w.lv}</b></button>`;   // what is still far away is only its empty stone circle
     if (!q) return `<button class="gfl-o gfl-off gfl-house" style="${st}" onclick="gflBuild('${w.id}')" aria-label="${w.name}">${denPlain}<img src="${gflPic(w.id)}" alt=""><b class="gfl-t off">${L < w.lv ? `${wico('lock')}Lv. ${w.lv}` : `${uiIcon('gold')}${fmt(w.price)}`}</b></button>`;
     const ok = q.jobs.filter(j => now >= j.at), s = ok.length ? gflBub(gdGood(w.recipes[ok[0].r].out), ok.length > 1 ? ok.length : '', 'big') : q.jobs.length ? gflTime(q.jobs[0].at, now) : '<b class="gfl-zz">z z z</b>';
     return `<button class="gfl-o gfl-house" style="${st}" onclick="gflHouse('${w.id}')" aria-label="${w.name}">${denPlain}<img src="${gflPic(w.id)}" alt="">${s}</button>`;
@@ -57,7 +58,7 @@ function gflHouses(v, now, L) {
 // the hives stand behind the beds: a full one offers its honey (two jars while a flower stands in a bed), the next one to buy is a pale picture with its price
 function gflHives(v, now, L) {
   const two = Garden.blooming(S); return GFL_HIVE.map(([x, y], i) => { const at = v.hives[i], st = gflAt(x, y, 86), pic = `<img src="${gdArt('hive')}" alt="">`;
-    if (at == null) { const h = Garden.hives[i]; return i > v.hives.length ? '' : `<button class="gfl-o gfl-off gfl-hive" style="${st}" onclick="gflHiveCard()" aria-label="New hive">${denPlain}${pic}<b class="gfl-t">${L < h.lv ? `${wico('lock')}Lv. ${h.lv}` : `${uiIcon('gold')}${fmt(h.price)}`}</b></button>`; }
+    if (at == null) { const h = Garden.hives[i]; return i > v.hives.length || h.lv > L + 1 ? '' : `<button class="gfl-o gfl-off gfl-hive" style="${st}" onclick="gflHiveCard()" aria-label="New hive">${denPlain}${pic}<b class="gfl-t">${L < h.lv ? `${wico('lock')}Lv. ${h.lv}` : `${uiIcon('gold')}${fmt(h.price)}`}</b></button>`; }
     return `<button class="gfl-o gfl-hive" style="${st}" onclick="gflHive()" aria-label="Beehive">${denPlain}${pic}<i class="gfl-bee"><img src="${gdArt('bee')}" alt=""></i>${two ? `<i class="gfl-bee b"><img src="${gdArt('bee')}" alt=""></i>` : ''}${now >= at ? gflBub(gdGood('honey'), two ? 2 : '') : gflTime(at, now)}</button>`; }).join('');
 }
 function gflHoney() { const n = Garden.honey(S); if (n) gflUp(654, 60, gdGood('honey'), '+' + n); return n; }
@@ -80,7 +81,7 @@ function showGarden() {
   const ci = Garden.chests.findIndex((c, i) => !v.got.includes(i)), chest = Garden.chests[ci], buffs = Garden.activeBuffs(S, now), dewy = Garden.waterMax(S) - v.today.water, home = typeof yardOpen === 'function' && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, Unlocks.list.find(u => u.id === 'yard')));
   m.innerHTML = `<section class="gfl-room" style="--u:${(mw / 1440).toFixed(4)}px;--land:url('${gdArt('land')}');--shelf:url('${gdArt('shelf')}');--gflbtn:url('${artPath('ui-btn-gold')}')">
    <div class="gfl-view${pages ? ' pg' : ''}" ${pages ? 'onscroll="gflPageOn()"' : ''}>${pages && mh < H ? `<i class="gfl-under" style="width:${mw}px;height:${mh}px;top:${mh - 1}px"></i>` : ''}${pages ? pages.at.map(p => `<i class="gfl-snap" style="left:${Math.round(p[1] * pages.u - W / 2)}px;width:${W}px"></i>`).join('') : ''}<div class="gfl-map" style="width:${mw}px;height:${mh}px" onclick="gflWalk(event)">${GFL_BED.map((_, i) => gflBed(i, v, now)).join('')}${gflHives(v, now, L.lv)}${gflHerds(v, now)}${gflHouses(v, now, L.lv)}${gflPets(v)}${gflBoard(now)}
-    ${chest ? `<button class="gfl-o gfl-chest" style="${gflAt(985, 590, 56)}" onclick="gardenChest(${ci})" aria-label="Harvest chest">${denPlain}${bagIcon(chest.id)}<b class="gfl-t">${Math.min(v.harvests, chest.at)}/${chest.at}</b></button>` : ''}
+    ${chest ? `<button class="gfl-o gfl-chest" style="${gflAt(905, 612, 56)}" onclick="gardenChest(${ci})" aria-label="Harvest chest">${denPlain}${bagIcon(chest.id)}<b class="gfl-t">${Math.min(v.harvests, chest.at)}/${chest.at}</b></button>` : ''}
     <div class="gfl-me" id="gflMe" style="left:${gflMe[0] / 14.4}%;top:${gflMe[1] / 9.6}%;z-index:${Math.round(gflMe[1])}"><img src="${typeof pcHeroFig === 'function' ? pcHeroFig() : ''}" alt=""></div></div></div>
    <div class="gfl-top"><button data-back aria-label="Back" onclick="gflBack()">‹</button></div>
    ${buffs.length ? `<div class="gfl-buffs">${buffs.map(x => `<button onclick="gardenBuffInfo('${x.dish.out}')" aria-label="${Garden.goods[x.dish.out].name}">${denPlain}<img src="${gdGood(x.dish.out)}" alt=""><b class="gfl-t" data-gfl="${x.until}">${gflShort(x.left)}</b></button>`).join('')}</div>` : ''}
@@ -99,7 +100,10 @@ function gflTick() {
 }
 function gflBack() { if (gflShop) { gflShop = ''; showGarden(); } else { gflX = null; go('home'); } }
 // she strolls where the finger taps the grass, and to whatever is taken; only the picture moves (one transition)
-function gflGo(x, y) { const e = $('#gflMe'); x = Math.max(480, Math.min(1080, x)); y = Math.max(180, Math.min(745, y)); const d = Math.hypot(x - gflMe[0], y - gflMe[1]); if (!e || d < 12) return; e.classList.toggle('left', x < gflMe[0]); e.style.transitionDuration = (d / 210).toFixed(2) + 's'; gflMe = [x, y]; e.style.left = x / 14.4 + '%'; e.style.top = y / 9.6 + '%'; e.style.zIndex = Math.round(y); }
+// she keeps to the stone path, so she never stands on a bed, in the pond or before a price (user photo 2026-12-31)
+const GFL_WALK = [[862, 300], [866, 350], [862, 410], [860, 470], [890, 525], [945, 566], [992, 600], [1008, 640]];
+function gflOnPath(x, y) { let b = GFL_WALK[0], m = 1e9; for (let i = 1; i < GFL_WALK.length; i++) { const [ax, ay] = GFL_WALK[i - 1], [bx, by] = GFL_WALK[i], q = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))), p = [ax + (bx - ax) * q, ay + (by - ay) * q], d = Math.hypot(p[0] - x, p[1] - y); if (d < m) { m = d; b = p; } } return b.map(Math.round); }
+function gflGo(x, y) { const e = $('#gflMe'); [x, y] = gflOnPath(x, y); const d = Math.hypot(x - gflMe[0], y - gflMe[1]); if (!e || d < 12) return; e.classList.toggle('left', x < gflMe[0]); e.style.transitionDuration = (d / 210).toFixed(2) + 's'; gflMe = [x, y]; e.style.left = x / 14.4 + '%'; e.style.top = y / 9.6 + '%'; e.style.zIndex = Math.round(y); }
 function gflWalk(e) { if (e.target.closest?.('button')) return; const b = document.querySelector('.gfl-map').getBoundingClientRect(); gflGo((e.clientX - b.left) / b.width * 1440, (e.clientY - b.top) / b.height * 960); }
 function gflPlant(i) { gardenSeeds(i); }
 // what a bed can grow: a square with the plant (in the corner who eats it), its time and price
