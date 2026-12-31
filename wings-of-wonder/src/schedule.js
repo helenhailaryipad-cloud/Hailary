@@ -216,7 +216,7 @@ function callSide(live = callLive()) {
   ex.dataset.ev = key; for (const e of ex.querySelectorAll('.evr,[data-evt]')) e.remove();
   for (const k of ['rally', 'gather']) hud.classList.toggle('ev-' + k, mine.some(r => r.k === k));
   for (const r of live) { const go = CALL_SIDE[r.k], b = go && [...ex.children].find(x => (x.getAttribute('onclick') || '').includes(/'(\w+)'/.exec(go)[1])); if (b) b.insertAdjacentHTML('beforeend', `<small class="city-time" data-evt="${r.k}">${left(r)}</small>`); }
-  ex.insertAdjacentHTML('beforeend', mine.map(r => `<button class="city-icon evr" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now"><span class="city-glyph"><img src="${artPath(CALL_ART[r.k][1])}" alt=""></span><span class="city-caption">${esc(callShort(r))}</span><small class="city-time" data-evt="${r.k}">${left(r)}</small></button>`).join(''));
+  ex.insertAdjacentHTML('beforeend', mine.map(r => `<button class="city-icon evr" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now"><span class="city-glyph"><img src="${r.k==='gather'?artPath('hi-'+(/pool/i.test(r.name)?'pool':'ball')):homeArt(CALL_ART[r.k][1])}" alt=""></span><span class="city-caption">${esc(callShort(r))}</span><small class="city-time" data-evt="${r.k}">${left(r)}</small></button>`).join(''));
   return true;
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
