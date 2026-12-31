@@ -63,7 +63,7 @@ function endCloudCrawl(g,won){const r=g.cloudRun,{index,slot,role}=r,lim=cloudEn
  if(won){const d=cloudDefeat(index,slot,r.echo);if(d)({gain,loot,capped}=d)}
  else if(!r.echo){const hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);hits[slot]=Math.max(hits[slot]||0,Math.min(lim-1,Math.floor(lim*(1-g.enemy.hp/g.enemy.maxhp))))}
  save();battleHUD();g.cloudRes={gain,loot,capped};
- if(won){g.particles=[];if(g.crawl)g.crawl.shots=[];g.prize={loot:null};g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();winWait(g,()=>{if(game===g)cloudCrawlResult(g,true)})}
+ if(won){g.particles=[];if(g.crawl)g.crawl.shots=[];g.prize={loot:null};g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();winWait(g,()=>{if(game!==g)return;if(lootSeen(g))cloudBackToCity(index);else cloudCrawlResult(g,true)})}
  else cloudCrawlResult(g,false)}
 function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cloudRes||{},next=-1;
  const tile=(icon,n,name,i)=>`<span class="wr-prize" style="--d:${.9+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`;

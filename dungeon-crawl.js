@@ -343,6 +343,18 @@ function lootDrops(g){
  [...l].sort((a,b)=>a.got-b.got).forEach((d,i,s)=>{if(i&&d.got<s[i-1].got+.13)d.got=s[i-1].got+.13;d.no=i});
  return g.drops=l;
 }
+// what is no thing (EXP, Carnage, a limit reached) comes as a line among the others
+function lootNotes(g){
+ if(g.lootNote)return g.lootNote;const a=[],p=g.prize||{},add=(text,got)=>text&&a.push({text,got}),r=g.cloudRun,m=g.stageRun?.md&&g.stageRun.pay;
+ if(g.mode==='dungeon'&&p.gold)add('+'+fmt(p.gold)+' Gold · +'+xpFmt(p.xp||0)+' EXP',1.25);
+ if(p.vow)add('Two Wings: '+p.vow,3.75);
+ if(m)add('+'+fmt(m.gold)+' Gold'+(m.gear?.length?' · Companion gear ×'+m.gear.length:''),1.25);
+ if(r){const c=g.cloudRes||{},cap=WonderGear.cloudRewardCap?.[r.role];if(!r.echo)add('+'+cloudEnemyScore[r.role]+' Territory'+(c.gain?' · '+c.gain+' Carnage':''),1.25);
+  if(c.capped)add(`Daily rewards ${cap}/${cap}: no more loot today`,1.7);else if(!c.gain)add('No Carnage left today: no loot',1.7)}
+ return g.lootNote=a;
+}
+// She has seen everything in the hall: then no window follows (user 2026-12-31: "she gathers them, and that is all; then she is ready for the next boss").
+function lootSeen(g){return motionAllowed()&&typeof document.createElement==='function'&&!!g?.crawl&&lootDrops(g).length+lootNotes(g).length>0}
 // one small picture per prize: the thing inside the globe, the tinted lily around it (made once, when both pictures are there)
 function lootSprite(d){
  if(d.sp)return d.sp;const lily=artBitmap('loot-lily');if(!lily?.complete||!lily.naturalWidth)return null;
@@ -359,7 +371,7 @@ function drawLoot(c,g,k){
  const l=lootDrops(g),a=g.crawl,h=a.hero,v=crawlView(),ex=g.lootFrom.ex,ey=a.enemy.y-110;const from=g.lootFrom;
  // she runs over the floor; her pets go along
  const t=Math.max(0,Math.min(1,(k-LOOT_RUN[0])/(LOOT_RUN[1]-LOOT_RUN[0]))),q=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,was=h.x;
- h.x=from.x+(600-from.x)*q;h.y=from.y+(364-from.y)*Math.min(1,t*3)-(t>0&&t<1&&motionAllowed()?Math.abs(Math.sin(k*9))*7:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-was;
+ if(l.length)h.x=from.x+(600-from.x)*q,h.y=from.y+(364-from.y)*Math.min(1,t*3)-(t>0&&t<1&&motionAllowed()?Math.abs(Math.sin(k*9))*7:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-was;
  const pop=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),R=88;
  for(const d of [...l].sort((x,y)=>x.y-y.y)){
   const u=(k-d.at)/.7;if(u<0)continue;const sp=lootSprite(d);let x=ex+(d.x-ex)*pop(u),y=ey+(d.y-ey)*pop(u)-Math.sin(Math.min(1,u)*Math.PI)*120,s=1,al=1;
@@ -372,12 +384,12 @@ function drawLoot(c,g,k){
   else softLight(c,x,y-R*.5,R*.4*s,'255,240,200',.8*al);
  }
  // what she has just gathered: newest below, four at most, above the fighters
- const lines=l.filter(d=>k>d.got+.3&&k<d.got+2.1).sort((x,y)=>x.no-y.no).slice(-4),K=crawlHudK(),step=30*K,y0=-v.OY+crawlSafe().t+8+96*K;c.textAlign='left';c.lineJoin='round';
- lines.forEach((d,i)=>{const f=k-d.got-.3,al=Math.min(1,f*6,(1.8-f)*3),fs=Math.round(20*K),tx='+'+(d.n>1?fmt(d.n)+' ':' ')+d.name;c.save();c.globalAlpha=Math.max(0,al);c.font='800 '+fs+'px WonderRound,Arial,sans-serif';const w=c.measureText(tx).width,x=360-w/2,y=y0+i*step;c.lineWidth=5;c.strokeStyle='#3a1f4a';c.strokeText(tx,x,y);c.fillStyle=d.rare?'#ffe08a':'#fff8e6';c.fillText(tx,x,y);c.restore()});
+ const lines=[...l,...lootNotes(g)].filter(d=>k>d.got+.3&&k<d.got+2.1).sort((x,y)=>x.got-y.got).slice(-4),K=crawlHudK(),step=30*K,y0=-v.OY+crawlSafe().t+8+96*K;c.textAlign='left';c.lineJoin='round';
+ lines.forEach((d,i)=>{const f=k-d.got-.3,al=Math.min(1,f*6,(1.8-f)*3),fs=Math.round(20*K),tx=d.text||'+'+(d.n>1?fmt(d.n)+' ':' ')+d.name;c.save();c.globalAlpha=Math.max(0,al);c.font='800 '+fs+'px WonderRound,Arial,sans-serif';const w=c.measureText(tx).width,x=360-w/2,y=y0+i*step;c.lineWidth=5;c.strokeStyle='#3a1f4a';c.strokeText(tx,x,y);c.fillStyle=d.rare?'#ffe08a':'#fff8e6';c.fillText(tx,x,y);c.restore()});
 }
 // the end of a won fight: show the result when the picture has played, or at once on a tap
 function winWait(g,fn,ms){
- let on=false;const run=()=>{if(on)return;on=true;clearTimeout(t);document.removeEventListener?.('pointerdown',tap,true);fn()},t=setTimeout(run,ms??(motionAllowed()&&typeof document.createElement==='function'&&lootDrops(g).length?LOOT_SHOW:DUNGEON_WIN_SHOW));
+ let on=false;const run=()=>{if(on)return;on=true;clearTimeout(t);document.removeEventListener?.('pointerdown',tap,true);fn()},t=setTimeout(run,ms??(!lootSeen(g)?DUNGEON_WIN_SHOW:lootDrops(g).length?LOOT_SHOW:3300));
  const tap=e=>{if(e.target?.id==='game'&&game===g&&(performance.now()-g.victoryAt)>900)run()};document.addEventListener?.('pointerdown',tap,true);
 }
 function drawCrawlVictory(c,g){
@@ -397,7 +409,7 @@ function drawCrawlVictory(c,g){
   c.restore();c.save();c.globalAlpha=Math.max(0,1-t*1.4);c.strokeStyle='#ffe9a0';c.lineWidth=6*(1-t)+1;c.beginPath();c.ellipse(ex,ey+60,40+380*ease(t),14+120*ease(t),0,0,7);c.stroke();c.restore()}
  // loot on arcs
  const ranks=((g.prize?.loot?.entries)||[]).slice(0,6).map(x=>WonderGear.gearRanks[WonderGear.gearRank(x)]?.color||'#b89cff');
- const real=motionAllowed()&&lootDrops(g).length>0;
+ const real=lootSeen(g);
  const items=[...(real?[]:[{kind:'chest',tx:360,ty:400,at:.55}]),...Array.from({length:real?0:8},(_,i)=>({kind:'coin',tx:250+i*30+(i%2)*9,ty:420+(i%3)*12,at:.6+i*.06})),...(real?[]:ranks).map((col,i)=>({kind:'orb',col,tx:300+i*42-(ranks.length-1)*21+60,ty:356,at:.75+i*.1}))];
  for(const it of items){const t=(k-it.at)/.75;if(t<0)continue;const q=ease(t),x=ex+(it.tx-ex)*q,y=ey+(it.ty-ey)*q-Math.sin(Math.min(1,t)*Math.PI)*150,land=t>=1?Math.abs(Math.sin((k-it.at-.75)*9))*Math.max(0,1-(k-it.at-.75)*2)*10:0;
   if(it.kind==='chest'){const im=artBitmap(k>1.6?'trek-chest-open':'trek-chest'),sz=86;if(im?.complete&&im.naturalWidth){if(k>1.6){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,(k-1.6)*2)*.8;const gl=c.createRadialGradient(x,y-30,0,x,y-30,90);gl.addColorStop(0,'#fff3b0');gl.addColorStop(1,'#ffd36a00');c.fillStyle=gl;c.beginPath();c.arc(x,y-30,90,0,7);c.fill();c.restore()}c.drawImage(im,x-sz/2,y-sz-land,sz,sz)}}
