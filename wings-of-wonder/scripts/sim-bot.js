@@ -211,7 +211,7 @@ function simSpend() {
   simTry('relics', () => { for (const r of Relics.list) { let k = 0; while (k++ < 6 && Relics.can(S, r.id)) Relics.act(S, r.id); } });
   simTry('talentshop', () => { let k = 0; while (k++ < 9 && WonderGear.petTeam(S).slice(0, 3).some(id => WonderGear.petRebirth(S, id) < 5 && WonderGear.petLevel(S, id) >= WonderGear.petCapOf(S, id) && WonderGear.bagCount(S, 'rebirthStone') < WonderGear.petRebirthCost(S, id).stones) && PetEvo.buy(S, 'rebirthStone', simNow())); k = 0; while (k++ < 3 && PetEvo.buy(S, 'mythPlume', simNow())); k = 0; while (k++ < 10 && WonderGear.bagCount(S, 'petTreat') < 20 && PetEvo.buy(S, 'petTreat', simNow())); });
   simTry('badges', () => { const G = WonderGear; for (const id of G.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 20) { const rank = G.badgeRank(S, id), c = G.badgeCost(S, id); if (rank >= 20 || G.bagCount(S, 'badgeOre') < c) break; G.bagTake(S, 'badgeOre', c); (S.petBadges ??= {})[id] = rank + 1; } } });
-  // pets: hatch eggs, Basic Summon with Wish Tickets then pearls (a daily budget), Star Orbs into Advanced, star up, deploy the strongest
+  // pets: hatch eggs, Meadow Call with Wish Tickets then pearls (a daily budget), Star Orbs into Advanced, star up, deploy the strongest
   simTry('summon', () => { const G = WonderGear; let k = 0; const eggs = G.bagCount(S, 'petegg'); if (eggs) G.useBagItem(S, 'petegg', eggs, simRand);
     const budget = SIM_PAY === 'whale' ? 400 : SIM_PAY ? 80 : SIM.mode === 'light' ? 5 : SIM.mode === 'half' ? 10 : 20; let n = 0;
     while (n < 200 && G.bagCount(S, 'wish') > 0 && G.summonDraw(S, 'basic', 1, simRand)?.ok) n++;

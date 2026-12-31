@@ -1274,7 +1274,7 @@ vm.runInContext(`{
  if(!o.ok||g.bagCount(S,'relicDust')!==15||!o.gains.some(x=>x.kind==='relic'&&x.fresh)||R.count(S)!==1)throw Error('Relic Chest: dust and a relic copy');
  g.bagAdd(S,'relicChest',1);const o2=g.useBagItem(S,'relicChest',1,()=>.99);if(o2.gains.some(x=>x.kind==='relic')||R.count(S)!==1)throw Error('No copy above the odds');
  if(!g.bossBag.some(([id,n])=>id==='relicDust'&&n===1)||!g.bossRare.some(x=>x.id==='relicChest'&&x.chance===.03))throw Error('Guardians pay dust and sometimes a chest');
- if(!g.contestShop.some(w=>w.id==='relicDust')||!Ladder.shop.some(w=>w[0]==='relicDust')||!Hunt.cache(3).items.relicDust)throw Error('Contest Shop, Honor Shop and Shadow Hunt caches');
+ if(!g.contestShop.some(w=>w.id==='relicDust')||!Ladder.shop.some(w=>w[0]==='relicDust')||!Hunt.cache(3).items.relicDust)throw Error('Badger’s Armory, Owl’s Perch and Shadow Hunt caches');
  S.gold=1e7;g.bagAdd(S,'relicDust',500);if(!R.due(S)||!homePowers().some(([n,,dot])=>n==='Relics'&&dot))throw Error('Power Up row Relics with a dot');
  relicsOpen('home');if(screen!=='relics'||!$('#main').innerHTML.includes('rc-room')||!$('#main').innerHTML.includes('data-back'))throw Error('Relics room');
  relicPick('seed');relicGo('seed');if(R.count(S)<2||R.star(S,'seed')!==0)throw Error('Unlock from the room');
@@ -1344,8 +1344,8 @@ vm.runInContext(`{
  {const r=T.route(-1,4),q=T.route(4,0);if(r[0][0]!==T.tombEntry.x||r[r.length-1][0]!==T.chambers[4].x||q[q.length-1][1]!==T.chambers[0].y||r.length<8)throw Error('Walkway routes')}
  if(!valid(JSON.parse(JSON.stringify(S)))||T.valid({tc:{a:7,h:0}})||T.valid({tc:{a:1,h:-2}})||T.valid({tc:{a:1,h:0,skip:2}}))throw Error('Tomb state validated');
  T.setOpt(S,'skip',false);if(T.opt(S,'skip')||!T.opt(S,'auto'))throw Error('Skip / Auto boxes (on by default)');T.setOpt(S,'skip',true);
- v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Dust Shop');
- if(!T.shopBuy(S,'torch',()=>.5,t)||T.torches(S)!==1||!T.shopBuy(S,'key',()=>.5,t)||T.keys(S)!==1)throw Error('Dust Shop sells torches and compasses');
+ v.dust=1000;if(!T.shopBuy(S,'blue',()=>.5,t)||v.dust!==920||T.shopLeft(S,'blue',t)!==2)throw Error('Stardust Jar');
+ if(!T.shopBuy(S,'torch',()=>.5,t)||T.torches(S)!==1||!T.shopBuy(S,'key',()=>.5,t)||T.keys(S)!==1)throw Error('Stardust Jar sells torches and compasses');
  // Forgotten Realm windows: Tue / Thu / Sat 20:45-21:25 UTC, 2 entries, a card chance
  const tue=Date.UTC(2026,11,2,20,41),wed=Date.UTC(2026,11,3,21,0);if(!T.realmWin(tue).open||T.realmWin(wed).open||T.realmWin(Date.UTC(2026,11,2,21,20)).open)throw Error('Realm windows');
  const gd=S.guild;delete S.guild;if(T.challenge(S,'f1',1e5,()=>.1,tue)||T.realmLeft(S,tue))throw Error('Forgotten Realm needs a guild');if(gd)S.guild=gd;else g.guildJoin(S,g.guildList[0].id);
@@ -1405,7 +1405,7 @@ vm.runInContext(`{
  storeOpen('furniture');if(screen!=='yard'||storeRet!=='yard')throw Error('Furniture opens and remembers the shops');go('home');if(storeRet)throw Error('Leaving another way forgets the shops');
  $('#modal').close();contestPage='War';patronPage='vip';riteView='altar';summonPage='Basic';topupTab='prisms';shopTab={};shopNow='market';S=defaults();
 }`,context);
-console.log('PASS: General Store: daily seeded Market (6 gold + 2 prism wares, -50% deal, limits), free gift once a day with the home mark, doubling refresh, save validation, one page for every shop: each opens, sells and is paid in its own currency; the old doors lead there.');
+console.log('PASS: Maple’s Stall: daily seeded Market (6 gold + 2 prism wares, -50% deal, limits), free gift once a day with the home mark, doubling refresh, save validation, one page for every shop: each opens, sells and is paid in its own currency; the old doors lead there.');
 vm.runInContext(`{
  const T=Treasure,now=Date.now();S=defaults();
  if(!valid(S)||!cityDue('treasure'))throw Error('A fresh save is valid and the free dice light the home icon');
@@ -1439,7 +1439,7 @@ vm.runInContext(`{
  gracePick('g');if(!$('#main').innerHTML.includes('Radiance'))throw Error('Choose Radiance');
  graceUp('a');if(G.level(S,'a')!==2)throw Error('graceUp');
  go('topup');topupTab='prisms';render();if(!$('#main').innerHTML.includes('tp-grace'))throw Error('Prism Bazaar line');
- const gs=G.total(S)+Object.values(S.grace.it).reduce((a,n)=>a+n,0),r=Rites.cashGrant(S,0,now);if(!r||!Object.keys(r.grace).length||Object.values(S.grace.it).reduce((a,n)=>a+n,0)+G.total(S)<=gs)throw Error('Secret Shop pack thanks too');
+ const gs=G.total(S)+Object.values(S.grace.it).reduce((a,n)=>a+n,0),r=Rites.cashGrant(S,0,now);if(!r||!Object.keys(r.grace).length||Object.values(S.grace.it).reduce((a,n)=>a+n,0)+G.total(S)<=gs)throw Error('Raccoon’s Nook pack thanks too');
  go('home');
 }`,context);
 console.log('PASS: Starlight Grace: top-ups pay sigils by price, emblems raise stats(), Sunring gate, Bag tile and tooltip, room, Power Up row, Prism Bazaar line, validation.');
@@ -1456,7 +1456,7 @@ vm.runInContext(`{
  S.scales=100;if(!L.buy(S,t+2*3600e3+5)||S.scales!==80||v.att!==2)throw Error('Buy a challenge');
  const rank=L.rankOf(v.pts),pe=S.pearls||0,ho=v.honor;const {due}=L.roll(S,5000,Date.UTC(2026,10,28,22,1));if(!due||due.rank!==rank||S.pearls!==pe+L.bracket(rank)[2]||v.honor!==ho+L.bracket(rank)[1])throw Error('Settled at 22:00 UTC');
  if(L.roll(S,5000,Date.UTC(2026,10,28,23)).due)throw Error('Paid once');
- v.honor=5000;if(!L.shopBuy(S,'matMount',t)||WonderGear.bagCount(S,'matMount')<1||v.honor!==4000)throw Error('Honor Shop');
+ v.honor=5000;if(!L.shopBuy(S,'matMount',t)||WonderGear.bagCount(S,'matMount')<1||v.honor!==4000)throw Error('Owl’s Perch');
  if(!L.like(S,5,t)||L.like(S,5,t))throw Error('One like a player');
  const top=L.top(S,50);if(top.length!==50||top.some((r,k)=>r.rank!==k+1))throw Error('Ranking rows');
  if(!valid(S))throw Error('Arena save valid');
@@ -1692,7 +1692,7 @@ vm.runInContext(`{
  if(A.paidLeft(S,t)!==0||A.due(S,t))throw Error('Daily paid cap');
  const g2=S.gold,mails=S.social.mail.length,p=A.help(S,A.dailyPaid,t,()=>0,30,3);if(!p||p.paid||S.gold!==g2||S.social.mail.length!==mails)throw Error('Later helps are practice');
  A.state(S,t+day,30,3);if(S.allyhelp.done.length||A.paidLeft(S,t+day)!==A.dailyPaid||!A.due(S,t+day))throw Error('New board at 00:00 UTC');
- // Helper's Exchange: daily limits, badge prices
+ // Otter’s Shed: daily limits, badge prices
  r.bagAdd(S,'helpBadge',200);const ws=A.wares(S,t);if(ws.length!==10||ws.some(x=>x.left!==x.limit))throw Error('Wares');
  const mat=ws.find(x=>x.id==='matMount'),n0=r.bagCount(S,'matMount'),bb=A.badges(S);
  for(let i=0;i<mat.limit;i++)if(!A.buy(S,'matMount',t).ok)throw Error('Buy material');
@@ -1716,14 +1716,14 @@ vm.runInContext(`{
   if(!$('#main').innerHTML.includes('Helped'))throw Error('Helped stamp');
   allyHelpOpen('shop');h=$('#main').innerHTML;if(!h.includes('Steed Charm')||!h.includes('Left <b>6</b>')||!h.includes('help-shop'))throw Error('Exchange page');
   
-  allyBadgeCard();if(!$('#modalBody').innerHTML.includes("Helper's Exchange"))throw Error('Badge card');$('#modal').close();allyRules();$('#modal').close();
+  allyBadgeCard();if(!$('#modalBody').innerHTML.includes("Otter’s Shed"))throw Error('Badge card');$('#modal').close();allyRules();$('#modal').close();
   allyBack();if(screen!=='home')throw Error('Back home');
   go('dungeons');if(!$('#main').innerHTML.includes("allyHelpOpen('board','dungeons')"))throw Error('Dungeon lobby entry');
   r.bagAdd(S,'helpBadge',1);bagOpen('i:helpBadge');if(!$('#modalBody').innerHTML.includes('allyHelpOpen'))throw Error('Bag card opens the Exchange');$('#modal').close();
   if(!valid(S))throw Error('Save valid after the room');
  }finally{resultShow=RS;allyTab='board';go('home')}
 }`,context);
-console.log("PASS: Ally Help: daily board (guildmates first), won help pays the share and a Thank-you Note with 2 Help Badges, loss consolation, 5 paid a day, Helper's Exchange daily limits, validation, rooms and entries.");
+console.log("PASS: Ally Help: daily board (guildmates first), won help pays the share and a Thank-you Note with 2 Help Badges, loss consolation, 5 paid a day, Otter’s Shed daily limits, validation, rooms and entries.");
 vm.runInContext(`{
  const P=PetEvo,r=WonderGear,id='d4';S=defaults();if(!S.owned.includes(id))S.owned.push(id);
  if(P.stage(S,id)!==0||P.evolve(S,id)||!P.why(S,id))throw Error('Evolution needs requirements');
@@ -1756,7 +1756,7 @@ vm.runInContext(`{
  if(!h.includes('pe-track')||!h.includes('pe-aura')||!h.includes('pe-badge'))throw Error('Evolve page renders');
  petFocus='d5';petPage='Gallery';cityPet();if(!$('#main').innerHTML.includes("petTab('Evolve')"))throw Error('Gallery has an Evolve button');
  petPage='Evolve';cityPet();if(!$('#main').innerHTML.includes('Not collected yet'))throw Error('Evolve page of a locked pet');
- petEvoShop();petEvoHelp();if(screen!=='shop'||!$('#main').innerHTML.includes('Spirit Ember'))throw Error('Talent Shop sells evolution wares');
+ petEvoShop();petEvoHelp();if(screen!=='shop'||!$('#main').innerHTML.includes('Spirit Ember'))throw Error('Scroll Nest sells evolution wares');
  
  const u='d0';S.petLevels[u]=20;(S.petStars??={})[u]=2;r.bagAdd(S,'spiritEmber',20);petFocus=u;petPage='Evolve';petEvoGo();if(P.stage(S,u)!==1)throw Error('Evolve button');
  S.petEvo.st[u]=0;if(!P.due(S)||P.first(S)!==u)throw Error('Evolution due again');
@@ -1978,7 +1978,7 @@ await vm.runInContext(`(async()=>{
 })()`,context);
 console.log('PASS: heroes: up to three characters, each its own save, switch keeps progress, title and select screens.');
 console.log('PASS: Day Plan: counts, activity, chests; Auto Sweep plan with purchases and Double Raid; SVIP purchase limit.');
-console.log('PASS: Sky Arena: points ranking, rivals, attempts restore, 22:00 settlement, Honor Shop, likes, old saves.');
+console.log('PASS: Sky Arena: points ranking, rivals, attempts restore, 22:00 settlement, Owl’s Perch, likes, old saves.');
 console.log('PASS: Material dungeons: locks, stars, sweep, attempts, extra, Double Sweep, companion material cost.');
 console.log('PASS: pet shards: 50 unlock a pet, the rest and spare copies raise its stars, bag tiles, validation.');
 // Pet talents and pet gear: rules, validation, effect on Reina and on pet bolts, and the three new pages.
@@ -2029,7 +2029,7 @@ vm.runInContext(`{
  petGearUp(1);if(r.petGearLevels(S,0)[0]!==1)throw Error('Upgrade button forges the chosen piece');
  talentGo(0);if(petPage!=='Talent'||!$('#main').innerHTML.includes('den-hexes'))throw Error('Pet Talent page');
  const keepRandom=Math.random;Math.random=()=>0;talentLearn();Math.random=keepRandom;if(r.talentIds(S,0).join()!=='fang'||talentCell!==0)throw Error('Learn button inscribes a talent');
- petTab('TalentShop');if(!$('#main').innerHTML.includes('Quick Wing'))throw Error('Talent Shop page');
+ petTab('TalentShop');if(!$('#main').innerHTML.includes('Quick Wing'))throw Error('Scroll Nest page');
  shopAsk(shopWares.findIndex(w=>w.k==='haste'));if(!$('#modalBody').innerHTML.includes('Quick Wing')||!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Tapping a ware shows its item card first');
  shopBuy(0,1);if(r.talentState(S).books!==1)throw Error('Shop sells Prophecy Books');
  // Last Stand in a fight
@@ -2079,9 +2079,9 @@ vm.runInContext(`
  const hatched=use.gains.find(g=>g.kind==='pet');if(!hatched||hatched.spare||!S.owned.includes(hatched.id))throw Error('Pet Egg');
  r.bagAdd(S,'petegg',1);use=r.useBagItem(S,'petegg',1,()=>.9);if(!use.gains[0].spare||r.petSpares(S,hatched.id)!==1)throw Error('Second egg must give a copy');
  // The Sundrop only works when stamina was spent today.
- r.bagAdd(S,'stam',1);if(!r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1||S.adventure.energyExtra!==24||!valid(S))throw Error('Sundrop at full energy is kept as extra');S.adventure.energyExtra=0;{const s=defaults(),A=WonderAdventure,t=Date.parse('2027-01-05T10:00:00Z'),n0=r.bagCount(s,'stam');s.xp=WonderProgress.xpAt(700);const cap=A.energyCap(s);if(cap!==360)throw Error('Secret Shop test: 360 energy');
-s.scales=100;{const at=[];for(let k=0;k<400;k++){const q=JSON.parse(JSON.stringify(s));let n=0;while(A.spendStamina(q,t,A.ENERGY_BOSS)){n++;if(A.dealRoll(q,Math.random,t,A.ENERGY_BOSS))break}if(!q.adventure.deal)throw Error('Secret Shop comes every day');at.push(n)}if(Math.min(...at)<10||Math.max(...at)!==15||at.filter(n=>n===15).length<100)throw Error('Secret Shop comes towards the end of the 15: '+at.slice(0,30))}
-s.scales=0;A.spendStamina(s,t,264);if(A.dealRoll(s,()=>0,t))throw Error('No Secret Shop without prisms');s.scales=100;if(A.dealRoll(s,()=>.5,t)||!A.dealRoll(s,()=>0,t)||A.dealRoll(s,()=>0,t+1e6)||A.dealLeft(s,t)!==300||A.dealLeft(s,t+301e3)||!valid(s))throw Error('Secret Shop: random, once a day, five minutes');if(A.buyDeal(s,t+400e3)||A.buyDeal(s,t+9e3)!==15||A.buyDeal(s,t+9e3)||s.scales!==65||r.bagCount(s,'stam')!==n0+15||!valid(s))throw Error('Secret Shop: 15 tonics for 35');if(A.dealRoll(s,()=>0,t+864e5))throw Error('Secret Shop: never at the first boss');A.spendStamina(s,t+864e5,360);if(!A.dealRoll(s,()=>.99,t+864e5))throw Error('Secret Shop: again next day, for sure at the end')}
+ r.bagAdd(S,'stam',1);if(!r.useBagItem(S,'stam').ok||r.bagCount(S,'stam')!==1||S.adventure.energyExtra!==24||!valid(S))throw Error('Sundrop at full energy is kept as extra');S.adventure.energyExtra=0;{const s=defaults(),A=WonderAdventure,t=Date.parse('2027-01-05T10:00:00Z'),n0=r.bagCount(s,'stam');s.xp=WonderProgress.xpAt(700);const cap=A.energyCap(s);if(cap!==360)throw Error('Raccoon’s Nook test: 360 energy');
+s.scales=100;{const at=[];for(let k=0;k<400;k++){const q=JSON.parse(JSON.stringify(s));let n=0;while(A.spendStamina(q,t,A.ENERGY_BOSS)){n++;if(A.dealRoll(q,Math.random,t,A.ENERGY_BOSS))break}if(!q.adventure.deal)throw Error('Raccoon’s Nook comes every day');at.push(n)}if(Math.min(...at)<10||Math.max(...at)!==15||at.filter(n=>n===15).length<100)throw Error('Raccoon’s Nook comes towards the end of the 15: '+at.slice(0,30))}
+s.scales=0;A.spendStamina(s,t,264);if(A.dealRoll(s,()=>0,t))throw Error('No Raccoon’s Nook without prisms');s.scales=100;if(A.dealRoll(s,()=>.5,t)||!A.dealRoll(s,()=>0,t)||A.dealRoll(s,()=>0,t+1e6)||A.dealLeft(s,t)!==300||A.dealLeft(s,t+301e3)||!valid(s))throw Error('Raccoon’s Nook: random, once a day, five minutes');if(A.buyDeal(s,t+400e3)||A.buyDeal(s,t+9e3)!==15||A.buyDeal(s,t+9e3)||s.scales!==65||r.bagCount(s,'stam')!==n0+15||!valid(s))throw Error('Raccoon’s Nook: 15 tonics for 35');if(A.dealRoll(s,()=>0,t+864e5))throw Error('Raccoon’s Nook: never at the first boss');A.spendStamina(s,t+864e5,360);if(!A.dealRoll(s,()=>.99,t+864e5))throw Error('Raccoon’s Nook: again next day, for sure at the end')}
  WonderAdventure.spendStamina(S);if(!r.useBagItem(S,'stam').ok||WonderAdventure.dailyDungeon(S).spent!==0)throw Error('Sundrop');
  // Warehouse: whole stacks and materials move there and back; stored things cannot be used.
  r.bagAdd(S,'wish',3);const crystals=r.state(S).materials.stone;
@@ -2157,7 +2157,7 @@ vm.runInContext(`
  let next=r.summonState(S,T0+day);if(next.gala.basic!==0||next.gala.claimed.length||next.gala.tokens!==80||next.gala.got.length!==2)throw Error('Quests reset daily, tokens stay');
  next=r.summonState(S,Date.UTC(2026,11,1,1));if(next.gala.tokens!==0||next.gala.got.length||next.adv!==adv+1||next.marks.s!==11)throw Error('A new month starts a new Festival');
  if(r.galaEnds(T0)!==Date.UTC(2026,11,1))throw Error('Festival end');
- // Mark Shop: marks of the pet's rarity, a weekly limit, and the Summon Level opens finer pets.
+ // Moth’s Attic: marks of the pet's rarity, a weekly limit, and the Summon Level opens finer pets.
  const rare=r.familiars.find(p=>p.rarity==='Rare'&&!S.owned.includes(p.id)),royal=r.familiars.find(p=>p.rarity==='Super Rare'),common=r.familiars.find(p=>p.rarity==='Common');
  if(r.markOffer(S,common.id,T0)||r.buyMarkPet(S,common.id,T0).ok||r.markOffer(S,royal.id,T0).why!=='Summon Lv. 10'||r.buyMarkPet(S,royal.id,T0).ok)throw Error('Shop rules');
  S.summon.marks.r=19;if(r.buyMarkPet(S,rare.id,T0).ok)throw Error('Not enough marks');
@@ -2171,20 +2171,20 @@ vm.runInContext(`
  // The room: Home > Summon opens it; four pages; the Pets room's own Summon page uses the same rule.
  if(!cityGroups.flat().some(x=>x[1]==='Summon'&&x[2]==='citySummon'))throw Error('Home Summon icon');
  S=defaults();S.pearls=2400;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
- if(!html.includes('<strong>Basic</strong>')||!html.includes("summonDo('basic',10)")||!html.includes('scn-skip')||!html.includes('scn-wood'))throw Error('Basic page');
- summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
+ if(!html.includes('<strong>Meadow Call</strong>')||!html.includes("summonDo('basic',10)")||!html.includes('scn-skip')||!html.includes('scn-wood'))throw Error('Basic page');
+ summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Meadow Call')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
  summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==200)throw Error('Skip');
- summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Basic draws')||!html.includes('gm-mile'))throw Error('Festival page');
+ summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Meadow Calls')||!html.includes('gm-mile'))throw Error('Festival page');
  galaTake(0);if(r.summonState(S).orbs!==1||!$('#main').innerHTML.includes('Claimed'))throw Error('Claim on the page');
  summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Super Rare</b> in')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
  summonDo('advanced',1);if(r.summonState(S).orbs!==0||S.summon.adv!==1)throw Error('Advanced draw from the room');
- shopTab.mark='Epic';summonGo('Shop');html=$('#main').innerHTML;if(!html.includes('Mark Shop')||shopWares.length!==11||!html.includes('Summon Lv. 5'))throw Error('Mark Shop page');
+ shopTab.mark='Epic';summonGo('Shop');html=$('#main').innerHTML;if(!html.includes('Moth’s Attic')||shopWares.length!==11||!html.includes('Summon Lv. 5'))throw Error('Moth’s Attic page');
  const one=r.familiars.find(p=>p.rarity==='Rare');shopTab.mark='Rare';S.summon.marks.r=40;showStore();shopAsk(shopWares.findIndex(w=>w.k===one.id));if(!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Shop card');
  shopBuy(shopWares.findIndex(w=>w.k===one.id),1);if(r.summonState(S).marks.r!==20||!S.owned.includes(one.id))throw Error('Buy from the shop');
  shopLeave();if(screen!=='citySummon')throw Error('Shop returns to Summon');summonLeave();if(screen!=='home')throw Error('Back to the city');
 }
 `,context);
-console.log('PASS: Summon room: Basic and Advanced wells, guarantees, Summon Level, Spirit Marks and the Mark Shop, Summon Festival quests and milestones.');
+console.log('PASS: Summon room: Basic and Advanced wells, guarantees, Summon Level, Spirit Marks and the Moth’s Attic, Pet Festival quests and milestones.');
 
 vm.runInContext(`
 {const r=WonderGear,f=r.featRules,pool=r.featPool,day=864e5,wk=7*day,M0=Date.UTC(2026,10,30),T=M0+2*day+5*36e5;   // M0 a Monday
@@ -2221,13 +2221,13 @@ vm.runInContext(`
  if(!html.includes("summonGo('Featured')")||html.includes('feat-dot'))throw Error('Featured tab');
  summonGo('Featured');html=$('#main').innerHTML;const now=r.featPet(),nx=r.featPet(Date.now(),1),nm=x=>r.familiars.find(p=>p.id===x).name;
  if(!html.includes('well-feat')||!html.includes(nm(now))||!html.includes(nm(nx))||!html.includes('next: ')||!html.includes('featLeft')||!html.includes("summonDo('featured',10)")||!html.includes('Claim at 80'))throw Error('Featured page');
- summonDo('featured',10);if(S.scales!==2680||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Featured Summon'))throw Error('Draw from the Featured page');
+ summonDo('featured',10);if(S.scales!==2680||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Guest of the Week'))throw Error('Draw from the Featured page');
  const v=r.summonState(S);v.feat.pts=80;S.summon=v;citySummon();html=$('#main').innerHTML;if(!html.includes('feat-dot')||!html.includes('featTake()'))throw Error('Spark ready on the page');
  featTake();if(!r.summonState(S).feat.took||!$('#main').innerHTML.includes('Claimed ✓')||$('#main').innerHTML.includes('feat-dot'))throw Error('Claim from the page');
  summonLeave();if(screen!=='home')throw Error('Featured back to the city');
 }
 `,context);
-console.log('PASS: Featured Summon: weekly Super Rare rotation, half of the Super Rare draws featured, the spark once a week, save validation and the page.');
+console.log('PASS: Guest of the Week: weekly Super Rare rotation, half of the Super Rare draws featured, the spark once a week, save validation and the page.');
 
 vm.runInContext(`
 {const r=WonderGear,w=r.warRules,T0=Date.UTC(2026,10,21,12),day=864e5;
@@ -2257,7 +2257,7 @@ vm.runInContext(`
  g.over=true;for(const f of g.fighters)if(!f.hero)f.points=10;const res=r.warSettle(S,g,true);
  if(res.rank!==1||res.prize!==r.warRanks[0]||r.contestState(S).medals!==50||r.contestState(S).wins!==1||r.contestState(S).best!==400||r.bagCount(S,'chest2')!==1||r.warSettle(S,g,true))throw Error('Ranking reward');
  if(r.warRankPrize(15)!==r.warRanks[4]||r.warRankPrize(5).medals!==25)throw Error('Rank bands');
- if(r.buyContest(S,'chest3')||!r.buyContest(S,'wish')||r.contestState(S).medals!==35||!valid(JSON.parse(JSON.stringify(S))))throw Error('Contest Shop');
+ if(r.buyContest(S,'chest3')||!r.buyContest(S,'wish')||r.contestState(S).medals!==35||!valid(JSON.parse(JSON.stringify(S))))throw Error('Badger’s Armory');
  for(const bad of [{medals:-1},{runs:3},{day:'x'},{best:1.5}])if(valid({...S,contest:{...S.contest,...bad}}))throw Error('Invalid contest accepted '+JSON.stringify(bad));
  // Screens: Gameplay > Sky Contest > Totem War lobby, fight, result, shop, and back.
  S=defaults();openScreen('cityGameplay');playSection=4;cityGameplay();if(!$('#main').innerHTML.includes('Totem War')||!$('#main').innerHTML.includes('gp-banner'))throw Error('Sky Contest list');
@@ -2265,7 +2265,7 @@ vm.runInContext(`
  warPick(2);contestEnter();if(contestPage!=='Fight'||warGame.faction!==2||!warPaid||!$('#main').innerHTML.includes('tw-totem'))throw Error('Enter');
  warSend(0);if(r.warHero(warGame).order!==0)throw Error('Send Reina');warSend(-1);if(r.warHero(warGame).order!==null)throw Error('Auto');
  for(let i=0;i<400&&!warGame.over;i++)warTick();if(!warGame.settled||!$('#modalBody').innerHTML.includes('points')||r.contestState(S).runs!==1)throw Error('Fight ends and settles');
- contestGo('Shop');if(!$('#main').innerHTML.includes('Contest Shop'))throw Error('Shop page');shopAsk(shopWares.findIndex(w=>w.k==='wish'));if(!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Shop card');
+ contestGo('Shop');if(!$('#main').innerHTML.includes('Badger’s Armory'))throw Error('Shop page');shopAsk(shopWares.findIndex(w=>w.k==='wish'));if(!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Shop card');
  contestLeave();if(contestPage!=='War')throw Error('Shop returns to the lobby');contestLeave();if(screen!=='cityGameplay'||playSection!==4)throw Error('Lobby returns to Sky Contest');
 }
 `,context);
@@ -2284,8 +2284,8 @@ vm.runInContext(`
  // Point Rewards: each step once a day, into the bag.
  const oak=r.bagCount(S,'chest1');if(!r.cloudClaim(S,0,T0)||r.cloudClaim(S,0,T0)||r.bagCount(S,'chest1')!==oak+1||r.cloudClaim(S,9,T0))throw Error('Point reward');
  const T=defaults();r.cloudGain(T,200,T0);if(r.cloudClaim(T,2,T0)||!r.cloudClaim(T,0,T0))throw Error('Reward before its points');
- // Cloud Shop takes tokens.
- const tokens=r.cloudState(S).tokens;if(!r.buyCloud(S,'chest3')||r.cloudState(S).tokens!==tokens-700||r.bagCount(S,'chest3')!==1||r.buyCloud(S,'nope'))throw Error('Cloud Shop');{const T=JSON.parse(JSON.stringify(S));const c=r.cloudState(T);c.tokens=99999;T.cloud=c;let n=0;while(r.buyCloud(T,'chest3'))n++;if(n!==1||!valid(T))throw Error('Cloud Shop weekly limit')}
+ // Crane’s Deck takes tokens.
+ const tokens=r.cloudState(S).tokens;if(!r.buyCloud(S,'chest3')||r.cloudState(S).tokens!==tokens-700||r.bagCount(S,'chest3')!==1||r.buyCloud(S,'nope'))throw Error('Crane’s Deck');{const T=JSON.parse(JSON.stringify(S));const c=r.cloudState(T);c.tokens=99999;T.cloud=c;let n=0;while(r.buyCloud(T,'chest3'))n++;if(n!==1||!valid(T))throw Error('Crane’s Deck weekly limit')}
  S.cloud.tokens=10;if(r.buyCloud(S,'wish'))throw Error('Shop without tokens');
  // A new round keeps territories taken in the old one.
  const C=defaults();if(!r.cloudNewRound(C,{},T0)||r.cloudNewRound(C,{},T0+60000))throw Error('First round');
@@ -2321,13 +2321,13 @@ vm.runInContext(`
  cloudTerritory(1);if(!$('#modalBody').innerHTML.includes('cloudOwnClaim(1)'))throw Error('Ownership Reward in the city window');
  cloudPointsShow();if(!$('#modalBody').innerHTML.includes('Point Rewards'))throw Error('Point Rewards window');
  r.cloudGain(S,170);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
- cloudShopShow();if(shopNow!=='cloud'||!shopWares.some(w=>w.k==='wish')||!shopWares.some(w=>w.k==='flask'))throw Error('Cloud Shop');
+ cloudShopShow();if(shopNow!=='cloud'||!shopWares.some(w=>w.k==='wish')||!shopWares.some(w=>w.k==='flask'))throw Error('Crane’s Deck');
  cloudStatusShow();if(!$('#modalBody').innerHTML.includes('Galewing (you)'))throw Error('Status window');
  cloudRankShow();if(!$('#modalBody').innerHTML.includes('Together')||!cloudTeamList(Date.UTC(2026,11,26,15)).some(x=>!x.me&&x.pts>0))throw Error('Rankings window');
  cloudTerritory(6);if(!$('#modalBody').innerHTML.includes('Rewards today')||!$('#modalBody').innerHTML.includes('Moon Chest'))throw Error('Territory window');
 }
 `,context);
-console.log('PASS: Cloud War: rounds keep held territories, Carnage cap, Point Rewards, Cloud Shop, map labels and windows.');
+console.log('PASS: Cloud War: rounds keep held territories, Carnage cap, Point Rewards, Crane’s Deck, map labels and windows.');
 
 vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,21,12),day=864e5;let seed=3;const rng=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -2618,7 +2618,7 @@ vm.runInContext(`
  trailClaim('flower');if(!S.trail.got.g.includes('flower'))throw Error('Gold claim');trailTab='d';cityTrail();trailClaimAll();trailMilestone(0);trailTab='s';
  S.gold+=5000;save();S.gold-=4000;save();if(S.trail.c.goldspend!==4000)throw Error('Gold spending counts');
  const v0=Rites.vouchers(S),w0=S.trail.c.wheel||0;S.adventure={...WonderAdventure.fresh(),pending:3,wheelDay:WonderProgress.day()};let vg=0;for(let i=0;i<3;i++)vg+=WonderAdventure.spin(S,()=>.6).voucher||0;if(!vg||Rites.vouchers(S)!==v0+vg||S.trail.c.wheel!==w0+3)throw Error('Wheel pays Starlit Vouchers and counts');const tk=Rites.tickets(S,Rites.rite(Rites.period()).id);const vv=Rites.vouchers(S);riteVoucher();riteRedeem();if(Rites.vouchers(S)!==0||Rites.tickets(S,Rites.rite(Rites.period()).id)!==tk+vv)throw Error('Vouchers swap 1:1');
- S.trail.coins=5000;storeOpen('trail');if(!$('#main').innerHTML.includes('Wayfarer')||shopWares.length!==6)throw Error('Wayfarer Shop page');
+ S.trail.coins=5000;storeOpen('trail');if(!$('#main').innerHTML.includes('Wayfarer')||shopWares.length!==6)throw Error('Hare’s Cart page');
  S.trail.shop=[{kind:'frame',id:'rose',n:1,price:900,sold:false,off:false},{kind:'bubble',id:'rose',n:1,price:900,sold:false,off:true}];showStore();shopBuy(0,1);if(WonderGear.decoCopies(S,'frame','rose')!==1)throw Error('Shop frame copy');shopBuy(1,1);if(WonderGear.decoCopies(S,'bubble','rose')!==1||!S.trail.shop.every(w=>!w.sold))throw Error('Shop bubble and refresh');trailRefresh();if(!valid(S))throw Error('valid after shop');
  go('home');if(!$('#main').innerHTML.includes("go('cityTrail')"))throw Error('Daily opens Wayfarer Quests');if(!valid(S))throw Error('valid');}
 `,context);
@@ -2850,7 +2850,7 @@ vm.runInContext(`{const s=defaults();s.xp=5e6;s.scales=1000;const th=RankRush.th
  s.scales=0;if(HuntHall.draw(s,'gear',2))throw Error('no keys, no prisms');
  v.marks=100;if(!HuntHall.buy(s,0)||WonderGear.bagCount(s,'huntKey')!==1||v.marks!==70)throw Error('mark shop');
  if(!valid(s))throw Error('save invalid');if(HuntHall.valid({luck:{gear:999}}))throw Error('bad luck valid');if(HuntHall.grandOf('supreme',12)[1]!==6||HuntHall.grandOf('supreme',14)[1]!==8||HuntHall.grandOf('gear',19)[1]!==7||HuntHall.grandOf('gear',5)[1]!==5)throw Error('grand by tier');
- huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('gml-hunt'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunt Mark Shop'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Royal Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
+ huntHallOpen('gear','home');if(!$('#main').innerHTML.includes('gml-hunt'))throw Error('hall opens');huntShop();if(!$('#modalBody').innerHTML.includes('Hunter’s Table'))throw Error('shop pop')}`,context);console.log('PASS Hunt Hall: Gear / Royal Hunt with keys or prisms, Luck grants the grand piece, rush key packs 25/15/10/5');
 vm.runInContext(`{const s=defaults(),G=WonderGear,eq=G.state(s);s.equipment=eq;const worn=Object.values(eq.equipped).map(u=>eq.items.find(e=>e.uid===u));for(const e of worn){e.enhance=0;e.gems=0}
 if(G.gearBonusRow(s,'enhance')!==0)throw Error('no enhance row');const a0=G.stats(s).attack;for(const e of worn.slice(0,2))e.enhance=20;
 if(G.gearBonusTotals(s).enhance!==40||G.gearBonusRow(s,'enhance')!==2)throw Error('enhance row 2');if(G.stats(s).attack-a0<60)throw Error('bonus in stats');
@@ -3011,7 +3011,7 @@ if(!P.validPot(r.xpPot)||P.validPot({a:-1,b:0,at:0}))throw Error('validPot');
 const S0=S;S=defaults();S.scales=1000;if(!Store.potBuy(S,2).ok||S.scales!==210||WonderGear.bagCount(S,'expPot3')!==1)throw Error('buy x3');if(Store.potBuy(S,1).ok)throw Error('no prisms');if(!Store.potBuy(S,0).ok||S.scales!==130||WonderGear.bagCount(S,'expPot15')!==1)throw Error('buy x1.5 for prisms');
 const u=WonderGear.useBagItem(S,'expPot3',1);if(!u.ok||WonderProgress.potMul(S)!==3)throw Error('use potion');const x0=S.xp,g=WonderProgress.award(S,100);if(g!==100)throw Error('potions only in the EXP Forest '+g);if(!xpPotHome().includes('3x'))throw Error('home chip');if(!valid(S))throw Error('valid');
 storeGo('mats');if(!$('#main').innerHTML.includes('EXP Potion'))throw Error('store row');S=S0;}`,context);
-console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the General Store for prisms');
+console.log('PASS: EXP Potions: 2x / 3x for an hour, x3 first, unlimited in the Maple’s Stall for prisms');
 vm.runInContext(`{const s=defaults();s.shopWeek={week:1,b:{'contest:ascendShard':2,'cloud:relicDust':1}};if(!valid(s))throw Error('camelCase shop ware ids must validate');s.garden='bad';s.xp=WonderProgress.xpAt(300);if(valid(s))throw Error('bad field');const r=repairSave(s);if(!r||!valid(r)||r.xp!==s.xp||r.garden!==undefined||!r.shopWeek)throw Error('repairSave keeps the good fields');if(repairSave('x')!==null)throw Error('junk');}`,context);
 console.log('PASS: Save repair: a field that fails its check no longer throws the whole save away');
 vm.runInContext(`{const s=defaults(),now=Date.UTC(2026,11,15,12),M=Mirage,folk=WonderGear.socialFolk;if(M.left(s,now)!==1||s.mirage)throw Error('read does not create the save field');const m=M.mate(s,folk);if(!m||M.mates(s,folk).length!==folk.length)throw Error('any adventurer can be the partner');
@@ -3037,7 +3037,7 @@ while(Vow.lockLevel(s.vow.lock).lv<45)s.vow.lock+=2000;if(P.stageWhy(s,3,now+864
 if(!s.garden)s.garden=Garden.state(s);if(Garden.adoptWhy(s,'pupl'))throw Error('pup free in a friendship '+Garden.adoptWhy(s,'pupl'));Garden.adopt(s,'pupl');Garden.adopt(s,'pupc');if(Garden.outCount(s.garden)!==0||!(Garden.perk(s,'harvest')>0))throw Error('pups out, not counted');
 const pp=P.bonus(s).attackPercent;P.end(s,now);if(Garden.perk(s,'harvest')!==0||Garden.adoptWhy(defaults(),'pupc')!=='Needs a friendship')throw Error('pups need a friendship');if(P.on(s)||!P.owns(s,'pactmoon')||P.bonus(s).attackPercent||!pp)throw Error('end keeps outfits, drops the Union Bonus');
 if(!valid(s))throw Error('valid after end');const t=defaults();t.pact={p:null,at:0,done:[1],chest:0,coin:0,own:{},wk:1,b:{},ann:0};if(valid(t))throw Error('done without pact');
-const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Aether Globe of Kindness'))throw Error('bonus tab');storeOpen('pact');if(!$('#main').innerHTML.includes('Friendship Store')||shopWares.length!==Pact.wares.length)throw Error('store tab');
+const S0=S;S=s;screen='pact';pcTab='pact';showPact();if(!$('#main').innerHTML.includes('Lantern Rite'))throw Error('pact room');pcTab='bonus';showPact();if(!$('#main').innerHTML.includes('Aether Globe of Kindness'))throw Error('bonus tab');storeOpen('pact');if(!$('#main').innerHTML.includes('Squirrel Hollow')||shopWares.length!==Pact.wares.length)throw Error('store tab');
 if(!ownsOutfit('pactmoon')||premiumLocked('pactmoon')||!premiumLocked('pactlantern')===false)throw Error('fashion owns the outfit');S=defaults();if(!premiumLocked('pactmoon'))throw Error('locked without a rite');S=S0;}`,context);
 console.log('PASS: Star Pact: any partner (3 hearts or own hero), three rites once per pact, outfit copies tier up, globe stages = Union Bonus, chest, anniversary, store');
 vm.runInContext(`{const s=defaults(),P=Pact,now=Date.UTC(2026,11,15,12);s.pearls=100000;P.rite(s,0,'hero1',0,now);if(!P.festOpen(s))throw Error('festival open after a pact');
@@ -3546,7 +3546,7 @@ vm.runInContext(`{
  if(w){const d=R.deadAt(s3,w);if(!(d>w.rise&&d<w.end)||R.phase(s3,w,d+1e3)!=='down')throw Error('Bots can win without her')}
  // the same fight whoever looks: the roster is seeded
  if(JSON.stringify(R.roster(s2,z))!==JSON.stringify(R.roster({...s2},z)))throw Error('Seeded roster');
- // Rally Exchange
+ // Turtle’s Den
  const s4=defaults();s4.rally={mday:0,pts:200,hd:[0,0],wk:[0,{}],tot:{main:0,help:0,wins:0},h:{}};const tr=WonderGear.bagCount(s4,'petTreat');
  if(!R.buy(s4,'treat')||WonderGear.bagCount(s4,'petTreat')!==tr+10||R.read(s4).pts!==185)throw Error('Buy with Help Points');
  R.buy(s4,'treat');R.buy(s4,'treat');if(R.buy(s4,'treat')||R.buyWhy(s4,'treat')!=='Sold out this week.')throw Error('Weekly limit');
@@ -3556,7 +3556,7 @@ vm.runInContext(`{
  if(!valid(s4))throw Error('whole save valid');
  R.cap=null;
 }`,context);
-console.log('PASS: Sky Rally: three server times, solo and shared health, late joiners never raise it, fall keeps the contribution, main reward once a day, Help Points with a daily limit, flew away, daily reset, Rally Exchange, valid save.');
+console.log('PASS: Sky Rally: three server times, solo and shared health, late joiners never raise it, fall keeps the contribution, main reward once a day, Help Points with a daily limit, flew away, daily reset, Turtle’s Den, valid save.');
 vm.runInContext(`{
  const SC=Schedule,T=Date.UTC(2026,11,22,12,30);
  const rows=SC.today(T),cw=rows.filter(r=>r.name==='Cloud War'),ry=rows.filter(r=>r.name==='Sky Rally');
@@ -3847,9 +3847,9 @@ vm.runInContext(`{ // Full bags never swallow a better piece; pets keep growing 
  const w=G.addDrop(s,1,'bow',0);if(!w.converted||e.items.length!==G.gearMax)throw Error('A weak drop is a crystal');if(!valid(s))throw Error('Save');
  if(G.gearMax<500||C.bagMax<400||Titans.bagMax<500)throw Error('Bags are never a worry');{screenChangedAt=7;const c=Array.from({length:300},(_, i)=>'<b>'+i+'</b>'),h=moreTiles([...c],'t');if(h.split('<b>').length-1!==96||!h.includes('more-tiles')||moreTiles(c.slice(0,90),'u').includes('more-tiles'))throw Error('Long bags are drawn in parts')}
  const p=defaults(),now=Date.UTC(2026,11,28,12);p.petTalents=G.talentState(p);p.petTalents.seals=2000;const t0=G.bagCount(p,'petTreat');
- if(!PetEvo.buy(p,'petTreat',now)||G.bagCount(p,'petTreat')!==t0+5||!PetEvo.buy(p,'rebirthStone',now)||G.bagCount(p,'rebirthStone')!==1||p.petTalents.seals!==1740||!valid(p))throw Error('Talent Shop pet materials');
+ if(!PetEvo.buy(p,'petTreat',now)||G.bagCount(p,'petTreat')!==t0+5||!PetEvo.buy(p,'rebirthStone',now)||G.bagCount(p,'rebirthStone')!==1||p.petTalents.seals!==1740||!valid(p))throw Error('Scroll Nest pet materials');
  for(let k=0;k<20;k++)PetEvo.buy(p,'rebirthStone',now);if(G.bagCount(p,'rebirthStone')!==7||PetEvo.left(p,'rebirthStone',now+7*864e5)!==7)throw Error('Seven a week');
- console.log('PASS: Full bags keep the better piece; the Talent Shop sells Pet Treats and Rebirth Stones for seals.');
+ console.log('PASS: Full bags keep the better piece; the Scroll Nest sells Pet Treats and Rebirth Stones for seals.');
 }`,context);
 vm.runInContext(`{ // Before a step that cannot be undone the game says what is gone, kept and next (2026-12-26)
  const keep=S,oldPop=popup;let html='';popup=h=>{html=String(h)};

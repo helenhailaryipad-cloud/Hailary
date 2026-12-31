@@ -1,6 +1,6 @@
 'use strict';
 // Sky Contest: Storm Brawl and Shadow Hunt (2026-12-01, user: "Давай" to the two Sky Contest modes that said "Coming
-// later"). Own names, rules and art. Both pay contest medals (the Contest Shop's currency) and bag items.
+// later"). Own names, rules and art. Both pay contest medals (the Badger’s Armory's currency) and bag items.
 // - Storm Brawl: everyone for themselves. Twelve fighters (the hero + 11 AI adventurers, labelled AI) on a floating sky
 //   arena; a storm ring closes in stages and hurts whoever stands outside; a Storm Shard now and then gives +35% damage.
 //   No respawn: the last one standing wins. Points = kills + place. Two rewarded fights a UTC day, then practice.

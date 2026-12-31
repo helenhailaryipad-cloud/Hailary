@@ -1,6 +1,6 @@
 'use strict';
 // The Walk (2026-12-26, user: "you walk through the forest and gather berries, metals; that was good grinding; but it all rests on mana, you cannot gather all the
-// time"). Her five places of the World Map as clearings: seven finds each, she walks to what is tapped and picks it. Instead of mana a basket: `daily` finds a UTC day,
+// time"). The places of the World Map as clearings: seven finds each, she walks to what is tapped and picks it. Instead of mana a basket: `daily` finds a UTC day,
 // up to `most` wait for her, so a missed day is not lost. A neighbour from the Yard comes along and gives one find for every finished clearing. The finds become dyes (dye.js).
 // Optional save `S.walk {d last refill day, b basket, pl place, k clearing, g picked bits, n finds ever}`. Rules first, UI below FORAGE_UI. Placeholders.
 const Forage = {
@@ -8,7 +8,8 @@ const Forage = {
     sunpetal: { name: 'Sunpetal', art: 'garden-sunpetal' }, dewleaf: { name: 'Dewleaf', art: 'garden-dewleaf' }, moonbell: { name: 'Moonbell', art: 'garden-moonbell' }, redberry: { name: 'Starberry', art: 'garden-starberry' },
     woodberry: { name: 'Wood berries', art: 'garden-berry' }, emberroot: { name: 'Emberroot', art: 'garden-emberroot' }, lotus: { name: 'Lotus', art: 'garden-lotus' }, skybloom: { name: 'Skybloom', art: 'garden-wishblossom' }
   },
-  grows: { garden: ['sunpetal', 'sunpetal', 'dewleaf', 'dewleaf', 'redberry'], grove: ['moonbell', 'moonbell', 'woodberry', 'woodberry', 'redberry', 'dewleaf'], fortress: ['emberroot', 'emberroot', 'emberroot', 'redberry', 'sunpetal'], bay: ['lotus', 'lotus', 'lotus', 'moonbell', 'woodberry'], spire: ['skybloom', 'skybloom', 'skybloom', 'moonbell', 'sunpetal'] },
+  grows: { garden: ['sunpetal', 'sunpetal', 'dewleaf', 'dewleaf', 'redberry'], grove: ['moonbell', 'moonbell', 'woodberry', 'woodberry', 'redberry', 'dewleaf'], fortress: ['emberroot', 'emberroot', 'emberroot', 'redberry', 'sunpetal'], bay: ['lotus', 'lotus', 'lotus', 'moonbell', 'woodberry'], spire: ['skybloom', 'skybloom', 'skybloom', 'moonbell', 'sunpetal'],
+    snow: ['redberry', 'redberry', 'redberry', 'moonbell', 'dewleaf'], oasis: ['sunpetal', 'sunpetal', 'emberroot', 'emberroot', 'lotus'], crystal: ['moonbell', 'moonbell', 'lotus', 'skybloom', 'dewleaf'], roost: ['emberroot', 'emberroot', 'skybloom', 'sunpetal', 'woodberry'], star: ['skybloom', 'skybloom', 'skybloom', 'moonbell', 'moonbell'] },
   daily: 20, most: 40, each: 7, twin: .12,
   // where things grow, in 1024 x 1536 units (the clearing is mirrored every other time): the garden's lawn, elsewhere round the stone circle
   lawn: [[190, 640], [400, 610], [640, 620], [830, 660], [270, 770], [520, 740], [740, 790], [170, 900], [410, 900], [620, 920], [840, 930], [260, 1040], [500, 1060], [360, 1160], [600, 1130]],

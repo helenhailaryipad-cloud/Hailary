@@ -6,7 +6,7 @@
 // orb is certain (never wings or an aura); it resets when one drops. Tickets of the NEXT rite for pulls here are the
 // Wishwell goals (src/wishwell.js). Own rewards of each rite: Moonwell and
 // Dragon Hoard return their own tickets, Starfall Vault has no returns but lets her pick a prize (`choice`), Celestial
-// Bloom climbs Jackpot Levels (tickets back, then 50 free pulls twice; better odds each level) plus small prism steps. Duplicates turn into stardust for the Dust Shop.
+// Bloom climbs Jackpot Levels (tickets back, then 50 free pulls twice; better odds each level) plus small prism steps. Duplicates turn into stardust for the Stardust Jar.
 // Every number here is a placeholder. Rules are pure (node scripts/test-rites.mjs); the UI is below RITES_UI.
 const Rites = {
   anchor: Date.UTC(2026, 10, 23), eventDays: 3.5, cost: 50,
@@ -251,12 +251,12 @@ const Rites = {
   },
   // milestones of a rite that was running when the numbers changed (2026-12-28): what she had already got stays got
   wasAt: { dragon: [120, 250, 300, 400, 600, 950, 1350, 1800], choice: [360, 720, 800], returns: [80, 160, 250, 385, 585], jackpot: [1, 10, 20, 26, 35, 50, 70, 136, 241, 409] },
-  // Ticket packs for prisms, once each per event, each step dearer, all cheaper than the 1:1 exchange; and the Dust Shop. Tickets are NEVER sold
+  // Ticket packs for prisms, once each per event, each step dearer, all cheaper than the 1:1 exchange; and the Stardust Jar. Tickets are NEVER sold
   // for real money directly (user): when payments come, money buys prism packs with tickets only as a bonus.
   // After the nine dearer-each-time packs (`packs`), 500 tickets always cost packMore prisms, no limit (user: "the more pulls the dearer"). Index packs.length = that open row;
   // saves from before kept index 9 (the old once-only 500 pack): still valid (packsOld). Bought open rows: optional ev.more.
   packs: [45, 85, 130, 185, 240, 300, 365, 425, 480], packMore: 500, packsOld: 10, packTickets: 500,
-  // Secret Shop prism packs (user: "you can also buy prisms for euros, with tickets and a few shards of some pet that
+  // Raccoon’s Nook prism packs (user: "you can also buy prisms for euros, with tickets and a few shards of some pet that
   // changes"): money buys PRISMS; tickets of the running rite and copies of the rite's featured pet come as a bonus.
   // Once per rite each. Real payment is not connected (cashBuy refuses), the rows only show the offer.
   cashPacks: [{ eur: 0.99, prisms: 60, tickets: 50, pet: 2 }, { eur: 4.99, prisms: 300, tickets: 150, pet: 4 }, { eur: 14.99, prisms: 980, tickets: 500, pet: 12 },
@@ -760,7 +760,7 @@ function riteGo(view) { if (view === 'shop') return storeOpen('secret'); riteVie
 function riteNav(here, picks) {
   const rite = Rites.rite(Rites.period());
   return `<div class="ra-nav"><button class="ra-back" data-back onclick="go('home')" aria-label="Back">‹</button>
-    <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Secret Shop</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
+    <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Raccoon’s Nook</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
 }
 function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
@@ -1111,7 +1111,7 @@ function riteInfoDragon(kind) {
   const p = WonderGear.familiars.find(f => f.id === rite.pet), own = (S.owned || []).includes(rite.pet), sh = WonderGear.petShards(S, rite.pet);
   popup(`<div class="ri-card k-pet"><div class="ri-stage"><i class="ri-rays"></i>${ritePetArt(rite, '')}<b class="ri-cp">⚔ ${fmt(WonderGear.petAttack(S, rite.pet))} ATK</b></div>
    <div class="ri-head"><span class="ri-ico">${ritePetArt(rite, '')}</span><div><b>${esc(p.name)}</b><small>Type: <em>Pet · Legendary</em></small></div></div>
-   <div class="ri-body"><p>Exclusive to ${rite.name}: never in Pet Summon. Comes from the Dragon Scale Exchange and as a Dragon Resonance blessing (the rite's grand prize is the SP wings ${esc(rite.wingName)}).</p>
+   <div class="ri-body"><p>Exclusive to ${rite.name}: never in Summon. Comes from the Dragon Scale Exchange and as a Dragon Resonance blessing (the rite's grand prize is the SP wings ${esc(rite.wingName)}).</p>
    <p class="ri-rule">A repeat gives <em>${WonderGear.petShardNeed} ${esc(p.name)} shards</em> for its stars in the Pets room.</p>
    ${own ? `<p class="ri-own">✓ Owned · ${petStarCount(rite.pet)}★ · ${sh} shards</p><div class="rt-row"><button class="primary" onclick="$('#modal').close();petOpen('Gallery','${rite.pet}')">${denPlain}Open in Pets</button></div>` : ''}</div></div>`);
 }

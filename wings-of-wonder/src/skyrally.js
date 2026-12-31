@@ -4,7 +4,7 @@
 // with one shared health pool; there is no PvP. The boss strikes back (its attention is shared out: guards draw it), so defence,
 // health, healing and support matter. One MAIN reward a UTC day for the first successful appearance (any of the three); it never
 // shrinks with the number of fighters and does not depend on the last blow or a damage place. A success in the other two
-// appearances pays Help Points for the Rally Exchange (a small extra shop with weekly limits).
+// appearances pays Help Points for the Turtle’s Den (a small extra shop with weekly limits).
 // Contribution (points) = active fighting time + damage (1 point = one second of an on-curve hero's damage) + healing + guarding
 // (blows taken for the group) + support (Rally Cry / Mending Bloom raise the group's damage). A weak but active hero reaches the
 // need in about two minutes; entering without fighting gives nothing. A fall keeps the contribution; back in the fight free after
@@ -28,7 +28,7 @@ const SkyRally = {
   menderEvery: 4, menderHeal: .03, bossAtk: .45,
   main: { gold: 40000, pearls: 2000, items: { ascendShard: 2, awakenCore: 2, relicDust: 10, chest2: 1 } },
   help: { base: 10, max: 15, day: 30, cap: 300 },
-  // Rally Exchange: [ware, kind, item / theme, count, Help Points, a week]
+  // Turtle’s Den: [ware, kind, item / theme, count, Help Points, a week]
   shop: [
     ['plume', 'item', 'wingPlume', 5, 20, 3], ['treat', 'item', 'petTreat', 10, 15, 3], ['dust', 'item', 'compDust', 20, 20, 2],
     ['shard', 'item', 'ascendShard', 1, 30, 2], ['awaken', 'item', 'awakenCore', 2, 30, 2], ['relic', 'item', 'relicDust', 10, 25, 2],
@@ -134,7 +134,7 @@ const SkyRally = {
     const m = this.main, G = WonderGear; s.gold = (s.gold || 0) + m.gold; s.pearls = (s.pearls || 0) + m.pearls;
     for (const [id, n] of Object.entries(m.items)) G.bagAdd(s, id, n); return m;
   },
-  // Rally Exchange
+  // Turtle’s Den
   ware(id) { return this.shop.find(w => w[0] === id); },
   bought(s, id, now = Date.now()) { const v = this.read(s); return v.wk[0] === this.week(now) ? v.wk[1][id] || 0 : 0; },
   wareLeft(s, id, now = Date.now()) { const w = this.ware(id); return w ? Math.max(0, w[5] - this.bought(s, id, now)) : 0; },
@@ -196,7 +196,7 @@ function showSkyRally() {
     return `<div class="ry-chip ${st[0]}"><b>${ryUtc(x.start)}</b><small>${ryLocal(x.start)} yours</small><em>${st[1]}</em></div>`;
   }).join('');
   const main = done ? `<p class="ry-got">Today's reward received ✓ · more wins pay Help Points</p>` : `<p class="ry-sub">Today's reward · once a day</p><div class="ry-tiles">${rallyRewardTiles(R.main)}</div>`;
-  const help = `<div class="ry-help"><span><b>${fmt(v.pts)}</b> Help Points</span><small>Today ${R.helpToday(S, now)}/${R.help.day}</small><button onclick="rallyShop()">${denPlain}Rally Exchange</button></div>`;
+  const help = `<div class="ry-help"><span><b>${fmt(v.pts)}</b> Help Points</span><small>Today ${R.helpToday(S, now)}/${R.help.day}</small><button onclick="rallyShop()">${denPlain}Turtle’s Den</button></div>`;
   $('#main').innerHTML = `<section class="ry-room"><div class="ry-top"><button data-back aria-label="Home" onclick="go('home')">‹</button><h1>Sky Rally</h1><button class="ry-q" onclick="rallyRules()">${denPlain}?</button></div>
    <p class="ry-time">Server time <b data-ry="clock">${ryUtc(now)}</b></p>
    <div class="ry-stage"><img class="ry-boss" src="${artPath('rally-boss')}" alt=""><h2>${R.boss}</h2><p class="ry-all">All factions fight together · no PvP</p>${stage}</div>
@@ -222,7 +222,7 @@ function rallyNewsShow() {
   if (!ryNews.length || $('#modal')?.open) return; const list = ryNews.splice(0), main = list.find(x => x.kind === 'main'), help = list.filter(x => x.kind === 'help').reduce((s, x) => s + x.p, 0);
   if (!main && !help) { const low = list.find(x => x.kind === 'low'); if (low) toast('Sky Rally: contribution ' + Math.floor(low.r.c) + '/' + SkyRally.need + ' was too little for a reward.'); return; }
   resultShow({ title: main ? 'Rally won!' : 'Thanks for helping!', kicker: 'SKY RALLY', stars: 3, win: true,
-    body: (main ? `<p class="wr-note">Today's reward</p><div class="ry-tiles">${rallyRewardTiles(main.pay)}</div>` : '') + (help ? `<p class="wr-note">+${help} Help Points for the Rally Exchange</p>` : ''),
+    body: (main ? `<p class="wr-note">Today's reward</p><div class="ry-tiles">${rallyRewardTiles(main.pay)}</div>` : '') + (help ? `<p class="wr-note">+${help} Help Points for the Turtle’s Den</p>` : ''),
     buttons: [['Confirm', 'gold', 'resultClose()']] });
 }
 // ---- the fight: the dungeon crawl engine, kind 'wboss' (world.js / dungeon-crawl.js call these) ----

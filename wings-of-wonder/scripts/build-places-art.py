@@ -41,3 +41,6 @@ for n in ('grove', 'fortress', 'bay', 'spire', 'map'): print(n, (OUT / f'place-{
 # Home dais (2026-12-12): the hero and her pets stand on it in every place but the Sky Garden (painted circle there).
 d = Image.open(SRC / 'dais.webp').convert('RGBA'); d = d.crop(d.split()[3].getbbox())
 d.save(OUT / 'home-dais.webp', quality=95, method=6); print('dais', d.size, (OUT / 'home-dais.webp').stat().st_size)
+
+# The map with ten places (2026-12-31, image model) replaces the old island above.
+m = Image.open(SRC / 'place-map10.webp').convert('RGBA').resize((1800, 2160), Image.LANCZOS); m.putalpha(m.getchannel('A').point(lambda v: 0 if v < 10 else v)); m.save(OUT / 'place-map.webp', quality=90, method=4)

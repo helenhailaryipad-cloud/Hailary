@@ -4,7 +4,7 @@
 //   Goals reached but not claimed when the rite ends can still be claimed from the well during the next rite (they then
 //   pay tickets of the rite that is running, which was the "next" one). There is no percentage carry-over (user: they
 //   are not returns, they are tickets for the next gacha). Rites keeps the finished event's pulls in `S.rites.prev`.
-// - Wish Coins: one per pull, plus daily Tasks; spent in the Wish Market (limits per rite).
+// - Wish Coins: one per pull, plus daily Tasks; spent in the Fox’s Wishes (limits per rite).
 // Rules are pure (node scripts/test-wishwell.mjs); the screen is below WISHWELL_UI. All numbers are placeholders.
 const Wishwell = {
   coinPerPull: 1,
@@ -133,7 +133,7 @@ function showWishwell() {
       return `<div class="ww-task"><div><b>${t.name}</b><span class="ww-bar"><u style="width:${have / t.goal * 100}%"></u></span><small>${have}/${t.goal}</small></div><span class="ww-tile">${wellCoin()}<b>${t.coins}</b></span>${done ? '<i class="ww-stamp">Claimed</i>' : `<button class="${ready ? 'ww-gold' : 'ww-go'}" onclick="${ready ? `wellTask('${t.id}')` : "go('rites')"}">${denPlain}${ready ? 'Claim' : 'Go'}</button>`}</div>`;
     }).join('')}</div></div>`;
   }
-  const tabs = [['goals', 'Goals'], ['shop', 'Wish Market'], ['tasks', 'Tasks']];
+  const tabs = [['goals', 'Goals'], ['shop', 'Fox’s Wishes'], ['tasks', 'Tasks']];
   $('#main').innerHTML = `<section class="ww-room ww-${wellTab}" style="--ww-bg:url('${artPath('wishwell-bg')}')">
     <div class="ww-top"><button class="ww-help" onclick="wellRules()">${denPlain}?</button>${wallet}</div>
     <h1 class="ww-title"><span>Wishwell</span></h1>
@@ -154,6 +154,6 @@ function wellRules() {
   howPop('Wishwell', [
     [at('comp-rites-icons', 4, 4, 0), 'Pull in Star Rites', 'Pull goals pay next rite\'s tickets.'],
     [howPic('wishwell-bg', 'cover'), 'Claim at the well', 'Missed goals wait for the next rite.'],
-    [howPic('wishwell-coin'), 'Wish Coins', 'One a pull, for the Wish Market.']],
+    [howPic('wishwell-coin'), 'Wish Coins', 'One a pull, for the Fox’s Wishes.']],
     `Goals at ${Wishwell.goals.map(m => m.at).join(' / ')} pulls.`);
 }

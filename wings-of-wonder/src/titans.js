@@ -7,7 +7,7 @@
 // III) + tier (T1-T3, level cap 20 / 30 / 60) + level + a shape (each kind has one 8-cell form, better qualities trim it).
 // Summoned titans (slot 1 free, 2-3 need hero level + Titan Summon Cards) give Reina their base stats + their placed stones, raised by the Titan's Chorus aura and the stones' Perfect
 // Stat, plus their own two passives (`Titans.bonus` in `stats()`). Sources: Tomb Searching (Seeker's Compasses), the
-// Forgotten Realm (`realmDays`, `realmFrom` - `realmTo` UTC, 2 entries a window, AI damage ranking), the Dust Shop, Sealed Rune
+// Forgotten Realm (`realmDays`, `realmFrom` - `realmTo` UTC, 2 entries a window, AI damage ranking), the Stone Trader, Sealed Rune
 // Caskets and Seeker's Compasses as rare guardian drops (`bossRare`). Optional save `S.titans` (`Titans.valid`). Rules first
 // (pure), UI below TITANS_UI. All numbers are placeholders in named constants.
 const Titans = {
@@ -1004,7 +1004,7 @@ function tiSyn() {
 }
 // Tomb Searching (second look, 2026-12-02): the sunken temple map `titan-tomb2` (shown down to TZ_SHOW of its height, the
 // foliage under it is cut), five chamber plates, a gold path from the hero (face token) to the lit chamber, the level card,
-// Preview / Dust Shop / ?, then Exploring (torch / prisms -> Grand Hall) | Open all (N) | Tomb Chamber (one chest) with the
+// Preview / Stone Trader / ?, then Exploring (torch / prisms -> Grand Hall) | Open all (N) | Tomb Chamber (one chest) with the
 // Auto and Skip boxes (both on by default, kept in S.titans.tc). Open all = every compass at once, one merged result.
 const TZ_SHOW = .853, TZ_STEP = 16;   // share of the painting shown; walk ms per % of the map
 let tzBusy = false;
@@ -1028,7 +1028,7 @@ function tiTomb() {
       gmlLine(`<b>${Titans.lit(S).name}</b> is lit: runes up to <b style="color:color-mix(in srgb,${top.col} 60%,#2a1804)!important">${top.name}</b>`),
       gmlPlay(`Open all ×${comp}`, 'tzOpenAll()', gmlSide(tiItem(3), 'Open one', 'tzOpen()'), gmlSide(tor ? tiItem(5) : uiIcon('prism'), canJump ? (tor ? 'Grand Hall' : `Grand Hall · ${Titans.jumpPrice}`) : 'Already far', 'tzJump()')).replace('class="gml-play"', 'class="gml-play"' + (comp ? '' : ' disabled')).replace('class="gml-2 "', 'class="gml-2"' + (comp ? '' : ' disabled')).replace('class="gml-2 "', 'class="gml-2"' + (canJump && !why ? '' : ' disabled')),
       `<div class="kr-row"><label class="kr-check"><input type="checkbox" ${auto ? 'checked' : ''} onchange="Titans.setOpt(S,'auto',this.checked);save()"><span>Auto to Grand Hall</span></label><label class="kr-check"><input type="checkbox" ${skip ? 'checked' : ''} onchange="Titans.setOpt(S,'skip',this.checked);save()"><span>Skip</span></label></div>`,
-      `<div class="kr-row">${gmlSide(wico('gift'), 'Preview', 'tzPreview()')}${gmlSide(tiItem(0), 'Dust Shop', 'tiShopPop()')}${gmlSide(wico('scroll'), 'Rules', 'tzRules()')}</div>`] });
+      `<div class="kr-row">${gmlSide(wico('gift'), 'Preview', 'tzPreview()')}${gmlSide(tiItem(0), 'Stone Trader', 'tiShopPop()')}${gmlSide(wico('scroll'), 'Rules', 'tzRules()')}</div>`] });
   tzLook((here.y + Titans.chambers[c.a].y) / 2);
 }
 // the map is as wide as the room and slides under the finger; the lit chamber stands in the middle
@@ -1109,7 +1109,7 @@ function tzItem(id) {
   const it = WonderGear.bagItemById[id], n = Titans.bag(S, id), free = id === 'titanKey' ? Titans.freeLeft(S) : 0;
   tiPop(`<div class="tz-icard"><img src="${artPath('forge-' + id)}" alt=""><div><b>${esc(it.name)}</b><small>Usable at: any level</small><small>Type: <em>Tomb Searching Item</em></small></div></div>
    <h4>Item Description</h4><p class="ti-l">${esc(it.text)}</p><p class="ti-l">Owned: <b>${n}</b>${free ? ` · free chests today: <b>${free}</b>` : ''}</p>
-   <div class="ti-acts"><button class="ti-btn" onclick="tiShopPop()">${denPlain}${tiItem(0)}Dust Shop</button></div>`);
+   <div class="ti-acts"><button class="ti-btn" onclick="tiShopPop()">${denPlain}${tiItem(0)}Stone Trader</button></div>`);
 }
 function tzLvPop() {
   const L = Titans.tombLv(S), rows = [];
@@ -1121,7 +1121,7 @@ function tiGain(p) { return `<span class="ti-gain${p.sm ? ' smelted' : ''}" styl
 function tiTick(n, key = 'titans') { try { if (typeof trailTick === 'function') trailTick(key, n); } catch { } }
 function tiShopPop() {
   const v = Titans.data(S), ic = w => w.q !== undefined ? tiIco(0, w.q) : w.ch ? tiItem(1) : w.rs ? tiItem(2) : w.torch ? tiItem(5) : tiItem(3);
-  tiPop(`<h3>Dust Shop</h3><p class="ti-have">${tiItem(0)}<span>Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</span></p><div class="ti-rows">${Titans.shop.filter(w => !w.off).map(w => { const left = Titans.shopLeft(S, w.id);
+  tiPop(`<h3>Stone Trader</h3><p class="ti-have">${tiItem(0)}<span>Titan Dust <b>${tiN(v.dust)}</b> · restocks 00:00 UTC</span></p><div class="ti-rows">${Titans.shop.filter(w => !w.off).map(w => { const left = Titans.shopLeft(S, w.id);
     return `<div class="ti-rrow">${ic(w)}<span><b>${w.name}</b><small>${w.q !== undefined ? 'random kind and shape · ' : ''}${left}/${w.day} left today</small></span><button class="ti-btn" ${left > 0 && v.dust >= w.dust ? '' : 'disabled'} onclick="tiBuy('${w.id}')">${denPlain}${w.dust} dust</button></div>`; }).join('')}</div>`);
 }
 function tiBuy(id) { const r = Titans.shopBuy(S, id); if (!r) { toast('Not now'); return; } save(); tiShopPop(); toast(r.p ? Titans.name(r.p) + ' added' : 'Bought'); }

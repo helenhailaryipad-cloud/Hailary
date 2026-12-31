@@ -35,7 +35,7 @@ for(let i=0;i<19;i++)R.pull(b,10,never,T3);for(let i=0;i<5;i++)R.pull(b,1,never,
 {const t0=b.rites.t.bloom;R.pull(b,10,never,T3);assert.equal(b.rites.t.bloom,t0);assert.equal(b.rites.ev.fp,35);assert.ok(R.valid(b.rites));assert.ok(!R.valid({...b.rites,ev:{...b.rites.ev,fp:-1}}));}
 // A new rite resets the counter, keeps tickets and collections.
 const keep=g.rites.t.ember,orbs=R.orbCount(g);R.state(g,R.ends(0)+1);assert.equal(g.rites.ev.pulls,0);assert.equal(g.rites.t.ember,keep);assert.equal(R.orbCount(g),orbs);
-// Shop: packs once per rite, 1:1 exchange, Dust Shop.
+// Shop: packs once per rite, 1:1 exchange, Stardust Jar.
 const p={scales:2000};R.state(p,T0);assert.ok(R.buyPack(p,0,T0));assert.equal(R.buyPack(p,0,T0),null);assert.equal(p.scales,2000-R.packs[0]);
 assert.equal(R.exchange(p,50,T0),50);p.rites.dust=400;assert.ok(R.dustBuy(p,'orb','sun',T0));assert.ok(R.dustBuy(p,'pull',null,T0));assert.equal(p.rites.dust,400-R.dust.orbBuy-R.dust.pull);
 // Auras: copies raise the tier (max 5), one can be worn; stats from auras and orbs with set bonuses.

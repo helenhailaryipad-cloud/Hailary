@@ -134,7 +134,7 @@ function huntHistory() {
 }
 function huntShop() {
   const H = HuntHall, v = H.data(S);
-  huntPop(`<div class="hh-list"><h3>Hunt Mark Shop <small>${fmt(v.marks || 0)} marks · one per draw · restock Monday 00:00 UTC</small></h3><div class="hh-shop">${H.shop.map((w, i) => { const left = H.shopLeft(S, i); return `<div class="hh-ware">${bagIcon(w[0])}<b>${esc(WonderGear.bagItemById[w[0]]?.name || w[0])} ×${w[1]}</b><small>${left}/${w[3]} this week</small><button ${left > 0 && (v.marks || 0) >= w[2] ? '' : 'disabled'} onclick="hhBuy(${i})">${denPlain}${w[2]} marks</button></div>`; }).join('')}</div></div>`);
+  huntPop(`<div class="hh-list"><h3>Hunter’s Table <small>${fmt(v.marks || 0)} marks · one per draw · restock Monday 00:00 UTC</small></h3><div class="hh-shop">${H.shop.map((w, i) => { const left = H.shopLeft(S, i); return `<div class="hh-ware">${bagIcon(w[0])}<b>${esc(WonderGear.bagItemById[w[0]]?.name || w[0])} ×${w[1]}</b><small>${left}/${w[3]} this week</small><button ${left > 0 && (v.marks || 0) >= w[2] ? '' : 'disabled'} onclick="hhBuy(${i})">${denPlain}${w[2]} marks</button></div>`; }).join('')}</div></div>`);
 }
 function hhBuy(i) { if (!HuntHall.buy(S, i)) return toast('Not enough Hunt Marks'); save(); huntShop(); showHuntHall(); huntShop(); }
 function hhRules() {

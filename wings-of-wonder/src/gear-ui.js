@@ -138,7 +138,7 @@ const MAT_GET={stone:[['Guardian Hunt',"go('dungeons')"],['Crystal Mine',"rlPick
  gem:[['Guardian Hunt',"go('dungeons')"],['Gem Grotto',"rlPick('gem');go('realms')"],['Devour',"go('cityDevour')"]],
  essence:[['Guardian Hunt',"go('dungeons')"],['Essence Spring',"rlPick('essence');go('realms')"]],
  synthesis:[['Guardian Hunt',"go('dungeons')"],['Forge keeper',"go('quests')"],['Essence Spring',"rlPick('essence');go('realms')"]]};
-for(const k of Object.keys(MAT_GET))MAT_GET[k].push(['SVIP Shop',"storeOpen('svip')"]);
+for(const k of Object.keys(MAT_GET))MAT_GET[k].push(['Star Salon',"storeOpen('svip')"]);
 // Synthesis stones are the scarce one: the card also sells one for gold (the old Gear page's buyStone).
 function matBuySyn(){if(!eqRules().buyStone(S))return toast('Not enough gold.');save();wallet();if(screen==='cityCraft')cityCraft();materialInfo('synthesis')}
 function materialInfo(id){const r=eqRules(),m=r.materialDefs.find(m=>m.id===id);if(!m)return;let get=(MAT_GET[id]||[]).map(([n,a])=>'<button class="den-gold" onclick="$(\'#modal\').close();'+a+'">'+denPlain+n+'</button>').join('');if(id==='synthesis')get+='<button class="den-gold" onclick="matBuySyn()">'+denPlain+'Buy 1 · '+fmt(r.stonePrice||1000)+' gold</button>';bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id]+(get?'</p><h3>◆ Acquisition</h3><p>':''),get)}
@@ -321,20 +321,20 @@ function bagSpareGo(id){const r=Spares.dismantle(S,id);if(!r)return;save();$('#m
 // items whose only door is a room, not a drop list
 const ITEM_FROM=[[/^chest1$/,'Guardian Hunt',"go('dungeons')"],[/^sdJade$/,'Star Rites',"go('rites')"],[/^mirShard$/,'Twin Mirage',"go('mirage')"],[/^(mindEssence|mindFlame|mindPrism)$/,'Dreamlight',"mindOpen('cityBag')"],[/^svShard$/,'Skyship Voyage',"skyshipOpen('cityBag')"],[/^gl(Shard|Ess)/,'Elder Glyphs',"glyphsOpen('cityBag')"],
  [/^wonderCard$/,'Wonder Album',"go('album')"],[/^museCard/,'SVIP',"go('patron')"],[/^helpBadge$/,'Ally Help',"allyHelpOpen()"],[/^titanCard$/,'Forgotten Realm',"titanOpen('realm','cityBag')"],[/^dragonPearl$/,'Star Rites',"go('rites')"],
- [/^(huntKey|supremeKey|keyPack)$/,'Sky Cup',"go('rankRush')"],[/^expPot/,'General Store',"go('shop');storeGo('mats')"],[/^superTicket$/,'Day Plan',"go('mustdo')"],[/^td(Ticket|Recruit|Reshuffle|Insight|Rally)$/,'Castle Defense',"go('defense')"]];
+ [/^(huntKey|supremeKey|keyPack)$/,'Sky Cup',"go('rankRush')"],[/^expPot/,'Maple’s Stall',"go('shop');storeGo('mats')"],[/^superTicket$/,'Day Plan',"go('mustdo')"],[/^td(Ticket|Recruit|Reshuffle|Insight|Rally)$/,'Castle Defense',"go('defense')"]];
 function itemSources(id){
  const out=[],lv=level(),add=(name,act,at=0)=>{if(!out.some(x=>x[0]===name))out.push([name,act,at])},t=f=>{try{f()}catch{}},has=v=>JSON.stringify(v||'').includes('"'+id+'"');
  t(()=>{for(const d of MatDun.list){const k=[0,1,2,3].find(k=>MatDun.drops(d.id,k).some(r=>r[0]===id));if(k!==undefined)add(d.name,"skinDunGo('"+d.id+"')",MatDun.unlocked(d.id,k,lv,S)?0:d.open[k])}});
  t(()=>{for(const r of Realms.list)if(r.gear&&[1,5,10,20,31].some(f=>has(r.reward(f))))add(r.name,"rlPick('"+r.id+"');go('realms')",lv>=r.lv?0:r.lv)});
  t(()=>{if(WonderGear.bossItemIds().includes(id))add('Guardian Hunt',"go('dungeons')")});
- t(()=>{if(has(Store.mats))add('General Store',"go('shop');storeGo('mats')")});
+ t(()=>{if(has(Store.mats))add('Maple’s Stall',"go('shop');storeGo('mats')")});
  t(()=>{if([Rites.rare,Rites.common,Rites.rareBy,Rites.commonBy,Rites.relicBy,Rites.weaponBy,Rites.treasureBy].some(has))add('Star Rites',"go('rites')")});
- t(()=>{if(has(Ladder.shop))add('Honor Shop',"storeOpen('honor')")});
- t(()=>{if(has(WonderGear.contestShop))add('Contest Shop',"storeOpen('contest')")});
- t(()=>{if(has(WonderGear.cloudShop))add('Cloud Shop',"storeOpen('cloud')")});
- t(()=>{if(S.guild&&has(WonderGear.guildShop))add('Guild Shop',"storeOpen('guild')")});
- t(()=>{if(PetEvo.ware(id))add('Talent Shop',"petOpen('TalentShop')")});
- t(()=>{if(has(AllyHelp.shop))add("Helper's Exchange","allyHelpOpen('shop')")});
+ t(()=>{if(has(Ladder.shop))add('Owl’s Perch',"storeOpen('honor')")});
+ t(()=>{if(has(WonderGear.contestShop))add('Badger’s Armory',"storeOpen('contest')")});
+ t(()=>{if(has(WonderGear.cloudShop))add('Crane’s Deck',"storeOpen('cloud')")});
+ t(()=>{if(S.guild&&has(WonderGear.guildShop))add('Stag’s Cellar',"storeOpen('guild')")});
+ t(()=>{if(PetEvo.ware(id))add('Scroll Nest',"petOpen('TalentShop')")});
+ t(()=>{if(has(AllyHelp.shop))add("Otter’s Shed","allyHelpOpen('shop')")});
  t(()=>{const g=/^gem[RSWG](\d)$/.exec(id);if(!g)return;if(g[1]==='1'||g[1]==='4')add('Gem Shop',"forgeGo('Gem','Gem Shop')");if(g[1]!=='1')add('Synthesize',"forgeGo('Gem','Synthesize')")});
  for(const [re,n,act] of ITEM_FROM)if(re.test(id))add(n,act);
  return out.sort((a,b)=>!!a[2]-!!b[2]).slice(0,4);
@@ -352,10 +352,10 @@ function bagOpen(key){
  const many=Math.min(n,bagUseMany);
   bagCard(bagIcon(id),bagHue(i.rarity),i.name,i.kind,n,i.text,bagSpareBtn(id)+(i.gem?gold('Embed',"$('#modal').close();gemsOpen()")+gold('Synthesize',"$('#modal').close();gmKind='"+i.gem+"';forgeGo('Gem','Synthesize')"):i.keypick?gold('Treasure Keys ×'+n,"huntPackTake('huntKey')")+gold('Royal Keys ×'+n,"huntPackTake('supremeKey')"):i.hunt?gold('Hunt Hall',"$('#modal').close();huntHallOpen('"+i.hunt+"','cityBag')"):i.td?gold('Castle Defense',"$('#modal').close();go('defense')"):i.help?gold('Exchange',"$('#modal').close();allyHelpOpen('shop')"):i.sweep?gold('Auto Sweep',"$('#modal').close();mustTab='sweep';go('mustdo')"):i.comp?gold('Companion',"$('#modal').close();companionKeyNext='"+i.comp+"';go('cityCompanion')"):i.aroom?gold('Aegis',"$('#modal').close();aegisRoomOpen(/^ag(Glacier|Rose|Sunlion|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.asc&&typeof ASCENT!=='undefined'?gold(ASCENT.get(i.asc).name,"$('#modal').close();"+i.asc+"RoomOpen('"+(/Look/.test(i.kind)?'morph':'up')+"','cityBag')"):i.sship?gold('Skyship',"$('#modal').close();skyshipOpen('cityBag')"):i.rbw?gold('Rainbow Bridge',"$('#modal').close();rainbowOpen('cityBag')"):i.moonb?gold('Moonbloom',"$('#modal').close();moonbloomOpen('cityBag')"):i.catl?gold('Celestial Atlas',"$('#modal').close();atlasOpen('cityBag')"):i.zph?gold('Zephyr Choir',"$('#modal').close();zephyrOpen('cityBag')"):i.frm?gold('Starform',"$('#modal').close();starRoomOpen('cityBag')"):i.vin?gold('Wonder Bloom',"$('#modal').close();vineRoomOpen('cityBag')"):i.loom?gold('Starlit Loom',"$('#modal').close();loomOpen('cityBag')"):i.msk?gold('Starmask',"$('#modal').close();starmaskOpen('cityBag')"):i.rad?gold('Sunring',"$('#modal').close();radRoomOpen(/^rx(Lotus|Azure|Aurora|Ember|Moonveil|Seraph|Eclipse)$/.test('"+id+"')?'morph':'up','cityBag')"):i.aura?gold('Pawlight',"$('#modal').close();auraRoomOpen(/^pa(Starglint|Rosebloom|Chrono|Sunflare|Astral|Tide|Phoenix|Abyss)$/.test('"+id+"')?'morph':'up','cityBag')"):i.droom?gold('Spirit Dragon',"$('#modal').close();dragonRoomOpen(/^sd(Amethyst|Dawn|Jade|Night)$/.test('"+id+"')?'morph':'up','cityBag')"):i.hroom?gold('Hallowed Weapon',"$('#modal').close();holyRoomOpen(/^hw(Verdant|Lily|Magma|Void|Cinder)$/.test('"+id+"')?'morph':'up','cityBag')"):i.sroom?gold('Starforge',"$('#modal').close();soulRoomOpen(/^sf[A-Z]/.test('"+id+"')&&'"+id+"'!=='sfEssence'?'morph':'up','cityBag')"):i.wroom?gold('Wings',"$('#modal').close();wingRoomOpen(/^ws/.test('"+id+"')?'morph':'up','cityBag')"):i.wing?gold('Ascend',"$('#modal').close();wingUpOpen()"):i.titan?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Titans',"$('#modal').close();titanOpen('"+(i.titan==='tomb'?'tomb':i.titan==='slot'?'realm':'shrine')+"','bag')"):i.rite?gold('Resonance',"$('#modal').close();riteResonanceGo()"):i.adv?gold('Advance',"$('#modal').close();advanceOpen('bag')"):i.glyph?gold('Elder Glyphs',"$('#modal').close();glyphsOpen('bag')"):i.mind?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Dreamlight',"$('#modal').close();mindOpen('bag')"):i.relic?(i.mat?'':gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):''))+gold('Relics',"$('#modal').close();relicsOpen('bag')"):i.pet?gold('Pets',"$('#modal').close();petOpen('"+(id==='badgeOre'?'Badge':/^(spiritEmber|mythPlume)$/.test(id)?'Evolve':'Formation')+"')"):id==='dreamStone'?gold('Gear Crafting',"$('#modal').close();go('cityCraft')"):id==='ascendShard'?gold('Tier-up',"$('#modal').close();tierUpGo()"):i.mat?gold('Forge',"$('#modal').close();forgeGo('"+(/^(awakenCore|evoOre|enchantScroll|divineSpark)$/.test(id)?'Awaken':'Set')+"','"+({awakenCore:'Awaken',evoOre:'Gear Evolution',enchantScroll:'Enchant',divineSpark:'Deify'}[id]||'Aurora Set')+"')"):gold('Use',"bagUse('"+id+"',1)")+(many>1?gold('Use '+many,"bagUse('"+id+"',"+many+")"):'')),getRow(id))}
  else if(key[0]==='m'){const m=r.materialDefs.find(m=>m.id===id);if(m)bagCard(equipmentIcon(m.icon),m.color,m.name,'Material',r.state(S).materials[id],bagNotes[id])}
- else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Talent Shop. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
+ else if(key==='t:seals')bagCard(denIcon('misc',0,4,1),bagHue('p'),'Talent Seal','Pet material',r.talentState(S).seals,'Pays for learning pet talents and for scrolls in the Scroll Nest. Dungeon guardians and Jungle Trek chests give seals.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:books')bagCard(denIcon('misc',1,4,1),bagHue('o'),'Prophecy Book','Pet material',r.talentState(S).books,'Shows which talent Learn would inscribe before you decide to keep it.',gold('Pet Talent',"$('#modal').close();go('cityPet');talentGo(0)"));
  else if(key==='t:ember')bagCard(uiIcon('gem'),bagHue('r'),'Ember Shard','Pet material',S.emberShards||0,'Raises the stars of the Ember Drake. Every dungeon victory gives ten; once the Drake has 6 stars, victories give 5 star shards instead.');
- else if(key[0]==='q'){const p=r.familiars.find(p=>p.id===id);if(p)bagCard('<img src="'+petPicture(p)+'" alt="">',bagHue({Common:'b',Rare:'p',Epic:'o'}[p.rarity]||'r'),p.name+' Shards','Pet shards',r.petShards(S,id),(S.owned.includes(id)?'Raise the stars of '+esc(p.name)+' in the Pets room Gallery.':r.petShardNeed+' shards unlock '+esc(p.name)+'.')+' Pet Summon gives shards.',gold('Gallery',"$('#modal').close();go('cityPet');petTab('Gallery','"+id+"')"))}
+ else if(key[0]==='q'){const p=r.familiars.find(p=>p.id===id);if(p)bagCard('<img src="'+petPicture(p)+'" alt="">',bagHue({Common:'b',Rare:'p',Epic:'o'}[p.rarity]||'r'),p.name+' Shards','Pet shards',r.petShards(S,id),(S.owned.includes(id)?'Raise the stars of '+esc(p.name)+' in the Pets room Gallery.':r.petShardNeed+' shards unlock '+esc(p.name)+'.')+' Summon gives shards.',gold('Gallery',"$('#modal').close();go('cityPet');petTab('Gallery','"+id+"')"))}
  else if(key[0]==='p'){const p=r.familiars.find(p=>p.id===id);if(p)bagCard('<img src="'+petPicture(p)+'" alt="">',bagHue({Common:'b',Rare:'p',Epic:'o'}[p.rarity]||'r'),p.name,p.rarity+' pet copy',r.petSpares(S,id),'A spare copy of a pet Reina already has. Six copies of one rarity can be synthesized into a pet of the next rarity.',gold('Synthesize',"$('#modal').close();go('cityPet');petTab('Synthesize')"))}
 }
 function bagGain(g){
@@ -624,7 +624,7 @@ function cityCraft(){
  </div></div><div class="satchel-tabs loom-kinds">${r.gearGroups.map(g=>`<button aria-pressed="${g===craftGroup}" onclick="craftFilter(craftRank,null,'${g}')">${denPlain}${g}</button>`).join('')}</div>${satchelNav('Gear Crafting')}</section>`;
  {const as=document.querySelector?.('#main .loom-body aside');if(as){as.scrollTop=craftAsideTop;const b=as.querySelector?.('.loom-tier[aria-pressed="true"]');if(b&&as.getBoundingClientRect){const r1=as.getBoundingClientRect(),r2=b.getBoundingClientRect();if(r2.top<r1.top||r2.bottom>r1.bottom)as.scrollTop+=r2.top-r1.top-(r1.height-r2.height)/2}as.onscroll=()=>{craftAsideTop=as.scrollTop}}}
 }
-// ---- Summon room: Basic and Advanced wells, the Mark Shop and the Summon Festival (rules: WonderGear.summon*) --------
+// ---- Summon room: Basic and Advanced wells, the Moth’s Attic and the Pet Festival (rules: WonderGear.summon*) --------
 let summonPage='Basic',summonSkip=false;
 function summonArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--sum-icons'))return;root.style.setProperty('--sum-icons','url("'+artPath('comp-summon-icons')+'")');root.style.setProperty('--scn-star','url("'+artPath('comp-summon-star')+'")')}
 // 0 Star Orb, 1 Rare Mark, 2 Epic Mark, 3 Royal Mark, 4 Festival token, 5 level card
@@ -655,7 +655,7 @@ function summonDo(kind,count){
  const after=r.summonState(S).marks,gained=r.markKinds.map(([,key,name])=>after[key]>before[key]?'+'+(after[key]-before[key])+' '+name.replace(' Mark',''):'').filter(Boolean);
  summonShow(r.summonWells[kind].name,result.results,gained.length?'Marks: '+gained.join(' · '):'',[kind,count,`summonDo('${kind}',${count})`]);
 }
-// Featured Summon page: this week's Super Rare pet, the spark and next week's pet (rules: WonderGear.feat*).
+// Guest of the Week page: this week's Super Rare pet, the spark and next week's pet (rules: WonderGear.feat*).
 let featTimer=0;
 function featLeftText(now=Date.now()){const t=Math.max(0,WonderGear.featEnds(now)-now),d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),m=Math.floor(t%36e5/6e4),sec=Math.floor(t%6e4/1e3),p=n=>String(n).padStart(2,'0');return (d?d+' d ':'')+p(h)+':'+p(m)+':'+p(sec)}
 function featTick(){const el=typeof document!=='undefined'&&document.getElementById?.('featLeft');if(!el||screen!=='citySummon'||summonPage!=='Featured'){clearInterval(featTimer);featTimer=0;return}el.textContent=featLeftText()}
@@ -692,7 +692,7 @@ function summonOdds(kind){
  const goods=(well.goods||[]).map(([id,n,chance])=>sq(bagIcon(id),bagHue(r.bagItemById[id].rarity),chance,r.bagItemById[id].name+(n>1?' ×'+n:''))).join(''),
   pets=well.odds.map(([name,chance])=>sq(`<img src="${petPicture(kind==='featured'&&name==='Super Rare'?p:r.familiars.find(q=>q.rarity===name&&q.id===like[name])||r.familiars.find(q=>q.rarity===name))}" alt="">`,SUM_HUE[name],chance,name)).join('');
  popup(`<h2>${well.name}</h2><div class="sum-odds2">${goods}${pets}</div>`+{
-  basic:'<p>Little things for your pets, sometimes shards of a pet.</p><p>Every draw counts for the Festival. It pays Star Orbs for Advanced.</p>',
+  basic:'<p>Little things for your pets, sometimes shards of a pet.</p><p>Every draw counts for the Festival. It pays Star Orbs for the Starlight Call.</p>',
   advanced:`<p>Always pets, Rare or better.</p><p>An Epic at least every ${r.summonPity.epic} draws, a Super Rare every ${r.summonPity.top}.</p><p>${r.petShardNeed} shards = a new pet. More raise its stars.</p>`,
   featured:`<p>Half of the Super Rare pets are <b>${esc(p.name)}</b>.</p><p>${f.spark} draws in one week = the whole pet for sure.</p><p>A new pet comes every Monday.</p>`}[kind]);
 }
@@ -706,21 +706,21 @@ function citySummon(){
  const r=WonderGear,v=r.summonState(S),lv=r.summonLevel(S);summonArtVars();bagArtVars();
  if(!['Basic','Advanced','Gala','Featured'].includes(summonPage))summonPage='Basic';
  const tab=summonPage,featDot=r.featDue(S)?'<u class="feat-dot" aria-label="spark ready"></u>':'';
- const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Basic'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${bagIcon('wish')}Basic</button><button ${tab==='Advanced'?'aria-current="page"':''} onclick="summonGo('Advanced')">${denPlain}${sumIcon(0)}Advanced</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Featured${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Festival</button><button onclick="${tab==='Basic'||tab==='Advanced'?`summonOdds('${tab.toLowerCase()}')`:tab==='Featured'?'featOdds()':'galaRules()'}">${denPlain}${wico('scroll')}Rules</button></div>`;
+ const nav=`<div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="summonLeave()">‹</button><button ${tab==='Basic'?'aria-current="page"':''} onclick="summonGo('Basic')">${denPlain}${bagIcon('wish')}Meadow</button><button ${tab==='Advanced'?'aria-current="page"':''} onclick="summonGo('Advanced')">${denPlain}${sumIcon(0)}Starlight</button><button class="feat-tab" ${tab==='Featured'?'aria-current="page"':''} onclick="summonGo('Featured')">${denPlain}${sumIcon(3)}Guest${featDot}</button><button ${tab==='Gala'?'aria-current="page"':''} onclick="summonGo('Gala')">${denPlain}${sumIcon(4)}Festival</button><button onclick="${tab==='Basic'||tab==='Advanced'?`summonOdds('${tab.toLowerCase()}')`:tab==='Featured'?'featOdds()':'galaRules()'}">${denPlain}${wico('scroll')}Rules</button></div>`;
  const wishes=sumChip(uiIcon('pearl'),S.pearls||0,'Moon Pearls'),prisms=sumChip(uiIcon('prism'),S.scales,'Prisms');
  const top=(title,chips)=>`<div class="satchel-top"><strong>${title}</strong>${chips}</div>`;
  const sr=r.familiars.filter(p=>p.rarity==='Super Rare').sort((a,b)=>b.power-a.power);
- if(summonPage==='Featured'){$('#main').innerHTML=featPage(top('Featured',sumChip(sumIcon(0),v.orbs,'Star Orbs')+prisms),nav,v);return}
+ if(summonPage==='Featured'){$('#main').innerHTML=featPage(top('Guest Call',sumChip(sumIcon(0),v.orbs,'Star Orbs')+prisms),nav,v);return}
  if(summonPage==='Basic'||summonPage==='Advanced'){
   const basic=summonPage==='Basic',kind=basic?'basic':'advanced',well=r.summonWells[kind];
   // Basic shows simple pets, Advanced the rarest ones: middle, left, right (owner's choice 2026-12-27)
   const crowd=(basic?['d6','d10','d5']:['d43','d42','d40']).map(id=>r.familiars.find(p=>p.id===id));
   const stage=basic
    ?`<div class="well-crowd">${crowd.map((p,i)=>`<img class="crowd-${i}" src="${petPicture(p)}" alt="${esc(p.name)}">`).join('')}</div>`
-   :`<div class="twg-side r sum-side"><button onclick="summonGo('Shop')">${denPlain}<i>${markIcon('s')}</i><small>Mark Shop</small></button></div><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><i class="wst-lamp"></i><img class="wst-base" src="${artPath('comp-summon-pedestal')}" alt=""><i class="wst-top"></i><img class="wst-pet" src="${p.id==='d43'?artPath('comp-summon-pet43'):petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
+   :`<div class="twg-side r sum-side"><button onclick="summonGo('Shop')">${denPlain}<i>${markIcon('s')}</i><small>Moth’s Attic</small></button></div><div class="well-orbs">${crowd.map((p,i)=>`<span class="orb-${i}"><i class="wst-lamp"></i><img class="wst-base" src="${artPath('comp-summon-pedestal')}" alt=""><i class="wst-top"></i><img class="wst-pet" src="${p.id==='d43'?artPath('comp-summon-pet43'):petPicture(p)}" alt="${esc(p.name)}"></span>`).join('')}</div>
     <div class="scn-level"><b>Summon Level ${lv.level}</b><span class="scn-stars" role="img" aria-label="${lv.max?'highest level':lv.into+' of '+lv.need+' draws to the next level'}">${Array.from({length:10},(_,i)=>`<i class="${lv.max||i<Math.floor(lv.into/lv.need*10)?'lit':''}"></i>`).join('')}</span><em><b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS}</em></div>`;
   $('#main').innerHTML=`<section class="satchel well well-${kind}" style="background-image:url('${artPath(basic?'comp-summon-glade':'comp-summon-oracle')}')">
-  ${top(summonPage,(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
+  ${top(basic?'Meadow Call':'Starlight Call',(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
   <p class="sum-what">${basic?'Goods for pets, sometimes a pet':'Only pets, Rare and better'}</p>
   <div class="well-stage">${stage}</div>
   ${sumConsole(kind)}
@@ -732,14 +732,14 @@ function citySummon(){
  const miles=r.galaMilestones.map((m,n)=>{const got=g.got.includes(n),ready=!got&&g.tokens>=m.at,hue=m.pet?SUM_HUE[m.pet]:bagHue(r.bagItemById[m.item].rarity);
   return `<button class="gm-mile${got?' got':ready?' ready':''}" ${ready?'data-mk="1"':''} aria-label="Reward at ${m.at} tokens" onclick="${ready?'galaOpen('+n+')':"toast('"+(got?'Already taken.':'Needs '+m.at+' Festival tokens.')+"')"}">${denPlain}<i class="twg-t" style="--rarity:${hue}">${gift(m)}${m.n>1?'<b>'+m.n+'</b>':''}</i><small>${got?'✓':m.at}</small></button>`}).join('');
  const order=r.galaQuests.map((q,n)=>({q,n,state:g.claimed.includes(n)?2:g.basic>=q.need?0:1})).sort((a,b)=>a.state-b.state||a.n-b.n),sq=(ic,n,h)=>`<span class="twg-t" style="--rarity:${h}">${ic}<b>${n}</b></span>`;
- const rows=order.map(({q,n,state})=>`<div class="twg-row"><h3>${q.need} Basic draws <small>${Math.min(g.basic,q.need)}/${q.need}</small></h3><div class="twg-ts">${sq(sumIcon(0),q.orbs,'#a873ea')}${sq(sumIcon(4),q.tokens,'#4a9df0')}</div><div class="twg-act">${state===0?`<button class="twg-b" onclick="galaTake(${n})">${denPlain}Claim</button>`:state===1?`<button class="twg-b soft" onclick="summonGo('Basic')">${denPlain}Draw</button>`:'<span class="twg-done">Claimed</span>'}</div></div>`).join('');
- gmLobby({id:'gala twg twg-gala',title:'Festival',back:'summonLeave()',bg:'comp-summon-glade',top:[[sumIcon(4),fmt(g.tokens)],[sumIcon(0),fmt(v.orbs)]],pic:`<p class="twg-count">Draw Basic, get Star Orbs · ${days?days+'d '+hours+'h':hours+'h '+mins+'m'} left</p><div class="gm-pets">${sr.slice(0,4).map(p=>`<img src="${petPicture(p)}" alt="">`).join('')}</div>`,
+ const rows=order.map(({q,n,state})=>`<div class="twg-row"><h3>${q.need} Meadow Calls <small>${Math.min(g.basic,q.need)}/${q.need}</small></h3><div class="twg-ts">${sq(sumIcon(0),q.orbs,'#a873ea')}${sq(sumIcon(4),q.tokens,'#4a9df0')}</div><div class="twg-act">${state===0?`<button class="twg-b" onclick="galaTake(${n})">${denPlain}Claim</button>`:state===1?`<button class="twg-b soft" onclick="summonGo('Basic')">${denPlain}Draw</button>`:'<span class="twg-done">Claimed</span>'}</div></div>`).join('');
+ gmLobby({id:'gala twg twg-gala',title:'Festival',back:'summonLeave()',bg:'comp-summon-glade',top:[[sumIcon(4),fmt(g.tokens)],[sumIcon(0),fmt(v.orbs)]],pic:`<p class="twg-count">Call in the Meadow, get Star Orbs · ${days?days+'d '+hours+'h':hours+'h '+mins+'m'} left</p><div class="gm-pets">${sr.slice(0,4).map(p=>`<img src="${petPicture(p)}" alt="">`).join('')}</div>`,
   frame:[`<div class="gm-miles">${miles}</div>`,`<div class="twg-list gm-list">${rows}</div>`],barHtml:nav});
 }
-function galaRules(){howPop('Festival',[[sumIcon(4),'Draw Basic','Every quest gives Star Orbs and tokens.'],[bagIcon('egg'),'Collect tokens','They open the rewards at the top.'],[wico('time'),'Every day','New quests at 00:00 server time.']],'The tokens start again every month.')}
+function galaRules(){howPop('Festival',[[sumIcon(4),'Call in the Meadow','Every quest gives Star Orbs and tokens.'],[bagIcon('egg'),'Collect tokens','They open the rewards at the top.'],[wico('time'),'Every day','New quests at 00:00 server time.']],'The tokens start again every month.')}
 
 // ---- Sky Contest: Totem War (rules: WonderGear.war*). Gameplay > Sky Contest lists the modes; this room has the
-// lobby, the fight and the Contest Shop. ------------------------------------------------------------------------------
+// lobby, the fight and the Badger’s Armory. ------------------------------------------------------------------------------
 let contestPage='War',warFaction=0,warGame=null,warPaid=false,warTimer=0,warFast=false;
 const contestModes=[['Star Duel','One against one, by rank','#4f8fe0','guardian-t9','Duel'],['Totem War','Three factions, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20','Brawl'],['Shadow Hunt','Hunt the weekly shadow boss','#7a55d0','guardian-t27','Hunt']];
 function warArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--war-icons'))return;root.style.setProperty('--war-icons','url("'+artPath('comp-war-icons')+'")')}
@@ -1573,7 +1573,7 @@ function cityPet(){petFill();
   const state=team.includes(p.id)?'Deployed':owned?'Collected':'Not collected';
   const head='<div class="den-head"><em class="den-rarity den-'+key+'">'+tag+'</em><div><h2>'+esc(p.name)+'</h2><small>'+kind+' · '+state+'</small></div></div>';
   body='<div class="den-stage den-solo"><span class="den-glow"></span>'+art(p,'den-main'+(owned?'':' den-dim'))+(owned?'':'<span class="den-notyet">' + wico('lock') + ' Not collected yet</span>')+'<div class="den-side"><button onclick="petTab(\'Summon\')">'+denPlain+'<i>'+wico('orb')+'</i>Summon</button><button onclick="petTab(\'Synthesize\')">'+denPlain+'<i>'+wico('renew')+'</i>Synthesize</button>'+(typeof petEvoView==='function'?(evoGo=>'<button onclick="petTab(\'Evolve\''+(evoGo?',\''+evoGo+'\'':'')+')">'+denPlain+'<i>'+wico('sprout')+'</i>Evolve'+(evoGo?'<u class="pe-dot" aria-label="can evolve"></u>':'')+'</button>')(PetEvo.can(S,p.id)?p.id:PetEvo.first(S)):'')+'</div><p class="den-starrow">'+(stars?'★'.repeat(stars):'<s>☆</s>')+(stars<6?'<u>▲</u>'+'★'.repeat(stars+1):'')+'</p></div>'
-   +'<div class="kit-plate den-plate">'+head+'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><small>★</small><b>+'+n*30+'</b></span>').join('')+'</div>'+petStatsLine(p.id)+(rules.petSpares(S,p.id)?'<p>Spare copies <b>×'+rules.petSpares(S,p.id)+'</b></p>':'')+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(typeof MrPets!=='undefined'&&MrPets.is(p.id)?'Mythic Pet: its stars, forms and awakening come only from its three packs. It makes every pet stronger and gets its own active skill in battle.':owned?'Shards come from Pet Summon. A spare copy = '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Pet Summon unlock this pet.')+'</p>':'')+'</section>'
+   +'<div class="kit-plate den-plate">'+head+'<section class="den-panel"><h3>Pet ATK <b>'+fmt(atk)+'</b>'+(stars<6?' ▲ <b>'+fmt(atk+30)+'</b>':'')+' <span>Star bonus <b>+'+stars*30+'</b>'+(stars<6?' ▲ <b>+'+(stars+1)*30+'</b>':'')+'</span></h3><div class="den-track">'+[1,2,3,4,5,6].map(n=>'<span class="'+(n<=stars?'on':'')+'"><small>★</small><b>+'+n*30+'</b></span>').join('')+'</div>'+petStatsLine(p.id)+(rules.petSpares(S,p.id)?'<p>Spare copies <b>×'+rules.petSpares(S,p.id)+'</b></p>':'')+(fam?'<div class="den-shardbar"><u style="width:'+Math.min(100,owned?rules.petShards(S,p.id)/(rules.petStarCost(S,p.id)||1)*100:rules.petShards(S,p.id)/rules.petShardNeed*100)+'%"></u><span>'+(owned?'Shards <b>'+fmt(rules.petShards(S,p.id))+'</b>'+(rules.petStarCost(S,p.id)?' / '+rules.petStarCost(S,p.id)+' for ★'+(stars+1):''):'Shards <b>'+rules.petShards(S,p.id)+'</b> / '+rules.petShardNeed+' to unlock')+'</span></div><p class="den-hint">'+(typeof MrPets!=='undefined'&&MrPets.is(p.id)?'Mythic Pet: its stars, forms and awakening come only from its three packs. It makes every pet stronger and gets its own active skill in battle.':owned?'Shards come from Summon. A spare copy = '+rules.petShardNeed+' shards.':rules.petShardNeed+' shards from Summon unlock this pet.')+'</p>':'')+'</section>'
    +'<div class="den-starup"><span class="den-orb">'+art(p,'')+'</span>'+(typeof MrPets!=='undefined'&&MrPets.is(p.id)?'<div class="den-cost">'+(owned?MrPets.stars(S,p.id)+'★ · Mythic packs':'Mythic Pet · sold in packs')+'</div><button class="den-gold" onclick="mrPetsOpen(\''+p.id+'\',\'cityPet\')">'+denPlain+(owned?'Packs':'View packs')+'</button>':p.rarity==='Legendary'&&!owned?'<div class="den-cost">Star Rites · Dragon Hoard only</div>':owned?buy(offers.Stars):buy({have:S.gold,cost:p.cost,unit:'gold',label:'Unlock',act:'petUnlock()',icon:uiIcon('gold')}))+'</div></div>'
    +strip(pets,'Gallery');
  }else if(petPage==='Talent'){
@@ -1615,7 +1615,7 @@ function cityPet(){petFill();
    +'<div class="den-mats den-two">'+slot(0)+slot(1)+'</div><div class="den-mats">'+[2,3,4,5].map(slot).join('')+'</div>'
    +'<p class="den-note">Spare copies: <b>'+total+'</b> / '+need+'</p>'
    +'<div class="den-actions"><button class="den-gold" onclick="synthRun(true)" '+(total<need?'disabled':'')+'>'+denPlain+'Batch</button><button class="den-gold" onclick="synthAdd()" '+(synthPicks.length>=need?'disabled':'')+'>'+denPlain+'Add</button><button class="den-gold" onclick="synthRun(false)" '+(synthPicks.length<need?'disabled':'')+'>'+denPlain+'Synthesize</button></div>'
-   +'<p class="den-note">Spare copies come from Pet Eggs and the Mark Shop.</p></div></div></div>';
+   +'<p class="den-note">Spare copies come from Pet Eggs and the Moth’s Attic.</p></div></div></div>';
  }else{
   top=power(atk+rank*5);
   const head='<div class="den-head"><em class="den-rarity den-'+key+'">'+tag+'</em><div><h2>'+esc(p.name)+' Badge · Lv. '+rank+'</h2><small>Exclusive to '+esc(p.name)+'</small></div></div>';
@@ -1946,7 +1946,7 @@ function cityGameplay(){
 const bountyPages=['AdvQuest','Adventure Shop','Pet Pass'];
 const bountyRanks=['Silver Quests','Gold Quests','Diamond Quests'];
 const silverObjectives=[
- ['Spend 500 Cloud Tokens in the Cloud Shop',500],
+ ['Spend 500 Cloud Tokens in the Crane’s Deck',500],
  ['Complete the Elf Dungeon twice',2],
  ['Complete the Mount Dungeon twice',2],
  ['Complete the Cloak Dungeon twice',2]
@@ -3105,12 +3105,18 @@ function citySynth(){
 /* World Map (2026-12-08, user photos of the reference's World Map: "it changes nothing, it is just where she stands: to be
    away from other players, or if the colour of the place is too bright"). The place pill at the top right of the home screen
    opens the map; a place needs its hero level; Confirm swaps the home background (optional save field S.place = id). */
+// Ten places since 2026-12-31 (user: "one can add more levels, at 300, at 500 ... about ten different ones"). x, y = where the name stands on the map, just under its landmark (percent).
 const PLACES=[
- {id:'garden',name:'Sky Garden',lv:1,x:42,y:41,art:'assets/sunny-garden.webp',note:'Sunny meadows, where it all began.'},
- {id:'grove',name:'Whisperwood Grove',lv:15,x:27,y:22,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
- {id:'fortress',name:'Amberwatch Fortress',lv:40,x:68,y:19,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
- {id:'bay',name:'Lantern Bay',lv:125,x:78,y:50,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
- {id:'spire',name:'Pharos Spire',lv:250,x:48,y:68,art:'place-spire',note:'A quiet marble terrace above the clouds.'}];
+ {id:'garden',name:'Sky Garden',lv:1,x:51.5,y:36,art:'assets/sunny-garden.webp',note:'Sunny meadows, where it all began.'},
+ {id:'grove',name:'Whisperwood Grove',lv:12,x:18,y:35,art:'place-grove',note:'A misty dusk wood of glowing seeds.'},
+ {id:'fortress',name:'Amberwatch Fortress',lv:36,x:84,y:20.6,art:'place-fortress',note:'Autumn ramparts in the evening light.'},
+ {id:'snow',name:'Snowpine Vale',lv:75,x:20,y:18.2,art:'place-snow',note:'Quiet snow, warm windows, northern lights.'},
+ {id:'bay',name:'Lantern Bay',lv:115,x:83,y:38.6,art:'place-bay',note:'A calm moonlit cove with hanging lanterns.'},
+ {id:'oasis',name:'Golden Oasis',lv:170,x:30,y:53.4,art:'place-oasis',note:'Warm dunes, palms and a turquoise pool.'},
+ {id:'spire',name:'Pharos Spire',lv:235,x:67,y:73.2,art:'place-spire',note:'A quiet marble terrace above the clouds.'},
+ {id:'crystal',name:'Crystal Hollow',lv:320,x:72,y:54.6,art:'place-crystal',note:'Sunbeams in a cave of singing crystals.'},
+ {id:'roost',name:'Dragon Roost',lv:430,x:48,y:17.4,art:'place-roost',note:'A green plateau where the dragons nest.'},
+ {id:'star',name:'Starfall Terrace',lv:560,x:27.5,y:70.6,art:'place-star',note:'An observatory under falling stars.'}];
 // A look at a place that is not open yet (2026-12-25, user: "I cannot see all the maps, only Lv. 1 and Lv. 15"): the home screen shows it until she goes back or leaves home; nothing is saved.
 let placePeek='';
 function placePeekId(){return placePeek&&screen==='home'?placePeek:''}
@@ -3127,5 +3133,4 @@ function placeTap(id){const p=PLACES.find(x=>x.id===id);if(!p)return;
 function placeGo(id){const p=PLACES.find(x=>x.id===id);if(!p||!placeOpen(p))return;S.place=id;save();$('#modal').close();go('home')}
 function showWorldMap(){const cur=placeNow();
  $('#main').innerHTML=`<section class="pl-room"><div class="pl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>World Map</h2></div>
- <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt=""><img class="pl-ship" src="${artPath('parade-ship')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}</b><span>${open?'Lv. '+p.lv:wico('lock') + ' Lv. '+p.lv}</span></button>`}).join('')}<button class="pl-pin pl-fest" style="left:84%;top:81%" onclick="pierOpen('worldMap')">${denPlain}<b>Festival Pier</b><span>The best pairs</span></button></div></div>
- <p class="pl-lead">Tap a place to go there. Locked ones can be visited for a look.</p></section>`}
+ <div class="pl-mapbox"><div class="pl-map"><img src="${artPath('place-map')}" alt=""><img class="pl-ship" src="${artPath('parade-ship')}" alt="">${PLACES.map(p=>{const open=placeOpen(p);return `<button class="pl-pin${p.id===cur.id?' here':''}${open?'':' lock'}" style="left:${p.x}%;top:${p.y}%" onclick="placeTap('${p.id}')">${denPlain}${p.id===cur.id?`<img class="pl-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt="">`:''}<b>${p.name}${open?'':`<i>${wico('lock')}${p.lv}</i>`}</b></button>`}).join('')}<button class="pl-pin pl-fest" style="left:85.5%;top:93.4%" onclick="pierOpen('worldMap')">${denPlain}<b>Festival Pier</b></button></div></div></section>`}

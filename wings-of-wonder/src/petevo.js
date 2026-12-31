@@ -1,7 +1,7 @@
 'use strict';
 // Pet Evolution (2026-12-01): every pet (d0-d3 and the 50 familiars) evolves through three stages, Dawnborn ->
 // Starlit -> Mythic (own names). A stage needs pet level, stars and rebirths, and takes Spirit Embers (every dungeon
-// guardian brings one; the Talent Shop sells a few a week), Mythic Plumes for the two higher stages (rare guardian drop),
+// guardian brings one; the Scroll Nest sells a few a week), Mythic Plumes for the two higher stages (rare guardian drop),
 // the pet's own shards (familiars only) and gold. Each stage multiplies the pet's ATK (`petAttack` in gear-data.js) and
 // its bolts (`petBolt`), draws its bolts bigger in the dungeon halls, and shows an aura in the stage colour behind the pet
 // plus a stage badge on its cards. Optional save `S.petEvo {st:{id:stage}, wk, b:{ware:n}}` (`PetEvo.valid`).
@@ -14,7 +14,7 @@ const PetEvo = {
     { name: 'Starlit', col: '#8a9cff', atk: 1.35, bolt: 1.25, size: 1.4, lv: 40, stars: 4, reb: 1, ember: 25, plume: 2, gold: 60000, shards: 40 },
     { name: 'Mythic', col: '#ffbf3c', atk: 1.6, bolt: 1.45, size: 1.65, lv: 80, stars: 6, reb: 3, ember: 50, plume: 6, gold: 150000, shards: 80 },
   ],
-  // Talent Shop wares (paid in talent seals), limits per UTC week (Monday 00:00).
+  // Scroll Nest wares (paid in talent seals), limits per UTC week (Monday 00:00).
   // Rebirth Stones since 2026-12-26: a casual player's pets stood at their level cap for weeks (one stone in four days, 30 for a pet) while seals piled up.
   wares: [{ id: 'spiritEmber', seals: 150, week: 10 }, { id: 'mythPlume', seals: 900, week: 2 }, { id: 'rebirthStone', seals: 200, week: 7 }, { id: 'petTreat', n: 5, seals: 60, week: 10 }],
   rules() { return globalThis.WonderGear; },
@@ -165,6 +165,6 @@ function petEvoGo() {
 function petEvoHelp() {
   howPop('Pet Evolution', PetEvo.stages.slice(1).map((x, i) => [`<img class="hw-img" style="max-height:60px;filter:drop-shadow(0 0 5px ${x.col}) drop-shadow(0 0 ${6 + i * 5}px ${x.col})" src="${artPath('d1')}" alt="">`,
     PE_ROMAN[i + 1] + ' · ' + x.name + ' · Lv. ' + x.lv, '★' + x.stars + (x.reb ? ', rebirth ' + x.reb : '') + ' · ATK +' + Math.round((x.atk - 1) * 100) + '%, bolts +' + Math.round((x.bolt - 1) * 100) + '%']),
-    'Spirit Embers and Mythic Plumes: guardians and the Talent Shop.');
+    'Spirit Embers and Mythic Plumes: guardians and the Scroll Nest.');
 }
 function petEvoShop() { storeOpen('talent', () => petOpen('Evolve')); }

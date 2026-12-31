@@ -4,7 +4,7 @@
 // from a Relic Chest (`relicChest`) unlocks it or lights a star for free (a copy of a ★5 relic turns into dust). Every
 // owned relic adds its two stats for good; owning 4 / 8 / 12 adds the collection bonuses (`sets`). Stats go through
 // `Relics.bonus` in `stats()` (gear-data.js). Relic Dust: 2 per dungeon guardian (`bossBag`), Shadow Hunt caches, the
-// Honor Shop and the Contest Shop; Relic Chest 3% per guardian (`bossRare`). Optional save `S.relics {own:{id:star}}`
+// Owl’s Perch and the Badger’s Armory; Relic Chest 3% per guardian (`bossRare`). Optional save `S.relics {own:{id:star}}`
 // (`Relics.valid`). Rules first (pure), UI below RELICS_UI. All numbers are placeholders.
 const Relics = {
   maxStar: 5,
@@ -166,7 +166,7 @@ function showRelics() {
     <div class="rc-scroll"><div class="rc-grid">${cards}</div>
       <h3>Collection bonus <small>${n} of ${Relics.list.length} owned</small></h3><div class="rc-sets">${sets}</div>
       <h3>All relics together</h3><div class="rc-total">${relicStatChips(Relics.bonus(S))}</div>
-      <p class="rc-note">Relic Dust: guardians, Shadow Hunt, Honor and Contest Shops. Relic Chests may hold a copy.</p></div>
+      <p class="rc-note">Relic Dust: guardians, Shadow Hunt, Owl’s Perch, Badger’s Armory. Relic Chests may hold a copy.</p></div>
   </section>`;
 }
 function relicGo(id) {

@@ -3,7 +3,7 @@
 // of the reference's Arena: three rivals standing on the arena floor with name, crown points, Easy tag and power; Ranking
 // Reward / Honor / Competition Ranking; Your Power, Challenge Record, My Ranking + points; Refresh / Challenge;
 // "Challenge restores in", Attempts +; a points ranking with medals and likes; Ranking Reward settled at 21:00 every day
-// (honor + blue diamonds = our Moon Pearls); an Honor Shop restocked every day at 00:00). Own names, art and wording.
+// (honor + blue diamonds = our Moon Pearls); an Owl’s Perch restocked every day at 00:00). Own names, art and wording.
 // 2,000 simulated AI adventurers (labelled AI), ranked by Arena Points (crowns). Rules first, UI below LADDER_UI.
 // All numbers are placeholders.
 const Ladder = {
@@ -32,7 +32,7 @@ const Ladder = {
   // Ranking Reward (photo): [last rank, honor, Moon Pearls].
   daily: [[1, 20000, 5000], [5, 16000, 4000], [10, 12000, 3000], [20, 10000, 2500], [50, 8000, 2000], [100, 6000, 1500],
     [200, 4000, 1000], [500, 3000, 800], [Infinity, 2000, 600]],
-  // Honor Shop, restocked every day at 00:00 UTC: [id, honor, a day]; id 'pearls:<n>' pays Moon Pearls.
+  // Owl’s Perch, restocked every day at 00:00 UTC: [id, honor, a day]; id 'pearls:<n>' pays Moon Pearls.
   shop: [['matMount', 1000, 6], ['matElf', 1000, 6], ['sealbag', 600, 9], ['awakenCore', 1000, 2], ['matCloak', 1000, 3],
     ['matBack', 1000, 3], ['matFootprint', 1000, 3], ['matTail', 1000, 3], ['ascendShard', 1200, 3], ['relicDust', 800, 5], ['titanKey', 1500, 2], ['titanTorch', 900, 2], ['chest3', 20000, 1], ['petegg', 20000, 1], ['pearls:5000', 30000, 1]],
   logMax: 20,
@@ -241,7 +241,7 @@ function ladderRoom(tabs) {
       <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
     <div class="ar2-stage">${figs}</div>
     <div class="ar2-panel">
-      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', wico('gift')], ['Honor Shop', "storeOpen('honor',()=>{go('cityGameplay');playSection=3;cityGameplay()})", wico('medal')], ['Competition Ranking', 'ladderRanks()', wico('cup')]].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
+      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', wico('gift')], ['Owl’s Perch', "storeOpen('honor',()=>{go('cityGameplay');playSection=3;cityGameplay()})", wico('medal')], ['Competition Ranking', 'ladderRanks()', wico('cup')]].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
       <div class="ar2-info"><span>Your Power: <b>${fmt(power)}</b></span><button class="ar2-link" onclick="ladderRecord()">${denPlain}Challenge Record</button>
         <span>My Ranking: <b>${me > Ladder.size ? '—' : fmt(me)}</b></span><span class="ar-crown">${wico('crown')} ${fmt(v.pts)}</span></div>
  <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button>${Ladder.hasPvp() ? `<button class="ar2-cmp" onclick="ladderCompare()">${denPlain}Compare</button>` : ''}<button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
@@ -401,7 +401,7 @@ function ladderRules() {
   howPop('Sky Arena', [
     [howPic('arena-fig-2'), 'Pick a rival', 'One of the three can always be beaten.'],
     [uiIcon('ranking'), 'Win points', 'Climb the ranking; a loss costs nothing.'],
-    [howPic('arena-shop', 'cover'), 'Spend Honor', `${L.honorWin} a win, ${L.honorLoss} a loss, for the Honor Shop.`]],
+    [howPic('arena-shop', 'cover'), 'Spend Honor', `${L.honorWin} a win, ${L.honorLoss} a loss, for the Owl’s Perch.`]],
     `Rewards by place every day at ${L.settleHour}:00 UTC.`,
     [['Challenges', `${L.max} stored, +1 every ${L.regenMs / 3600e3} h`], ['Buy more', `${L.buyBase} a day, ${L.buyPrice} prisms`]]);
 }

@@ -8,8 +8,8 @@
 //   `dailyPaid` helps of a UTC day pay; later ones are practice. A win: a helper's share at once (`share(tier)`), intimacy
 //   with that ally (`heartsWin`) and a Thank-you Note into Social -> Notes carrying `noteBadges` Help Badges (bag item
 //   `helpBadge`). A loss: a small consolation (`consolation(tier)`, `lossBadges` badges at once, `heartsLoss`).
-// - Helper's Exchange: wares for Help Badges with DAILY limits (00:00 UTC): featured pet shards, companion materials and
-//   Wing Plumes, a Seeker's Compass, an Oak Chest. Also listed in the General Store (All Shops).
+// - Otter’s Shed: wares for Help Badges with DAILY limits (00:00 UTC): featured pet shards, companion materials and
+//   Wing Plumes, a Seeker's Compass, an Oak Chest. Also listed in the Maple’s Stall (All Shops).
 // Optional save `S.allyhelp {day, req[[folk, dungeon]], done[], total, wins, shop{day, b{ware:n}}}` (`AllyHelp.valid`).
 // Rules first (pure), UI below ALLYHELP_UI. All numbers are placeholders.
 const AllyHelp = {
@@ -113,7 +113,7 @@ const AllyHelp = {
   due(s, now = Date.now()) {
     return this.payK(s, now) >= 0;
   },
-  // ---- Helper's Exchange (daily limits) ----
+  // ---- Otter’s Shed (daily limits) ----
   shopState(s, now = Date.now()) {
     const v = this.state(s, now, ...Object.values(this.ctx()));
     if (!v.shop || typeof v.shop !== 'object' || v.shop.day !== this.day(now)) v.shop = { day: this.day(now), b: {} };
@@ -155,7 +155,7 @@ const AllyHelp = {
 if (typeof globalThis !== 'undefined') globalThis.AllyHelp = AllyHelp;
 
 // ALLYHELP_UI ------------------------------------------------------------------------------------------------------
-// Light full-screen room: top bar (Back, title, Help Badges), tabs Help Board / Helper's Exchange. Board: one card per
+// Light full-screen room: top bar (Back, title, Help Badges), tabs Help Board / Otter’s Shed. Board: one card per
 // request (the ally's face, AI tag, the guardian picture, tier, recommended level, win chance, Help / Helped). The help
 // fight: a light arena with the guardian on the right and the team of three on the left, HP bars, numbers, Skip; then
 // the shared result window (Victory, 3 stars, "Obtain ..." lines, Items Obtained, auto exit).
@@ -170,7 +170,7 @@ function allyPop(html) { popup(html); $('#modal')?.classList?.add('bw-pop', 'ah-
 function allyBadgeCard() {
   const i = WonderGear.bagItemById.helpBadge;
   allyPop(`<div class="den-item"><div class="den-item-head bag-head" style="--rarity:${bagHue(i.rarity)}">${bagIcon('helpBadge')}<div><b>${i.name}</b><small>Type: <u>${i.kind}</u></small><small>You have: ${fmt(AllyHelp.badges(S))}</small></div></div>
-    <h3>◆ Item Description</h3><p>${i.text}</p><div class="den-actions"><button class="den-gold" onclick="$('#modal').close();allyHelpOpen('shop')">${denPlain}Helper's Exchange</button></div></div>`);
+    <h3>◆ Item Description</h3><p>${i.text}</p><div class="den-actions"><button class="den-gold" onclick="$('#modal').close();allyHelpOpen('shop')">${denPlain}Otter’s Shed</button></div></div>`);
 }
 function allyRules() {
   const A = AllyHelp;
@@ -178,7 +178,7 @@ function allyRules() {
     [howPic('guardian-t9'), 'Allies ask', `${A.requests} requests a day. No energy needed.`],
     [howPic('forge-helpBadge'), 'Win badges', `First ${A.dailyPaid} a day: gold + ${A.noteBadges} badges.`],
     [howPic('hud-ally1'), 'Newcomers', `Easy fights on top: ${A.noteBadges + A.newBadges} badges each.`],
-    [howPic('help-shop', 'cover'), 'Spend them', "Helper's Exchange restocks every day."]],
+    [howPic('help-shop', 'cover'), 'Spend them', "Otter’s Shed restocks every day."]],
     'Helping also raises intimacy with that ally.');
 }
 function showAllyHelp() {
