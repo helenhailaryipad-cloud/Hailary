@@ -17,7 +17,7 @@ function kitBar(nav) {
   for (const b of buttons) {
     const on = /(^|\s)(on|page)(\s|$)/.test(b.className) || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page', lock = /\blocked\b/.test(b.className), mark = b.querySelector('.mk'), extra = b.querySelector('.rr-tabtag');
     let label = b.querySelector(':scope>span:not(.gpt-icon),:scope>small')?.textContent || [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' '); label = label.replace(/\s+/g, ' ').trim(); if (!label) continue;
-    const pic = b.dataset.pic ? wico(b.dataset.pic) : kitPicture(label), kept = pic ? '' : [...b.children].find(e => !e.matches('svg,em,.mk,span:not(.gpt-icon),small,[class$="-dot"],.sk2-lock,.rr-tabtag,.tp-badge'));
+    const pic = b.dataset.pic ? wico(b.dataset.pic) : b.dataset.own ? '' : kitPicture(label), kept = pic ? '' : [...b.children].find(e => !e.matches('svg,em,.mk,span:not(.gpt-icon),small,[class$="-dot"],.sk2-lock,.rr-tabtag,.tp-badge'));
     const box = document.createElement('span'); box.className = 'wb-ic'; if (pic) box.innerHTML = pic; else if (kept) box.append(kept);
     for (const m of box.querySelectorAll('img')) { m.loading = 'eager'; m.decoding = 'sync'; }   // else the picture is missing for a moment after every redraw
     b.className = lock ? 'wb-lock' : ''; b.removeAttribute('style'); b.setAttribute('aria-pressed', on); b.innerHTML = denPlain; b.append(box, KIT_NAME[label] || (/Rank/.test(label) && label !== 'Rankings' ? 'Ranking' : label)); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', label);
