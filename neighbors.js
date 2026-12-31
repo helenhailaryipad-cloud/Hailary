@@ -6,8 +6,8 @@
 // the free spots, so a full and an empty server look equally alive. A tap opens a small card; new wings / outfits / mounts of
 // hers are noticed once. Settings -> Basic "Other players" hides them all. Rules `Neighbors` (pure), UI below NEIGHBORS_UI.
 const Neighbors = {
-  spots: 4,                 // each on a floating island of the place (2026-12-25, user: "she stands on a pedestal, the others just hang in the clouds")
-  slotMs: 9 * 60e3,         // how long one person stays in a spot (the four change at different moments)
+  spots: 5,                 // each on a floating island of the place (2026-12-25, user: "she stands on a pedestal, the others just hang in the clouds")
+  slotMs: 9 * 60e3,         // how long one person stays in a spot (they change at different moments)
   stayMs: 2 * 3600e3,       // how long an AI adventurer stays in a place
   flowersDay: 5, friendsMax: 20, blockMax: 60, seenMax: 400,
   placeWeight: { garden: 5, grove: 2, fortress: 2, bay: 2, spire: 2 },

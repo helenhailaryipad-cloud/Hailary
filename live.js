@@ -15,10 +15,10 @@ const LiveFig = {
     for (let left = Math.min(dt, .1); left > 1e-5; left -= 1 / 90) { const h = Math.min(left, 1 / 90); s.t += h; this.spring(s, 'hair', -m.vx, 24, 4.6, h); this.spring(s, 'yaw', m.vx, 60, 12, h); s.flap += h * (1.5 + 6.5 * m.up); }
     return s;
   },
-  // Where the floating islands of the other players hang: [x, y of the feet, size]. A wide sky = two far ones in the middle, two near ones at the sides (her wings and
-  // name stay free between them); a narrow one = a zig-zag of up to three. g = {left, right, y0, B}.
+  // Where the floating islands of the other players hang: [x, y of the feet, size]. A wide sky = an arc of five: two near ones at the sides, two far ones, one in the middle above her (her wings and
+  // name stay free below it); a narrow one = a zig-zag of up to three. g = {left, right, y0, B}.
   isles(n, g) {
-    const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.7) return [at(.17, 1.66, .56), at(.83, 1.72, .56), at(.30, 2.46, .45), at(.70, 2.54, .45)].slice(0, n);
+    const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.7) return [at(.15, 1.66, .56), at(.85, 1.72, .56), at(.25, 2.5, .45), at(.75, 2.56, .45), at(.5, 2.2, .49)].slice(0, n);
     const K = Math.min(1, (g.y0 - 100 - g.B * .45) / g.B / 3.1);   // a low phone: closer together under the balances, or only two of them
     return K < .8 ? [at(.70, Math.min(2.5, 3.1 * K), .43), at(.30, 1.8, .43)].slice(0, n) : [at(.30, 2.48 * K, .43), at(.70, 1.87 * K, .43), at(.70, 3.1 * K, .42)].slice(0, n);
   },
