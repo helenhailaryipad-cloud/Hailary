@@ -98,6 +98,7 @@ const Marks = {
     ['get', /^matSweepOne\(/, () => MatDun.stars(S, matPick, matDiff) >= 3 && MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
     ['get', 'mirAsk(', () => Mirage.left(S) > 0],
+    ['get', /^skyFlightOpen\(/, () => Marks.isOpen('skyflight') && SkyFlight.due(S)],
     ['get', /^(?:gallopOpen|tglStart|tglBoss|tglLast)\(/, () => Marks.isOpen('gallop') && Gallop.due(S)],
     ['get', 'ladderGo(', () => Marks.today('arena')],
     ['get', 'contestEnter(', () => contestDue(true)],
