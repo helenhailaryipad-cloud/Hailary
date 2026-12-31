@@ -190,7 +190,7 @@ function callTick() {
   try {
     const live = callLive(), here = typeof screen === 'undefined' ? '' : screen, on = live.filter(r => r.screen === here && here !== 'home');
     if (on.length) callMark(on.map(r => r.key), 2);          // she is there: no more calls to it
-    if (here === 'home' && callSide(live)) { homeLeftFit(); homeRightFit(); strollGeo = null; }
+    if (here === 'home' && callSide(live)) { homeLeftFit(); strollGeo = null; }
     if (!callCan()) return;
     const seen = callSeen(), list = live.filter(r => (seen[r.key]?.[1] || 0) < (callBack ? 2 : 1)); callBack = false;
     if (list.length) callShow(list.slice(0, 3));
@@ -216,7 +216,7 @@ function callSide(live = callLive()) {
   ex.dataset.ev = key; for (const e of ex.querySelectorAll('.evr,[data-evt]')) e.remove();
   for (const k of ['rally', 'gather']) hud.classList.toggle('ev-' + k, mine.some(r => r.k === k));
   for (const r of live) { const go = CALL_SIDE[r.k], b = go && [...ex.children].find(x => (x.getAttribute('onclick') || '').includes(/'(\w+)'/.exec(go)[1])); if (b) b.insertAdjacentHTML('beforeend', `<small class="city-time" data-evt="${r.k}">${left(r)}</small>`); }
-  const more = ex.querySelector?.('.city-more'), into = h => more ? more.insertAdjacentHTML('beforebegin', h) : ex.insertAdjacentHTML('beforeend', h);
+  const more = ex.querySelector?.('.rx-br'), into = h => more ? more.insertAdjacentHTML('beforebegin', h) : ex.insertAdjacentHTML('beforeend', h);
   into(mine.map(r => `<button class="city-icon evr" onclick="callMark(['${r.key}'],2);schGo(${esc(JSON.stringify(r.go))})" aria-label="${esc(r.name)}, on now"><span class="city-glyph"><img src="${r.k==='gather'?artPath('hi-'+(/pool/i.test(r.name)?'pool':'ball')):homeArt(CALL_ART[r.k][1])}" alt=""></span><span class="city-caption">${esc(callShort(r))}</span><small class="city-time" data-evt="${r.k}">${left(r)}</small></button>`).join(''));
   return true;
 }

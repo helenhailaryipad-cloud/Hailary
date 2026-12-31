@@ -9,6 +9,7 @@ const Marks = {
   // [kind, what the onclick contains (string, or RegExp with one group passed to due), due()]
   rules: [
     // --- home dock and drawer ---
+    ['get', "cityAction('topup'", () => Topup.festDue(S)],
     ['get', "'cityBag'", () => Marks.anyOpen() || Marks.better() || Marks.materials().some(id => Marks.itemUp(id))],
     ['up', "'cityPet'", () => Marks.pets()],
     ['up', "'cityCompanion'", () => CompUp.due(S)],
@@ -449,6 +450,8 @@ function marksPass() {
   // "More" carries a mark while anything inside the drawer does
   const more = document.getElementById('city-drawer-toggle'), box = document.getElementById('city-drawer');
   if (more && box) { const l = put.filter(([b]) => box.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([more, k]); }
+  // Daily carries it for everything of the day that stands inside (`#city-day`, hidden), To do for a reward that waits
+  const day = document.querySelector('.city-extra [onclick*="mustdo"]'), din = document.getElementById('city-day'); if (day && din && put.some(([b, k]) => k && din.contains(b))) { put.push([day, 'get']); }
   const fm = document.querySelector('.fgm-btn'), fb = document.querySelector('.fgm-box');   // Menu in a fight: marked while any of its doors is
   if (fm && fb) { const l = put.filter(([b]) => fb.contains(b)), k = l.some(([, x]) => x === 'get') ? 'get' : l.some(([, x]) => x) ? 'up' : ''; put.push([fm, k]); }
   MARK_D = innerWidth <= 560 ? 14 : 18;

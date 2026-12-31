@@ -311,7 +311,8 @@ function showMustDo() {
   $('#main').innerHTML = `<section class="mu-room">
     <div class="mu-banner"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Day Plan</h2>
       <div class="mu-track"><span class="mu-act"><span class="mu-actin"><b>${pts}</b><small>Activeness</small></span></span><div class="mu-bar"><i style="width:${Math.min(100, pts / top * 100)}%"></i>${chests}</div></div></div>
-    <div class="mu-list">${cards}</div>${nav}</section>`;
+    <div class="mu-list"><div class="mu-doors">${homeDoors()}</div>${cards}</div>${nav}</section>`;
+  if (typeof unlockOfBtn === 'function' && !globalThis.WOW_NO_GATE) for (const b of [...(document.querySelectorAll?.('.mu-doors>button') || [])]) if (unlockOfBtn(b)) b.remove();
 }
 function mustClaim(k) {
   const t = MustDo.track[k], v = MustDo.state(S);

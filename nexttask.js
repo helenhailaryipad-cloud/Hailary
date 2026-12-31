@@ -44,7 +44,7 @@ const NextTask = {
   },
   task(r) { return { kind: 'task', text: this.verb[r.id] || 'Raid the ' + r.name, sub: r.id.startsWith('md-') ? 'Material Dungeon' : r.name, art: r.art || (r.mat ? 'forge-' + r.mat : 'hud-quest'), go: r.go, n: r.n, of: r.times }; },
   // the list behind the line (user 2026-12-27: yes): the next step and what is still open today, a few rows only
-  todayMax: 4,
+  todayMax: 5,
   today(s, lv, now, first) {
     const out = first && first.kind !== 'done' ? [first] : [];
     if (typeof MustDo !== 'undefined') for (const r of MustDo.list(s, lv, now).filter(r => !r.done && this.usable(s, r, now)).sort((a, b) => this.rank(a.id) - this.rank(b.id))) { if (out.length >= this.todayMax) break; if (!out.some(o => o.go === r.go)) out.push(this.task(r)); }
@@ -94,19 +94,27 @@ function nextTaskNow() {
     return NextTask.pick(S, level(), Date.now(), { gear: gearStep(), claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
   } catch (e) { return { kind: 'done', text: 'Day Plan', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
 }
+// To do (2026-12-31, the user: "take the plate away and make it a menu that slides out at the left, above Garden: what is to be done during the day"): one icon; a tap slides the short list of today out beside it, every row leads there at
+// once. First the next step, then rewards that wait, then what is still open today, last the Sky Path. It never opens by itself.
 function homeNextTask() {
-  const t = nextTaskNow(), cnt = t.of ? `<em>${t.n}/${t.of}</em>` : '';
-  return `<button class="city-quest nt-line nt-${t.kind}" onclick="if(ntToday(event))return;${t.go.replace(/"/g, '&quot;')}" aria-label="${t.text}">${typeof denPlain !== 'undefined' ? denPlain : ''}<span class="nt-pic"><img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"></span><span class="nt-txt"><b>${t.text}</b>${t.sub && t.sub !== t.text ? `<small>${t.sub}</small>` : ''}</span>${cnt}<span class="nt-go">${t.kind === 'done' ? '✓' : 'Go ›'}</span></button>`;
+  return `<button class="city-reward city-todo" onclick="ntToday()" aria-label="To do" aria-expanded="false"><img src="${homeArt('home-todo')}" alt=""><small>To do</small></button>`;
 }
-// A tap on the line opens the short list of today, a tap on its Go leads there at once; a tap anywhere else closes the list. It never opens by itself.
-function ntClose() { document.querySelector?.('.nt-day')?.remove(); document.removeEventListener?.('pointerdown', ntOutside, true); }
-function ntOutside(e) { if (!e.target.closest?.('.nt-day,.nt-line')) ntClose(); }
-function ntToday(e) {
-  if (e?.target?.closest?.('.nt-go')) return false; if (document.querySelector?.('.nt-day')) { ntClose(); return true; }
-  const line = document.querySelector?.('.nt-line'), now = Date.now(), list = NextTask.today(S, level(), now, nextTaskNow()); if (!line || list.length < 2) return false;
-  const p = MustDo.points(S, level(), now), got = MustDo.state(S, now).got, k = MustDo.track.findIndex((t, i) => !got.includes(i)), i = k < 0 ? MustDo.track.length - 1 : k, goal = MustDo.track[i][0], el = document.createElement('div'); el.className = 'nt-day';
+function ntClose() { document.querySelector?.('.nt-day')?.remove(); document.querySelector?.('.city-todo')?.setAttribute('aria-expanded', 'false'); document.removeEventListener?.('pointerdown', ntOutside, true); }
+function ntOutside(e) { if (!e.target.closest?.('.nt-day,.city-todo')) ntClose(); }
+// rows of the list: the next step, up to two rewards, then the rest of today
+function ntRows() {
+  const first = nextTaskNow(), shut = typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE ? Unlocks.list.filter(u => !Unlocks.open(S, u)) : [], rest = NextTask.today(S, level(), Date.now(), first), out = rest.slice(0, 1);
+  for (const c of (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut)).slice(0, 2)) if (!out.some(o => o.go === c[1])) out.push({ kind: 'claim', text: c[0], art: 'hi-claim', go: c[1] });
+  for (const t of rest.slice(1)) if (out.length < 6) out.push(t);
+  return out.length ? out : [first];
+}
+function ntToday() {
+  if (document.querySelector?.('.nt-day')) { ntClose(); return true; } const btn = document.querySelector?.('.city-todo'); if (!btn) return false;
+  const now = Date.now(), p = MustDo.points(S, level(), now), got = MustDo.state(S, now).got, k = MustDo.track.findIndex((t, i) => !got.includes(i)), i = k < 0 ? MustDo.track.length - 1 : k, goal = MustDo.track[i][0], el = document.createElement('div'); el.className = 'nt-day';
   el.innerHTML = `<button class="nd-head" onclick="mustTab='daily';go('mustdo')" aria-label="Daily">${denPlain}<b>Today</b><span class="nd-bar"><i style="width:${Math.min(100, p / goal * 100)}%"></i><em>${p} / ${goal}</em></span><img src="${artPath('mustdo-bag-' + Math.min(4, i + 1))}" alt=""></button>`
-    + list.map((t, n) => `<button class="nd-row${n ? '' : ' first'}" onclick="${t.go.replace(/"/g, '&quot;')}">${denPlain}<span class="nd-pic"><img src="${artPath(t.art)}" alt=""></span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b>${t.of ? `<em>${t.n}/${t.of}</em>` : ''}<span class="nd-go">Go ›</span></button>`).join('');
-  const hud = line.closest('.city-hud'); hud.append(el); const h = hud.getBoundingClientRect(), r = line.getBoundingClientRect(); Object.assign(el.style, { left: r.left - h.left + 'px', width: r.width + 'px', bottom: h.bottom - r.bottom + 'px' });
+    + ntRows().map((t, n) => `<button class="nd-row${n ? '' : ' first'}" onclick="${t.go.replace(/"/g, '&quot;')}">${denPlain}<span class="nd-pic"><img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"></span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b>${t.of ? `<em>${t.n}/${t.of}</em>` : t.kind === 'claim' ? '<em class="gift">Gift</em>' : ''}</button>`).join('')
+    + (typeof unlockPreview === 'function' ? unlockPreview() : '');
+  const hud = btn.closest('.city-hud'); hud.append(el); btn.setAttribute('aria-expanded', 'true'); const h = hud.getBoundingClientRect(), r = btn.getBoundingClientRect(), w = Math.min(330, h.right - r.right - 12); Object.assign(el.style, { left: r.right - h.left + 6 + 'px', width: w + 'px' });
+  const H = el.offsetHeight, top = Math.max(8, Math.min(r.top - h.top + r.height / 2 - H * .5, h.height - H - 130)); el.style.top = top + 'px';
   document.addEventListener('pointerdown', ntOutside, true); return true;
 }
