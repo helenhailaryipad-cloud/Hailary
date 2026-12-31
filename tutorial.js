@@ -16,7 +16,7 @@ const Tutorial = {
       dungeon: ['#main:has(.crawl-list.free) [data-back]', 'Victory! Everything you gather goes into your bag. Then tap the winged cross.', 'Victory!'],
       dungeons: ['[data-back]', 'Now back home: tap the winged cross.'] } },
     { id: 'pet', done: (s, b) => Tutorial.petLv(s) > b.pl, at: {
-      home: ['.city-skills .home-pet:not(.empty)', 'This little dragon fights at your side. Tap it.'],
+      home: ['.city-dock button[onclick*="cityPet"]', 'Your little dragon fights at your side. Tap Pet.'],
       cityPet: ['button[onclick^="petFeed"]', 'Pet Treats make your pet stronger. Tap Fast Feed.'] } },
     { id: 'hall', ok: 'powerHall', done: () => false, at: {
       cityPet: ['[data-back]', 'Well fed! Back home now.'],
