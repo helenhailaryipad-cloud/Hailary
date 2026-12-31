@@ -36,3 +36,9 @@ for k, names in BEES.items():
         x0 = i % 3*960 - (36 if n == 'juice' else 0); x1 = i % 3*960 + 960 - (36 if n == 'hive' else 0)   # the ivy of the stand reaches into the hive's cell
         a = np.array(sh.crop((x0, i//3*960, x1, i//3*960 + 960))); a[a[..., 3] < 16] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox())
         side = 512 if n in ('hive', 'juice') else 256 if n == 'bee' else 384; f = side/max(im.size); im.resize((round(im.width*f), round(im.height*f)), Image.Resampling.LANCZOS).save(OUT/f'garden-{n}.webp', quality=95, method=4); print(n, im.size)
+# dishes from the plants of the Walk (2026-12-31): one sheet, 2 x 2 cells of 960
+if not ONLY or ONLY & {'d-starpie', 'd-mooncake', 'd-curry', 'd-parfait'}:
+    sh = Image.open(SRC/'plants-dishes.webp').convert('RGBA')
+    for i, n in enumerate(['d-starpie', 'd-mooncake', 'd-curry', 'd-parfait']):
+        cy = 900 if i < 2 else 1920   # the steam of the curry begins a little above the middle
+        a = np.array(sh.crop((i % 2*960, i//2*900, i % 2*960 + 960, cy))); a[a[..., 3] < 24] = 0; im = Image.fromarray(a); im = im.crop(im.getbbox()); im.thumbnail((512, 512), Image.Resampling.LANCZOS); im.save(OUT/f'garden-{n}.webp', quality=95, method=5); print(n, im.size)

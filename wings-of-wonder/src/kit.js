@@ -120,7 +120,7 @@ function shwInfo() {
 // How the thing looks on HER, in what she wears now (user's photo of the reference's item card, 2026-12-30): [kind, id] -> the picture.
 function shopOnHer(kind, id) {
   const bow = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), wing = fashionWing()?.id || '';
-  return kind === 'hair' ? hairShotPath(dyedLook().dress, id) : kind === 'mount' ? mountedLookPath(id) : registeredLookPath(kind === 'dress' ? id : undefined, undefined, kind === 'weapon' ? id : kind === 'dress' ? 0 : bow, kind === 'wings' ? id : kind === 'weapon' ? '' : wing);
+  return kind === 'hair' ? hairShotPath(registeredLook().dress, id) : kind === 'mount' ? mountedLookPath(id) : registeredLookPath(kind === 'dress' ? id : undefined, undefined, kind === 'weapon' ? id : kind === 'dress' ? 0 : bow, kind === 'wings' ? id : kind === 'weapon' ? '' : wing);
 }
 function shopStats(st, mul = 1, gain = 0) { const L = WonderGear.labels || {}, f = (k, n) => shopPct(k) ? +n.toFixed(2) + '%' : fmt(Math.round(n)); return Object.entries(st || {}).map(([k, n]) => [k === 'penetration' ? 'ARP' : k === 'finalPercent' ? 'All Stats' : esc(L[k] || k), '+' + f(k, n * mul), gain ? f(k, n * gain) : '']); }
 function shopWings(id, fx) { return `<img src="${artPath(id)}" alt="">${typeof supWingFx === 'function' ? supWingFx(fx || (typeof supWingFxKind === 'function' && supWingFxKind(id)) || 'spark', [.04, .1, .92, .8], 18) : ''}`; }

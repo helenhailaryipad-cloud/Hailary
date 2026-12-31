@@ -46,7 +46,7 @@ vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/allyhelp.js','utf8'),context);
-for(const f of ['quiz','guildlife','mentor','lake','holiday','yard','guildyard','caravan','forage','museum','dye','sewing'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
+for(const f of ['quiz','guildlife','mentor','lake','holiday','yard','guildyard','caravan','forage','museum','gowns','sewing'])vm.runInContext(fs.readFileSync(`src/${f}.js`,'utf8'),context);
 vm.runInContext(fs.readFileSync('src/mirage.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/pact.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/tierup.js','utf8'),context);
@@ -3973,7 +3973,7 @@ vm.runInContext(`{
  if(!G.takeGift(S,t)||G.takeGift(S,t)||!G.takeGift(S,t+day))throw Error('A gift a day');const a=G.tale(S,t);if(!G.hear(S,t)||G.hear(S,t)||G.tale(S,t).n!==a.n||G.tale(S,t+3*day).n!==a.n+1)throw Error('A tale a day, in order');
  while(G.project(v)){v.at=0;G.open(S,t)}if(v.b!==6||G.canBring(S,t)||!ok())throw Error('All built');
  for(const [x,y] of GYP_WAY)if(!GYP_NODE[x]||!GYP_NODE[y])throw Error('Way '+x+y);for(const x in GYP_NODE)if(gypPath('P',x).length<1||gypPath('P',x).at(-1)!==GYP_NODE[x])throw Error('Every place is reached: '+x);
- screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('gypAbout()')||!h.includes('plc-map')||h.includes('undefined'))throw Error('Castle page');gypAbout();gypTalePop();gypRules();{const M=GYP_MASTER,b0=screen;if(Object.keys(M).join()!=='smith,dyer,cook'||Object.values(M).some(m=>!GYP_NODE[m[3]]||m[5].length<3||m[6].length!==3)||!h.includes("gypMaster('cook')"))throw Error('Masters of the castle');for(const [k,i,to] of [['smith',0,'cityForge'],['smith',2,'cityCraft'],['dyer',0,'dyes'],['dyer',2,'walk'],['cook',0,'garden']]){go('cityGuild');gypDo(k,i);if(screen!==to||gypRet!==to)throw Error('Master '+k+' opens '+screen)}gypRet='';go('cityGuild');guildPage='Castle';cityGuild()}
+ screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('gypAbout()')||!h.includes('plc-map')||h.includes('undefined'))throw Error('Castle page');gypAbout();gypTalePop();gypRules();{const M=GYP_MASTER,b0=screen;if(Object.keys(M).join()!=='smith,tailor,cook'||Object.values(M).some(m=>!GYP_NODE[m[3]]||m[5].length<3||m[6].length!==3)||!h.includes("gypMaster('cook')"))throw Error('Masters of the castle');for(const [k,i,to] of [['smith',0,'cityForge'],['smith',2,'cityCraft'],['tailor',0,'sewing'],['tailor',2,'fashion'],['cook',0,'garden']]){go('cityGuild');gypDo(k,i);if(screen!==to||gypRet!==to)throw Error('Master '+k+' opens '+screen)}gypRet='';go('cityGuild');guildPage='Castle';cityGuild()}
  guildGo('Academy');if(!guildNav().includes("guildGo('Castle')"))throw Error('Every page leads back to the castle');
  r.guildLeave(S);if(!S.gyard)throw Error('An AI guild keeps the castle');r.guildJoin(S,'star',t);if(G.state(S,t).b!==1)throw Error('Another guild, another castle');
  if(G.valid({id:'x',at:1,b:9,c:0,cart:0,d:0,n:0})||!G.valid(undefined))throw Error('Validation');
@@ -4040,7 +4040,7 @@ vm.runInContext(`{const L=Lake,F=MoonwaterFish,day=864e5,t=Date.UTC(2027,0,3,12)
  // the kitchen: fish from the basket, herbs from the Walk, no meat, a dish of the month opens with its guest
  const G=Garden,w=G.shop('cook'),i=o=>w.recipes.findIndex(r=>r.out===o);S.garden=undefined;const v=G.state(S,t);v.shops.cook={jobs:[]};v.cook={exp:0};S.lake.k=9;v.feed={wheat:9,carrot:9,potato:9};v.store={flour:2,egg:3,beet:4};if(!G.make(S,'cook',i('fingers'),t)||S.lake.k!==6||v.store.fish!==undefined)throw Error('Fish from the basket');
  if(!G.make(S,'cook',i('herring'),t)||S.lake.k!==1)throw Error('Winter dish');for(const f of F.guests)delete S.fishCards[f.id];if(!G.recipeWhy(S,w,w.recipes[i('herring')]).includes('January'))throw Error('Opens with a guest');
- v.cook.exp=9999;S.dyes=undefined;Forage.add(S,'dewleaf',3);if(!G.make(S,'cook',i('salad'),t)||Dyes.look(S).f.dewleaf!==0||!ok())throw Error('Herbs');if(w.recipes.some(r=>Object.keys(r.need).some(k=>/hen|cow|pig|sheep|meat/.test(k))))throw Error('No meat');
+ v.cook.exp=9999;S.walk=undefined;Forage.add(S,'dewleaf',3);if(!G.make(S,'cook',i('salad'),t)||Forage.have(S,'dewleaf')!==0||!ok())throw Error('Herbs');if(w.recipes.some(r=>Object.keys(r.need).some(k=>/hen|cow|pig|sheep|meat/.test(k))))throw Error('No meat');
  S.fishTackle={worms:3,feed:2};S.gold=0;S.pearls=0;Object.assign(S.lake,{w:2,wc:4,c:{d:1,n:1,kg:1},p:{place:1,kg:2,pearls:1500,prisms:30}});if(!ok())throw Error('A save with worms loads');normalizeAdventure(S);if(S.gold!==8800||S.pearls!==1500||S.fishTackle||S.lake.wc!==undefined||S.lake.p||!ok())throw Error('Old tackle is paid back');
  if(!G.known(S).includes('fish'))throw Error('Orders ask for fish');
  lakeAqua('copper-hammerhead');if(Museum.open(S)[mzPage.fish].id!=='deep')throw Error('The tank of the caught fish');screen='museum';S.lake.k=30;S.fishCards[F.guests[0].id]={count:3,kg:1};mzPage.fish=Museum.open(S,t).length-1;showMuseum();if(!$('#main').innerHTML.includes('Winter Guests'))throw Error('Winter tank');mzPop('f:'+F.guests[0].id);if(!$('#modalBody').innerHTML.includes('3 of 5 to grow'))throw Error('Feed card');lakeRules();S=defaults();}`,context);
@@ -4050,27 +4050,21 @@ vm.runInContext(`{ // the list of today behind the next-task line
  if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday()')||ntRows().length<3||new Set(ntRows().map(t=>t.go)).size!==ntRows().length)throw Error('Line');
 }`,context);console.log('PASS The list of today');
 vm.runInContext(`{
- const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,Y=Dyes,ok=()=>Forage.valid(S.walk)&&Dyes.valid(S.dyes)&&valid(S);S=defaults();S.gold=1e5;
+ const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,ok=()=>Forage.valid(S.walk)&&valid(S);S=defaults();S.gold=1e5;Garden.state(S,t);
  // the walk: a basket instead of mana, two days at most wait, every place grows its own
  if(F.left(S,t)!==20||S.walk)throw Error('Looking must not write');const v=F.state(S,t);if(F.clearing(v).length!==7||JSON.stringify(F.clearing(v))!==JSON.stringify(F.clearing(v)))throw Error('Clearing');
  let got=0;for(let c=0;c<3;c++){for(let i=0;i<7;i++){const p=F.pick(S,i,t,()=>.5);if(p){got+=p.n+(p.gift?1:0);if(F.pick(S,i,t))throw Error('Picked twice')}}if(c<2&&!F.done(v))throw Error('Done');F.next(S,t)}
- const sum=()=>Object.values(S.dyes.f).reduce((a,b)=>a+b,0);if(v.b!==0||sum()!==got||got!==22||F.pick(S,0,t)||!ok())throw Error('Basket '+got+' '+sum());
+ const sum=()=>Object.keys(F.finds).reduce((a,id)=>a+F.have(S,id),0);if(v.b!==0||sum()!==got||got!==22||F.pick(S,0,t)||!ok())throw Error('Basket '+got+' '+sum());
  if(F.left(S,t+D)!==20||F.left(S,t+9*D)!==40||F.state(S,t+9*D).b!==40)throw Error('Two days wait');for(const pl in F.grows){if(!PLACES.some(p=>p.id===pl))throw Error('Place '+pl);F.go(S,pl,t+9*D);if(!F.clearing(S.walk).every(x=>F.grows[pl].includes(x.id)))throw Error('Grows');}
- // every find is good for something, every dye can be made
- for(const f in F.finds)if(!F.where(f).length||!Object.values(Y.list).some(y=>y.need[f]))throw Error('Useless '+f);for(const y of Object.values(Y.list))for(const f in y.need)if(!F.finds[f])throw Error('Need '+f);
- S.dyes={f:{},d:{},x:0,on:{}};if(Y.make(S,'rose',5)||Y.due(S))throw Error('Nothing to make');for(const f in F.finds)S.dyes.f[f]=900;if(Y.can(S,'snow')||Y.make(S,'rose',7)!==7||Y.finds(S,'redberry')!==879)throw Error('Make');while(Y.level(S).lv<7)Y.make(S,'sky',5);if(Y.make(S,'snow',2)!==2||!ok())throw Error('Level opens colours');
- // a day, for good, over it, washed out
- const g='grove';if(!Y.color(S,g,'rose',false,t)||Y.worn(S,g,t+D-1)?.[0]!=='rose'||Y.worn(S,g,t+D+1)||Y.jars(S,'rose')!==6)throw Error('One day');Y.color(S,g,'snow',false,t);if(Y.worn(S,g,t)[0]!=='snow'||!Y.color(S,g,'rose',true,t)||Y.worn(S,g,t+900*D)?.[0]!=='rose'||Y.jars(S,'rose')!==0||Y.color(S,g,'rose',false,t)||!ok())throw Error('For good');
- S.reinaLayers={dress:'grove',hair:11};if(dyedLook().dress!=='grove_rose'||registeredLook().dress!=='grove'||fittedDressId('grove_rose')!=='grove_rose'||fittedDressId('grove_mud')!=='grove'||fittedDressId('nope_rose')!=='grove'||Neighbors.clean({c:'archer',d:'grove_rose',h:11,w:14,g:'w0'}).d!=='grove_rose')throw Error('Dyed look');if(!registeredLookPath().includes('#registered-grove_rose-11-'))throw Error('Look key');Y.wash(S,g);if(dyedLook().dress!=='grove')throw Error('Washed');
- for(const [id] of fittingDresses)if(id!=='base'&&!DYE_TONES[id])throw Error('No tone for '+id);
- // the colouring: green cloth turns, gold thread, skin and empty pixels stay
- const px=new Uint8ClampedArray([40,110,50,255, 220,170,60,255, 245,200,170,255, 40,110,50,0]);Y.paint(px,DYE_TONES.grove,'rose');if(!(px[0]>px[1]+20)||px[4]!==220||px[8]!==245||px[12]!==40)throw Error('Paint '+px);
- // the Lantern House swaps a jar for food once a day; the way over the lawn never crosses the pond
- const y=Yard.state(S,t,['nyra','kael','pip','vesper']);Garden.state(S,t);const w=Yard.swapOf(y);if(Yard.canSwap(S,y))throw Error('No food');Garden.put(S,w.g,99);const j=Y.jars(S,w.dye);if(!Yard.swap(S,t)||Yard.swap(S,t)||Y.jars(S,w.dye)!==j+1||!ok()||!Yard.valid(S.yard))throw Error('Swap');
+ // every plant is cooked with; the garden's own berries go into the store
+ const dishes=Garden.shop('cook').recipes;for(const f in F.finds){if(!F.where(f).length||!dishes.some(r=>r.need[f==='woodberry'?'berry':f]))throw Error('Useless '+f)}{const b=F.have(S,'woodberry');F.add(S,'woodberry',2);if(Garden.have(S,'berry')!==b+2||S.walk.p.woodberry)throw Error('Berries')}
+ // the dyes are gone: jars come back as material by letter, plants stay, gowns have their own colours, old ids still load
+ S=defaults();S.dyes={f:{redberry:5,woodberry:2,dewleaf:1},d:{rose:3,sky:2},x:90,on:{grove:['rose',0],coral:['sky',t+D]}};if(!valid(S))throw Error('A save with dyes loads');normalizeAdventure(S);{const m=S.social.mail.find(m=>m.title==='For your dyes');if(S.dyes||!m||m.items.evoOre!==12||m.items.ascendShard!==3||F.have(S,'redberry')!==5||Garden.have(S,'berry')!==2||!ok())throw Error('Dyes paid back '+JSON.stringify(m))}const n0=S.social.mail.length;normalizeAdventure(S);if(S.social.mail.length!==n0)throw Error('Once');
+ if(fittedDressId('grove_rose')!=='grove'||fittedDressId('nope_rose')!=='grove'||fittedDressId('coral')!=='coral'||Neighbors.clean({c:'archer',d:'coral',h:11,w:14,g:'w0'}).d!=='coral')throw Error('Own colours');screen='dyes';render();if(screen!=='walk')throw Error('Old page');wkHave();wkRules();if($('#main').innerHTML.includes('Dyes')||!$('#main').innerHTML.includes('wkCook'))throw Error('Walk page');wkCook();if(screen!=='garden')throw Error('Kitchen');S=defaults();
  for(const h of YD_HOUSE){if(h.length!==10||[[h[0],h[1]],[h[6],h[7]],[h[8],h[9]]].some(([x,y])=>x<-YL_X+60||x>YL_W-YL_X-60||y<60||y>1100))throw Error('Off the yard '+h);if(YD_HOUSE.some(b=>b!==h&&(Math.abs(b[0]-h[0])<140&&Math.abs(b[1]-h[1])<50||Math.hypot(b[8]-h[8],b[9]-h[9])<120)))throw Error('Names on each other')}
  for(const [w,h] of [[390,844],[375,667],[844,390],[1032,1269],[1376,925]]){const u=ylScale(w,h);if(u*YL_W<w||u*YL_H<h)throw Error('Yard smaller than the screen '+w)}{ydW.tt={x:10,y:10,to:null,path:[],left:0,in:0};ydSend('tt',[[50,50],[400,300]]);if(ydW.tt.to||ydW.tt.path.length)throw Error('Nobody floats');delete ydW.tt}
- for(const bad of [{f:{x:1},d:{},x:0,on:{}},{f:{},d:{rose:-1},x:0,on:{}},{f:{},d:{},x:0,on:{grove:['mud',0]}}])if(Dyes.valid(bad))throw Error('Bad dyes');S=defaults();
-}`,context);console.log('PASS The Walk, dyes and coloured gowns');
+ for(const p of [{x:1},{redberry:-1},[]])if(F.valid({d:1,b:1,pl:'garden',k:0,g:0,n:0,p}))throw Error('Bad plants');S=defaults();
+}`,context);console.log('PASS The Walk feeds the kitchen, the dyes are gone');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,Y=Yard,F=['nyra','kael','pip','vesper'],ok=()=>Y.valid(S.yard)&&valid(S);S=defaults();S.gold=1e6;S.pearls=5000;S.scales=100;const v=Y.state(S,t,F);
  // six sets of twelve, all of them painted and priced; a piece, a whole set for less, a room

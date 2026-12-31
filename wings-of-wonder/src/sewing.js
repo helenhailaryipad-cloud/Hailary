@@ -3,7 +3,7 @@
 // no sense in fighting for them; they are sold too". So: FEW gowns, each only sewable, no stronger than the gold line. The Weaver's work (yarn, cloth, lace ...) teaches her; at level 2 she draws the first
 // pattern herself; every further pattern is put together from 25 pieces, one lies behind the hidden gate of Sky Flight every day; a golden pattern also needs Dawn Thread, which an island of Sky Flight
 // holds about every sixth day (one a week is sold for prisms). A gown is made in three steps with her own finger: cut, sew, embroider. Whoever does not sew loses nothing.
-// A new gown (about one a month): a row in `gowns`, its dress art for Reina and the five painted classes, `sew-<id>` and `sew-<id>-m` (four stages on the dress form), a line in DYE_TONES.
+// A new gown (about one a month): a row in `gowns`, its dress art for Reina and the five painted classes, `sew-<id>` and `sew-<id>-m` (four stages on the dress form).
 // Optional save S.sewing {x lessons, p pieces, k [patterns], g {gown: steps done}, t threads, b week of the last bought thread}. Rules first, UI below SEWING_UI. Placeholders.
 const Sewing = {
   gowns: [
@@ -79,7 +79,7 @@ function sewThread() {
   const t = Sewing.look(S).t, why = Sewing.threadWhy(S); popup(`<div class="gd-pop gfl-pop sew-pop"><h2>Dawn Thread</h2><div class="sew-big">${sewItem(2)}</div><p>You have ${t}. An island of Sky Flight holds one about every ${Sewing.threadEvery} days.</p><button class="gd-big" ${why ? 'disabled' : ''} onclick="sewThreadBuy()">${denPlain}Buy 1 · ${uiIcon('prism')} ${Sewing.threadPrice}</button><p>${why || 'One a week.'}</p></div>`);
 }
 function sewThreadBuy() { if (!Sewing.threadBuy(S)) return; save(); wallet(); wowSfx?.('prism'); $('#modal').close(); showSewing(); }
-function sewWear(id) { if (!Sewing.owns(S, id)) return; if (typeof heroPainted === 'function' && heroPainted()) S.hero.look = id; else S.reinaLayers = { ...registeredLook(), dress: fittedDressId(id) }; if (typeof Dyes !== 'undefined') { /* a dye belongs to its own gown */ } save(); go('home'); }
+function sewWear(id) { if (!Sewing.owns(S, id)) return; if (typeof heroPainted === 'function' && heroPainted()) S.hero.look = id; else S.reinaLayers = { ...registeredLook(), dress: fittedDressId(id) }; save(); go('home'); }
 // --- one step with her own finger: the tool follows a dotted line, what is done shines
 function sewStart(id) {
   if (Sewing.why(S, id)) return showSewing(); const g = Sewing.gown(id), n = Sewing.done(S, id);

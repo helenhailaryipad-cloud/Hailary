@@ -109,8 +109,8 @@ function showSkyFlight() {
 // what one arrow of hers does to the lion (as in Treasure Gallop), and her pictures for the air: the bow alone with the place of its grip, and the shooting pose without wings
 function skfHit() { try { const st = WonderGear.stats(S), e = WonderScale.foe(level(), 1, 10), q = { stats: st, enemy: { def: e.def, edef: e.edef } }; return Math.max(1, Math.round((st.attack * heroMitK(q) + heroElem(q)) * .64 * (1 + (st.damageBonus || 0) / 100))); } catch { return 100; } }
 function skfLook() {
-  const o = { bow: null, aim: null }; if (typeof composeWardrobeCanvas !== 'function' || typeof heroPainted === 'function' && heroPainted() || typeof dyedLook !== 'function') return o;
-  const { dress, hair } = dyedLook(), weapon = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), tag = wardrobeExtrasTag(), plain = Dyes.split(dress)[0];
+  const o = { bow: null, aim: null }; if (typeof composeWardrobeCanvas !== 'function' || typeof heroPainted === 'function' && heroPainted() || typeof registeredLook !== 'function') return o;
+  const { dress, hair } = registeredLook(), weapon = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), tag = wardrobeExtrasTag(), plain = dress;
   Promise.resolve(composeWardrobeCanvas(dress, hair, weapon, '', tag, ['weaponBack', 'weapon'])).then(c => { if (c?.width) o.bow = { c, x: c.width / 2 - 500 + 792, y: c.height - 1600 + 754 }; }).catch(() => { });
   if (typeof SHOOT_META !== 'undefined' && SHOOT_META[plain]) Promise.resolve(globalThis.wowArtLazy?.(['fit-shoot-body', 'fit-shoot-' + plain])).then(() => composeWardrobeCanvas(dress, hair, weapon, '', tag, null, 'shoot')).then(c => { if (c?.width) o.aim = c; }).catch(() => { });
   return o;
@@ -187,7 +187,7 @@ function skfFind(r, fi, o, f, sx, sy, T) {
 function skfHero(r, c) {
   const g = r.g, u = r.u, h = SKF_HER * u, bob = Math.sin(g.t * 2.4) * 7 * u * r.up, [x, y0] = skfAt(r, g.x, g.y), y = y0 + bob - r.up * 6 * u, wid = fashionWing()?.id || '', wing = wid ? skfPic(wid) : null, up = r.up;
   if (up < .95) { c.fillStyle = `rgba(40,50,30,${.28 * (1 - up)})`; c.beginPath(); c.ellipse(x, y0 + 2 * u, 34 * u, 10 * u, 0, 0, 7); c.fill(); }
-  const painted = typeof heroPainted === 'function' && heroPainted() ? skfPic(heroArt('look')) : null, L = !painted && typeof registeredLook === 'function' ? registeredLook() : null, mv = L && typeof MOVE_LOOKS !== 'undefined' && !(typeof Dyes !== 'undefined' && Dyes.worn(S, L.dress)) ? MOVE_LOOKS[L.dress + '/' + L.hair] : '', sheet = mv && Math.abs(g.vx) > 60 && up > .5 ? skfPic('move-' + mv + '-fly') : null;
+  const painted = typeof heroPainted === 'function' && heroPainted() ? skfPic(heroArt('look')) : null, L = !painted && typeof registeredLook === 'function' ? registeredLook() : null, mv = L && typeof MOVE_LOOKS !== 'undefined' ? MOVE_LOOKS[L.dress + '/' + L.hair] : '', sheet = mv && Math.abs(g.vx) > 60 && up > .5 ? skfPic('move-' + mv + '-fly') : null;
   c.save();
   if (sheet) {
     const [cw, ch, fx, , dys, fy] = MOVE_META[mv].fly, k = h / 690, i = Math.floor(r.f) % 16, ox = -(fx - 170) * k, oy = -(fy + 520) * k, sw = sheet.naturalWidth / 4, sh = sheet.naturalHeight / 4; c.translate(x, y); c.scale(g.dir, 1);

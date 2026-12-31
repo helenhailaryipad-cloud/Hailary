@@ -81,7 +81,7 @@ let gypLifeT = 0, gypSaid = 0;
 // open beside them. They open rooms that exist anyway; Back leads to the castle again. [x, y, w of the picture, where she stands, name, greetings, [button, picture, what it does]]
 const GYP_MASTER = {
   smith: [292, 964, 154, 'SM', 'Smith', ['The fire is hot!', 'What needs steel?', 'Good to see you!'], [['Enhance', 'hud-forge', () => forgeGo('Forge', 'Enhance')], ['Gems', 'gem-Rb', () => gemsOpen()], ['Make gear', 'hud-gear', () => go('cityCraft')]]],
-  dyer: [808, 988, 162, 'DY', 'Dyer', ['Which colour today?', 'Lilac is ready!', 'Mind the splashes!'], [['Make dye', 'garden-moonbell', () => dyesOpen('', 'make')], ['Dye gown', 'drawer-fashion', () => dyesOpen('', 'wear')], ['Pick plants', 'yard-f-basket', () => go('walk')]]],
+  tailor: [808, 988, 162, 'DY', 'Tailor', ['Stand still, dear!', 'Feel this linen!', 'One more stitch!'], [['Sew', 'garden-yarn', () => sewingOpen()], ['Weave', 'garden-loom', () => { gardenTab = 'h-loom'; go('garden'); }], ['Wardrobe', 'drawer-fashion', () => go('fashion')]]],
   cook: [118, 668, 140, 'L', 'Cook', ['Fresh buns!', 'Taste this one!', 'Hungry? Sit down!'], [['Cook', 'garden-cookhouse', () => { gardenTab = 'cook'; go('garden'); }], ['Guild Feast', 'garden-d-feast', () => guildFeastPop()], ['Garden', 'garden-icon', () => { gardenTab = 'beds'; go('garden'); }]]]
 };
 let gypRet = '';   // the room a master opened: its Back comes back to the castle

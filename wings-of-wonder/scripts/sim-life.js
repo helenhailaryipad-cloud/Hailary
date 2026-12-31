@@ -33,7 +33,7 @@ function lifeSell(t) { simTry('g:sell', () => { const v = Garden.state(S, t); fo
 function lifeYard(t) {
   if (!lifeOpen('yard')) return; const Y = Yard; if (typeof Museum !== 'undefined') while (Museum.take(S));
   simTry('y:gifts', () => { const v = Y.state(S, t, typeof ydFolk === 'function' ? ydFolk() : null); for (let k = 0; k < 4; k++) { Y.visit(S, k, t); Y.askGive(S, k, t); while (Y.heartReady(v, k) && Y.heartTake(S, k, t)); } Y.praise(S, v.d % 4, t);
-    for (const g of Object.keys(Y.build(v.p)?.need || {})) Y.bring(S, g, t); Y.finish(S, t); Y.basketTake(S, t); Y.greet(S, t); if (Y.canSwap(S, v)) Y.swap(S, t); for (const [i, id] of Object.keys(v.own).entries()) if (v.f.length < 14 && Y.spare(v, id) > 0) Y.place(S, id, 150 + i * 60, 700, t); });
+    for (const g of Object.keys(Y.build(v.p)?.need || {})) Y.bring(S, g, t); Y.finish(S, t); Y.basketTake(S, t); Y.greet(S, t); for (const [i, id] of Object.keys(v.own).entries()) if (v.f.length < 14 && Y.spare(v, id) > 0) Y.place(S, id, 150 + i * 60, 700, t); });
   // furniture: a fifth of what the day brought is put aside (`--beauty=<share>`), and the cheapest piece she lacks is bought from it
   simTry('y:furniture', () => { const v = Y.state(S, t), F = SIM.fund ??= { gold: 0, pearls: 0 }, day = Math.round((t - Date.UTC(2026, 11, 14)) / 864e5) + 1;
     for (const pay of ['gold', 'pearls']) { const inc = Math.floor(Math.max(0, (S[pay] || 0) - (SIM.left?.[pay] || 0)) * SIM_BEAUTY); S[pay] -= inc; F[pay] += inc;
