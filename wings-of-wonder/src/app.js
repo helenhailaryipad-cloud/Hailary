@@ -1553,8 +1553,8 @@ function toggleCityDrawer(){
 // The left side of home (2026-12-31, the user: "Top-up and the gacha on full view, Summon, Holiday, Boutique, Market: whatever one may want to buy must be right before the eyes; what is done every day can be put into Daily"):
 // only what is sold or drawn; the first row is bigger. Everything of the day (HOME_DAY) stands in Day Plan (`homeDoors`). Two Wings stands on home on its day and the day before.
 const HOME_BIG=['top-up','gacha'],HOME_SALE=['first','summon','season','elite','shop','edition','mrpet','skypass','vow'],HOME_DAY=['benefits','treasure','hunt','snow','siege','race','rally','gather'];
-function homeDoors(){const bounty=`<button class="city-icon" onclick="go('cityTrail')" aria-label="Bounty"><span class="city-glyph"><img src="${homeArt('wing-menu-bounty')}" alt=""></span><span class="city-caption">Bounty</span></button>`;
- return bounty+HOME_DAY.map(homeEvent).join('')+(homeRests('vow')?homeEvent('vow'):'')}
+function homeDoors(){const path=typeof unlockPreview==='function'?unlockPreview():'';const bounty=`<button class="city-icon" onclick="go('cityTrail')" aria-label="Bounty"><span class="city-glyph"><img src="${homeArt('wing-menu-bounty')}" alt=""></span><span class="city-caption">Bounty</span></button>`;
+ return bounty+path+HOME_DAY.map(homeEvent).join('')+(homeRests('vow')?homeEvent('vow'):'')}
 function homeRests(icon,now=Date.now()){try{switch(icon){
  case 'vow':return !Vow.open(now)&&Vow.day(Vow.next(now))-Vow.day(now)>1;
 }}catch{}return false}
@@ -1605,8 +1605,12 @@ function homeLeftFit(){try{
   for(const x of [e,ex]){x.style.setProperty('--hglyph',g+'px');x.style.setProperty('--hcap',l);x.style.setProperty('--big',BIG);x.style.setProperty('row-gap',gap+'px','important')}ex.style.setProperty('--grp',Math.round(g*.3)+'px');
   let w=g*BIG+4;for(const b of li)for(const x of b.querySelectorAll('.city-caption,small.city-time')){rg.selectNodeContents(x);w=Math.max(w,rg.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?13:19):3))}w=Math.ceil(w);e.style.setProperty('width',w*2+'px','important');
   const f=Math.round(g*1.04),step=Math.round(f+parseFloat(l)*1.34+(phone?3:6));four.forEach((b,i)=>{b.style.setProperty('--hfeat',f+'px');b.style.setProperty('--hcap',l);b.style.setProperty('width',w+4+'px','important');b.style.setProperty('bottom','calc('+(phone?'var(--dkh) + 21px':'2.2%')+' + '+(four.length-1-i)*step+'px)','important')})},
- end=a=>Math.max(...a.map(x=>x.getBoundingClientRect().bottom)),floor=()=>four.length?Math.min(...four.map(b=>(b.querySelector('img')||b).getBoundingClientRect().top))-(phone?6:14):HR.bottom,chat=()=>{const c=hud.querySelector('.city-chat')?.getBoundingClientRect();return phone&&c?.height?c.top-4:HR.bottom-10};
+ end=a=>Math.max(...a.map(x=>x.getBoundingClientRect().bottom)),floor=()=>four.length?Math.min(...four.map(b=>(b.querySelector('img')||b).getBoundingClientRect().top))-(phone?6:14):HR.bottom,chatTop=()=>hud.querySelector('.city-chat')?.getBoundingClientRect().top??HR.bottom,chat=()=>{const c=hud.querySelector('.city-chat')?.getBoundingClientRect();return phone&&c?.height?c.top-4:HR.bottom-10};
  for(let g=cap;g>=low;g-=g>40?2:1){size(g);if(end(li)<=floor()&&end(ri)<=chat())break}
+ // the short list of today: above To do, or beside it where the icons leave no room there (then never as far as the pet, never over the chat)
+ const nl=hud.querySelector('.nt-list'),td=four.find(b=>b.matches('.city-todo'));if(nl&&td){const r=(td.querySelector('img')||td).getBoundingClientRect(),top=end(li)+4,B=Math.min(HR.height*.2,W*.4),put=(l,w)=>{nl.style.left=l+'px';nl.style.width=w+'px';return nl.offsetHeight},
+  w0=Math.max(150,Math.min(230,phone?W*.6-B*.42:W*.54-B*.95));let h=put(4,w0),y=r.top-6-h;if(y<top&&!phone){const l=td.getBoundingClientRect().right-HR.left+5;h=put(l,Math.min(220,Math.max(165,W*.545-B*.94-l)));y=Math.min(r.top-2,chatTop()-6-h)}
+  while(y<top&&phone&&nl.children.length>1){nl.lastElementChild.remove();y=r.top-6-nl.offsetHeight}nl.style.top=y-HR.top+'px'}
 }catch{}}
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).

@@ -101,7 +101,7 @@ function strollUp(ev, off) {
 // Quiet for a while: a short run of her own, then back to her place.
 function strollIdle() {
   const hud = strollHud(), p = strollP, g = strollGeo; if (!hud || !g || !sc.gl || document.hidden || strollPress || strollPinch || p.target || Date.now() - strollQuiet < Stroll.idleMs) return;
-  if (p.on || document.querySelector('#modal')?.open || document.querySelector('.chat-sheet.over,#wowIdle,.nt-day') || (typeof tutActive === 'function' && tutActive()) || strollStill() || !motionAllowed()) return;
+  if (p.on || document.querySelector('#modal')?.open || document.querySelector('.chat-sheet.over,#wowIdle') || (typeof tutActive === 'function' && tutActive()) || strollStill() || !motionAllowed()) return;
   p.self = true; p.target = Math.hypot(p.x, p.y) > g.B * .1 ? [0, 0] : [(Math.random() < .5 ? g.l : g.r) * (.5 + Math.random() * .4), Math.random() < .35 ? g.t * .7 : g.b * Math.random() * .8]; strollQuiet = Date.now() - (p.target[0] || p.target[1] ? Stroll.idleMs - 5000 : 0); strollHint();
 }
 // Once per device, with her first stroll: how to lead her.

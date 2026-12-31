@@ -73,7 +73,7 @@ const GEAR_LAG = .6, GEAR_STEPS = 10, GEAR_SPARE = 40, GEAR_GAIN = .02, PET_LAG 
 // No "N upgrades are ready" line: the Upgrade button in the middle of the dock carries the flame (user 2026-12-26: no duplicates)
 function gearStep() {
   const better = typeof gearBetter === 'function' ? gearBetter() : 0;
-  if (better && gearBetterGain >= GEAR_GAIN) return { kind: 'power', text: 'Put on better gear', sub: better + (better > 1 ? ' stronger pieces' : ' stronger piece') + ' in your bag', art: 'hud-bag', go: "cityBagFilter='Common';go('cityBag')" };
+  if (better && gearBetterGain >= GEAR_GAIN) return { kind: 'power', text: 'Put on better gear', sub: better + (better > 1 ? ' stronger pieces' : ' stronger piece'), art: 'hud-bag', go: "cityBagFilter='Common';go('cityBag')" };
   const eq = WonderGear.state(S).items;
   if (eq.length >= GEAR_SPARE && typeof devourSafe === 'function' && devourSafe().length >= GEAR_SPARE) return { kind: 'power', text: 'Feed your spare gear', sub: 'It makes you stronger', art: 'comp-bag-maw', go: "go('cityDevour');devourPop(0)" };
   const lead = WonderGear.petTeam(S).find(Boolean);
@@ -94,27 +94,23 @@ function nextTaskNow() {
     return NextTask.pick(S, level(), Date.now(), { gear: gearStep(), claim: claims[0]?.[0], claimGo: claims[0]?.[1], power: power?.name, powerGo: power?.act, powerArt: power?.pic });
   } catch (e) { return { kind: 'done', text: 'Day Plan', sub: '', art: 'hud-quest', go: "go('mustdo')" }; }
 }
-// To do (2026-12-31, the user: "take the plate away and make it a menu that slides out at the left, above Garden: what is to be done during the day"): one icon; a tap slides the short list of today out beside it, every row leads there at
-// once. First the next step, then rewards that wait, then what is still open today, last the Sky Path. It never opens by itself.
+// To do (2026-12-31, the user with two photos of a game she plays: the list of the day hangs right on the picture at the left in short lines and folds away with one tap): three short lines beside the To do icon, on the painting itself, no
+// window. A tap on a line leads there, a tap on the icon folds the list away or brings it back (kept per device, `wow-todo`). First the next step, then a gift that waits, then what is still open today. The whole day stands in Day Plan.
+const ntOpen = () => { try { return localStorage.getItem('wow-todo') !== '0'; } catch { return true; } };
 function homeNextTask() {
-  return `<button class="city-reward city-todo" onclick="ntToday()" aria-label="To do" aria-expanded="false"><img src="${homeArt('home-todo')}" alt=""><small>To do</small></button>`;
+  const on = ntOpen() && !(typeof tutActive === 'function' && tutActive());
+  return `<button class="city-reward city-todo" onclick="ntToday()" aria-label="To do" aria-expanded="${on}"><img src="${homeArt('home-todo')}" alt=""><small>To do</small></button>${on ? ntList() : ''}`;
 }
-function ntClose() { document.querySelector?.('.nt-day')?.remove(); document.querySelector?.('.city-todo')?.setAttribute('aria-expanded', 'false'); document.removeEventListener?.('pointerdown', ntOutside, true); }
-function ntOutside(e) { if (!e.target.closest?.('.nt-day,.city-todo')) ntClose(); }
-// rows of the list: the next step, up to two rewards, then the rest of today
-function ntRows() {
+function ntRows(max = 3) {
   const first = nextTaskNow(), shut = typeof unlockOfCall === 'function' && !globalThis.WOW_NO_GATE ? Unlocks.list.filter(u => !Unlocks.open(S, u)) : [], rest = NextTask.today(S, level(), Date.now(), first), out = rest.slice(0, 1);
-  for (const c of (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut)).slice(0, 2)) if (!out.some(o => o.go === c[1])) out.push({ kind: 'claim', text: c[0], art: 'hi-claim', go: c[1] });
-  for (const t of rest.slice(1)) if (out.length < 6) out.push(t);
+  const gift = (typeof homeClaims === 'function' ? homeClaims() : []).filter(c => !shut.length || !unlockOfCall(String(c[1] || ''), shut)).find(c => !out.some(o => o.go === c[1])); if (gift) out.push({ kind: 'claim', text: gift[0], sub: 'A gift waits', art: 'hi-claim', go: gift[1] });
+  for (const t of rest.slice(1)) if (out.length < max) out.push(t);
   return out.length ? out : [first];
 }
+function ntList() {
+  return `<div class="nt-list">${ntRows().map(t => `<button class="nl-row nl-${t.kind}" onclick="${t.go.replace(/"/g, '&quot;')}">${typeof denPlain !== 'undefined' ? denPlain : ''}<img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"><span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b><small>${t.of ? t.n + ' / ' + t.of : t.sub || 'Go'}</small></span></button>`).join('')}</div>`;
+}
 function ntToday() {
-  if (document.querySelector?.('.nt-day')) { ntClose(); return true; } const btn = document.querySelector?.('.city-todo'); if (!btn) return false;
-  const now = Date.now(), p = MustDo.points(S, level(), now), got = MustDo.state(S, now).got, k = MustDo.track.findIndex((t, i) => !got.includes(i)), i = k < 0 ? MustDo.track.length - 1 : k, goal = MustDo.track[i][0], el = document.createElement('div'); el.className = 'nt-day';
-  el.innerHTML = `<button class="nd-head" onclick="mustTab='daily';go('mustdo')" aria-label="Daily">${denPlain}<b>Today</b><span class="nd-bar"><i style="width:${Math.min(100, p / goal * 100)}%"></i><em>${p} / ${goal}</em></span><img src="${artPath('mustdo-bag-' + Math.min(4, i + 1))}" alt=""></button>`
-    + ntRows().map((t, n) => `<button class="nd-row${n ? '' : ' first'}" onclick="${t.go.replace(/"/g, '&quot;')}">${denPlain}<span class="nd-pic"><img src="${artPath(t.art)}" alt="" onerror="this.src=artPath('hud-quest')"></span><b>${t.text.replace(/^Raid the (.+ Dungeon)$/, '$1')}</b>${t.of ? `<em>${t.n}/${t.of}</em>` : t.kind === 'claim' ? '<em class="gift">Gift</em>' : ''}</button>`).join('')
-    + (typeof unlockPreview === 'function' ? unlockPreview() : '');
-  const hud = btn.closest('.city-hud'); hud.append(el); btn.setAttribute('aria-expanded', 'true'); const h = hud.getBoundingClientRect(), r = btn.getBoundingClientRect(), w = Math.min(330, h.right - r.right - 12); Object.assign(el.style, { left: r.right - h.left + 6 + 'px', width: w + 'px' });
-  const H = el.offsetHeight, top = Math.max(8, Math.min(r.top - h.top + r.height / 2 - H * .5, h.height - H - 130)); el.style.top = top + 'px';
-  document.addEventListener('pointerdown', ntOutside, true); return true;
+  const old = document.querySelector?.('.nt-list'), btn = document.querySelector?.('.city-todo'); if (!btn) return false; try { localStorage.setItem('wow-todo', old ? '0' : '1'); } catch { /* this visit only */ }
+  if (old) old.remove(); else btn.insertAdjacentHTML('afterend', ntList()); btn.setAttribute('aria-expanded', String(!old)); if (!old) homeLeftFit(); return true;
 }
