@@ -1,7 +1,7 @@
 // Windows open at once (2026-12-30, user: "you press and it jumps out right away, without any delay"): the pictures of a room are fetched before she needs them.
 // WARM = button of the home screen -> its pictures, biggest first (written by scripts/build-warm.mjs). At rest on home they come one after another, most used rooms first; a finger that goes down on a button fetches that room at once.
 const WARM = {
- "*":["ui-wico","ui-icons","kit-bar","ui-close","comp-bag-items"],
+ "*":["ui-wico","ui-icons","kit-bar","kit-frame","ui-close","comp-bag-items"],
  "cityAction('blessings','Blessings')":["blessings-banner","room-hall"],
  "cityAction('cityBag','Bag')":["room-workshop","comp-bag-maw","utility-icons","grace-seal"],
  "cityAction('cityCompanion','Companion')":["compup-skills","room-terrace","familiar-46","mount-icon-silver-tabby"],
@@ -49,7 +49,7 @@ const WARM = {
  "go('topup')":["topup-banner","room-hall"],
  "go('worldMap')":["place-map"],
  "homePetPick='d0';go('cityPet')":["room-petgarden"],
- "if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')":["garden-land","garden-plot","garden-can"],
+ "if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')":["garden-land","garden-plot","garden-can","garden-shelf"],
  "if(ntToday(event))return;cityBagFilter='Common';go('cityBag')":["guardian-t15","mustdo-bag-1","challenge-training"],
  "mrPetsOpen('','home')":["room-petgarden","familiar-65u","familiar-65","familiar-64"],
  "mustTab='daily';go('mustdo')":["mustdo-rows"],

@@ -28436,6 +28436,10 @@ html body #stage#stage#stage #main#main .gfl-low .kit-tag{padding:0 24px!importa
 #main .gfl-far{aspect-ratio:1}#main .gfl-far .gfl-t{bottom:14%}
 @media (min-aspect-ratio:11/10){#main .gfl-map{--foot-tone:picture}}
 @media (max-height:500px) and (min-aspect-ratio:11/10){#main .gfl-foot{width:58%}#main .gfl-low{bottom:22px}html body #stage#stage#stage #main#main .gfl-low .kit-tag{--ph:34px;font-size:13px!important;padding:0 14px!important;min-width:0;gap:4px}#main .gfl-low .kit-tag>:is(img,.gpt-icon,.w-i){width:18px!important;height:18px!important}#main .gfl-low>.gfl-w{display:none!important}#main .gfl-low>.gfl-g{left:calc(100% + 6px)}html body #stage#stage#stage #main#main .gfl-low .kit-tag i:last-child:not(.gpt-icon):not(.w-i){display:none}}
+/* the dresser: its name on the beam, clear of the emerald; a golden rim also while the frame is still on its way; no pill around what is needed */
+#main .gfl-shelf h3{top:17.2%;font-size:calc(var(--dw)*.031)!important}
+#main .gfl-rec{background:linear-gradient(#fffdf5,#fffdf5) center/calc(100% - 26px) calc(100% - 22px) no-repeat,linear-gradient(#e2b34a,#c98f2a) center/calc(100% - 20px) calc(100% - 16px) no-repeat!important}
+html body #stage#stage#stage #main#main .gfl-in .gd-need,html body #stage#stage#stage #main#main .gfl-in .gd-need:is(:focus,:active,:focus-visible){background:none!important;border:0!important;box-shadow:none!important;outline:none!important}
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}
