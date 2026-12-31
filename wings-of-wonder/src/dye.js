@@ -89,6 +89,9 @@ function seamClean(d, b, W, H, shoot) {
     const w = m <= 3 && d[k] > 190 && d[k] - d[k + 2] > 34 ? 60 : SEAM.like;   // the very rim is paler than the skin
     if (Math.abs(d[k] - r) < w && Math.abs(d[k + 1] - g) < w && Math.abs(d[k + 2] - l) < w) d[k + 3] = d[k + 3] * (m - 1) / (F - 1);
   }
+  // where cloth ends on skin (a collar, a strap) its edge was cut hard: one soft step
+  const e = []; for (let y = 2; y < H - 2; y++) for (let i = y * W + 2, z = (y + 1) * W - 2; i < z; i++) if (n[i] && n[i] <= 2.5 && b[i * 4 + 3] > 240) { let s = 0; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) s += d[(i + v * W + u) * 4 + 3]; e.push(i, Math.min(d[i * 4 + 3], (s / 25 - 60) * 1.7)); }
+  for (let i = 0; i < e.length; i += 2) d[e[i] * 4 + 3] = e[i + 1];
 }
 function dyeCanvas(im, g, y) { const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height); Dyes.paint(d.data, DYE_TONES[g] || [-1, .6], y); x.putImageData(d, 0, 0); return c; }
 // The painted running / flying sheets of a dyed gown, as a picture address for the home scene ('' until it is made).

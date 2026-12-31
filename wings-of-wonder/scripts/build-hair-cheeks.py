@@ -25,16 +25,18 @@ def one(n):
     if n == 13:
         yy, xx = np.mgrid[0:1600, 0:1000]; off = ~N.binary_dilation(body, iterations=2) & (xx > np.where(yy > 285, 512, 535)) & (xx < 640) & (yy > 170) & (yy < 350); w = N.gaussian_filter(off.astype(np.float32), .7) * off
         F = np.where(w[..., None] > .5, P, F)
-        F[..., 3] *= 1 - poly([(148, 395), (152, 575), (205, 575), (205, 395)], .5) * np.clip((P[..., 2] - 95) / 30, 0, 1)   # a scrap of the neck's outline
+        core = (P[..., 0] > 150) & (P[..., 2] < 112) & (P[..., 0] - P[..., 2] > 85); core = N.binary_opening(core, iterations=1)   # the lock alone: thin lines of the neck beside it go
+        lab, k = N.label(core); core = lab == lab[316, 419]; assert lab[316, 419]; keep = N.gaussian_filter(N.binary_dilation(core, iterations=2).astype(np.float32), .7)
+        z = poly([(40, 330), (170, 330), (226, 375), (226, 640), (40, 640)], .6); F[..., 3] *= 1 - z * (1 - np.clip(keep * 1.2, 0, 1))
     if n == 10:
         z = poly([(130, 560), (240, 560), (240, 700), (130, 700)], .5); dark = np.clip((150 - P[..., 0]) / 45, 0, 1); F[..., 3] = F[..., 3] * (1 - z) + z * dark * 255; k = z > .5; F[k, :3] = P[k, :3]
         F[..., 3] *= 1 - poly([(150, 345), (186, 330), (186, 420), (150, 420)], .6) * np.clip((P[..., 0] - 170) / 40, 0, 1)   # skin under the earring
     F[F[..., 3] < 2] = 0; Image.fromarray(np.clip(F, 0, 255).astype(np.uint8)).save(f, quality=95, method=6); print(n, 'ok')
 for n in (22, 13, 19, 10): one(n)
-# 18, 23, 26: ears, brows and cheeks were scraps of the painting with pale dots at every edge: the whole head down to the jaw comes in one piece now.
+# 18, 23, 26 (and 22, a pale line across the chin): ears, brows and cheeks were scraps of the painting with pale dots at every edge: the whole head down to the jaw comes in one piece now.
 def head(n):
     f = G / f'fit-control-hair-{n}.webp'; F = np.array(Image.open(f).convert('RGBA')).astype(np.float32); P = frame(H / f'hair/hair-{n}.webp')
     z = Image.new('L', (1000, 1600)); ImageDraw.Draw(z).polygon([(404, 238), (424, 238), (431, 258), (446, 281), (470, 301), (489, 313), (501, 314), (518, 305), (560, 330), (660, 420), (660, 460), (330, 460), (330, 330)], fill=255)
     yy = np.mgrid[0:1600, 0:1000][0]; w = N.binary_erosion(body, iterations=1) & (yy > 100) & (yy < 316) & ~(np.array(z) > 0) & (P[..., 3] > 250)
     F = over(F, P, np.clip(N.gaussian_filter(w.astype(np.float32), .8) * 1.1, 0, 1) * N.binary_dilation(w, iterations=1)); Image.fromarray(np.clip(F, 0, 255).astype(np.uint8)).save(f, quality=95, method=6); print(n, 'head')
-for n in (18, 23, 26): head(n)
+for n in (18, 23, 26, 22): head(n)
