@@ -38,6 +38,7 @@ vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/compup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/arenafight.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/crowdfight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
@@ -1487,7 +1488,7 @@ vm.runInContext(`{
  if(!H.mileDue(v).includes(0)||!H.claim(S,0,t)||H.claim(S,0,t))throw Error('Damage milestone once');
  if(!H.valid(S.hunt)||!valid(S))throw Error('Hunt save valid');
  const mail=S.social?.mail?.length||0,{due}=H.roll(S,2000,t+7*864e5);if(!due||!due.rank||S.hunt.dmg!==0||S.hunt.base!==2000)throw Error('Week settles');
- S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('sb-lobby'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('sb-field'))throw Error('Brawl fight');brawlStop();contestLeave();
+ S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('sb-lobby'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Brawl fight');brawlStop();contestLeave();
  contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('sh-arena'))throw Error('Hunt fight');huntSkip();brawlStop();
  if(!contestList().includes("contestGo('Brawl')")||!contestList().includes("contestGo('Hunt')"))throw Error('Contest list opens both');
  if(!valid(S))throw Error('Save valid after brawl and hunt');
@@ -2265,7 +2266,7 @@ vm.runInContext(`
  // Screens: Gameplay > Sky Contest > Totem War lobby, fight, result, shop, and back.
  S=defaults();openScreen('cityGameplay');playSection=4;cityGameplay();if(!$('#main').innerHTML.includes('Totem War')||!$('#main').innerHTML.includes('gp-banner'))throw Error('Sky Contest list');
  contestGo('War');let html=$('#main').innerHTML;if(!html.includes('Reward Preview')||!html.includes('warPick(2)')||!html.includes('contestEnter()'))throw Error('Lobby');
- warPick(2);contestEnter();if(contestPage!=='Fight'||warGame.faction!==2||!warPaid||!$('#main').innerHTML.includes('tw-totem'))throw Error('Enter');
+ warPick(2);contestEnter();if(contestPage!=='Fight'||warGame.faction!==2||!warPaid||!$('#main').innerHTML.includes('tw-goto'))throw Error('Enter');
  warSend(0);if(r.warHero(warGame).order!==0)throw Error('Send Reina');warSend(-1);if(r.warHero(warGame).order!==null)throw Error('Auto');
  for(let i=0;i<400&&!warGame.over;i++)warTick();if(!warGame.settled||!$('#modalBody').innerHTML.includes('points')||r.contestState(S).runs!==1)throw Error('Fight ends and settles');
  contestGo('Shop');if(!$('#main').innerHTML.includes('Badger’s Armory'))throw Error('Shop page');shopAsk(shopWares.findIndex(w=>w.k==='wish'));if(!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Shop card');

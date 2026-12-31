@@ -57,7 +57,7 @@ const Brawl = {
     g.vs = 100 + lv * .55;   // Speed of an even fighter of that level: a blow every `gap` s
     for (let i = 0; i < this.size; i++) {
       const a = i / this.size * Math.PI * 2 - Math.PI / 2, hero = i === 0, pow = hero ? this.heroPow : .75 + rng() * .55;
-      let fig = 1 + Math.floor(rng() * this.figs), name = '';
+      let fig = 1 + Math.floor(rng() * this.figs / 2) * 2 + (i % 2 ? 0 : 1), name = '';   // men and women in turn
       if (!hero) { const list = fig % 2 ? this.men : this.women; do name = list[Math.floor(rng() * list.length)]; while (used.has(name)); used.add(name); }
       const f = { i, hero, name, fig, pow, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 38, maxhp: Math.round(this.hp * pow), hp: Math.round(this.hp * pow),
         atk: this.atk * pow, kills: 0, dmg: 0, boost: 0, dead: false, place: 0, hit: 0, pop: null, st: { hits: 0, crits: 0, misses: 0, blocked: 0, dealt: 0, skills: 0, big: 0 } };
@@ -82,6 +82,7 @@ const Brawl = {
     if (h.stun) o.cd = Math.max(0, o.cd) + h.stun;
     if (h.back) { f.hp = Math.max(1, f.hp - h.back); o.st.dealt += h.back; }
     o.pop = { t: g.time, dmg, miss: h.miss && !h.extra, crit: h.crit, block: h.block, me: f.hero, procs: h.procs };
+    const ev = g.ev ||= []; if (ev.push({ a: f.i, o: o.i, dmg, miss: h.miss && !h.extra, crit: h.crit, block: h.block, skill }) > 60) ev.shift();   // for the picture (crowdfight.js)
     return dmg;
   },
   hero(g) { return g.fighters[0]; },
@@ -313,41 +314,44 @@ function brawlFocus(i) { const g = brawlGame; if (!g || g.over) return; if (i < 
 function brawlTick() {
   const g = brawlGame;
   if (!g || screen !== 'cityContest' || contestPage !== 'BrawlFight') { brawlStop(); return; }
+  if (typeof crwNow !== 'undefined' && crwNow && !crwNow.ready) return;   // the figures are not there yet
   if (typeof document !== 'undefined' && document.hidden) return;
   Brawl.tick(g);
   brawlPaint();
-  if (g.over) { brawlStop(); setTimeout(brawlFinish, 700); }
+  if (g.over) { brawlStop(); setTimeout(brawlFinish, 1500); }
 }
 function brawlFightView() {
   const g = brawlGame;
-  $('#main').innerHTML = `<section class="satchel sb sb-fight"><div class="sb-top"><span class="sb-left">⚔ <b>12</b> left</span><span class="sb-clock"><b class="sb-time"></b><small class="sb-storm"></small></span></div>
-  <div class="sb-field" style="background-image:url('${artPath('brawl-arena')}')"><i class="sb-ring"></i><i class="sb-surge" hidden>⚡</i>
-   ${g.fighters.map(f => `<button class="sb-f ${f.hero ? 'me' : ''}" aria-label="${f.hero ? esc(heroNm()) : esc(f.name) + ' (AI)'}" onpointerdown="brawlFocus(${f.i})">${denPlain}${sbFace(f)}<i class="sb-hp"></i><i class="sb-pop"></i><b>${f.hero ? esc(heroNm()) : esc(f.name)}${f.hero ? '' : '<small>AI</small>'}</b></button>`).join('')}</div>
-  <div class="sb-panel"><div class="sb-mine"><span>Defeats <b class="sb-kills">0</b></span><span>Health <b class="sb-myhp"></b></span><span class="sb-boost" hidden>⚡ Storm Shard</span>
-   <button class="tw-auto sb-auto" aria-pressed="true" onpointerdown="brawlFocus(-1)">${denPlain}Auto</button><button class="tw-fast sb-fast" aria-pressed="${brawlFast}" onclick="brawlSpeed()">${denPlain}×2</button></div>
-   <p class="sb-log"></p><small>${brawlPaid ? 'Rewarded fight' : 'Practice fight'} · tap a rival to go after them</small></div>
-  <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
+  $('#main').innerHTML = `<section class="crw gfl-room"><div class="ar-duel2 crw-box" style="--abg:url('${artPath('brawl-arena')}')">
+   <div class="ar-side me">${arfCard(esc(heroNm()), '<span class="crw-t1"></span>')}</div><div class="ar-side foe">${arfCard('<span class="crw-t2"></span>', '<span class="crw-t3"></span>')}</div><div class="ar-banner"></div>
+   <div class="crw-low"><button class="sb-auto" aria-pressed="true" onclick="brawlFocus(-1)">${denPlain}Auto</button><button class="sb-fast" aria-pressed="${brawlFast}" onclick="brawlSpeed()">${denPlain}×2</button></div></div>
+   <button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></section>`;
+  const box = document.querySelector('.crw-box'); if (box?.prepend && document.createElement) brawlScene(box, g);
   brawlPaint();
+}
+// The arena in the storm: the ring closes, outside it lightning; the Storm Shard is a blue crystal.
+function brawlScene(box, g) {
+  const M = f => [.503 + (f.x - 50) * .0086, .441 + (f.y - 50) * .0062], near = (f, o) => Math.hypot(f.x - o.x, f.y - o.y); let R = Brawl.radius(0), flash = [], shard = 0;
+  crwPlay(box, {
+    bg: 'brawl-arena', pw: 1, size: .15, map: M, sim: () => brawlGame || g, aim: () => (brawlGame || g).order,
+    who: g.fighters.map(f => ({ i: f.i, hero: f.hero, name: f.hero ? heroNm() : f.name, male: f.fig % 2 === 1 })),
+    foeOf: (f, L) => { let b = null, d = Brawl.reach * 1.3; for (const o of L) if (o !== f && !o.dead) { const q = near(f, o) * (o.i === g.order && f.hero ? .5 : 1); if (q < d) { d = q; b = o.i; } } return b; },
+    tap: i => i !== null && brawlFocus(i),
+    under(c, P, r) { const G = brawlGame || g, [x, y] = P(.503, .441); R += (Brawl.radius(G.time) - R) * .04; const rx = R * .0086 * r.pw, ry = R * .0062 * r.ph;
+      c.save(); c.beginPath(); c.rect(0, 0, r.W, r.H); c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, 7, true); c.fillStyle = '#35207a'; c.globalAlpha = .4; c.fill('evenodd'); c.restore();
+      if (Math.random() < .05) { const an = Math.random() * 6.28, k = 1.12 + Math.random() * .35, X = x + Math.cos(an) * rx * k, Y = y + Math.sin(an) * ry * k, pts = [[X, Y]]; for (let i = 1; i < 7; i++) pts.push([X + (Math.random() - .5) * 46, Y - i * r.ph * .045]); flash.push({ t: 0, pts }); }
+      flash = flash.filter(q => (q.t += 1 / 60) < .28); for (const q of flash) { c.globalAlpha = 1 - q.t / .28; c.lineJoin = 'round'; for (const [w, col] of [[7, '#9a7bff'], [2.5, '#ffffff']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); q.pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } }
+      for (const [w, col, al] of [[9, '#8f6bff', .45], [3, '#efe6ff', .95]]) { c.globalAlpha = al * (.8 + .2 * Math.sin(r.t * 5)); c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; },
+    things: (c, P, r) => { const G = brawlGame || g; if (!G.surge) { shard = 0; return []; } shard = Math.min(1, shard + .04); const [x, y] = P(...M(G.surge)), z = r.ph * .035 * shard; return [[y, () => { c.globalAlpha = .9; c.drawImage(arfGlow('#5fd0ff'), x - z * 2, y - z * 3.2, z * 4, z * 4); c.globalAlpha = 1; const Y = y - z * 1.3 - Math.sin(r.t * 3) * z * .15; for (const [pts, col] of [[[[0, -1.3], [.62, -.25], [0, 1.1], [-.62, -.25]], '#4fb8ff'], [[[0, -1.3], [.62, -.25], [0, -.05]], '#d9f5ff'], [[[0, -.05], [0, 1.1], [-.62, -.25]], '#2f86e0']]) { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(x + p[0] * z, Y + p[1] * z) : c.moveTo(x + p[0] * z, Y + p[1] * z)); c.closePath(); c.fill(); } }]]; },
+  });
 }
 function brawlPaint() {
   const g = brawlGame; if (!g || typeof document.querySelectorAll !== 'function') return;
-  const q = s => document.querySelector(s), set = (s, t) => { const el = q(s); if (el) el.textContent = t; }, me = Brawl.hero(g), R = Brawl.radius(g.time);
-  document.querySelectorAll('.sb-f').forEach((el, i) => {
-    const f = g.fighters[i]; el.style.left = sbX(f.x) + '%'; el.style.top = sbY(f.y) + '%'; el.style.zIndex = (f.hero ? 120 : 10) + Math.round(f.y);
-    el.style.setProperty('--hp', Math.round(f.hp / f.maxhp * 100) + '%');
-    const pop = el.querySelector('.sb-pop'), pp = f.pop, show = pp && g.time - pp.t < .6 && (f.hero || pp.me);
-    if (pop) { pop.className = 'sb-pop' + (show ? ' on' + (pp.crit ? ' crit' : '') + (pp.miss ? ' miss' : '') + (f.hero ? ' hurt' : '') : ''); pop.textContent = show ? (pp.miss ? 'MISS' : (pp.crit ? 'CRIT ' : '') + '-' + Pvp.short(pp.dmg) + (pp.block ? ' ⛨' : '') + (pp.procs?.length && typeof pvpProcWord === 'function' ? ' · ' + pvpProcWord(pp.procs[0]).text : '')) : ''; }
-    el.classList.toggle('down', f.dead); el.classList.toggle('aim', g.order === i); el.classList.toggle('struck', !f.dead && g.time - f.hit < .6); el.classList.toggle('boosted', f.boost > g.time);
-  });
-  const ring = q('.sb-ring'); if (ring) { ring.style.width = R * 2 * SB_FLOOR.rx + '%'; ring.style.height = R * 2 * SB_FLOOR.ry + '%'; ring.style.left = SB_FLOOR.x + '%'; ring.style.top = SB_FLOOR.y + '%'; }
-  const sg = q('.sb-surge'); if (sg) { sg.hidden = !g.surge; if (g.surge) { sg.style.left = sbX(g.surge.x) + '%'; sg.style.top = sbY(g.surge.y) + '%'; } }
-  set('.sb-left b', g.alive); set('.sb-time', warClock(Brawl.length - g.time));
-  const n = Brawl.nextShrink(g.time); set('.sb-storm', n === null ? 'Final ring' : 'Storm closes in ' + Math.ceil(n) + ' s');
-  set('.sb-kills', me.kills); set('.sb-myhp', me.dead ? 'Defeated' : Math.round(me.hp / me.maxhp * 100) + '%');
-  const b = q('.sb-boost'); if (b) b.hidden = !(me.boost > g.time);
-  set('.sb-log', g.log[0] || 'The storm gathers. Fight!');
-  const auto = q('.sb-auto'); if (auto) auto.setAttribute('aria-pressed', g.order === null);
-  const fast = q('.sb-fast'); if (fast) fast.setAttribute('aria-pressed', brawlFast);
+  const q = s => document.querySelector(s), set = (s, t) => { const el = q(s); if (el && el.textContent !== t) el.textContent = t; }, me = Brawl.hero(g), n = Brawl.nextShrink(g.time), bars = document.querySelectorAll('.crw-box .ar-hud i em');
+  set('.crw-t2', g.alive + ' left · ' + warClock(Brawl.length - g.time)); set('.crw-t3', n === null ? 'Final ring' : 'Storm in ' + Math.ceil(n) + ' s');
+  set('.crw-t1', me.dead ? 'Defeated' : me.kills + (me.kills === 1 ? ' defeat' : ' defeats') + (me.boost > g.time ? ' · Storm power' : ''));
+  if (bars[0]) bars[0].style.width = Math.round(Math.max(0, me.hp) / me.maxhp * 100) + '%'; if (bars[1]) bars[1].style.width = Math.round((g.alive - 1) / (Brawl.size - 1) * 100) + '%';
+  q('.sb-auto')?.setAttribute('aria-pressed', g.order === null); q('.sb-fast')?.setAttribute('aria-pressed', brawlFast);
 }
 function brawlFinish() {
   const g = brawlGame; if (!g) return;
