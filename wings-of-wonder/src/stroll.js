@@ -22,7 +22,7 @@ const Stroll = {
   // Her size where she is (2026-12-26, owner: "at the islands she is three times bigger than the player who stands there"): on the ground the floor's perspective, in the sky she grows smaller with the height,
   // so that beside an island she is as big as whoever stands on it (sizes and heights = LiveFig.isles). g = {left, right, floor, H, B}
   sizeAt(y, g) {
-    const k = this.scaleAt(this.ground(y, g), g.H), h = (g.floor - y) / g.B; if (!(h > 0)) return k; const wide = g.right - g.left > g.B * 1.7, a = wide ? [1.44, .56, 2.26, .45] : [1.62, .43, 2.86, .42];
+    const k = this.scaleAt(this.ground(y, g), g.H), h = (g.floor - y) / g.B; if (!(h > 0)) return k; const wide = g.right - g.left > g.B * 1.7, a = wide ? [1.44, .56, 2.3, .45] : [1.62, .43, 2.86, .42];
     if (h >= a[0]) return a[1] + (a[3] - a[1]) * Math.min(1, (h - a[0]) / (a[2] - a[0])); const t = h / a[0], e = t * t * (3 - 2 * t); return k + (a[1] - k) * e;
   },
   // Where she comes to rest when nobody leads her in the sky (the user: "she lands on these islands, like a magnet, not somewhere in the middle of the sky"): the nearest island, or the ground when that is nearer.

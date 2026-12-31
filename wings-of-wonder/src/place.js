@@ -6,7 +6,7 @@
 // device that nobody plays at the moment stroll on the platform by themselves ("yours"). AI adventurers stay up in the sky (neighbors.js). Nothing here is saved.
 const Together = {
   max: 40, everyMs: 90, goneMs: 9000,
-  floor: [2, 3], islands: [3, 4],   // [phone, wide screen]: how many others stand on the platform beside her, and how many floating islands there are
+  floor: [2, 3], islands: [3, 5],   // [phone, wide screen]: how many others stand on the platform beside her, and how many floating islands there are
   words: ['Hello! 👋', 'Follow me!', 'Nice wings!', 'Thank you!', 'Let’s fly!', 'See you! ♥'],
   // Where she is as shares of her own area, so every screen size shows the same place: u -1..1 sideways, w 0..1 on the ground (near), -1..0 up in the sky.
   pack(p, g) { const c = v => Math.round(Math.max(-1, Math.min(1, v)) * 1e3) / 1e3; return { u: c(p.x / (p.x < 0 ? -g.l : g.r)), w: c(p.y >= g.floor ? (p.y - g.floor) / (g.b - g.floor) : -(g.floor - p.y) / (g.floor - g.t)) }; },
