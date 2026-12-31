@@ -96,14 +96,15 @@ function gmlRanking(game) {
 // EVERY PAGE THAT SELLS A LOOK (2026-12-30, user: "whoever wants beautiful wings must really SEE the beautiful wings ... we do not sell the price, we sell the thing"): ONE thing at a time, as big as the scene; below it a low window with
 // the name, a small price button, the stats (they scroll) and small squares for the other things. Styles .shw-* at the end of stage.css.
 // o = { title, back, chips: [[icon, text, onclick]], time, bg, pic (html), kind, cp, rar, name, sub, buy: [text, onclick, off], more: [[text, onclick, off]], stats: [[label, value, gain]], text (html lines, scroll with the stats), thumbs: [[html, onclick, on, got, label]], bar }
-let shwNow = null;   // what stands on the scene now: its stats are shown only when it is tapped (user, 2026-12-30)
+let shwNow = null;   // what stands on the scene now: a tap on it opens its card
 function shopShow(o) {
   const pack = o.pack || [[(o.thumbs || []).find(x => x[2])?.[0] || o.pic, 1]]; shwNow = { ...o, pack };
   const keep = document.querySelector('#main .shw-thumbs')?.scrollLeft || 0, btn = ([t, f, off], c = '') => `<button class="shw-b ${c}" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button>`;
-  $('#main').innerHTML = `<section class="shw ${o.cls || ''}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')">
+  $('#main').innerHTML = `<section class="shw ${o.cls || ''}" style="--shwbg:url('${artPath(o.bg || 'elite-hall')}')">
    <div class="shw-top"><strong>${o.title}</strong>${(o.chips || []).map(([i, t, f]) => `<span class="gml-w"${f ? ` role="button" onclick="${f}"` : ''}>${i}<b>${t}</b></span>`).join('')}<button data-back aria-label="Back" onclick="${o.back}">‹</button></div>
    <div class="shw-scene">${o.time ? `<p class="shw-time">${o.time}</p>` : ''}<div class="shw-big k-${o.kind || 'item'}" role="button" aria-label="What it gives" onclick="shwInfo()">${o.pic}</div>${o.cp ? `<b class="shw-cp">⚔ +${fmt(Math.round(o.cp))}</b>` : ''}</div>
    <div class="kit-one"><div class="shw-hd"><h1>${o.rar ? `<i>${o.rar}</i> ` : ''}${o.name}${o.sub ? `<small>${o.sub}</small>` : ''}</h1>${o.pack ? `<span class="shw-pack">${pack.map(([h, n]) => `<button onclick="shwInfo()" aria-label="What it gives">${denPlain}${h}${n > 1 ? `<b>${fmt(n)}</b>` : ''}</button>`).join('')}</span>` : ''}${o.more?.length ? `<span class="shw-more">${o.more.map(x => btn(x)).join('')}</span>` : ''}${o.buy ? btn(o.buy, 'go') : ''}</div>
+    ${o.stats?.length || o.text ? `<div class="shw-stats" onclick="shwInfo()">${(o.stats || []).map(([a, b, g]) => `<div><span>${a}</span><b>${b}</b>${g ? `<em>▲ ${g}</em>` : ''}</div>`).join('')}${o.text || ''}</div>` : ''}
     ${o.thumbs && o.thumbs.length > 1 ? `<div class="shw-thumbs">${o.thumbs.map(([h, f, on, got, l]) => `<button class="${on ? 'on' : ''}${got ? ' got' : ''}" onclick="${on ? 'shwInfo()' : f}" aria-label="${l || ''}" aria-pressed="${!!on}">${denPlain}${h}</button>`).join('')}</div>` : ''}</div>
    ${o.bar || ''}</section>`;
   const t = document.querySelector('#main .shw-thumbs'), on = t?.querySelector?.('.on'); if (t) { t.scrollLeft = keep; if (on && (on.offsetLeft - t.offsetLeft < t.scrollLeft || on.offsetLeft - t.offsetLeft + on.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = on.offsetLeft - t.offsetLeft - t.clientWidth / 2; }
@@ -112,7 +113,7 @@ function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k)
 function shwInfo() {
   const o = shwNow; if (!o) return; const [t, f, off] = o.buy || [];
   const pic = o.on && !(typeof heroPainted === 'function' && heroPainted()) ? `<img src="${o.on}" alt="">` : o.pic;
-  popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')${o.glow ? ';--glow:' + o.glow : ''}">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.full || o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
+  popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'elite-hall')}')${o.glow ? ';--glow:' + o.glow : ''}">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.full || o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
     ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
     ${t ? `<div class="den-actions"><button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button></div>` : ''}</div>`);
 }
