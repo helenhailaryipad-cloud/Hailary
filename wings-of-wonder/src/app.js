@@ -1613,7 +1613,7 @@ function homeLeftFit(){try{
  {const W=e.closest('#stage')?.clientWidth||800,phone=W<=560,cap=phone?Math.round(W*.087):Math.min(54,Math.round(W*.064)),low=phone?24:34,rows=Math.ceil(n/3);
   if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>{e.style.setProperty('--hglyph',g+'px');e.style.setProperty('--hcap',Math.max(phone?(innerHeight<740?9.6:10.4):11.4,Math.min(14.2,g*.27)).toFixed(1)+'px')};size(cap);
    const words=[...e.querySelectorAll('.city-caption,small.city-time')].filter(x=>x.offsetParent);
-   for(let g=cap,k=0;g>=low&&k<8;k++){size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+(x.matches('.city-caption')?11:3))}
+   for(let g=cap,k=0;g>=low&&k<8;k++){size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?16:19):3))}
     e.style.setProperty('max-width','none','important');e.style.setProperty('width',Math.ceil(w*3)+'px','important');if(!hits())return;
     const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom));g-=Math.max(2,Math.floor((last-gTop+4)/rows/1.35))}
    e.classList.remove('lf-big');for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k)}}

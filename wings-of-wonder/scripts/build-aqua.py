@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The backgrounds that ARE watercolours (user, 2026-12-30: only a page she names; now none): art-source/aqua/<name>.webp -> src/assets/generated/<name>.webp in the size the game knows.
-Sources that are not used lie in aqua/parked/ and are never built. The five home places have their own script, build-home-aqua.py.
+Sources that are not used lie in aqua/parked/ and are never built. The five home places have their own script, build-home-places.py.
     python3 scripts/build-aqua.py [names...]
 """
 import sys, os
