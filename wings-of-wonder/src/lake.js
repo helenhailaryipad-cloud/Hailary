@@ -64,6 +64,12 @@ if (typeof globalThis !== 'undefined') globalThis.Lake = Lake;
 const LK_MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function LK_MONTHS_OF(m) { return LK_MONTHS[m]; }   // for the lake's own page
 function lakeOpen() { go('fishing'); }
+// the lake fills the window; what belongs to it stands on the golden bar below (2026-12-31)
+function lakePage() {
+  $('#main').innerHTML = `<section class="gfl-room lak-room"><iframe title="Moonwater Fishing" src="fishing.html"></iframe><div class="gfl-top"><button data-back aria-label="Back" onclick="go('home')">‹</button></div>
+    <div class="gfl-foot"><div class="gfl-low"><span class="kit-tag" id="lakeCasts"></span><span class="kit-tag gfl-g" id="lakeGuests"></span></div><div class="gfl-bar">${plcBtn('lakeAqua()', `<img src="${artPath('hi-fishing')}" alt="">`, 'Aquarium')}${plcBtn('lakeKitchen()', 'pot', 'Kitchen')}${plcBtn('lakeOrders()', 'scroll', 'Orders')}${plcBtn("WonderFishAlbum.open('')", `<img src="${artPath('lake-basket')}" alt="">`, 'Fish')}${plcBtn('lakeRules()', 'book', 'Rules')}</div></div></section>`;
+}
+function lakeTags(casts, guests, busy) { const a = $('#lakeCasts'), b = $('#lakeGuests'); if (!a?.style) return; const put = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }; put(a, `<b>Casts ${casts}</b>`); put(b, `<b>${guests}</b>`); b.style.display = guests ? '' : 'none'; const f = document.querySelector?.('.lak-room .gfl-foot'); f?.classList?.toggle('busy', !!busy); }
 function lakeAqua(id) { const i = Museum.open(S).findIndex(t => Museum.tankFish(t.id).some(f => f.id === id)); if (i >= 0) mzPage.fish = i; museumOpen('fishing', 'fish'); }   // to the tank where this fish swims
 function lakeKitchen() { gardenTab = 'cook'; go('garden'); }
 function lakeOrders() { gardenTab = 'orders'; go('garden'); }

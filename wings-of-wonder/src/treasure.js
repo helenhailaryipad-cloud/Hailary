@@ -286,8 +286,8 @@ function showTreasure() {
   const act = v.dig ? `<button class="gml-play" onclick="thDigPop()">${denPlain}<b>Dig!</b></button>`
     : `<button class="gml-play" ${left && !thBusy ? '' : 'disabled'} onclick="thRoll()">${denPlain}<b>Roll</b></button>`;
   const msg = thLast ? thLast : v.calm ? 'Becalmed: the next roll is lost.' : v.shop ? 'The merchant is waiting.' : left ? 'Roll the Compass Die!' : 'No dice left today.';
-  $('#main').innerHTML = `<section class="th-room gml">
-    <img class="th-map" src="${artPath('treasure-map')}" alt="">
+  $('#main').innerHTML = `<section class="gfl-room th-room gml">
+    <img class="th-map" src="${artPath((document.body?.clientWidth || 0) > (document.body?.clientHeight || 1) * 1.12 ? 'treasure-map-wide' : 'treasure-map')}" alt="">
     <div class="gml-top"><div class="gml-rib">Treasure Hunt</div><button data-back aria-label="Back" onclick="go('home')">‹</button>
       <span class="gml-w th-time">${wico('time')}<b>${thClock(Treasure.ends(v.period) - now)}</b></span><span class="gml-w">${thPrism()}<b>${fmt(S.scales || 0)}</b></span><span class="gml-w">${typeof pearlIcon === 'function' ? pearlIcon() : ''}<b>${fmt(S.pearls || 0)}</b></span></div>
     <div class="th-board" id="thBoard"><svg class="th-trail" aria-hidden="true"><path class="a"/><path class="b"/></svg>${tiles}

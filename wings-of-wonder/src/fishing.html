@@ -184,6 +184,15 @@ dialog h2{font-size:24px!important}#message{font:600 17px/1.45 Arial,sans-serif!
 #best,#dailyCasts{font:700 16px/1.35 Arial,sans-serif!important}#guests{margin-left:6px}.fish-btns{flex-wrap:nowrap!important;align-items:center}
 @media(max-width:560px){#guests{margin-left:0}.tackle{width:min(96%,380px)}.tk{grid-template-columns:44px minmax(0,1fr)!important;padding:7px 8px}.tk>img{grid-row:auto;width:44px;height:44px}.tk b{font-size:15px}.tk b em{display:block;margin:2px 0 0;font-size:14px}.tk-buy,.tk small{grid-column:1/-1}.tk-buy{flex-wrap:nowrap}.tk .tk-buy button{flex:1;justify-content:center;min-height:36px;padding:5px 6px;font-size:14px;letter-spacing:-.2px;white-space:nowrap}#basket{white-space:nowrap}#lakeHelp{width:36px;height:36px}#guestCatch img{width:88px;height:70px}}
 .fish-btns{margin-right:78px}@media(max-width:560px),(max-height:520px){#exitFishing{width:50px;height:56px}.fish-btns{margin-right:56px}}
+
+/* The lake fills the window (2026-12-31): the game's own bar, balances and cross stand around it, nothing of them is drawn here */
+@font-face{font-family:WonderRound;src:url(assets/fonts/wonder-round.woff2) format("woff2");font-weight:100 900}
+main{max-width:none!important;height:100svh;min-height:0!important;padding-bottom:var(--foot,150px)}header,#exitFishing,.tackle{display:none!important}
+:root{--foot:128px}@media(max-aspect-ratio:11/10){:root{--foot:182px}}@media(max-width:560px){:root{--foot:142px}}@media(max-height:500px){:root{--foot:92px}}
+.lagoon{margin-top:9svh}.lake{top:-9svh!important;height:100svh!important;-webkit-mask-image:none!important;mask-image:none!important}footer{background:none!important}
+.folk b,footer .status{background:none!important;border:0!important;color:#fff6d8!important;font-family:WonderRound,Arial,sans-serif!important;font-weight:800!important;-webkit-text-stroke:4px #2a3a66;paint-order:stroke fill;text-shadow:none!important}.folk b{font-size:max(14px,1.15vw)!important}.folk b small{color:#d9ecff!important}footer .status{font-size:clamp(17px,1.7vw,22px)!important}
+.controls #cast,.controls #cast *{font-family:WonderRound,Arial,sans-serif}
+@media(min-width:900px) and (orientation:landscape){.reina-angler{height:min(104%,46vw)!important;left:1%!important}}
 </style><main><header><div><button type="button" id="exitFishing">‹ Mini Games</button><h1>Moonwater Fishing</h1><span id="best"></span><span id="dailyCasts" style="display:block"></span><span id="lakeTime"></span><span id="guests" hidden></span></div><span class="fish-btns"><button id="basket">Fish cards</button><button id="lakeHelp" aria-label="Rules">?</button></span></header><div class="lagoon" id="lagoon">
  <div class="lake-closed" id="lakeClosed"></div><div class="lake" id="lake"><i class="glint"></i><i class="glint g2"></i></div><div class="water"></div><div id="folkRow"></div><img class="reina-angler" id="reinaAngler" alt="Reina fishing" draggable="false"><svg class="line" id="lineSvg" aria-hidden="true"><path id="linePath" fill="none" stroke="#fff4cd" stroke-width="1.6"/></svg>
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 100 Q18 31 34 10" fill="none" stroke="#d9b36c" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M34 10 Q43 39 57 51" fill="none" stroke="#fff4cd" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
@@ -313,7 +322,7 @@ function popup(title,message,cardId,guest){
 function grown(c){return c.count===1?'new in your aquarium!':c.size>=L.gold&&c.before<L.gold?'golden now: you are stronger for good!':c.size>=L.grow&&c.before<L.grow?'it has grown!':c.size>=L.gold?'golden already, into the basket':c.size+' of '+L.gold+' to golden'}
 function refreshQuota(){
  if(!L)return;const S=host.S,v=L.look(S),left=v.b,g=L.guests(),days=Math.ceil((L.until()-Date.now())/864e5),lw=lakeWindow();
- el('dailyCasts').textContent='Casts: '+left;el('guests').hidden=!g.length;if(g.length)el('guests').textContent=parent.LK_MONTHS_OF(L.month())+' guests · '+days+(days===1?' day left':' days left');
+ el('dailyCasts').textContent='Casts: '+left;host.go('lakeTags',left,g.length?'Guests · '+days+(days===1?' day':' days'):'',phase!=='idle');el('guests').hidden=!g.length;if(g.length)el('guests').textContent=parent.LK_MONTHS_OF(L.month())+' guests · '+days+(days===1?' day left':' days left');
  el('cast').disabled=phase!=='idle'||!lw.open||!left;
  if(phase==='idle'){el('status').textContent=!lw.open?'The lake is closed now · it opens in '+winClock(lw.next-Date.now())+'.':left?'Cast your line to start fishing.':'Ten new casts in '+winClock((L.day()+1)*864e5-Date.now())+'.';const k=String(v.k);if(el('tackle').dataset.k!==k){el('tackle').dataset.k=k;renderTackle()}}
 }

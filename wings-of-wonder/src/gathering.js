@@ -215,7 +215,7 @@ function showGathering() {
   if (!live) {
     ggStop();
     const v = Gathering.state(S, now), today = v.secs > 0;
-    $('#main').innerHTML = `<section class="gg-room closed" style="--gg-bg:url('${artPath(nv.art)}')">${top(esc(nv.name), '')}
+    $('#main').innerHTML = `<section class="gfl-room gg-room closed" style="--gg-bg:url('${artPath(nv.art)}')">${top(esc(nv.name), '')}
       <div class="gg-card"><h3>The guild gathers soon</h3><p>The <b>${esc(nv.name)}</b> opens at <b>${ggLocal(sp.start)}</b> and lasts until <b>${ggLocal(sp.end)}</b> (your time). Stay a while for hero EXP; after ${Gathering.attendSecs / 60} minutes a chest waits for you.</p>
       <p class="gg-next">Next opening in <b id="ggWait">${ggClock(sp.start - now)}</b></p>
       ${today ? `<p class="gg-today">Today you stayed ${Math.round(v.secs / 60)} min and gained <b>${fmt(v.xp)}</b> EXP.</p>` : ''}
@@ -228,10 +228,10 @@ function showGathering() {
   const v = Gathering.state(S, now), here = Gathering.present(S, now), lv = level(), rate = Gathering.rate(lv, here.length, Gathering.warmStep(S, now));
   ggShown = here.map(m => m.id).join(',');
   const figs = here.map(m => ggFigure(m.id, m.spot, ven, false)).join('') + ggFigure('me', 0, ven, true);
-  $('#main').innerHTML = `<section class="gg-room gg-v-${ven.id}" style="--gg-bg:url('${artPath(ven.art)}')">
+  $('#main').innerHTML = `<section class="gfl-room gg-room gg-v-${ven.id}" style="--gg-bg:url('${artPath(ven.art)}')">
     ${top(esc(ven.name), `<span class="gg-pill">Ends in <b id="ggLeft">${ggClock(Gathering.span(now).end - now)}</b></span>`)}
     <div class="gg-stage" id="ggStage">${figs}<div class="gg-fx" id="ggFx"></div></div>
-    <div class="gg-panel">
+    <div class="gg-panel kit-plate">
       <div class="gg-stats"><span><small>EXP today</small><b id="ggXp">${xpFmt(v.xp)}</b></span><span><small>Stayed</small><b id="ggMin">${ggClock(v.secs * 1000)}</b><em>/ ${Gathering.length() / 60}:00</em></span>
         <span><small>${ggMates()}</small><b id="ggMates">${here.length}</b><em id="ggBonus">+${Math.round(here.length * Gathering.perMate * 100)}% EXP</em></span><span><small>Every ${Gathering.tick} s</small><b id="ggRate">+${xpFmt(rate)}</b><em>EXP</em></span></div>
       <div id="ggWarm">${ggWarmHtml(now)}</div>
