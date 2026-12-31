@@ -220,34 +220,27 @@ function ladderTick() {
   const el = $('#arRestore');
   if (!el || screen !== 'cityGameplay') { clearInterval(ladderClock); ladderClock = 0; return; }
   const ms = Ladder.restoreIn(S); if (!ms && el.dataset.full !== '1') return cityGameplay();
-  el.textContent = ms ? ladderClockText(ms) : 'Challenges full';
+  el.textContent = ms ? ladderClockText(ms) : 'All attempts are ready';
 }
 function ladderRoom(tabs) {
   if (ladderBusy && !$('.ar-duel')) { clearTimeout(ladderTimer); ladderBusy = false; ladderPending = null; }   // she left in the middle of a battle: without this Challenge stayed dead
   const v = ladderState(), power = stats().power, me = Ladder.rankOf(v.pts), rivals = Ladder.rivals(S, undefined, power);
   if (!rivals[ladderPick]) ladderPick = Ladder.best(S, rivals, power);
-  const spots = ['back', 'left', 'right'];
-  const figs = rivals.map((f, k) => {
-    const c = Ladder.odds(S, f, power), tone = c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard';
-    return `<button class="ar-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}">${denPlain}
-      <span class="ar-tag"><b>${esc(f.name)} <em>AI</em></b><span class="ar-crown">${wico('crown')} ${fmt(f.pts)}</span><span class="ar-pw ${tone}"><i>${{ easy: 'Easy', even: 'Even', hard: 'Tough' }[tone]}</i>⚔ ${($('#stage')?.clientWidth||900)<=560?WonderProgress.fmtBig(f.power):fmt(f.power)}</span>${Ladder.hasPvp() ? `<span class="ar-build">${($('#stage')?.clientWidth||900)<=560?'Win':Ladder.buildOf(f).name+' · win'} ${Math.round(c * 100)}%</span>` : ''}</span>
-      <span class="ar-ring"></span>${ladderFig(f, 'ar-body')}</button>`;
-  }).join('');
-  const ms = Ladder.restoreIn(S);
+  const spots = ['back', 'left', 'right'], small = ($('#stage')?.clientWidth || 900) <= 560, num = n => small ? WonderProgress.fmtBig(n) : fmt(n);
+  const odds = f => { const c = Ladder.odds(S, f, power); return [Math.round(c * 100), c >= .7 ? 'easy' : c >= .4 ? 'even' : 'hard']; };
+  // Three rivals stand on the arena; under the feet only the name and the chance (2026-12-31: the plates over their heads hid the faces). Everything else stands in the frame.
+  const figs = rivals.map((f, k) => { const [n, tone] = odds(f);
+    return `<button class="arn-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}" aria-pressed="${k === ladderPick}">${denPlain}<span class="arn-light"></span>${ladderFig(f)}<span class="arn-nm"><b>${esc(f.name)}</b><em class="${tone}">Win ${n}%</em></span></button>`; }).join('');
+  const f = rivals[ladderPick], [win, tone] = f ? odds(f) : [0, 'even'], ms = Ladder.restoreIn(S);
   if (!ladderClock) ladderClock = setInterval(ladderTick, 1000);
-  return `<div class="ar2">
-    <img class="ar2-bg" src="${artPath('arena-bg')}" alt="">
-    <div class="ar2-top"><span class="ar2-title">Arena</span><button class="ar2-q" onclick="ladderRules()">${denPlain}?</button>
-      <span class="ar2-chip">${ladderHonor()}${fmt(v.honor)}</span><span class="ar2-chip">${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(S.pearls || 0)}</span><span class="ar2-chip">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
-    <div class="ar2-stage">${figs}</div>
-    <div class="ar2-panel">
-      <div class="ar2-tools">${[['Ranking Reward', 'ladderRewards()', wico('gift')], ['Owl’s Perch', "storeOpen('honor',()=>{go('cityGameplay');playSection=3;cityGameplay()})", wico('medal')], ['Competition Ranking', 'ladderRanks()', wico('cup')]].map(([n, f, i]) => `<button onclick="${f}">${denPlain}<i>${i}</i><small>${n}</small></button>`).join('')}</div>
-      <div class="ar2-info"><span>Your Power: <b>${fmt(power)}</b></span><button class="ar2-link" onclick="ladderRecord()">${denPlain}Challenge Record</button>
-        <span>My Ranking: <b>${me > Ladder.size ? '—' : fmt(me)}</b></span><span class="ar-crown">${wico('crown')} ${fmt(v.pts)}</span></div>
- <div class="ar2-btns"><button class="ar2-refresh" onclick="ladderRefresh()">${denPlain}Refresh</button>${Ladder.hasPvp() ? `<button class="ar2-cmp" onclick="ladderCompare()">${denPlain}Compare</button>` : ''}<button class="ar2-go" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}Challenge</button></div>
-      <div class="ar2-foot"><span>${ms ? `Challenge restores in <b id="arRestore">${ladderClockText(ms)}</b>` : `<b id="arRestore" data-full="1">Challenges full</b>`}</span>
-        <span class="ar2-att">Attempts: <b class="${v.att ? '' : 'no'}">${v.att} times</b><button class="ar-plus" onclick="ladderBuyPop()">${denPlain}+</button></span></div>
-    </div>${tabs}</div>`;
+  const side = (list, c) => `<div class="twg-side ${c}">${list.map(([p, t, js]) => `<button onclick="${js}">${denPlain}<i>${wico(p)}</i><small>${t}</small></button>`).join('')}</div>`;
+  const who = (name, pw, pts, rank, c) => `<div class="arn-who ${c}"><b>${name}</b><span>⚔ ${num(pw)}</span><small>${small && rank ? '' : wico('crown') + ' ' + fmt(pts)}${rank ? (small ? '' : ' · ') + 'No. ' + rank : ''}</small></div>`;
+  gmLobby({ id: 'arn twg', title: 'Sky Arena', back: "go('home')", bg: 'arena-bg', noRules: 1, barHtml: tabs,
+    top: [[ladderHonor(), small ? WonderProgress.fmtBig(v.honor) : fmt(v.honor)], [uiIcon('pearl'), small ? WonderProgress.fmtBig(S.pearls || 0) : fmt(S.pearls || 0)], [uiIcon('prism'), fmt(S.scales || 0)]],
+    pic: side([['gift', 'Prizes', 'ladderRewards()'], ['cup', 'Ranking', 'ladderRanks()'], ['scroll', 'Rules', 'ladderRules()']], 'l') + side([['medal', 'Owl’s Perch', "storeOpen('honor',()=>{go('cityGameplay');playSection=3;cityGameplay()})"], ['book', 'Record', 'ladderRecord()'], ['renew', 'New rivals', 'ladderRefresh()']], 'r') + `<div class="arn-stage">${figs}</div>`,
+    frame: [f ? `<div class="arn-duo">${who(esc(heroNm()), power, v.pts, me > Ladder.size ? '' : fmt(me), 'me')}<strong class="${tone}">${win}%<small>to win</small></strong>${who(esc(f.name) + ' <em>AI</em>', f.power, f.pts, '', 'foe')}</div>` : '',
+      `<div class="gml-go arn-go">${Ladder.hasPvp() ? `<button class="twg-b" onclick="ladderCompare()">${denPlain}Compare</button>` : '<i></i>'}<button class="gml-play" ${ladderBusy ? 'disabled' : ''} onclick="ladderGo()">${denPlain}<b>Challenge</b></button><button class="twg-b" onclick="ladderBuyPop()" aria-label="More attempts">${denPlain}${v.att} left +</button></div>`,
+      gmlLine(ms ? `Next attempt in <b id="arRestore">${ladderClockText(ms)}</b>` : `<b id="arRestore" data-full="1">All attempts are ready</b>`)] });
 }
 // The duel: both fighters, health bars that drain with hits for about three seconds, then the result window.
 function ladderGo() {
@@ -258,7 +251,7 @@ function ladderGo() {
   res.xp = Math.max(1, Math.round(WonderProgress.need(lv) * (res.win ? Ladder.xpWin : Ladder.xpLoss))); gain(0, 0, res.xp);
   if (typeof trailTick === 'function') trailTick('arena');
   ladderPick = -1; save(); ladderBusy = true;
-  const room = $('.ar2'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
+  const room = $('.gml-arn'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
   ladderBattle(room, res, power);
 }
 // The battle (2026-12-10, user: "Reina is squashed and it is somehow fast, think of something more interesting"): FIGHT! banner,
@@ -305,8 +298,8 @@ function ladderBattle(room, res, power) {
     setTimeout(() => {
       if (!ov.isConnected) return;
       bars[0].style.width = Math.round(x.hp[0] * 100) + '%'; bars[1].style.width = Math.round(x.hp[1] * 100) + '%';
-      const tgt = sides[b], [px, py] = center(tgt.querySelector('img')), ox = px + (r() - .5) * 60;
-      (x.procs || []).forEach((pc, q) => { const w = pvpProcWord(pc), on = w.side ? b : a, [qx, qy] = center(sides[on].querySelector('img')); fx('ar-proc ' + w.cls, qx, qy - 170 - q * 34, w.text, 1300); });
+      const tgt = sides[b], [px, py] = center(tgt.querySelector('img')), ox = px + (b ? 1 : -1) * tgt.offsetWidth * .3 + (r() - .5) * 24;
+      (x.procs || []).forEach((pc, q) => { const w = pvpProcWord(pc), on = w.side ? b : a, [qx, qy] = center(sides[on].querySelector('img')); fx('ar-proc ' + w.cls, qx + (on ? 1 : -1) * sides[on].offsetWidth * .3, qy + 24 + q * 30, w.text, 1300); });
       if (!x.miss && !x.dmg) return;
       if (x.miss) { fx('ar-num2 miss', ox, py - 40, 'MISS', 1000); return; }
       tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');

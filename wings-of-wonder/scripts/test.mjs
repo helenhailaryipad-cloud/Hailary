@@ -1463,7 +1463,7 @@ vm.runInContext(`{
  const top=L.top(S,50);if(top.length!==50||top.some((r,k)=>r.rank!==k+1))throw Error('Ranking rows');
  if(!valid(S))throw Error('Arena save valid');
  S=defaults();S.arena={rank:1959,best:1959,coins:30,used:1,bought:0,seed:1,base:2600,day:'2026-11-28',log:[],shop:{week:'2026-11-23',b:{}}};if(!valid(S))throw Error('First-build arena save still loads');L.state(S);if(S.arena.pts!==1000||S.arena.honor!==30||!valid(S))throw Error('Old save moved to points');
- S=defaults();go('cityGameplay');playSection=3;cityGameplay();if(!$('#main').innerHTML.includes('ar2'))throw Error('Gameplay Arena shows the Sky Arena');
+ S=defaults();go('cityGameplay');playSection=3;cityGameplay();if(!$('#main').innerHTML.includes('gml-arn'))throw Error('Gameplay Arena shows the Sky Arena');
  
 }`,context);
 vm.runInContext(`{
