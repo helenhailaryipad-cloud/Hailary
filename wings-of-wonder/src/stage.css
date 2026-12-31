@@ -28717,7 +28717,8 @@ html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .fi
 }
 html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row>button>i>.portrait-badge{border:0!important;border-radius:50%!important;width:100%!important;height:100%!important;background-size:400% 300%!important}
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row{gap:9px!important}html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row>button{width:50px!important;height:50px!important}html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row small{left:-6px!important;right:-6px!important;font-size:12px!important}}
-html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row>button:not(.on)>i{filter:saturate(.45) brightness(.8)!important}
+html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row>button:not(.on)>i{filter:saturate(.65) brightness(.88)!important}
+@media (max-height:500px) and (min-width:561px){html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row{display:grid!important;grid-template-columns:repeat(3,37px)!important;gap:6px!important}html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row>button{width:37px!important;height:37px!important;margin:0!important;scale:1!important}html body #stage#stage#stage#stage #main#main#main#main .lby-exp .lby-row small{display:none!important}}
 html body #stage#stage#stage#stage #main#main#main#main .lby-exp .gfl-foot{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
 /* end of the hall after the fight */
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
