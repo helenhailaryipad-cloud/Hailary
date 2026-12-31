@@ -233,15 +233,15 @@ function homeHideLocked() {
   if (typeof Unlocks === 'undefined') return;
   const hud = document.querySelector('#main .city-hud'); if (!hud) return;
   const locked = Unlocks.list.filter(u => !Unlocks.open(S, u)); if (!locked.length) return;
-  for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-preview,.nt-line') || !unlockOfBtn(b, locked)) continue; b.remove(); }
+  for (const b of [...hud.querySelectorAll('[onclick]')]) { if (b.closest('.city-path,.nt-line') || !unlockOfBtn(b, locked)) continue; b.remove(); }
   const e = hud.querySelector('.city-left-events'); if (e && typeof homeCols === 'function') { const n = e.querySelectorAll('.city-promos .city-icon,.city-top:not(.city-compact) .city-icon').length; const c = homeCols(n); e.style.setProperty('--cols', c); e.classList.toggle('cols3', c === 3); }
 }
-// Coming Next card on home: the first open system with a step to claim, else the next one on the road; a tap opens the list
+// Sky Path on home: an icon like the others; under it the steps done of the system at hand (n/3) or the level at which the next one opens
 function unlockPreview() {
   if (typeof Unlocks === 'undefined' || (typeof window !== 'undefined' && window.WOW_NO_GATE)) return '';
-  const pv = Unlocks.preview(S, 1), cl = Unlocks.claimable(S), x = pv.active[0] || pv.next[0]; if (!x) return '';
-  const art = unlockArt(x.u), open = Unlocks.open(S, x.u), done = Unlocks.steps(S, x.u).filter(z => z.done).length;
-  return `<button class="city-preview" onclick="unlockPreviewPop()" aria-label="Sky Path: ${esc(x.u.name)}">${denPlain}<small class="cpv-k">Sky Path</small>${art ? `<img src="${art}" alt="" onerror="this.remove()">` : '<i class="cpv-pad">' + wico('lock') + '</i>'}<b>${esc(x.u.name)}</b><span>${open ? done + '/3 done' : x.u.rank ? 'R' + x.u.rank + ' · Lv. ' + x.at : 'Lv. ' + x.at}</span>${cl ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</button>`;
+  const pv = Unlocks.preview(S, 1), x = pv.active[0] || pv.next[0]; if (!x) return '';
+  const open = Unlocks.open(S, x.u), done = Unlocks.steps(S, x.u).filter(z => z.done).length;
+  return `<button class="city-icon city-path" onclick="unlockPreviewPop()" aria-label="Sky Path: ${esc(x.u.name)}"><span class="city-glyph"><img src="${homeArt('sky-path')}" alt="">${Unlocks.claimable(S) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">Sky Path</span><small class="city-time">${open ? done + '/3' : 'Lv. ' + x.at}</small></button>`;
 }
 let fpOpenId = '';
 function fpGo(id, i) {

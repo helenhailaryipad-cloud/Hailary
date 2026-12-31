@@ -9,7 +9,7 @@ const Tutorial = {
   // Each step: screens -> [selector to point at, text]; done(s, b) ends it; ok = the bubble has a "Got it" button that ends it.
   steps: [
     { id: 'hunt', done: (s, b) => (s.dungeonWins || 0) > b.w, at: {
-      home: ['.city-jobs button[onclick*="dungeons"]', 'Hello, {name}! I am Flick. Guardians threaten the sky isles. Tap Hunting to face your first one.'],
+      home: ['.city-extra button[onclick*="dungeons"]', 'Hello, {name}! I am Flick. Guardians threaten the sky isles. Tap Hunting to face your first one.'],
       dungeons: ['.rl-go', 'The Try-out guardian is free once a day. Tap Proceed Now.'],
       dungeon: ['#skillAuto:not(.on):not([aria-pressed="true"])', 'Tap Auto: you fight by yourself and use your skills in turn.', 'Watch the fight! Beat the guardian and take the treasure.'] } },
     { id: 'back', done: (s, b, scr) => scr === 'home', at: {
@@ -28,7 +28,7 @@ const Tutorial = {
       rites: ['.ra-pull.one', 'Tap Free Pull and see what the stars bring.'] } },
     { id: 'daily', ok: 'mustdo', done: () => false, at: {
       rites: ['[data-back]', 'Lovely! Back home now.'],
-      home: ['.city-jobs button[onclick*="mustdo"]', 'Last one: tap Daily.'],
+      home: ['.city-extra button[onclick*="mustdo"]', 'Last one: tap Daily.'],
       mustdo: ['.mu-track, .mu-chests', 'Daily tasks give Activity, and Activity opens these chests. Do them every day and you grow fast!'] } }
   ],
   petLv(s) { const id = (WonderGear.petTeam(s) || [])[0] || s.dragon; return WonderGear.petLevel(s, id) || 0; },

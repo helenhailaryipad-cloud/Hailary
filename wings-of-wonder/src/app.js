@@ -1548,10 +1548,7 @@ function toggleCityDrawer(){
  panel.hidden=!panel.hidden;
  toggle.setAttribute('aria-expanded',String(!panel.hidden));
  if(!panel.hidden){
-  drawerPlace();cityExpanded=false;
-  $('.city-hud').dataset.expanded='false';
-  const fold=$('.city-fold');
-  fold.setAttribute('aria-expanded','false');fold.setAttribute('aria-label','Show events');
+  drawerPlace();
  }
 }
 // The left side of home in two groups (2026-12-31, user: "what is sold stands at the very top ... what does not happen every day need not stand there all the time"): what is sold, then what is played.
@@ -1602,34 +1599,30 @@ function homeCols(n){if(n<=4)return Math.max(1,n);let st=null;try{st=document.qu
  // Tall screens: three columns down the left side (2026-12-21, user: four columns ran onto the wings), up to 6 rows.
  if(tall&&Math.ceil(n/3)<=6)return 3;const R=tall?5:4;for(const c of [3,4])if(n%c===0&&n/c<=R)return c;return Math.min(4,Math.ceil(n/R))}
 if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeLeftFit());
-// Left icons: three columns whenever they fit above the pets and Garden, else the old 3-4 column rule (2026-12-21, user saw four columns
-// on her iPad: the tall-stage ratio test missed a stage that is only a little taller than wide). Measured after every home render.
+// The left side of home (2026-12-31, the user: "stretch them downwards, they crush the players; not all of them have to be seen"): on a phone and on an upright iPad TWO columns from the power plate down to Garden, Home and Challenge
+// (these three are as big as the others now), on wider windows three. The size of the pictures follows the room, the rows are spread over it. A phone too low for all of them puts HOME_LOW at the end of More.
+const HOME_LOW=['wishwell','citySummon','huntHall','treasure','levelRace','festTop','mrPets','siege'];
+function homeSpare(hud,side,list){const box=hud.querySelector('#city-drawer');for(const b of box?box.querySelectorAll('[data-lo="'+side+'"]'):[])b.remove();for(const b of hud.querySelectorAll('.lo-'+side))b.classList.remove('lo-'+side);
+ return b=>{b.classList.add('lo-'+side);if(!box)return;const c=b.cloneNode(true);c.classList.remove('lo-'+side);c.removeAttribute('style');c.dataset.lo=side;box.append(c)}}
 function homeLeftFit(){try{
- const e=document.querySelector('.city-left-events');if(!e)return;
- const icons=[...e.querySelectorAll('.city-icon')].filter(x=>x.offsetParent),n=icons.length;if(n<=4)return;
- const set=c=>{e.style.setProperty('--cols',c);e.classList.toggle('cols3',c===3)};
- const pets=[...document.querySelectorAll('.city-pet')].map(p=>p.getBoundingClientRect()).filter(r=>r.width),g=document.querySelector('.city-garden'),gTop=g?g.getBoundingClientRect().top:1e9;
- // right under the power plate; on a phone clear of her wings and of the pet, too (nothing ever lies on a hero)
- const hud=e.closest('.city-hud'),HR=hud.getBoundingClientRect();e.style.removeProperty('top');
- {const pb=Math.max(...['.city-status','.city-svip','[onclick*="patron"]'].map(q=>{const x=hud.querySelector(q),r=x?.getBoundingClientRect();return r&&r.width&&(q==='.city-status'||r.left<HR.left+HR.width*.5&&HR.width<=560)?Math.max(r.bottom,...(q==='.city-status'?[]:[...x.querySelectorAll('*')].map(c=>c.getBoundingClientRect().bottom))):0})),t=pb-HR.top+(HR.width<=560?9:4);if(pb&&t<e.getBoundingClientRect().top-HR.top)e.style.setProperty('top',t+'px','important')}
- const B=Math.min(HR.height*.2,HR.width*.4),y0=HR.top+Math.max(HR.height*.655,HR.height*.72),free=HR.width>560?null:[[HR.left+HR.width*.6-B*.3,y0-B*1.4],[HR.left+HR.width*.22,HR.top+HR.height*.65]];
- const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;if(free&&free.some(([l,t])=>r.right>l&&r.bottom+14>t))return true;
-  return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
- // Pictures as big as the room allows (2026-12-30, user: "the icons on the left are tiny"): three columns, every row only as high as what is in it; measured once at 36 px, the rest is arithmetic (one layout of home costs a lot).
- for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k);e.classList.remove('lf-big','lf-nb','lf-s1','lf-s2','lf-s3');
- // Close together and in proportion to the screen (2026-12-31, user: "move all icons closer to each other; on the phone they are as big as on the iPad"): the caption goes with the picture, a column is just as wide as its longest caption.
- {const W=e.closest('#stage')?.clientWidth||800,phone=W<=560,cap=phone?Math.round(W*.087):Math.min(54,Math.round(W*.064)),low=phone?24:34,rows=Math.ceil(n/3);
-  if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>{e.style.setProperty('--hglyph',g+'px');e.style.setProperty('--hcap',Math.max(phone?(innerHeight<740?9.6:10.4):11.4,Math.min(14.2,g*.27)).toFixed(1)+'px')};size(cap);
-   const words=[...e.querySelectorAll('.city-caption,small.city-time')].filter(x=>x.offsetParent);
-   for(let g=cap,k=0,nb=0;k<12;k++){if(g<low){if(nb)break;nb=1;e.classList.add('lf-nb');g=cap}size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?13:19):3))}
-    e.style.setProperty('max-width','none','important');e.style.setProperty('width',Math.ceil(w*3)+'px','important');if(!hits())return;
-    const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom));g-=Math.max(2,Math.floor((last-gTop+4)/rows/1.35))}
-   if(phone)return;e.classList.remove('lf-big','lf-nb');for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k)}}
- // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled
- // four columns with Wishwell alone on the pet)
- const S4=['','lf-s1','lf-s2','lf-s3'],clr=()=>e.classList.remove(...S4.filter(Boolean));
- for(const c of [3,4]){if(Math.ceil(n/c)>7)continue;for(const k of S4){set(c);clr();if(k)e.classList.add(k);if(!hits())return}}
- set(4);clr();e.classList.add('lf-s3');
+ const e=document.querySelector('.city-left-events');if(!e)return;const hud=e.closest('.city-hud'),HR=hud.getBoundingClientRect(),W=HR.width,phone=W<=560;
+ const three=[...hud.querySelectorAll('button.city-garden,button.city-reward,button.city-minigames.corner')],spare=homeSpare(hud,'l');
+ for(const k of ['--hglyph','--hcap','width','max-width','top','row-gap'])e.style.removeProperty(k);for(const b of three)for(const k of ['--hfeat','--hcap','bottom','width'])b.style.removeProperty(k);e.classList.remove('lf-big','lf-2','lf-row');
+ let icons=[...e.querySelectorAll('.city-icon')].filter(x=>x.offsetParent);if(!icons.length)return;e.classList.add('lf-big');
+ {const pb=Math.max(...['.city-status','.city-svip','[onclick*="patron"]'].map(q=>{const x=hud.querySelector(q),r=x?.getBoundingClientRect();return r&&r.width&&(q==='.city-status'||r.left<HR.left+W*.3&&phone)?Math.max(r.bottom,...(q==='.city-status'?[]:[...x.querySelectorAll('*')].map(c=>c.getBoundingClientRect().bottom))):0})),t=pb-HR.top+(phone?9:4);if(pb)e.style.setProperty('top',t+'px','important')}
+ const cap=phone?Math.round(W*.092):Math.min(62,Math.round(W*.064)),words=()=>icons.flatMap(x=>[...x.querySelectorAll('.city-caption,small.city-time')]),rg=document.createRange(),letter=g=>Math.max(phone?(innerHeight<740?9.6:10.4):11.4,Math.min(15.6,g*.27));
+ let gap=0;const size=(c,g)=>{const l=letter(g).toFixed(1)+'px';e.style.setProperty('--cols',c);e.classList.toggle('cols3',c===3);e.style.setProperty('--hglyph',g+'px');e.style.setProperty('--hcap',l);
+  let w=g+6;for(const x of words()){rg.selectNodeContents(x);w=Math.max(w,rg.getBoundingClientRect().width+(x.matches('.city-caption')?(phone?13:19):3))}w=Math.ceil(w);e.style.setProperty('max-width','none','important');e.style.setProperty('width',w*c+'px','important');
+  const f=Math.round(g*1.06);three.forEach((b,i)=>{b.style.setProperty('--hfeat',f+'px');b.style.setProperty('--hcap',l);b.style.setProperty('width',w+4+'px','important');b.style.setProperty('bottom','calc('+(phone?'var(--dkh) + 21px':'2.2%')+' + '+(three.length-1-i)*Math.round(f+parseFloat(l)*1.34+(phone?3:6))+'px)','important')})},
+ // what is free below the last row (negative = it runs into Garden)
+ room=()=>(three.length?Math.min(...three.map(b=>(b.querySelector('img')||b).getBoundingClientRect().top)):HR.bottom)-(phone?5:12)-Math.max(...icons.map(x=>x.getBoundingClientRect().bottom)),
+ spread=(rows,g)=>{const r=room();if(r>0&&rows>1){gap=Math.min(g*.42,(parseFloat(getComputedStyle(e).rowGap)||0)+r/(rows-1));e.style.setProperty('row-gap',gap.toFixed(1)+'px','important')}},
+ grow=(c,g)=>{const rows=Math.ceil(icons.length/c);let r=room();if(r>0){g=Math.min(cap,g+Math.floor(r/(rows+3.2)));size(c,g);while(room()<0&&g>20)size(c,--g)}spread(rows,g)};
+ // two columns
+ {const low=phone?27:Math.round(cap*.8);e.classList.add('lf-2');e.classList.toggle('lf-row',icons.length%2>0);size(2,low);
+  if(phone){const drop=k=>{const b=icons.find(x=>(x.getAttribute('onclick')||'').includes(k));if(!b)return;spare(b);icons=icons.filter(x=>x!==b)};for(const k of HOME_LOW){if(room()>=0)break;drop(k);e.classList.toggle('lf-row',icons.length%2>0)}}
+  if(phone||room()>=0){grow(2,low);return}e.classList.remove('lf-2')}
+ e.classList.toggle('lf-row',icons.length%3>0);size(3,34);grow(3,34);
 }catch{}}
 function homeGacha(){if(typeof Rites==='undefined')return '';try{const r=Rites.rite(Rites.period());
  // Star Rites as a home icon like the others (2026-12-18, user: the square card was "limp, not noticeable"): painted altar left-rites and the red dot for a free pull (the time left is in the room).
@@ -1734,7 +1727,7 @@ function eliteLeftLabel(){try{const ms=Math.max(0,WonderGear.supremeSale().end-D
 // Home captions stay one short line (2026-12-18, one look for every home icon); the full name stays in aria-label.
 // Every door of the home screen has one painted picture of one family (2026-12-31, the owner's own sheet: gold, amethyst, feathers, one clear thing each, the name on a small ribbon). Old art id -> hi-<name>; whoever shows a door (home, More,
 // dock, the fight's Menu, running events) asks homeArt.
-const HOME_ART={"left-top-up":"hi-topup","left-shop":"hi-shop","left-benefits":"hi-blessings","left-summon":"hi-summon","left-hunt":"hi-hunt","left-fest":"hi-fest","left-treasure":"hi-treasure","left-race":"hi-sprint","skypass-chest":"hi-pass","left-rally":"hi-rally","left-siege":"hi-siege","left-vow":"hi-wings","left-elite":"hi-boutique","left-snow":"hi-wishwell","left-rites":"hi-rites","familiar-64u":"hi-mythic","mount-icon-drake-prism":"hi-limited","garden-icon":"hi-garden","drawer-yard":"hi-home","left-explore":"hi-challenge","drawer-more":"hi-more","fishing-crowned-goldfish":"hi-fishing","comp-minigames-icon":"hi-games","cloud-war-citadel":"hi-war","wing-menu-daily":"hi-daily","wing-menu-gameplay":"hi-gameplay","wing-menu-bounty":"hi-bounty","wing-menu-hunting":"hi-hunting","tool-rewards":"hi-claim","tool-auto":"hi-auto","tool-mount":"hi-mount","parade-shiptall":"hi-parade","drawer-clan":"hi-m-guild","drawer-summon":"hi-m-synth","drawer-rank":"hi-m-rank","drawer-pass":"hi-m-gallery","drawer-cards":"hi-m-cards","drawer-treasure":"hi-m-titles","drawer-reinforce":"hi-m-assist","drawer-pact":"hi-m-pact","drawer-isle":"hi-m-isle","drawer-schedule":"hi-m-schedule","drawer-guide":"hi-m-guide","drawer-tips":"hi-m-tips","hud-pet":"hi-pet","hud-companion":"hi-companion","hud-skin":"hi-skin","hud-bag":"hi-bag","hud-fashion":"hi-fashion","hud-forge":"hi-forge"};
+const HOME_ART={"sky-cup":"hi-cup","sky-path":"hi-path","left-top-up":"hi-topup","left-shop":"hi-shop","left-benefits":"hi-blessings","left-summon":"hi-summon","left-hunt":"hi-hunt","left-fest":"hi-fest","left-treasure":"hi-treasure","left-race":"hi-sprint","skypass-chest":"hi-pass","left-rally":"hi-rally","left-siege":"hi-siege","left-vow":"hi-wings","left-elite":"hi-boutique","left-snow":"hi-wishwell","left-rites":"hi-rites","familiar-64u":"hi-mythic","mount-icon-drake-prism":"hi-limited","garden-icon":"hi-garden","drawer-yard":"hi-home","left-explore":"hi-challenge","drawer-more":"hi-more","fishing-crowned-goldfish":"hi-fishing","comp-minigames-icon":"hi-games","cloud-war-citadel":"hi-war","wing-menu-daily":"hi-daily","wing-menu-gameplay":"hi-gameplay","wing-menu-bounty":"hi-bounty","wing-menu-hunting":"hi-hunting","tool-rewards":"hi-claim","tool-auto":"hi-auto","tool-mount":"hi-mount","parade-shiptall":"hi-parade","drawer-clan":"hi-m-guild","drawer-summon":"hi-m-synth","drawer-rank":"hi-m-rank","drawer-pass":"hi-m-gallery","drawer-cards":"hi-m-cards","drawer-treasure":"hi-m-titles","drawer-reinforce":"hi-m-assist","drawer-pact":"hi-m-pact","drawer-isle":"hi-m-isle","drawer-schedule":"hi-m-schedule","drawer-guide":"hi-m-guide","drawer-tips":"hi-m-tips","hud-pet":"hi-pet","hud-companion":"hi-companion","hud-skin":"hi-skin","hud-bag":"hi-bag","hud-fashion":"hi-fashion","hud-forge":"hi-forge"};
 function homeArt(id){return artPath(HOME_ART[id]||id)}
 const HOME_SHORT={'Holiday Shop':'Holiday','Top-up Fest':'Fest','Treasure Hunt':'Treasure','Crown Boutique':'Boutique','Pet Siege':'Siege','Sky Pass':'Pass','Sky Rally':'Rally','Isle Expedition':'Expedition','Mythic Pets':'Mythic','Sky Sprint':'Sprint'};
 function homeCap(l){return HOME_SHORT[l]||l}
@@ -1758,7 +1751,7 @@ function foldCityMenu(button){
  const hud=button.closest('.city-hud');
  hud.dataset.expanded=String(cityExpanded);
  button.setAttribute('aria-expanded',String(cityExpanded));
- button.setAttribute('aria-label',cityExpanded?'Hide events':'Show events');
+ button.setAttribute('aria-label',cityExpanded?'Hide events':'Show events');homeLeftFit();homeRightFit();
 }
 function cityTool(icon,label,action){
  const on=icon==='auto'?(typeof autoFightOn==='function'&&autoFightOn()):icon==='mount'?!!currentMount():null;
@@ -1779,43 +1772,33 @@ function home(){if(typeof petFill==='function')petFill();
  const evH=HOME_SALE.map(homeEvent).join(''),prH=HOME_PLAY.filter(k=>!homeRests(k)).map(homeEvent).join(''),hN=(evH+prH).split('class="city-icon').length-1,hCols=homeCols(hN);
  $('#main').innerHTML=`<section class="city-hud" data-expanded="${cityExpanded}" style="${placeBgStyle()}"><button class="city-status pf2" onclick="go('profile')" aria-label="Profile: ${esc(heroNm())}, level ${level()}, power ${fmt(st.power)}"><img class="pf2-face" src="${reinaFaceUrl()||artPath('reina-avatar')}" alt=""><img class="pf2-plate" src="${artPath('hud-profile')}" alt="">${S.supreme?.frame&&typeof frameArt==='function'?frameArt(S.supreme.frame,false,'pf-city'):''}<span class="pf2-band"><b>${esc(heroNm())}</b><span class="${fmt(st.power).length>11?'pf2-long':''}"><i>⚔&#xFE0E;</i>${fmt(st.power)}</span></span><i class="pf2-xp"><u style="width:${Math.min(100,(p=>p.cur/p.need*100)(WonderProgress.into(S.xp)))}%"></u></i><i class="pf2-flame"></i><i class="pf2-shine"></i><span class="pf2-lv">${level()}</span></button>${xpPotHome()}
  ${typeof patronHome==='function'?patronHome():`<button class="city-rank" onclick="go('rankings')"><img src="${artPath('hud-rank')}" alt="">Rank</button>`}<div class="city-wallet"><span title="Gold ${fmt(S.gold||0)}">${uiIcon('gold')}<b>${homeNum(S.gold)}</b></span><span class="cw-free" title="Moon Pearls ${fmt(S.pearls||0)}"><img src="${artPath('ui-pearl')}" alt="Moon Pearls"><b>${homeNum(S.pearls)}</b></span><button class="cw-paid" onclick="go('topup')" aria-label="Prisms, top up"><img src="${artPath('ui-prism')}" alt="Prisms"><b>${homeNum(S.scales)}</b><i>+</i></button></div>${typeof scheduleHome==='function'?scheduleHome():''}<button class="city-place" onclick="go('worldMap')"><img src="${artPath('place-map')}" alt="">${esc(placeNow().name)}</button>
- ${typeof rankRushHome==='function'&&rankRushHome()||`<button class="city-event" onclick="go('rankings')"><img src="${artPath('hud-event')}" alt=""><small>Hall of Wonders</small><strong>${esc(heroNm())}</strong></button>`}
- ${typeof unlockPreview==='function'?unlockPreview():''}
  <div class="city-left-events${hCols===3?' cols3':''}" style="--cols:${hCols}"><div class="city-top">${evH}</div><div class="city-top city-compact">${short.map(item=>cityIcon(item,'left-')).join('')}${homeGacha()}</div>
  <button class="city-fold" aria-label="${cityExpanded?'Hide events':'Show events'}" aria-expanded="${cityExpanded}" aria-controls="city-promotions" onclick="foldCityMenu(this)"><span class="city-fold-disc" aria-hidden="true"></span></button>
  <div id="city-promotions" class="city-promos"><i class="lf-br"></i>${prH}</div></div>
- <div class="city-extra"><button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img src="${homeArt('fishing-crowned-goldfish')}" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${cityIcon(['more','More','more'])}${cityIcon(['cloud-war-citadel','Cloud War','cloudWar'])}</div>
+ <div class="city-extra">${typeof rankRushHome==='function'?rankRushHome():''}${typeof unlockPreview==='function'?unlockPreview():''}${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','dungeons']].map(([name,id])=>`<button class="city-icon" onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')" aria-label="${name}"><span class="city-glyph"><img src="${homeArt('wing-menu-'+name.toLowerCase())}" alt="">${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<i class="city-notice" aria-hidden="true">!</i>':''}</span><span class="city-caption">${name}</span></button>`).join('')}${cityIcon(['cloud-war-citadel','Cloud War','cloudWar'])}<button class="city-icon" onclick="go('fishing')" aria-label="Fishing"><span class="city-glyph"><img src="${homeArt('fishing-crowned-goldfish')}" alt=""></span><span class="city-caption">Fishing</span>${fishBadge()}</button>${cityIcon(['more','More','more'])}</div>
  ${scene?'':`${mount&&!(typeof heroSaber==='function'&&heroSaber())?`<div class="city-wings riding${/^w[0-3]$/.test(fashionWing().id)?' starter':''}${wingRainbow(fashionWing().id)?' rb':''}">${(id=>{const base=artImage(id,'Reina’s wings'),fire=wingFire(id)?`<img class="ff-fire" src="${artPath(wingFire(id))}" alt="">`:'';return wingFlap(id)?base.replace('<img','<img data-wfhide="1"')+flapHalves(`<img src="${artPath(id)}" alt="">${fire}`,[50,wingFlap(id)*100]):base+fire})(fashionWing().id)}</div>`:''}<div class="city-id">${homeNameplate()}${typeof editionTag==='function'?editionTag():''}</div>`}${wingTryPill()||(typeof placePeekPill==='function'?placePeekPill():'')}${scene?'':`${cityCompanionEffects(['footprint'])}${pets.map(pet=>{const evo=typeof PetEvo!=='undefined'?PetEvo.stage(S,pet.id):0;const rk=HOME_PET_RAR[pet.rarity]||'r';return `<div class="city-pet city-pet-${pet.slot} pr-${rk}${evo?' pe-lit pe-l'+evo:''}"${evo?` style="--pe:${PetEvo.stages[evo].col}"`:''} title="${esc(pet.name)}">${homePetGlow(rk)}${typeof petAuraHome==='function'?petAuraHome():''}${evo?petEvoAura(pet.id,'pe-home'):''}${typeof petAnimSvg==='function'&&PET_ANIM_IDS.has(petArtId(pet.id))?petAnimSvg(pet.id,pet.slot*1.9):`<img src="${pet.portrait||artPath(pet.id)}" alt="${esc(pet.name)}" draggable="false">`}</div>`}).join('')}<div class="city-hero${mount?' riding':''}"${(w=>w?` style="--sh:${w.hue};--sh2:${w.hue2}"`:'')(!mount&&typeof supWornSet==='function'?supWornSet():null)}>${typeof homeSupAura==='function'?homeSupAura():''}${!mount&&typeof radianceHome==='function'?radianceHome():''}${S.rites?.aura&&!mount?`<img class="rite-aura" src="${artPath('comp-rites-aura-'+S.rites.aura)}" alt="${Rites.auras[S.rites.aura]}">`:''}${mount?`<img src="${reinaLookPath(true)}" alt="Reina">`:(heroLive=>heroLive?heroLiveHtml(heroLive):(heroPaintedLive()||`<img class="winged-portrait" src="${reinaWorldLookPath()}" alt="Reina">`))(heroLiveLayers())}</div>${cityCompanionEffects(['elf'])}`}
- <div class="city-jobs">${[['Daily','mustdo'],['Gameplay','cityGameplay'],['Bounty','cityTrail'],['Hunting','dungeons']].map(([name,id])=>`<button onclick="${id==='mustdo'?"mustTab='daily';":''}go('${id}')"><img src="${homeArt('wing-menu-'+name.toLowerCase())}" alt="">${name}${id==='mustdo'&&typeof MustDo!=='undefined'&&MustDo.due(S,level())?'<em class="job-dot"></em>':''}</button>`).join('')}</div>
  <div class="city-skills"><button class="city-tool tool-games" onclick="go('games')" aria-label="Mini Games"><img src="${homeArt('comp-minigames-icon')}" alt=""><small class="tool-cap">Games</small></button>${cityTool('auto','Auto battle','homeAutoToggle(this)')}${cityTool('mount','Mount','toggleMount()')}</div>
  <div class="city-quick">${cityTool('rewards','Rewards',"homeMenu('claim',this)")}</div>
  <button class="city-garden" aria-label="Sky Garden" onclick="if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')"><img src="${homeArt('garden-icon')}" alt="">${homeTry(()=>Garden.due(S))?'<i class="city-notice" aria-hidden="true">!</i>':''}<small>Garden</small>${homeDishBuffs()}</button><button class="city-reward" aria-label="Home" onclick="yardOpen('home')"><img src="${homeArt('drawer-yard')}" alt=""><small>Home</small></button><button class="city-icon city-minigames corner" onclick="go('cityExplore')" aria-label="Challenge"><span class="city-glyph"><img src="${homeArt('left-explore')}" alt=""></span><span class="city-caption">Challenge</span></button>${typeof homeNextTask==='function'?homeNextTask():`<button class="city-quest" onclick="go('quests')"><img src="${homeArt('hud-quest')}" alt=""> Quest Board</button>`}
  ${homeChat()}${cityDrawerMarkup()}${homeDock()}</section>`;
  if(scene)sceneHome($('#main').querySelector('.city-hud'));if(typeof homeHideLocked==='function')homeHideLocked();if(typeof callSide==='function')try{callSide()}catch{}rideWingsFit();homeLeftFit();homeRightFit();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{homeLeftFit();homeRightFit();strollGeo=null;if(typeof nbHome==='function')nbHome()});
 }
-// Right column never piles up (2026-12-19, user photo: the evening Gathering icon "Ball" hid under Daily in landscape): the
-// icons start under the Sky Cup card and Daily ... start under the last icon; when that would run into the Auto / pet
-// tools the Rush card drops its picture (class rush-slim). Positions are measured, so every screen shape works.
 // the balances never reach the clock (phone: the power plate): big sums make the wings a little smaller
 function homeWalletFit(hud){const w=hud.querySelector('.city-wallet'),c=hud.querySelector('.city-clock'),pl=hud.querySelector('.city-status');if(!w||!w.offsetHeight)return;w.style.removeProperty('--ph');
  const lim=(c?.offsetHeight?c:pl)?.getBoundingClientRect().right-(c?.offsetHeight?-6:4);let h=w.offsetHeight;while(lim&&h>20&&w.getBoundingClientRect().left<lim)w.style.setProperty('--ph',--h+'px','important')}
-function homeRightFit(){
+// The right side of home (2026-12-31, chosen from three pictures: "everything stands in one line, nothing lies on anything"; the cream cards are gone): ONE column of the same icons at the edge from the name of the place down to Mount, spread
+// evenly, as big as on the left or as big as the room allows. While events run and it gets tight, Sky Path and then Sky Cup wait in More.
+function homeRightFit(){try{
  const hud=document.querySelector('#main .city-hud');if(!hud?.querySelector||!hud.offsetHeight)return;homeWalletFit(hud);
- const ex=hud.querySelector('.city-extra'),jobs=hud.querySelector('.city-jobs'),rush=hud.querySelector('.city-rush'),pv=hud.querySelector('.city-preview'),sk=hud.querySelector('.city-skills');if(!ex||!jobs)return;if(sk){const c=hud.querySelector('.city-left-events.lf-big');for(const k of ['--hglyph','--hcap']){const v=c?.style.getPropertyValue(k);v?sk.style.setProperty(k,v):sk.style.removeProperty(k)}}
- const fit=()=>{ex.style.removeProperty('top');jobs.style.removeProperty('top');const H=hud.getBoundingClientRect().top;
-  if(pv){pv.style.removeProperty('top');if(rush)pv.style.setProperty('top',(rush.getBoundingClientRect().bottom-H+4)+'px','important')}
-  const above=pv||rush;if(above){const rb=above.getBoundingClientRect().bottom-H+4;if(ex.getBoundingClientRect().top-H<rb)ex.style.setProperty('top',rb+'px','important')}
-  const eb=ex.getBoundingClientRect().bottom-H+6;const jr=jobs.getBoundingClientRect(),jt=Math.max(eb,sk?Math.min(jr.top-H,sk.getBoundingClientRect().top-H-9-jr.height):jr.top-H);if(Math.abs(jt-(jr.top-H))>.5)jobs.style.setProperty('top',jt+'px','important');
-  return !sk||jobs.getBoundingClientRect().bottom<=sk.getBoundingClientRect().top-6};
- // as big as the icons on the left, or the next smaller size that still fits
- ex.style.removeProperty('--hglyph');{const c=hud.querySelector('.city-left-events.lf-big')?.style.getPropertyValue('--hcap');c?ex.style.setProperty('--hcap',c):ex.style.removeProperty('--hcap')}const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
- const ok=()=>{if(!fit())return false;const was=own(),big=hud.querySelector('.city-left-events.lf-big')?.querySelector('.city-glyph')?.offsetWidth||0;for(let g=big;g>was+1;g-=4){ex.style.setProperty('--hglyph',g+'px');if(fit())return true}ex.style.removeProperty('--hglyph');return fit()};
- hud.classList.remove('rush-slim','rx-tight','rx-one','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;
- // still ONE column at the edge (user drew it, 2026-12-30: the second column stood in the middle of the islands): the pictures get a little smaller, two by two only when even 34 px (phone 29) do not fit
- hud.classList.add('rx-one');for(let g=Math.min(46,own()||46),lo=hud.offsetWidth<=560?29:34;g>=lo;g-=g>36?2:1){ex.style.setProperty('--hglyph',g+'px');if(fit())return}ex.style.removeProperty('--hglyph');hud.classList.remove('rx-one');
- hud.classList.add('rx-two');if(ok())return;
- const H=hud.getBoundingClientRect().top,jr=jobs.getBoundingClientRect();jobs.style.setProperty('top',Math.max(0,sk.getBoundingClientRect().top-H-6-jr.height)+'px','important')
-}
+ const ex=hud.querySelector('.city-extra'),sk=hud.querySelector('.city-skills'),pl=hud.querySelector('.city-place');if(!ex||!sk)return;const HR=hud.getBoundingClientRect(),phone=HR.width<=560,spare=homeSpare(hud,'r');
+ const lf=hud.querySelector('.city-left-events'),big=parseFloat(lf?.style.getPropertyValue('--hglyph'))||40;let items=[...ex.children].filter(x=>x.offsetParent);const tools=[...sk.children].filter(x=>x.offsetParent);if(!items.length)return;
+ const T=(pl?.offsetHeight?pl.getBoundingClientRect().bottom:HR.top+HR.height*.12)+(phone?5:10),B=sk.getBoundingClientRect().bottom,low=phone?25:30,least=phone?2:4;let g=big;
+ const size=()=>{const l=Math.max(phone?(innerHeight<740?9.6:10.4):11.4,Math.min(15.6,g*.27)).toFixed(1)+'px';for(const x of [ex,sk]){x.style.setProperty('--hglyph',g+'px');x.style.setProperty('--hcap',l);x.style.removeProperty('width')}},
+ gap=()=>{size();return (B-T-[...items,...tools].reduce((s,x)=>s+x.getBoundingClientRect().height,0))/Math.max(1,items.length+tools.length-1)};
+ let v=gap();for(let i=0;i<40&&v<least;i++){if(g>low){g=Math.max(low,g-Math.max(1,Math.floor((least-v)*.8)));v=gap();continue}const b=items.find(x=>x.matches('.city-path'))||items.find(x=>x.matches('.city-cup'));if(!b)break;spare(b);items=items.filter(x=>x!==b);v=gap()}
+ v=Math.min(Math.max(0,v),g*.75);const w=Math.ceil(Math.max(...[...items,...tools].map(x=>x.getBoundingClientRect().width)));
+ for(const x of [ex,sk]){x.style.setProperty('gap',v.toFixed(1)+'px','important');x.style.setProperty('width',w+'px','important')}ex.style.setProperty('top',(T-HR.top)+'px','important');
+}catch{}}
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',()=>homeRightFit());
 // Riding wings stay on her back on every screen (user 2026-12-10: "the wings keep falling"): the wings box is placed from the RIDER
 // PICTURE's drawn box (object-fit contain letterboxes it differently per screen shape), not from % of the home screen.

@@ -232,10 +232,11 @@ function rrHint(id, from) {
 }
 function rrTabTag(id) { return typeof RankRush !== 'undefined' && RankRush.theme().id === id ? '<i class="rr-tabtag">Sky Cup</i>' : ''; }
 function rankRushHome() {
-  if (typeof RankRush === 'undefined' || !S) return ''; const th = RankRush.theme(), r = RankRush.rank(S), lead = r.rank === 1 && r.n ? heroNm() : r.field[0].name;
-  return `<button class="city-rush" onclick="rankRushOpen('rank','home')" aria-label="Sky Cup"><img src="${artPath(th.art)}" alt=""><b>${th.name.replace(' Ranking', '').replace('Hallowed Weapon', 'Hallowed')}<br>No.1</b><span>${lead}</span><i data-rr-home>${rrClock(RankRush.ends() - Date.now())}</i>${RankRush.due(S) ? '<em class="city-notice">!</em>' : ''}</button>`;
+  if (typeof RankRush === 'undefined' || !S) return '';
+  return `<button class="city-icon city-cup" onclick="rankRushOpen('rank','home')" aria-label="Sky Cup: ${esc(RankRush.theme().name)}"><span class="city-glyph"><img src="${homeArt('sky-cup')}" alt="">${RankRush.due(S) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">Sky Cup</span><small class="city-time" data-rr-home>${rrShort(RankRush.ends() - Date.now())}</small></button>`;
 }
-if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); }, 1000);
+const rrShort = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return m >= 60 ? Math.floor(m / 60) + 'h ' + m % 60 + 'm' : m + 'm'; };
+if (typeof setInterval === 'function' && typeof document !== 'undefined') setInterval(() => { const el = document.querySelector('[data-rr-home]'); if (!el) return; const t = rrShort(RankRush.ends() - Date.now()); if (el.textContent !== t) el.textContent = t; }, 5000);
 
 // The switch under a room's essence: "For the Cup · Thu"; on the day itself a line says to use everything.
 function rushKeepRow() {

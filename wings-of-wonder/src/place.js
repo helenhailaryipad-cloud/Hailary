@@ -39,7 +39,7 @@ const tg = { room: null, peers: new Map(), mine: '', at: 0, sent: '', j: 0, say:
 // Everyone on the platform now: Map id -> person {id, from: live | own, name, level, power, look, x, y, ...} (drawn by live.js scPeople).
 const tgAll = () => [...tg.peers.values()];
 function tgList() { return tgAll().filter(e => !e.far); }   // on the platform; the others (`far`) stand on the islands
-function tgSmall(g) { return g.right - g.left < (g.B0 || g.B) * 1.45; }
+function tgSmall(g) { return g.right - g.left < (g.B0 || g.B) * 1.7; }
 function tgSeat(g) { const s = Together.seat(tgAll(), tgSmall(g), Date.now()), near = new Set(s.near); for (const e of tgAll()) { const far = !near.has(e); if (e.far && !far) { e.x = undefined; e.a = 0; if (e.from === 'own') Object.assign(e, { x: 0, y: g.b * .3 }); } e.far = far; } tg.isles = s.isles; tg.more = s.more; }
 function tgState(g) { const p = strollP; return { v: 1, h: tgSlot(), n: S.name, l: level(), pw: tg.pw || 0, pl: placeNow().id, ap: tg.ap || (tg.ap = Neighbors.mine(S)), d: p.dir, j: tg.j, s: tg.say, t: tg.st, ...Together.pack(p, g) }; }
 function tgSlot() { try { return heroRoster().active; } catch { return 0; } }

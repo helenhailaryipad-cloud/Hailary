@@ -1249,7 +1249,7 @@ vm.runInContext(`{
  for(const bad of [{d:1,n:-1,tk:{},got:[],pk:{}},{d:1,n:1,tk:{nope:1},got:[],pk:{}},{d:1,n:1,tk:{},got:[99],pk:{}}])if(R.valid(bad))throw Error('bad rush save '+JSON.stringify(bad));
  S.rrush=undefined;rankRushOpen('rank','home');if(!$('#main').innerHTML.includes('rr-room'))throw Error('rush room');rrRanking();$('#modal').close();rrCalendar();$('#modal').close();rrStrategy();$('#modal').close();
  rrTab='pack';showRankRush();rrTab='task';showRankRush();rrTab='rank';clearInterval(rrTimer);
- if(!rankRushHome().includes('No.1'))throw Error('home card');
+ if(!rankRushHome().includes('Sky Cup')||!rankRushHome().includes('data-rr-home'))throw Error('home icon');
 }`,context);
 console.log('PASS: Sky Cup: a theme a weekday, material used anywhere counts, brackets need place and minimum, settled once, tasks, Pearl Pack with SVIP limits.');
 vm.runInContext(`{
@@ -3618,7 +3618,7 @@ vm.runInContext(`{
  p=mk();for(let i=0;i<6;i++)T.step(p,-1,0,1/60,g);if(p.dir!==-1||p.vx>-.6*g.sp)throw Error('she answers the finger within a tenth of a second '+p.vx);
  p=mk();let n=0;for(;n<600;n++){const w=T.toward(p,-80,40,g);if(!w[0]&&!w[1])break;T.step(p,w[0],w[1],1/60,g)}if(n>=600||Math.hypot(p.x+80,p.y-40)>9)throw Error('arrives where she was sent '+n+JSON.stringify(p));
  if(!(T.scaleAt(90,1180)>1&&T.scaleAt(-30,1180)<1)||T.ground(-200,g)!==-10||T.ground(40,g)!==40)throw Error('nearer is bigger, the shadow stays on the ground');
- for(const g of [{left:257,right:689,H:1180,B:236,floor:-53},{left:164,right:323,H:844,B:156,floor:-38}]){let last=9;for(let y=0;y>-2.2*g.B;y-=4){const k=T.sizeAt(y,g);if(k>last+1e-9)throw Error('higher is smaller');last=k}if(Math.abs(T.sizeAt(g.floor,g)-T.scaleAt(g.floor,g.H))>1e-9)throw Error('no jump in size at take-off');for(const [x,y,z] of LiveFig.isles(4,{...g,y0:0}))if(Math.abs(T.sizeAt(y,g)/z-1)>.12)throw Error('at an island she is as big as whoever stands there '+T.sizeAt(y,g)+' '+z)}
+ for(const g of [{left:257,right:689,H:1180,B:236,floor:-53},{left:164,right:323,H:844,B:156,floor:-38}]){let last=9;for(let y=0;y>-2.2*g.B;y-=4){const k=T.sizeAt(y,g);if(k>last+1e-9)throw Error('higher is smaller');last=k}if(Math.abs(T.sizeAt(g.floor,g)-T.scaleAt(g.floor,g.H))>1e-9)throw Error('no jump in size at take-off');for(const [x,y,z] of LiveFig.isles(4,{...g,y0:620}))if(Math.abs(T.sizeAt(y-620,g)/z-1)>.12)throw Error('at an island she is as big as whoever stands there '+T.sizeAt(y-620,g)+' '+z)}
  for(const c of [{z:9,x:-50,y:9e3},{z:.2,x:0,y:0}]){T.view(c,820,1180);if(c.z<1||c.z>T.zoomMax||c.x<410/c.z-.01||c.x>820-410/c.z+.01||c.y<590/c.z-.01||c.y>1180-590/c.z+.01)throw Error('the view stays inside the painting '+JSON.stringify(c))}
 }`,context);
 console.log('PASS: Stroll on home: answers at once, goes where she is sent, stays inside her area, zoom never shows past the painting.');
