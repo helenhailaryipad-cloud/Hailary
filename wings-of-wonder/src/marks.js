@@ -429,7 +429,6 @@ function marksPass() {
     let kind = '';
     if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';
-      else if (b.classList.contains('home-pet') && b.classList.contains('empty')) kind = Marks.spare() ? 'up' : '';
       else if (Marks.actGet.test(on)) kind = /\b(done|off|pale|claimed|got|locked)\b/.test(b.className) ? '' : 'get';
       else if (b.matches('.bag-best')) kind = 'up';
       else if (b.matches('.wg-fe,.cu-charm')) kind = b.querySelector('.qf-plus.n:not(.full)') ? 'up' : '';
@@ -444,7 +443,7 @@ function marksPass() {
   if ((screen === 'home' || screen === 'dungeon') && put.some(([b, k]) => k && b.classList.contains('wd-hero'))) for (const e of put) {
     const b = e[0]; if (!e[1] || b.classList.contains('wd-hero')) continue; const on = b.getAttribute('onclick') || '';
     if (on.includes("'bag'") || on.includes("'cityBag'")) { if (!markTry(() => Marks.anyOpen())) e[1] = ''; }
-    else if (b.closest('.city-dock') || b.classList.contains('home-pet')) e[1] = '';
+    else if (b.closest('.city-dock')) e[1] = '';
     else if (b.classList.contains('city-status') && !markTry(() => titleDue())) e[1] = '';
   }
   // "More" carries a mark while anything inside the drawer does
