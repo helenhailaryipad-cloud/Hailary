@@ -281,20 +281,16 @@ function sbPrizes(medals, items) {
 function brawlRoom() {
   warArtVars(); bagArtVars();
   if (contestPage === 'BrawlFight' && brawlGame) return brawlFightView();
-  contestPage = 'Brawl';
-  const v = Brawl.state(S), c = WonderGear.contestState(S);
-  $('#main').innerHTML = `<section class="satchel sb sb-lobby" style="--sb-bg:url('${artPath('brawl-arena')}')">
-  <div class="satchel-top"><strong>Storm Brawl</strong>${sumChip(warIcon(3), c.medals, 'Contest medals')}${sumChip(uiIcon('gold'), S.gold, 'Gold')}</div>
-  <div class="sb-hero"><div class="sb-title"><h2>Storm Brawl</h2><p>Twelve fighters · everyone for themselves · the last one standing wins</p></div>
-   <button class="maw-help" aria-label="Rules" onclick="brawlRules()">${denPlain}?</button>
-   <div class="sb-crowd">${[1, 2, 3, 4, 5, 6].map(n => `<img src="${artPath('arena-fig-' + n)}" alt="" style="--n:${n}">`).join('')}<img class="sb-me" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"></div></div>
-  <div class="sb-stats"><span><small>Rewarded today</small><b>${v.runs} / ${Brawl.daily}</b></span><span><small>Best points</small><b>${fmtN(v.best)}</b></span><span><small>Best place</small><b>${v.top ? 'No.' + v.top : '—'}</b></span><span><small>Wins · kills</small><b>${v.wins} · ${v.kills}</b></span></div>
-  <div class="sb-prev"><span><small>No.1 wins</small>${sbPrizes(Brawl.ranks[0].medals, Brawl.ranks[0].items)}</span><button class="sb-rbtn" onclick="brawlRanks()">${denPlain}${warIcon(7)}Ranking<br>Rewards</button></div>
-  <div class="sb-enter"><button class="tw-shop" onclick="contestGo('Shop')">${denPlain}${warIcon(3)}Contest<br>Shop</button><button class="den-gold" onclick="brawlEnter()">${denPlain}Enter${v.runs >= Brawl.daily ? '<small>practice</small>' : ''}</button></div>
-  <div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="contestLeave()">‹</button></div></section>`;
+  contestPage = 'Brawl'; brawlGame = null;
+  const v = Brawl.state(S), paid = v.runs < Brawl.daily, g = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), heroNm(), S) : null); g.over = g.lobby = true;   // the twelve stand in the ring and wait, she in front
+  { const W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 1200, ry = Math.min(30, (H * .56 - 100 - Math.max(H, W) * .14) / Math.max(H, W) / .0062 / 2), rx = W < 561 ? 21 : 38; g.fighters.forEach((f, i) => { const a = i / 12 * 6.283 + 1.571; f.x = 50 + Math.cos(a) * rx; f.y = 50 + Math.sin(a) * ry; }); }
+  const box = lbyPage({ cls: 'lby-brawl', bg: 'brawl-arena', me: arfCard(esc(heroNm()), '⚔ ' + gldPower(Math.round(stats().power))), foe: arfCard('Storm Brawl', 'Last one wins'),
+    line: `${paid ? `Rewarded fights <b>${v.runs}/${Brawl.daily}</b>` : '<b>Practice</b> · rewards tomorrow'}${v.top ? ` · Best place <b>No. ${v.top}</b>` : ''}`, play: ['Enter', 'brawlEnter()'],
+    pics: [['medal', 'Armory', "contestGo('Shop')"], ['gift', 'Prizes', 'brawlRanks()'], ['scroll', 'Rules', 'brawlRules()']] });
+  if (box?.prepend && document.createElement) brawlScene(box, g); crwBar(0, 100); crwBar(1, 100);
 }
 function brawlRanks() {
-  skPop(`<h2>Ranking Rewards</h2><p class="sh-note">Paid for the first ${Brawl.daily} fights of a UTC day</p>${Brawl.ranks.map((r, n) => { const from = n ? Brawl.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);
+  skPop(`<h2>Ranking Rewards</h2><p class="sh-note">For the first ${Brawl.daily} fights of the day</p>${Brawl.ranks.map((r, n) => { const from = n ? Brawl.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);
 }
 function brawlRules() {
   const b = Brawl;
@@ -336,6 +332,7 @@ function brawlScene(box, g) {
     bg: 'brawl-arena', pw: 1, size: .15, map: M, sim: () => brawlGame || g, aim: () => (brawlGame || g).order,
     who: g.fighters.map(f => ({ i: f.i, hero: f.hero, name: f.hero ? heroNm() : f.name, male: f.fig % 2 === 1 })),
     foeOf: (f, L) => { let b = null, d = Brawl.reach * 1.3; for (const o of L) if (o !== f && !o.dead) { const q = near(f, o) * (o.i === g.order && f.hero ? .5 : 1); if (q < d) { d = q; b = o.i; } } return b; },
+    ...(g.lobby ? { goal: () => [.503], low: .4, fix: r => { const V = r.H - 44; return .441 - ((V < 500 ? .5 : .41) - .5) * V / r.ph; } } : {}),   // before the fight all look to the middle
     tap: i => i !== null && brawlFocus(i),
     under(c, P, r) { const G = brawlGame || g, [x, y] = P(.503, .441); R += (Brawl.radius(G.time) - R) * .04; const rx = R * .0086 * r.pw, ry = R * .0062 * r.ph;
       c.save(); c.beginPath(); c.rect(0, 0, r.W, r.H); c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, 7, true); c.fillStyle = '#35207a'; c.globalAlpha = .4; c.fill('evenodd'); c.restore();
@@ -357,10 +354,10 @@ function brawlFinish() {
   const g = brawlGame; if (!g) return;
   const res = Brawl.settle(S, g, brawlPaid); if (!res) return;
   save();
-  const rows = Brawl.standing(g).filter(f => f.place <= 3 || f.hero).map(f => `<div class="${f.hero ? 'me' : ''}"><b>${f.place}</b><span>${f.hero ? esc(heroNm()) : esc(f.name) + ' <small>AI</small>'}</span><em>⚔ ${f.kills}</em></div>`).join('');
+  const rows = lbyRows(Brawl.standing(g).filter(f => f.place <= 3 || f.hero).map(f => ({ me: f.hero, n: f.place, name: f.name, v: '⚔ ' + f.kills })));
   resultShow({ title: res.place === 1 ? 'Last one standing!' : 'Place ' + res.place + ' of ' + Brawl.size, kicker: res.kills + (res.kills === 1 ? ' defeat · ' : ' defeats · ') + (brawlPaid ? 'rewarded fight' : 'practice fight'),
     stars: res.place === 1 ? 3 : res.place <= 3 ? 2 : res.place <= 6 ? 1 : 0, score: res.points, label: 'Points', win: res.place <= 3,
-    body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + `<div class="war-board sb-board">${rows}</div>` + brawlReport(g),
+    body: (res.prize ? `<div class="bag-gains">${sbPrizes(res.prize.medals, res.prize.items)}</div>` : '<p>Practice fight: no rewards.</p>') + rows + brawlReport(g),
     buttons: [['Fight again', 'gold', 'brawlEnter()'], ['Storm Brawl', 'violet', "brawlGame=null;contestGo('Brawl')"]] });
 }
 
@@ -386,20 +383,11 @@ function huntRoom() {
   warArtVars(); bagArtVars();
   if (contestPage === 'HuntFight' && huntPlay) return huntFightView();
   contestPage = 'Hunt';
-  const v = huntState(), b = Hunt.boss(v.week), need = Hunt.levelHp(v.base, v.lv), left = Hunt.left(v), c = WonderGear.contestState(S), due = Hunt.mileDue(v).length, rank = Hunt.rankOf(v, v.dmg);
-  $('#main').innerHTML = `<section class="satchel sh sh-lobby" style="--sh-bg:url('${artPath('hunt-lair')}');--tone:${b.col}">
-  <div class="satchel-top"><strong>Shadow Hunt</strong>${sumChip(warIcon(3), c.medals, 'Contest medals')}${sumChip(`<img class="sk-prism" src="${artPath('ui-prism')}" alt="">`, S.scales, 'Prisms')}</div>
-  <div class="sh-stage"><p class="sh-week">This week's shadow · ends in <b>${huntLeft(Hunt.weekEnds() - Date.now())}</b></p>
-   <button class="maw-help" aria-label="Rules" onclick="huntRules()">${denPlain}?</button>
-   <div class="sh-side"><button onclick="huntBoard()">${denPlain}${warIcon(7)}<span>Ranking</span></button><button onclick="huntMiles()">${denPlain}${warIcon(3)}<span>Damage<br>Rewards</span>${due ? '<i class="sh-dot"></i>' : ''}</button><button onclick="huntLog()">${denPlain}<b>${wico('report')}</b><span>Hunt<br>Record</span></button></div>
-   ${huntBossArt(b)}
-   <div class="sh-name"><h2>${esc(b.name)}</h2><span>Lv. ${v.lv}</span></div>
-   <div class="sh-bar"><u style="width:${Math.max(0, 100 - v.hp / need * 100)}%"></u><b>${Pvp.short(need - v.hp)} / ${Pvp.short(need)}</b></div></div>
-  <div class="sh-stats"><span><small>Your damage</small><b>${fmtN(v.dmg)}</b></span><span><small>Best hunt</small><b>${fmtN(v.best)}</b></span><span><small>Place</small><b>No.${rank}</b></span></div>
-  <div class="sh-cache"><small>Each fallen level pays a Shadow Cache:</small>${sbPrizes(Hunt.cache(v.lv).medals, Hunt.cache(v.lv).items)}</div>
-  <div class="sh-go"><span class="sh-left">Hunts left <b>${left} / ${Hunt.daily + v.bought}</b><button class="sh-plus" aria-label="Buy a hunt" onclick="huntBuyAsk()">${denPlain}+</button></span>
-   <button class="den-gold" onclick="huntGo()" ${left < 1 ? 'disabled' : ''}>${denPlain}Hunt</button></div>
-  <div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="contestLeave()">‹</button></div></section>`;
+  const v = huntState(), b = Hunt.boss(v.week), need = Hunt.levelHp(v.base, v.lv), left = Hunt.left(v), due = Hunt.mileDue(v).length;
+  lbyPage({ cls: 'lby-hunt', bg: 'hunt-lair', me: arfCard(esc(heroNm()), `Damage ${Pvp.short(v.dmg)} · No. ${Hunt.rankOf(v, v.dmg)}`), foe: arfCard(esc(b.name), `Lv. ${v.lv} · ${Pvp.short(need - v.hp)}`),
+    line: `Hunts left <b>${left}/${Hunt.daily + v.bought}</b> <button onclick="huntBuyAsk()" aria-label="One more hunt">${denPlain}+</button> · New shadow in <b>${huntLeft(Hunt.weekEnds() - Date.now())}</b>`, play: ['Hunt', 'huntGo()', left < 1],
+    pics: [['medal', 'Armory', "contestGo('Shop')"], ['gift', 'Prizes', 'huntMiles()', due], ['cup', 'Ranking', 'huntBoard()'], ['book', 'Record', 'huntLog()'], ['scroll', 'Rules', 'huntRules()']] });
+  crwHunt({ bg: 'hunt-lair', pw: 1440 / 2160, ring: .585, y: ($('#main')?.clientWidth || 900) < 561 ? .53 : .6, foe: { art: b.art } }); crwBar(0, 100); crwBar(1, 100 - v.hp / need * 100);
 }
 function huntRules() {
   const h = Hunt;
@@ -462,16 +450,15 @@ function huntFinish() {
 }
 function huntBoard() {
   const v = huntState(), list = Hunt.board(v);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-face-' + a.fig)}" alt="">`}<span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span><em>${typeof Pvp !== 'undefined' ? Pvp.short(a.dmg) : fmtN(a.dmg)}</em></div>`;
-  const mine = list.findIndex(a => a.me);
-  skPop(`<h2>Weekly Ranking</h2><p class="sh-note">${esc(Hunt.boss(v.week).name)} · damage this week · settled ${huntLeft(Hunt.weekEnds() - Date.now())} from now</p><div class="war-board sh-board">${list.map(row).join('')}</div><div class="war-board sh-mine">${row(list[mine], mine)}</div>
+  const row = (a, n) => ({ me: a.me, n: n + 1, name: a.name, v: Pvp.short(a.dmg) }), mine = list.findIndex(a => a.me);
+  skPop(`<h2>Weekly Ranking</h2><p>Ends in <b>${huntLeft(Hunt.weekEnds() - Date.now())}</b></p>${lbyRows(list.slice(0, 20).map(row))}${mine > 19 ? lbyRows([row(list[mine], mine)]) : ''}
   <h3>Ranking rewards</h3>${Hunt.ranks.map((r, n) => { const from = n ? Hunt.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);
 }
 function huntMiles() {
   const v = huntState(), due = Hunt.mileDue(v);
-  skPop(`<h2>Damage Rewards</h2><p class="sh-note">Your damage this week: <b>${fmtN(v.dmg)}</b></p>${Hunt.miles.map((m, n) => {
+  skPop(`<h2>Damage Rewards</h2><p class="sh-note">Your damage: <b>${Pvp.short(v.dmg)}</b></p><div class="sh-mile"><div><b>Each beaten level</b></div><span>${sbPrizes(Hunt.cache(v.lv).medals, Hunt.cache(v.lv).items)}</span></div>${Hunt.miles.map((m, n) => {
     const at = m.at * v.base, got = v.ms.includes(n);
-    return `<div class="sh-mile ${got ? 'got' : ''}"><div><b>${fmtN(at)}</b><i><u style="width:${Math.min(100, v.dmg / at * 100)}%"></u></i></div><span>${sbPrizes(m.medals, m.items)}</span>${got ? '<em>Claimed</em>' : due.includes(n) ? `<button class="den-gold" onclick="huntClaim(${n})">${denPlain}Claim</button>` : '<em class="off">Locked</em>'}</div>`;
+    return `<div class="sh-mile ${got ? 'got' : ''}"><div><b>${Pvp.short(at)}</b><i><u style="width:${Math.min(100, v.dmg / at * 100)}%"></u></i></div><span>${sbPrizes(m.medals, m.items)}</span>${got ? '<em>Claimed</em>' : due.includes(n) ? `<button class="den-gold" onclick="huntClaim(${n})">${denPlain}Claim</button>` : '<em class="off">Locked</em>'}</div>`;
   }).join('')}`);
 }
 function huntClaim(n) { const m = Hunt.claim(S, n); if (!m) return; save(); if (screen === 'cityContest' && contestPage === 'Hunt') huntRoom(); huntMiles(); toast('Damage reward claimed'); }

@@ -56,7 +56,7 @@ function crwPlay(box, o) {
     for (const f of F) { const k = Math.exp(-dt * .35); f.ox *= k; f.oy *= k; }
     // the picture slides with her
     const h = F.find(f => f.hero), fw = r.W / r.pw, fh = (r.H - 44) / r.ph, lim = (v, w, lo = 0, hi = 1) => hi - lo <= w ? (lo + hi) / 2 : Math.max(lo + w / 2, Math.min(hi - w / 2, v)), k = r.first ? 1 : 1 - Math.exp(-dt * 2.4);
-    if (o.fix) { const w = o.fix(r); r.cx = lim(.5, fw); r.cy = lim(w, fh); } else if (!h.gone || r.first) { r.cx += (lim(h.x, fw) - r.cx) * k; r.cy += (lim(h.y - o.size * .4, fh, -Math.min(96, r.H * .11) / r.ph) - r.cy) * k; } r.x0 = r.W / 2 - r.cx * r.pw; r.y0 = (r.H - 44) / 2 - r.cy * r.ph; r.first = false;
+    if (o.fix) { const w = o.fix(r); r.cx = lim(o.at?.(r) ?? .5, fw); r.cy = lim(w, fh, 0, 1 + (o.low || 0)); } else if (!h.gone || r.first) { r.cx += (lim(h.x, fw) - r.cx) * k; r.cy += (lim(h.y - o.size * .4, fh, -Math.min(96, r.H * .11) / r.ph) - r.cy) * k; } r.x0 = r.W / 2 - r.cx * r.pw; r.y0 = (r.H - 44) / 2 - r.cy * r.ph; r.first = false;
     for (const f of F) { [f.sx, f.sy] = P(f.x + f.ox, f.y + f.oy); }
     r.spots = (o.spots || []).map(([u, v]) => { const [sx, sy] = P(u, v); return { x: u, sx, sy, spot: 1 }; });
     for (const e of r.fx) { e.t += dt; if (e.vx != null) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += e.g * dt; } } r.fx = r.fx.filter(e => e.t < e.l); for (const w of r.fl) w.t += dt; r.fl = r.fl.filter(w => w.t < w.l); r.shake = Math.max(0, r.shake - dt * 4);
@@ -126,7 +126,7 @@ function crwHunt(o) {
   crwBeast = null; const box = document.querySelector?.('.crw-box'); if (!box?.prepend || !document.createElement) return;
   const n = 1 + (o.team?.length || 0), at = n === 1 ? [[.25, 0]] : n === 2 ? [[.32, .05], [.16, -.12]] : [[.35, .02], [.17, -.17], [.17, .2]], g = { time: 0, ev: [], over: false, fighters: [...at.map((p, i) => ({ i, p, hp: 1, maxhp: 1, dead: false })), { i: n, p: [.71, .02], hp: 1, maxhp: 1, dead: false }], next: o.foe };
   crwBeast = g; g.n = n; g.move = dt => { g.time += dt; };
-  crwPlay(box, { bg: o.bg, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? .82 : .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
+  crwPlay(box, { bg: o.bg, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? .82 : o.y || .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
     map: (s, r) => { const b = crwPx(r, n); return [r.cx + (s.p[0] - .5) * r.W / r.pw, (o.ring || .7) + (s.p[1] + .1) * b * 1.5 / r.ph]; },
     who: [{ i: 0, hero: 1, name: heroNm() }, ...(o.team || []).map((t, i) => ({ i: i + 1, name: t.name, male: t.male, tag: n < 3 })), { i: n, beast: o.foe.art, gold: o.foe.gold, big: n > 1 ? 1.75 : 1.65, name: '' }], foeOf: () => null });
 }
@@ -155,3 +155,24 @@ function crwRun(o) {
   };
   setTimeout(fight, 250);
 }
+
+// ---- The page before a fight (2026-12-31, the user: "no empty space, no huge plates; the players, the arena and the shop for the points must be seen"): Star Duel,
+// Totem War, Storm Brawl, Shadow Hunt. It IS the place of the fight: whoever fights stands there already, below them one line, one button, small pictures.
+// o = { cls, bg, me, foe: cards ('' = none), html (in the scene), row: [[picture, name, js, on, mark]], line, play: [text, js, off], pics: [[icon, name, js, mark]] (half left, half right of the button), tag }
+const LBY_BAR = [['Duel', 'swords', 'Duel', "duelGo(Marks.duel()||duelTab)"], ['War', 'flag', 'Totems', "contestGo('War')"], ['Brawl', 'shield', 'Brawl', "contestGo('Brawl')"], ['Hunt', 'paw', 'Hunt', "contestGo('Hunt')"]];
+function lbyPage(o) {
+  crwStop(); lbyShow?.stop?.(); lbyShow = null;
+  const pic = ([i, t, js, dot]) => `<button class="lby-pic" onclick="${js}">${denPlain}<i>${i.startsWith('<') ? i : wico(i)}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`, n = Math.ceil(o.pics.length / 2), P = o.play;
+  $('#main').innerHTML = `<section class="crw gfl-room lby ${o.cls}"><div class="ar-duel2 crw-box" style="--abg:url('${artPath(o.bg)}')">${o.me ? `<div class="ar-side me">${o.me}</div>` : ''}${o.foe ? `<div class="ar-side foe">${o.foe}</div>` : ''}<div class="ar-banner"></div>${o.html || ''}</div>
+   <button data-back aria-label="Back" onclick="contestLeave()">‹</button>
+   <div class="gfl-foot"><div class="lby-mid">${o.row ? `<div class="lby-row">${o.row.map(([p, t, js, on, dot]) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" onclick="${js}">${denPlain}<i>${p}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`).join('')}</div>` : ''}
+    <p class="lby-line">${o.line}</p><div class="lby-go"><span class="lby-pl">${o.pics.slice(0, n).map(pic).join('')}</span><button class="gml-play" onclick="${P[1]}" ${P[2] ? 'disabled' : ''}>${denPlain}<b>${P[0]}</b></button><span class="lby-pr">${o.pics.slice(n).map(pic).join('')}</span></div></div>
+    <div class="gfl-low"><span class="kit-tag">${o.tag || warIcon(3) + '<b>' + fmt(WonderGear.contestState(S).medals) + '</b>'}</span></div>
+    <div class="gfl-bar">${LBY_BAR.map(([k, i, t, js]) => `<button class="${o.cls.includes('lby-' + k.toLowerCase()) ? 'on' : ''}" data-pic="${i}" onclick="${js}">${denPlain}<span>${t}</span></button>`).join('')}</div></div></section>`;
+  return document.querySelector?.('.crw-box');
+}
+// a ranking in a window: [{ me, n, name, v, sub }]
+function lbyRows(L) { return `<div class="lby-list">${L.map(x => { const a = !x.me && arfOf(x.name); return `<div class="${x.me ? 'me' : ''}"><b>${x.n}</b>${a ? `<img src="${artPath(HERO_ART[a.cls].art + '-face-' + a.look)}" alt="">` : `<img src="${(typeof reinaFaceUrl === 'function' && reinaFaceUrl()) || artPath('reina-avatar')}" alt="">`}<span>${x.me ? esc(heroNm()) : esc(x.name) + ' <small>AI</small>'}</span>${x.ic || ''}${x.sub ? `<i>${x.sub}</i>` : ''}<em>${typeof x.v === 'number' ? fmt(x.v) : x.v}</em></div>`; }).join('')}</div>`; }
+let lbyShow = null;
+// two who will meet, face to face (the drawing of arenafight.js); foe / me = { cls, look } | null = nobody yet
+function lbyTwo(box, bg, me, foe, y) { if (box?.prepend && document.createElement && me && foe) { lbyShow = arfPlay(box, { me, foe, bg, y, banner: () => { }, bars: () => { }, end: () => { }, done: () => { } }); document.querySelectorAll('.lby .ar-hud i em').forEach(e => { if (e.style) e.style.width = '100%'; }); } }
