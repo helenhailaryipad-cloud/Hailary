@@ -310,7 +310,7 @@ function popup(title,message,cardId,guest){
  pic.hidden=!fish;if(fish)pic.src=MoonwaterFish.artUrl(fish);const box=el('guestCatch');box.hidden=!guest;if(guest){const f=MoonwaterFish.byId.get(guest.id);box.innerHTML='<img src="'+MoonwaterFish.artUrl(f)+'" alt=""><span><b>And a guest: '+f.name+'!</b><small>'+guest.kg.toFixed(2)+' kg · '+grown(guest)+'</small></span>'}
  el('openCatchCard').hidden=!cardId;el('openCatchCard').onclick=()=>{dialog.close();host.go('lakeAqua',guest?.id||cardId)};el('title').textContent=title;el('message').innerHTML=message;dialog.showModal()}
 // one short line on how this fish is doing in the aquarium
-function grown(c){return c.count===1?'new in your aquarium!':c.size>=L.gold&&c.before<L.gold?'it is golden now!':c.size>=L.grow&&c.before<L.grow?'it has grown!':c.size>=L.gold?'golden already, into the basket':c.size+' of '+L.gold+' to golden'}
+function grown(c){return c.count===1?'new in your aquarium!':c.size>=L.gold&&c.before<L.gold?'golden now: you are stronger for good!':c.size>=L.grow&&c.before<L.grow?'it has grown!':c.size>=L.gold?'golden already, into the basket':c.size+' of '+L.gold+' to golden'}
 function refreshQuota(){
  if(!L)return;const S=host.S,v=L.look(S),left=v.b,g=L.guests(),days=Math.ceil((L.until()-Date.now())/864e5),lw=lakeWindow();
  el('dailyCasts').textContent='Casts: '+left;el('guests').hidden=!g.length;if(g.length)el('guests').textContent=parent.LK_MONTHS_OF(L.month())+' guests · '+days+(days===1?' day left':' days left');

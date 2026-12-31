@@ -34,6 +34,10 @@ const Lake = {
   },
   // --- growing: caught + fed, up to golden
   size(s, id) { return Math.min(this.gold, (s.fishCards?.[id]?.count || 0) + (s.lake?.f?.[id] || 0)); },
+  // every golden fish makes her a little stronger for good (2026-12-31, user: "the gallery gives nothing but beauty"): ATK and HP Bonus, % a fish
+  goldPct: .05,
+  goldens(s) { return this.F() ? [...this.F().byId.keys()].filter(id => this.size(s, id) >= this.gold).length : 0; },
+  bonus(s) { const n = s?.fishCards ? this.goldens(s) : 0; return n ? { attackPercent: +(n * this.goldPct).toFixed(2), healthPercent: +(n * this.goldPct).toFixed(2) } : {}; },
   stage(s, id) { const n = this.size(s, id); return n >= this.gold ? 2 : n >= this.grow ? 1 : 0; },
   basket(s) { return this.look(s).k; },
   canFeed(s, id) { const n = this.size(s, id); return !!s.fishCards?.[id] && n < this.gold && this.basket(s) >= this.feed; },
@@ -63,4 +67,4 @@ function lakeOpen() { go('fishing'); }
 function lakeAqua(id) { const i = Museum.open(S).findIndex(t => Museum.tankFish(t.id).some(f => f.id === id)); if (i >= 0) mzPage.fish = i; museumOpen('fishing', 'fish'); }   // to the tank where this fish swims
 function lakeKitchen() { gardenTab = 'cook'; go('garden'); }
 function lakeOrders() { gardenTab = 'orders'; go('garden'); }
-function lakeRules() { const g = Lake.guests(); howPop('Moonwater Lake', [[howPic('cover-fishing'), `${Lake.casts} casts a day`, `Skip a day and they wait, up to ${Lake.most}.`], [`<i class="mz-cut" style="${mzFishStyle(g[0]?.id || 'jade-carp')}"></i>`, 'Guests of the month', g.length ? `Five fish that swim here only in ${LK_MONTHS[Lake.month()]}.` : 'New fish visit the lake.'], [`<i class="mz-cut" style="${mzFishStyle('jade-carp', 1)}"></i>`, `${Lake.grow} grow, ${Lake.gold} turn golden`, 'Look at them in your aquarium.'], [howPic('lake-basket'), 'Your basket', 'Feed the aquarium, cook, or bring fish to the orders.']]); }
+function lakeRules() { const g = Lake.guests(); howPop('Moonwater Lake', [[howPic('cover-fishing'), `${Lake.casts} casts a day`, `Skip a day and they wait, up to ${Lake.most}.`], [`<i class="mz-cut" style="${mzFishStyle(g[0]?.id || 'jade-carp')}"></i>`, 'Guests of the month', g.length ? `Five fish that swim here only in ${LK_MONTHS[Lake.month()]}.` : 'New fish visit the lake.'], [`<i class="mz-cut" style="${mzFishStyle('jade-carp', 1)}"></i>`, `${Lake.grow} grow, ${Lake.gold} turn golden`, `Each golden one: ATK and HP +${Lake.goldPct}% for good.`], [howPic('lake-basket'), 'Your basket', 'Feed the aquarium, cook for strength, or sell.']]); }

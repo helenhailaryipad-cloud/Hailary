@@ -25,6 +25,8 @@ const Marks = {
     ['get', /summonDo\('(\w+',\d+)\)/, a => { const [k, n] = a.split("',"), W = WonderGear; return (k === 'basic' ? W.bagCount(S, 'wish') : W.summonState(S).orbs || 0) >= +n; }],
     ['get', 'spinBossWheel(', () => { const a = WonderAdventure.wheelToday(S); return a.pending > 0 && WonderAdventure.spinPool(S).length > 0; }],
     ['get', "go('garden')", () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
+    ['get', 'gflAll()', () => { const v = Garden.state(S), n = Date.now(); return v.plots.some(p => Garden.ripe(p, n)) || v.farm.some(f => f.at ? n >= f.at : v.feed[Garden.animal(f.k).eat] > 0) || Object.values(v.shops).some(q => q.jobs.some(j => n >= j.at)); }],
+    ['get', 'gflOrders()', () => Garden.board(S, Date.now()).some(o => Garden.canDeliver(S, o))],
     ['get', 'gardenFriends()', () => Marks.friendBeds() > 0],
     ['get', /^gardenTab='(beds)'/, () => Marks.beds().length > 0 || Marks.friendBeds() > 0],
     ['get', /^gardenFriendWater\(/, () => Marks.friendBeds() > 0],

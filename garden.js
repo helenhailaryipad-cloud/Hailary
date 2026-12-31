@@ -321,47 +321,7 @@ function gdStage(p, now = Date.now()) {
   const t = 1 - Garden.left(p, now) / Math.max(1, p.at - (p.set || p.at - 1));
   return gdArt((t < .5 ? 'sprout-' : 'young-') + p.seed);
 }
-function gdBed(i, v, now) {
-  if (i >= v.open) return `<button class="gd-bed locked" onclick="gardenBuyBed(${i})">${denPlain}<img class="gd-soil" src="${gdArt('plot')}" alt=""><span class="gd-lock">${wico('lock')}<b>${i === v.open ? fmt(Garden.bedPrice[i]) + ' gold' : 'Locked'}</b></span></button>`;
-  const p = v.plots[i];
-  if (!p) return `<button class="gd-bed" onclick="gardenSeeds(${i})">${denPlain}<img class="gd-soil" src="${gdArt('plot')}" alt=""><span class="gd-plus">+</span><small class="gd-tag">Plant</small></button>`;
-  const ripe = Garden.ripe(p, now), sd = Garden.seed(p.seed);
-  return `<button class="gd-bed ${ripe ? 'ripe' : ''}" onclick="gardenTap(${i})">${denPlain}<img class="gd-soil" src="${gdArt('plot')}" alt=""><img class="gd-plant" src="${gdStage(p, now)}" alt="${sd.name}">${ripe ? '<small class="gd-tag ready">Harvest!</small>' : `<small class="gd-tag" data-left="${i}">${gdClock(Garden.left(p, now))}</small>${p.w ? '<i class="gd-wet">💧</i>' : ''}`}</button>`;
-}
-function showGarden() {
-  clearInterval(gardenTimer); const keep = document.querySelector('.gd-farmscroll,.gd-workscroll')?.scrollTop;
-  const v = Garden.state(S), now = Date.now(), L = Garden.level(S), chest = Garden.chests.find((c, i) => !v.got.includes(i));
-  const ci = Garden.chests.indexOf(chest), chestReady = chest && v.harvests >= chest.at, worky = ['work', 'orders', 'cook'].includes(gardenTab);
-  const cookDue = !!v.shops.cook?.jobs.some(j => now >= j.at), workDue = Object.entries(v.shops).some(([id, q]) => id !== 'cook' && q.jobs.some(j => now >= j.at));
-  $('#main').innerHTML = `<section class="gd-room ${gardenTab === 'farm' ? 'farm' : ''} ${worky ? 'work' : ''} ${gardenTab === 'pets' ? 'petsview' : ''}" style="--gdbg:url('${gdArt(gardenTab === 'farm' ? 'farm-bg' : worky ? 'work-bg' : 'bg')}');--gdfence:url('${gdArt('farm-fence')}')">
-   <div class="gd-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="gd-title"><b>Sky Garden</b><small>Garden Lv. ${L.lv} · <i style="--p:${Math.round(L.exp / L.need * 100)}%"></i> ${L.exp}/${L.need}</small></div><span class="gd-rg">${typeof yardOpen==='function'&&(typeof Unlocks==='undefined'||globalThis.WOW_NO_GATE||Unlocks.open(S,Unlocks.list.find(u=>u.id==='yard')))?`<button class="gd-tohome" onclick="yardOpen('garden')" aria-label="Home">${denPlain}<img src="${artPath('drawer-yard')}" alt=""><span>Home</span></button>`:''}<span class="gd-gold">${uiIcon('gold')}${fmt(S.gold)}</span></span></div>
-   <div class="gd-tabs"><button class="${gardenTab === 'beds' ? 'on' : ''}" onclick="gardenTab='beds';showGarden()">${denPlain}<em class="gd-te">${wico('sprout')}</em><span class="gd-tl">Garden</span></button><button class="${gardenTab === 'farm' ? 'on' : ''}" onclick="gardenTab='farm';showGarden()">${denPlain}<em class="gd-te">${wico('hen')}</em><span class="gd-tl">Farm</span>${v.farm.some(f => now >= f.at) ? '<i></i>' : ''}</button><button class="${gardenTab === 'work' ? 'on' : ''}" onclick="gardenTab='work';showGarden()">${denPlain}<em class="gd-te">${wico('hammer')}</em><span class="gd-tl">Workshop</span>${workDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'orders' ? 'on' : ''}" onclick="gardenTab='orders';showGarden()">${denPlain}<em class="gd-te">${wico('scroll')}</em><span class="gd-tl">Orders</span>${Garden.board(S, now).some(o => Garden.canDeliver(S, o, now)) ? '<i></i>' : ''}</button><button class="${gardenTab === 'cook' ? 'on' : ''}" onclick="gardenTab='cook';showGarden()">${denPlain}<em class="gd-te">${wico('pot')}</em><span class="gd-tl">Cooking</span>${cookDue ? '<i></i>' : ''}</button><button class="${gardenTab === 'pets' ? 'on' : ''}" onclick="gardenTab='pets';showGarden()">${denPlain}<em class="gd-te">${wico('paw')}</em><span class="gd-tl">Pets</span></button></div>
-   ${gdBuffStrip(now)}
-   ${gardenTab === 'work' ? gdWork(v, now) : gardenTab === 'orders' ? gdOrders(v, now) : gardenTab === 'cook' ? gdCook(v, now) : gardenTab === 'pets' ? gdPets(v) : gardenTab === 'farm' ? gdFarm(v, now) : `<div class="gd-beds">${Array.from({ length: Garden.beds }, (_, i) => gdBed(i, v, now)).join('')}</div>${gdPetLayer(v, 'beds')}`}
-   <div class="gd-bar">
-    <span class="gd-pill"><img src="${gdArt('can')}" alt="">Water <b>${Math.max(0, Garden.waterMax(S) - v.today.water)}/${Garden.waterMax(S)}</b></span>
-    <button class="gd-btn" onclick="gardenFriends()">${denPlain}Friends' gardens <b>${v.today.friends.length}/${Garden.friendDaily}</b></button>
-    ${chest ? `<button class="gd-btn ${chestReady ? 'due' : ''}" onclick="gardenChest(${ci})">${denPlain}${bagIcon(chest.id)}<span>${Math.min(v.harvests, chest.at)}/${chest.at}</span></button>` : ''}
-    <button class="gd-help" onclick="gardenRules()">${denPlain}?</button>
-   </div>
-  </section>`;
-  bagArtVars(); if (keep != null) { const sc = document.querySelector('.gd-farmscroll,.gd-workscroll'); if (sc) sc.scrollTop = keep; }
-  gardenTimer = setInterval(() => {
-    if (screen !== 'garden' || !document.querySelector('.gd-room')) { clearInterval(gardenTimer); return; }
-    const v2 = Garden.state(S), t = Date.now(); let redo = false;
-    document.querySelectorAll('[data-left]').forEach(el => { const p = v2.plots[+el.dataset.left]; if (!p || Garden.ripe(p, t)) redo = true; else el.textContent = gdClock(Garden.left(p, t)); });
-    document.querySelectorAll('[data-job]').forEach(el => { const ms = +el.dataset.job - t; if (ms <= 0) redo = true; else el.textContent = gdClock(ms); });
-    document.querySelectorAll('[data-farm]').forEach(el => { const f = v2.farm[+el.dataset.farm]; if (!f || t >= f.at) redo = true; else el.textContent = gdClock(f.at - t); });
-    document.querySelectorAll('[data-buff]').forEach(el => { const ms = +el.dataset.buff - t; if (ms <= 0) redo = true; else el.textContent = gdClock(ms); });
-    if (redo) showGarden();
-  }, 1000);
-}
 const gdLast = {};   // the seed each bed grew last (this visit): "Plant again" at the top of the seed list
-function gardenSeeds(bed) {
-  const L = Garden.level(S);
-  popup(`<div class="gd-pop"><h2>Choose a seed</h2><p>It grows while you are away. Harvest when it is ripe.</p>${(() => { const sd = gdLast[bed] && Garden.seed(gdLast[bed]), i = sd ? Garden.seeds.indexOf(sd) : -1; return sd && Garden.unlocked(S, i) && S.gold >= sd.price ? `<button class="gd-again-btn" onclick="gardenPlant(${bed},'${sd.id}')">${denPlain}<img src="${gdArt(sd.id)}" alt="">Plant ${sd.name} again · ${uiIcon('gold')}${fmt(sd.price)}</button>` : ''; })()}<div class="gd-seeds">${Garden.seeds.map((sd, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= sd.price;
-    return `<button class="gd-seed ${ok ? '' : 'off'} ${sd.regrow ? 'regrow' : ''}" ${ok && cash ? `onclick="gardenPlant(${bed},'${sd.id}')"` : 'disabled'}>${denPlain}<img src="${gdArt(sd.id)}" alt=""><b>${sd.name}${sd.regrow ? ' <i class="gd-again">♻ plant once</i>' : ''}</b><small>${sd.min >= 60 ? sd.min / 60 + ' h' : sd.min + ' min'}${sd.regrow ? ', again and again' : ''} · ${gdGive(sd)}</small><em>${ok ? uiIcon('gold') + fmt(sd.price) : 'Garden Lv. ' + Garden.seedLv(i)}</em></button>`; }).join('')}</div><p class="gd-note">Garden Lv. ${L.lv}: harvests raise it and open new seeds.</p></div>`); $('#modal').classList.add('bw-pop');
-}
 function gdGive(sd) {
   const g = sd.give, out = [];
   for (const [k, n] of Object.entries(g.feed || {})) { const an = Garden.animal(Garden.feeds.find(x => x.id === k).eats); out.push(n + ' ' + k + ' (feed for ' + (an.k === 'sheep' ? 'sheep' : an.name.toLowerCase() + 's') + ')'); }
@@ -403,134 +363,28 @@ function gardenChest(i) {
 function gardenRules() {
   howPop('Sky Garden', [
     [howPic('garden-wheat'), 'Plant and harvest', 'Seeds grow on the real clock.'],
-    [howPic('garden-hen'), 'Feed the farm', 'Animals bring eggs, milk and wool.'],
-    [howPic('garden-bakery'), 'Craft and sell', 'Workshops make goods for orders.'],
-    [howPic('garden-d-stew'), 'Cook dishes', 'Eat one for a timed buff.']],
+    [howPic('garden-hen'), 'Feed the animals', 'The sign over them shows what they want.'],
+    [howPic('garden-bakery'), 'Tap a house', 'It makes goods. z z z = it has nothing to do.'],
+    [howPic('garden-d-stew'), 'Eat, sell, deliver', 'A dish makes you stronger for 2 hours.']],
     `${Garden.waterDaily} waterings a day (25% sooner) · refill 00:00 UTC`);
 }
 
-// Farm view: pens on the painted terraces of a tall map that scrolls (user: "not all on one page, let it scroll").
-const GD_PENS = [[17.5, 13], [31.5, 14], [47.5, 15], [64.5, 17]];
-// Farm view: three pens (hens, cows, sheep), six places each, opened in order.
-function gdFarm(v, now) {
-  const next = Garden.nextAnimal(S), ready = v.farm.filter(f => f.at ? now >= f.at : v.feed[Garden.animal(f.k).eat] > 0).length;
-  const pens = Garden.animals.map((a, ai) => {
-    const base = ai * Garden.perKind, have = v.farm.slice(base, base + Garden.perKind), open = v.farm.length >= base;
-    const slots = Array.from({ length: Garden.perKind }, (_, i) => {
-      const idx = base + i, f = v.farm[idx];
-      if (f && Garden.hungry(f)) { const has = v.feed[a.eat] > 0; return `<button class="gd-ani hungry" onclick="gardenFeed(${idx})">${denPlain}<img class="gd-good" src="${gdArt('i-' + a.eat)}" alt=""><img class="gd-beast" src="${gdArt(a.k)}" alt="${a.name}" style="--d:${(idx * .37) % 2}s"><small class="gd-tag ${has ? 'feed' : 'need'}">${has ? 'Feed' : 'Hungry'}</small></button>`; }
-      if (f) { const ok = now >= f.at; return `<button class="gd-ani ${ok ? 'ready' : ''}" onclick="gardenCollect(${idx})">${denPlain}<img class="gd-beast" src="${gdArt(a.k)}" alt="${a.name}" style="--d:${(idx * .37) % 2}s">${ok ? `<img class="gd-good" src="${gdArt({ hen: 'egg', cow: 'milk', sheep: 'wool', pig: 'truffle' }[a.k])}" alt="">` : `<small class="gd-tag" data-farm="${idx}">${gdClock(f.at - now)}</small>`}</button>`; }
-      if (next && idx === v.farm.length) return `<button class="gd-ani buy" onclick="gardenBuyAnimal()">${denPlain}<img class="gd-beast ghost" src="${gdArt(a.k)}" alt=""><small class="gd-tag">+ ${fmt(next.cost)}</small></button>`;
-      return `<span class="gd-ani empty"></span>`;
-    }).join('');
-    return `<div class="gd-pen ${open ? '' : 'shut'}" style="top:${GD_PENS[ai][0]}%;height:${GD_PENS[ai][1]}%"><div class="gd-pen-head"><b>${a.k === 'sheep' ? 'Sheep' : a.name + 's'}</b><small>${have.length}/${Garden.perKind} · eats ${a.eat} · ${a.good} every ${a.min >= 60 ? a.min / 60 + ' h' : a.min + ' min'}</small></div><div class="gd-pen-row">${slots}</div>${open ? '' : `<p class="gd-shut">${wico('lock')} Opens after 6 ${Garden.animals[ai - 1].k === 'sheep' ? 'sheep' : Garden.animals[ai - 1].name.toLowerCase() + 's'}</p>`}</div>`;
-  }).join('');
-  const barn = `<div class="gd-barn">${Garden.feeds.map(x => `<button class="gd-feedchip" onclick="gardenTab='beds';showGarden()" title="Grow ${x.name} in the Garden">${denPlain}<img src="${gdArt('i-' + x.id)}" alt="">${v.feed[x.id] || 0}</button>`).join('')}<p class="gd-feedhint">Feed: plant Wheat, Carrots, Potatoes or Corn in the Garden, the harvest goes to the barn above. A hungry animal shows <b>Feed</b>, tap it. <b>Collect all</b> feeds them by itself.</p></div>`;
-  return `${barn}<div class="gd-farmwrap"><div class="gd-farmscroll"><div class="gd-farmmap" style="--gdfarm:url('${gdArt('farm-bg')}')">${pens}${gdPetLayer(v, 'farm')}</div></div>${ready ? `<button class="gd-collect" onclick="gardenCollectAll()">${denPlain}Collect all · ${ready}</button>` : ''}</div>`;
-}
 function gardenBuyAnimal() {
   const a = Garden.nextAnimal(S); if (!a) return;
   popup(`<div class="gd-pop"><div class="gd-head"><img src="${gdArt(a.k)}" alt=""><div><h2>${a.name} ${a.i + 1}</h2><p>Brings <b>${a.good}</b> every ${a.min >= 60 ? a.min / 60 + ' h' : a.min + ' min'}: ${fmt(a.give.gold)} gold, ${xpFmt(a.give.xp)} XP${a.give.stone ? ', ' + a.give.stone + ' crystals' : ''}${a.give.essence ? ', ' + a.give.essence + ' essence' : ''}.</p></div></div><button class="gd-big" ${S.gold < a.cost ? 'disabled' : ''} onclick="gardenAnimalBuy()">${denPlain}${uiIcon('gold')} ${fmt(a.cost)}</button></div>`); $('#modal').classList.add('bw-pop');
 }
 function gardenAnimalBuy() { const a = Garden.buyAnimal(S); if (!a) { toast('Not enough gold'); return; } save(); wallet(); $('#modal').close(); showGarden(); }
-function gardenCollect(idx) {
-  const v = Garden.state(S), f = v.farm[idx], a = Garden.animal(f.k);
-  if (Date.now() < f.at) return;
-  Garden.collect(S, idx); save(); wallet(); showGarden();
-}
-function gardenCollectAll() { const r = Garden.collectAll(S); save(); wallet(); showGarden(); }
-
-function gdFeedTiles(feed) { return Object.entries(feed || {}).map(([k, n]) => `<span class="bag-gain" style="--rarity:#e8b84a"><img class="bag-ico" src="${gdArt('i-' + k)}" alt=""><b>+${n}</b><small>${Garden.feeds.find(x => x.id === k).name}</small></span>`).join(''); }
-function gardenFeed(idx) {
-  const v = Garden.state(S), f = v.farm[idx], a = Garden.animal(f.k);
-  if (!Garden.feed(S, idx)) { toast('No ' + a.eat + ' in the barn: grow it in the Garden'); return; }
-  save(); showGarden();
-}
-
-// Workshop and Order Board views
+// goods as pictures; the place itself is drawn by farmland.js
 const gdGood = id => Garden.goods[id]?.pic ? artPath(Garden.goods[id].pic) : gdArt(Garden.goods[id]?.art || id);
 function gdNeed(need) { return Object.entries(need).map(([k, n]) => { const h = Garden.have(S, k); return `<span class="gd-need ${h >= n ? 'ok' : ''}" role="button" tabindex="0" aria-label="Where to get ${Garden.goods[k].name}" onclick="event.stopPropagation();ydSource('${k}','',${n})"><img src="${gdGood(k)}" alt="">${h}/${n}</span>`; }).join(''); }
-function gdStoreStrip(v) {
-  const ids = Object.keys(Garden.goods).filter(k => !Garden.goods[k].herb && Garden.have(S, k) > 0);
-  return `<div class="gd-store"><button class="gd-btn" onclick="gardenBarn()">${denPlain}${wico('hammer')} Barn · sell</button>${ids.map(k => `<span class="gd-chip"><img src="${gdGood(k)}" alt="">${Garden.have(S, k)}</span>`).join('')}</div>`;
-}
-function gdWork(v, now) {
-  const L = Garden.level(S).lv;
-  return `${gdStoreStrip(v)}<div class="gd-workscroll">${Garden.shopsList.filter(w => !w.cook).map(w => gdShopCard(w, v, now, L)).join('')}</div>`;
-}
-// one workshop card: building, job queue, recipes sorted by level; locked recipes greyed with "Garden Lv. N" (dishes: "Cooking Lv. N")
-function gdShopCard(w, v, now, L) {
-  const q = v.shops[w.id], order = w.recipes.map((rc, r) => ({ rc, r })).sort((x, y) => (x.rc.clv || x.rc.lv || 0) - (y.rc.clv || y.rc.lv || 0) || x.r - y.r);
-  if (!q) return `<div class="gd-shop locked"><img class="gd-house" src="${gdArt(w.id === 'cook' ? 'cookhouse' : w.id)}" alt=""><div class="gd-shop-body"><b>${w.name}</b>${L < w.lv ? `<p>Opens at Garden Lv. ${w.lv}</p>` : `<button class="gd-mini2" onclick="gardenShopBuy('${w.id}')">${denPlain}Build · ${fmt(w.price)} gold</button>`}<div class="gd-recipes gd-peeks">${order.map(({ rc }) => `<span class="gd-rc-peek"><img src="${gdGood(rc.out)}" alt="">${Garden.goods[rc.out].name}</span>`).join('')}</div></div></div>`;
-  const slots = Array.from({ length: Garden.queue }, (_, i) => { const j = q.jobs[i]; if (!j) return '<span class="gd-slot"></span>'; const ok = now >= j.at, out = w.recipes[j.r].out; return `<button class="gd-slot ${ok ? 'ready' : ''}" onclick="gardenShopCollect('${w.id}')">${denPlain}<img src="${gdGood(out)}" alt="">${ok ? '<small>Collect</small>' : `<small data-job="${j.at}">${gdClock(j.at - now)}</small>`}</button>`; }).join('');
-  const recs = order.map(({ rc, r }) => {
-    const why = Garden.recipeWhy(S, w, rc), can = !why && q.jobs.length < Garden.queue && Object.entries(rc.need).every(([k, n]) => Garden.have(S, k) >= n), mins = Math.round(Garden.jobMs(S, rc) / 6e4);
-    if (why) return `<div class="gd-rc off"><img class="gd-out" src="${gdGood(rc.out)}" alt=""><div><b>${Garden.goods[rc.out].name}</b>${rc.buff ? `<small class="gd-bf">${rc.buff.text}</small>` : ''}<div class="gd-needs">${gdNeed(rc.need)}</div></div><span class="gd-lockchip">${wico('lock')} ${why}</span></div>`;
-    return `<div class="gd-rc"><img class="gd-out" src="${gdGood(rc.out)}" alt=""><div><b>${Garden.goods[rc.out].name}</b><small>${mins} min</small>${rc.buff ? `<small class="gd-bf">${rc.buff.text} · ${rc.buff.h} h</small>` : ''}<div class="gd-needs">${gdNeed(rc.need)}</div></div><button class="gd-mini2" ${can ? '' : 'disabled'} onclick="gardenMake('${w.id}',${r})">${denPlain}${w.cook ? 'Cook' : 'Make'}</button></div>`;
-  }).join('');
-  return `<div class="gd-shop"><img class="gd-house" src="${gdArt(w.id === 'cook' ? 'cookhouse' : w.id)}" alt=""><div class="gd-shop-body"><b>${w.name}</b><div class="gd-slots">${slots}</div><div class="gd-recipes">${recs}</div></div></div>`;
-}
-function gdOrders(v, now) {
-  const board = Garden.board(S, now);
-  const cards = board.map((o, i) => {
-    if (now < o.at) return `<div class="gd-order wait"><img src="${gdArt('board')}" alt=""><small>New order in</small><b data-job="${o.at}">${gdClock(o.at - now)}</b></div>`;
-    const ok = Garden.canDeliver(S, o, now);
-    const pay = Garden.orderPay(S, o); return `<div class="gd-order ${ok ? 'ready' : ''}"><div class="gd-needs">${gdNeed(o.need)}</div><div class="gd-pay"><span>${uiIcon('gold')}${fmt(pay.gold)}</span><span>${wico('sprout')} +${o.gexp}</span>${pay.bundle ? `<span>${bagIcon('stonebag')}${pay.bundle}</span>` : ''}</div><div class="gd-obtns"><button class="gd-mini2" ${ok ? '' : 'disabled'} onclick="gardenDeliver(${i})">${denPlain}Deliver</button><button class="gd-skip" onclick="gardenSkipOrder(${i})" title="Swap for another order">${denPlain}↻</button></div></div>`;
-  }).join('');
-  return `${gdStoreStrip(v)}<div class="gd-workscroll"><p class="gd-ohead">Order Board · ${v.odone} delivered · ${Garden.bundleLeft(S) ? `${Garden.bundleLeft(S)} more with crystals today` : 'crystals again tomorrow'}</p><div class="gd-orders">${cards}</div></div>`;
-}
 function gardenShopBuy(id) { if (!Garden.buyShop(S, id)) { toast('Not enough gold'); return; } save(); wallet(); showGarden(); }
-function gardenMake(id, r) { if (!Garden.make(S, id, r)) { toast('Not enough goods'); return; } save(); showGarden(); }
-function gardenShopCollect(id) {
-  const w = Garden.shop(id), c0 = Garden.cookLevel(S).lv, out = Garden.collectShop(S, id); if (!out.length) return; save(); showGarden();
-}
-function gardenDeliver(i) { const o = Garden.deliver(S, i); if (!o) return; save(); wallet(); showGarden(); }
-function gardenSkipOrder(i) { if (Garden.skipOrder(S, i)) { save(); showGarden(); } }
-function gardenBarn() {
-  const ids = Object.keys(Garden.goods).filter(k => !Garden.goods[k].herb && Garden.have(S, k) > 0);
-  popup(`<div class="gd-pop"><h2>Barn</h2><p>Everything you have grown, collected and made. Sell what you do not need.</p>${ids.length ? ids.map(k => `<div class="gd-friend"><span class="gd-ci"><img src="${gdGood(k)}" alt="" style="width:40px;height:40px;object-fit:contain"></span><span><b>${Garden.goods[k].name}</b><small>×${Garden.have(S, k)} · ${Garden.goods[k].sell} gold each</small></span>${Garden.dish(k) ? `<button class="gd-mini gd-eat" onclick="gardenEat('${k}',1)">${denPlain}Eat</button>` : ''}<button class="gd-mini" onclick="gardenSell('${k}',1)">${denPlain}Sell 1</button><button class="gd-mini" onclick="gardenSell('${k}',${Garden.have(S, k)})">${denPlain}All</button></div>`).join('') : '<p>The barn is empty.</p>'}</div>`); $('#modal').classList.add('bw-pop');
-}
-function gardenSell(id, n) { const g = Garden.sell(S, id, n); if (!g) return; save(); wallet(); showGarden(); gardenBarn(); }
-
 // ---- Sky Garden, second pass UI (2026-12-05): Cooking tab, Pets tab, pets out in the garden, buff chips ----
-// active dish buffs with time left, shown under the tabs on every garden page
-function gdBuffStrip(now) {
-  const b = Garden.activeBuffs(S, now); if (!b.length) return '';
-  return `<div class="gd-buffs">${b.map(x => `<button class="gd-buff" onclick="gardenBuffInfo('${x.dish.out}')" title="${Garden.goods[x.dish.out].name}">${denPlain}<img src="${gdGood(x.dish.out)}" alt=""><b>${x.dish.buff.text}</b><small data-buff="${x.until}">${gdClock(x.left)}</small></button>`).join('')}</div>`;
-}
 function gardenBuffInfo(id) { const d = Garden.dish(id), x = Garden.activeBuffs(S).find(y => y.dish === d); popup(`<div class="gd-pop"><div class="gd-head"><img src="${gdGood(id)}" alt=""><div><h2>${Garden.goods[id].name}</h2><p><b>${d.buff.text}</b> for ${x ? gdClock(x.left) + ' more' : d.buff.h + ' h'}.</p><p>Eating the same dish again starts its time anew. One buff of each kind at a time.</p></div></div></div>`); $('#modal').classList.add('bw-pop'); }
-function gdGoodTile(k, n) { return `<span class="bag-gain" style="--rarity:#e8b84a"><img class="bag-ico" src="${gdGood(k)}" alt=""><b>+${n}</b><small>${Garden.goods[k].name}</small></span>`; }
-function gdCropTiles(crop) { return Object.entries(crop || {}).map(([k, n]) => gdGoodTile(k, n)).join(''); }
-// Cooking tab: Cooking level, the Cookhouse (queue + dishes by Cooking level), the pantry (Eat / Sell)
-function gdCook(v, now) {
-  const c = Garden.cookLevel(S), L = Garden.level(S).lv, w = Garden.shop('cook');
-  const pantry = Garden.dishes().filter(d => Garden.have(S, d.out) > 0);
-  const lvl = `<div class="gd-cooklv"><img src="${gdArt('cookhouse')}" alt=""><div><b>Cooking Lv. ${c.lv}</b><span class="gd-cookbar"><i style="width:${c.max ? 100 : Math.round(c.exp / c.need * 100)}%"></i></span><small>${c.max ? 'Top level' : c.exp + '/' + c.need + ' EXP'} · lasting ATK +${Garden.cookPerLv.attack * (c.lv - 1)}, HP +${Garden.cookPerLv.health * (c.lv - 1)}</small></div></div>`;
-  const pan = `<div class="gd-pantry"><p class="gd-ohead">Pantry · eat a dish for a buff, or sell it</p>${pantry.length ? pantry.map(d => `<div class="gd-dish"><img src="${gdGood(d.out)}" alt=""><span><b>${Garden.goods[d.out].name} ×${Garden.have(S, d.out)}</b><small>${d.buff.text} · ${d.buff.h} h · sells for ${Garden.goods[d.out].sell}</small></span><button class="gd-mini2 gd-eat" onclick="gardenEat('${d.out}')">${denPlain}Eat</button><button class="gd-mini2" onclick="gardenSellDish('${d.out}')">${denPlain}Sell</button></div>`).join('') : '<p class="gd-empty">No dishes yet: cook one in the Cookhouse.</p>'}</div>`;
-  return `${gdStoreStrip(v)}<div class="gd-workscroll">${lvl}${gdShopCard(w, v, now, L)}${pan}</div>`;
-}
 function gardenEat(id, ok) {
   const run = Garden.activeBuffs(S).find(b => b.dish.out === id), barn = !!document.querySelector('#modal .gd-pop');
   if (run && !ok && run.left > 6e5) return sureAsk('Eat another one now?', [['know', `Still working for ${sureTime(run.left)}. The time starts again at ${run.dish.buff.h} h, it does not add up.`]], 'Eat', () => { gardenEat(id, true); if (barn) gardenBarn(); }, { back: barn ? gardenBarn : null });
   const d = Garden.eat(S, id); if (!d) { toast('No ' + Garden.goods[id].name + ' in the barn'); return; }
   const inBarn = !!document.querySelector('#modal .gd-pop'); save(); wallet(); showGarden(); if (inBarn) gardenBarn();
-}
-function gardenSellDish(id) { const g = Garden.sell(S, id, 1); if (!g) return; save(); wallet(); showGarden(); }
-// Pets tab: every garden pet, adopt (gold / prisms), out in the garden or resting
-function gdPets(v) {
-  const L = Garden.level(S).lv;
-  return `<div class="gd-workscroll"><p class="gd-ohead">Garden pets · ${Garden.outCount(v)}/${Garden.outMax} out in the garden · only pets out give their perk</p><div class="gd-petgrid">${Garden.petsList.map(p => {
-    const own = v.pets.includes(p.id), out = v.out.includes(p.id), why = Garden.adoptWhy(S, p.id), price = p.gold ? `${uiIcon('gold')}${fmt(p.gold)}` : `<img src="${artPath('ui-prism')}" alt="">${p.prisms}`;
-    const btn = own ? `<button class="gd-mini2 ${out ? 'on' : ''}" ${!out && !p.pact && Garden.outCount(v) >= Garden.outMax ? 'disabled' : ''} onclick="gardenPetOut('${p.id}',${!out})">${denPlain}${out ? 'In the garden ✓' : 'Send out'}</button>` : p.pact && !Garden.pactOn(S) ? `<button class="gd-lockchip" onclick="pactOpen('pact','garden')">${denPlain}${wico('friends')} With a friendship</button>` : L < p.lv ? `<span class="gd-lockchip">${wico('lock')} Garden Lv. ${p.lv}</span>` : `<button class="gd-mini2 gd-adopt" ${why ? 'disabled' : ''} onclick="gardenAdopt('${p.id}')">${denPlain}Adopt · ${p.pact ? 'Free' : price}</button>`;
-    return `<div class="gd-petcard ${own ? 'own' : ''} ${out ? 'out' : ''}"><button class="gd-petpic" onclick="gardenPetCard('${p.id}')">${denPlain}<img src="${gdArt('pet-' + p.id)}" alt="${p.kind}"></button><b>${p.name}</b><small class="gd-kind">${p.kind}</small><small class="gd-perk">${p.text}</small>${btn}</div>`;
-  }).join('')}</div></div>`;
-}
-// pets out stand on the garden / farm pictures with a gentle idle sway (pictures, not buttons: animation is fine).
-// beds: [left %, bottom %] of the room; farm: [left %, top %] of the tall farm map
-const GD_PET_SPOTS = { beds: [[0.5, 10], [86.5, 10], [44.5, 30.5], [20, 2], [68, 2]], farm: [[47, 5.5], [28, 77.5], [56, 78.5], [36, 40], [62, 40]] };
-function gdPetLayer(v, view) {
-  const spots = GD_PET_SPOTS[view] || [], pa = Garden.pactOn(S), outs = v.out.filter(id => pa || !Garden.pet(id)?.pact); if (!spots.length || !outs.length) return '';
-  return `<div class="gd-petlayer ${view}">${outs.slice(0, spots.length).map((id, i) => `<button class="gd-walker" style="left:${spots[i][0]}%;${view === 'farm' ? 'top' : 'bottom'}:${spots[i][1]}%;--d:${(i * .9).toFixed(1)}s" onclick="gardenPetCard('${id}')" aria-label="${Garden.pet(id).name}">${denPlain}<img src="${gdArt('pet-' + id)}" alt=""></button>`).join('')}</div>`;
 }
 function gardenPetCard(id) {
   const p = Garden.pet(id), v = Garden.state(S), own = v.pets.includes(id), out = v.out.includes(id), why = Garden.adoptWhy(S, id);
@@ -545,6 +399,6 @@ function gardenPetPat(id) {
 }
 function gardenAdopt(id) {
   const p = Garden.adopt(S, id); if (!p) { toast(Garden.adoptWhy(S, id) || 'Cannot adopt'); return; } save(); wallet(); if ($('#modal').open) $('#modal').close(); showGarden();
-  resultShow({ title: 'Pet adopted!', kicker: p.kind, win: true, body: `<img class="gd-win" src="${gdArt('pet-' + id)}" alt=""><p class="wr-note"><b>${p.name}</b> moves into your garden. ${p.text}.${Garden.state(S).out.includes(id) ? '' : ' Send it out in the Pets tab to use its perk.'}</p>`, buttons: [['Welcome!', 'gold', '']] });
+  resultShow({ title: 'Pet adopted!', kicker: p.kind, win: true, body: `<img class="gd-win" src="${gdArt('pet-' + id)}" alt=""><p class="wr-note"><b>${p.name}</b> moves into your garden. ${p.text}.${Garden.state(S).out.includes(id) ? '' : ' Let it outside (Pets) and it helps you.'}</p>`, buttons: [['Welcome!', 'gold', '']] });
 }
 function gardenPetOut(id, out, card) { if (!Garden.setOut(S, id, out)) { toast('Only ' + Garden.outMax + ' pets can be out at once'); return; } save(); showGarden(); if (card) gardenPetCard(id); }

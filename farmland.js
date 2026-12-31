@@ -1,0 +1,141 @@
+'use strict';
+// The Sky Garden as ONE place (2026-12-31, from the user's photos of a farm she plays; "on one field it also came out beautifully"): beds, animals, the six houses, pond, pets and the
+// Order Board stand on one floating island. What is ready hangs over its place and is taken with one tap. A tap on a house opens its dresser: what she has of its goods on the upper shelf,
+// what is being made on the lower one, the recipes as squares below. Rules, prices and saves are those of garden.js (Garden); this file only draws. CSS `.gfl-*` (stage.css, before the generated tail).
+// Places are points of the painting `garden-land` at 1440 x 960: [x, y of the feet, width].
+const GFL_BED = [[565, 292], [742, 284], [560, 468], [730, 460], [566, 644], [742, 636]];
+const GFL_HOUSE = { mill: [950, 268], bakery: [1115, 268], dairy: [1284, 268], loom: [944, 448], kitchen: [1124, 448], cook: [1310, 448] };
+const GFL_HERD = { hen: [134, 288, 56, 54], sheep: [150, 224, 54, 72], cow: [142, 456, 56, 88], pig: [128, 520, 58, 66] };   // first of six: x, y, step, width
+const GFL_PET = { dog: [1086, 690, 90], cat: [640, 752, 74], bunny: [470, 700, 66], duck: [352, 664, 58], hedgehog: [835, 742, 64], fox: [905, 330, 78], pupl: [700, 158, 72], pupc: [470, 350, 72] };
+const GFL_FEED = { hen: 'wheat', cow: 'carrot', sheep: 'potato', pig: 'corn' };
+let gflShop = '', gflRec = {}, gflX = null, gflSize = '', gflMe = [872, 610], gflUpQ = [];
+const gflPic = id => gdArt(id === 'cook' ? 'cookhouse' : id), gflAt = (x, y, w) => `left:${(x / 14.4).toFixed(2)}%;top:${(y / 9.6).toFixed(2)}%;width:${(w / 14.4).toFixed(2)}%;z-index:${Math.round(y)}`;
+const gflShort = ms => { const m = Math.ceil(ms / 6e4), h = Math.floor(m / 60); return ms < 6e4 ? Math.ceil(ms / 1e3) + 's' : h ? h + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '') : m + 'm'; };
+const gflTime = (at, now) => `<b class="gfl-t" data-gfl="${at}">${gflShort(at - now)}</b>`, gflBub = (src, n = '', cls = '') => `<i class="gfl-bub ${cls}"><img src="${src}" alt="">${n ? `<em>${n}</em>` : ''}</i>`;
+// what flies up over a place after a tap: [x, y, picture, words]
+function gflUp(x, y, src, n) { gflUpQ.push([x, y, src, n]); }
+function gflBed(i, v, now) {
+  const [x, y] = GFL_BED[i], p = v.plots[i], soil = `<img src="${gdArt('plot')}" alt="">`, st = gflAt(x, y, 156);
+  if (i >= v.open) return `<button class="gfl-o gfl-off" style="${st}" onclick="gardenBuyBed(${i})" aria-label="New bed">${denPlain}${soil}<b class="gfl-t">${i === v.open ? `${uiIcon('gold')}${fmt(Garden.bedPrice[i])}` : wico('lock')}</b></button>`;
+  if (!p) return `<button class="gfl-o" style="${st}" onclick="gflPlant(${i})" aria-label="Plant">${denPlain}${soil}<b class="gfl-plus">+</b></button>`;
+  const ripe = Garden.ripe(p, now); return `<button class="gfl-o" style="${st}" onclick="gflReap(${i})" aria-label="${Garden.seed(p.seed).name}">${denPlain}${soil}<img class="gfl-crop ${ripe ? 'ripe' : ''} ${p.seed}" src="${gdStage(p, now)}" alt="">${ripe ? '<i class="gfl-s a"></i><i class="gfl-s b"></i><i class="gfl-s c"></i>' : gflTime(p.at, now)}</button>`;
+}
+// one sign over every herd: its goods (how many), else what it wants to eat, else the time of the next one
+function gflHerds(v, now) {
+  const next = Garden.nextAnimal(S); return Garden.animals.map((a, ai) => {
+    const [x, y, step, w] = GFL_HERD[a.k], base = ai * Garden.perKind, have = v.farm.slice(base, base + Garden.perKind), name = a.k === 'sheep' ? 'Sheep' : a.name + 's';
+    let o = have.map((f, i) => `<button class="gfl-o" style="${gflAt(x + i * step, y + (i % 2 ? -13 : 0), w)}" onclick="gflHerd(${ai})" aria-label="${name}">${denPlain}<img src="${gdArt(a.k)}" alt=""></button>`).join('');
+    if (next && next.k === a.k) { const i = have.length; o += `<button class="gfl-o gfl-new" style="${gflAt(x + i * step, y + (i % 2 ? -13 : 0), w)}" onclick="gardenBuyAnimal()" aria-label="Buy ${a.name}">${denPlain}<img src="${gdArt(a.k)}" alt=""><b class="gfl-t">${uiIcon('gold')}${next.cost >= 1e4 ? Math.round(next.cost / 1e3) + 'K' : fmt(next.cost)}</b></button>`; }
+    if (!have.length) return o; const ok = have.filter(f => !Garden.hungry(f) && now >= f.at).length, hun = have.filter(f => Garden.hungry(f)).length, feed = v.feed[a.eat] || 0, soon = Math.min(...have.filter(f => !Garden.hungry(f)).map(f => f.at)), mx = x + (Math.min(have.length, 6) - 1) * step / 2, top = y - w * 1.08 - 6;
+    const s = ok ? gflBub(gdGood(a.prod), ok) : hun ? gflBub(gdArt('i-' + a.eat), hun, feed ? 'eat' : 'eat no') : gflTime(soon, now);
+    return o + `<button class="gfl-sign" style="left:${(mx / 14.4).toFixed(2)}%;top:${(top / 9.6).toFixed(2)}%;z-index:${Math.round(y) + 30}" onclick="gflHerd(${ai})" aria-label="${name}">${denPlain}${s}</button>`;
+  }).join('');
+}
+function gflHouses(v, now, L) {
+  return Garden.shopsList.map(w => {
+    const [x, y] = GFL_HOUSE[w.id], q = v.shops[w.id], st = gflAt(x, y, 158);
+    if (!q) return `<button class="gfl-o gfl-off gfl-house" style="${st}" onclick="gflBuild('${w.id}')" aria-label="${w.name}">${denPlain}<img src="${gflPic(w.id)}" alt=""><b class="gfl-t off">${L < w.lv ? `${wico('lock')}Lv. ${w.lv}` : `${uiIcon('gold')}${fmt(w.price)}`}</b></button>`;
+    const ok = q.jobs.filter(j => now >= j.at), s = ok.length ? gflBub(gdGood(w.recipes[ok[0].r].out), ok.length > 1 ? ok.length : '', 'big') : q.jobs.length ? gflTime(q.jobs[0].at, now) : '<b class="gfl-zz">z z z</b>';
+    return `<button class="gfl-o gfl-house" style="${st}" onclick="gflHouse('${w.id}')" aria-label="${w.name}">${denPlain}<img src="${gflPic(w.id)}" alt="">${s}</button>`;
+  }).join('');
+}
+function gflPets(v) { const pa = Garden.pactOn(S); return v.out.filter(id => pa || !Garden.pet(id)?.pact).map(id => `<button class="gfl-o" style="${gflAt(...GFL_PET[id])}" onclick="gardenPetCard('${id}')" aria-label="${Garden.pet(id).name}">${denPlain}<img src="${gdArt('pet-' + id)}" alt=""></button>`).join(''); }
+function gflBoard(now) {
+  const b = Garden.board(S, now), ok = b.filter(o => Garden.canDeliver(S, o, now)).length, ids = [...new Set(b.filter(o => now >= o.at).flatMap(o => Object.keys(o.need)))].slice(0, 3);
+  return `<button class="gfl-board" onclick="gflOrders()" aria-label="Orders">${denPlain}${ids.map(k => `<i><img src="${gdGood(k)}" alt=""></i>`).join('')}${ok ? '<em class="mk"></em>' : ''}</button>`;
+}
+function showGarden() {
+  clearInterval(gardenTimer); const v = Garden.state(S), now = Date.now(), L = Garden.level(S), view = document.querySelector('.gfl-view'); if (view) gflX = [view.scrollLeft, view.scrollTop];
+  const want = gardenTab; gardenTab = 'beds'; if (want === 'cook') gflShop = v.shops.cook ? 'cook' : ''; else if (want.startsWith('h-')) gflShop = v.shops[want.slice(2)] ? want.slice(2) : '';
+  if (gflShop && !v.shops[gflShop]) gflShop = '';
+  const m = $('#main'), W = m.clientWidth || 1376, H = m.clientHeight || 925; let mw = Math.max(W, H * 1.5), mh = mw / 1.5; if (mw > W && mw < W * 1.05) { mw = W; mh = H; } gflSize = W + 'x' + H;
+  const ci = Garden.chests.findIndex((c, i) => !v.got.includes(i)), chest = Garden.chests[ci], buffs = Garden.activeBuffs(S, now), dewy = Garden.waterMax(S) - v.today.water, home = typeof yardOpen === 'function' && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, Unlocks.list.find(u => u.id === 'yard')));
+  m.innerHTML = `<section class="gfl-room" style="--u:${(mw / 1440).toFixed(4)}px;--land:url('${gdArt('land')}');--shelf:url('${gdArt('shelf')}');--gflbtn:url('${artPath('ui-btn-gold')}')">
+   <div class="gfl-view"><div class="gfl-map" style="width:${mw}px;height:${mh}px" onclick="gflWalk(event)">${GFL_BED.map((_, i) => gflBed(i, v, now)).join('')}${gflHerds(v, now)}${gflHouses(v, now, L.lv)}${gflPets(v)}${gflBoard(now)}
+    ${chest ? `<button class="gfl-o gfl-chest" style="${gflAt(1010, 612, 58)}" onclick="gardenChest(${ci})" aria-label="Harvest chest">${denPlain}${bagIcon(chest.id)}<b class="gfl-t">${Math.min(v.harvests, chest.at)}/${chest.at}</b></button>` : ''}
+    <div class="gfl-me" id="gflMe" style="left:${gflMe[0] / 14.4}%;top:${gflMe[1] / 9.6}%;z-index:${Math.round(gflMe[1])}"><img src="${typeof pcHeroFig === 'function' ? pcHeroFig() : ''}" alt=""></div></div></div>
+   <div class="gfl-top"><span class="kit-tag">${wico('sprout')}Lv. ${L.lv}<i class="gfl-xp" style="--p:${Math.round(L.exp / L.need * 100)}%"></i></span><span class="kit-tag"><img src="${gdArt('can')}" alt="">${Math.max(0, dewy)}</span><span class="kit-tag gfl-g">${uiIcon('gold')}${typeof homeNum === 'function' ? homeNum(S.gold) : fmt(S.gold)}</span><button data-back aria-label="Back" onclick="gflBack()">‹</button></div>
+   ${buffs.length ? `<div class="gfl-buffs">${buffs.map(x => `<button onclick="gardenBuffInfo('${x.dish.out}')" aria-label="${Garden.goods[x.dish.out].name}">${denPlain}<img src="${gdGood(x.dish.out)}" alt=""><b class="gfl-t" data-gfl="${x.until}">${gflShort(x.left)}</b></button>`).join('')}</div>` : ''}
+   ${gflShop ? gflDresser(gflShop, v, now) : `<div class="gfl-foot"><div class="gfl-bar"><button onclick="gflAll()">${denPlain}<img src="${gdArt('egg')}" alt=""><span>Collect</span></button><button onclick="gardenBarn()" data-pic="casket">${denPlain}<span>Store</span></button><button onclick="gflOrders()" data-pic="scroll">${denPlain}<span>Orders</span></button><button onclick="gflPetList()" data-pic="paw">${denPlain}<span>Pets</span></button><button onclick="gardenFriends()" data-pic="friends">${denPlain}<span>Friends</span></button>${home && (m.clientWidth || 999) > 560 ? `<button onclick="yardOpen('garden')">${denPlain}<img src="${artPath('drawer-yard')}" alt=""><span>Home</span></button>` : ''}<button onclick="gardenRules()" data-pic="book">${denPlain}<span>Rules</span></button></div></div>`}
+  </section>`;
+  bagArtVars(); const q = document.querySelector('.gfl-view'); if (q) { if (!gflX) gflX = [Math.max(0, mw * .5 - W / 2), 0]; q.scrollLeft = gflX[0]; q.scrollTop = gflX[1]; }
+  const map = document.querySelector('.gfl-map'); for (const [x, y, src, n] of gflUpQ.splice(0)) if (map?.style) { const e = document.createElement('div'); e.className = 'gfl-up'; if (!e.style) continue; e.style.cssText = `left:${x / 14.4}%;top:${y / 9.6}%`; e.innerHTML = `<img src="${src}" alt=""><b>${n}</b>`; map.append(e); setTimeout(() => e.remove(), 1300); }
+  gardenTimer = setInterval(gflTick, 1000);
+  if (want === 'orders') gflOrders(); else if (want === 'pets') gflPetList();
+}
+function gflTick() {
+  if (screen !== 'garden' || !document.querySelector('.gfl-room')) { clearInterval(gardenTimer); return; }
+  const t = Date.now(), m = $('#main'); let redo = m.clientWidth + 'x' + m.clientHeight !== gflSize; if (redo) gflX = null;
+  document.querySelectorAll('[data-gfl]').forEach(e => { const ms = +e.dataset.gfl - t; if (ms <= 0) redo = true; else { const s = gflShort(ms); if (e.textContent !== s) e.textContent = s; } });
+  if (redo) { const o = document.querySelector('#modal[open] .gfl-orders'); showGarden(); if (o) gflOrders(); }
+}
+function gflBack() { if (gflShop) { gflShop = ''; showGarden(); } else { gflX = null; go('home'); } }
+// she strolls where the finger taps the grass, and to whatever is taken; only the picture moves (one transition)
+function gflGo(x, y) { const e = $('#gflMe'); x = Math.max(480, Math.min(1080, x)); y = Math.max(180, Math.min(745, y)); const d = Math.hypot(x - gflMe[0], y - gflMe[1]); if (!e || d < 12) return; e.classList.toggle('left', x < gflMe[0]); e.style.transitionDuration = (d / 210).toFixed(2) + 's'; gflMe = [x, y]; e.style.left = x / 14.4 + '%'; e.style.top = y / 9.6 + '%'; e.style.zIndex = Math.round(y); }
+function gflWalk(e) { if (e.target.closest?.('button')) return; const b = document.querySelector('.gfl-map').getBoundingClientRect(); gflGo((e.clientX - b.left) / b.width * 1440, (e.clientY - b.top) / b.height * 960); }
+function gflPlant(i) { gardenSeeds(i); }
+// what a bed can grow: a square with the plant (in the corner who eats it), its time and price
+function gardenSeeds(bed) {
+  const L = Garden.level(S).lv, sd = gdLast[bed] && Garden.seed(gdLast[bed]), again = sd && Garden.unlocked(S, Garden.seeds.indexOf(sd)) && S.gold >= sd.price;
+  popup(`<div class="gd-pop gfl-pop"><h2>Choose a seed</h2>${again ? `<button class="gd-big" onclick="gardenPlant(${bed},'${sd.id}')">${denPlain}${sd.name} again · ${uiIcon('gold')}${fmt(sd.price)}</button>` : ''}<div class="gfl-seeds">${Garden.seeds.map((x, i) => { const ok = Garden.unlocked(S, i), cash = S.gold >= x.price, feed = Object.keys(x.give.feed || {})[0], eat = feed && Garden.feeds.find(f => f.id === feed).eats, g = x.give;
+    return `<div><button class="gfl-q ${!ok ? 'lk' : cash ? 'ok' : 'no'}" ${ok && cash ? `onclick="gardenPlant(${bed},'${x.id}')"` : 'disabled'} aria-label="${x.name}">${denPlain}<img src="${gdArt(x.id)}" alt="">${eat ? `<img class="eat" src="${gdArt(eat)}" alt="">` : ''}${ok ? '' : `<b>Lv. ${Garden.seedLv(i)}</b>`}</button><b>${x.name}</b><span>${gflShort(x.min * 6e4)}</span><span>${uiIcon('gold')}${fmt(x.price)}</span></div>`; }).join('')}</div></div>`);
+}
+// --- taking things
+function gflReapOne(i) {
+  const r = Garden.harvest(S, i); if (!r) return false; gdLast[i] = r.seed.id; if (typeof trailTick === 'function') trailTick('harvest'); const [x, y] = GFL_BED[i], n = Object.values(r.feed || r.crop || {})[0];
+  gflUp(x, y - 90, gdArt(r.seed.id), n ? '+' + n : r.gold ? '+' + fmt(r.gold) : '+' + (r.stone || r.gem || r.essence || 1)); return true;
+}
+function gflReap(i) { const v = Garden.state(S); if (!Garden.ripe(v.plots[i])) return gardenTap(i); if (gflReapOne(i)) { save(); wallet(); wowSfx?.('star'); showGarden(); } }
+function gflHerdOne(ai) {
+  const v = Garden.state(S), a = Garden.animals[ai], base = ai * Garden.perKind, now = Date.now(), [x, y, step] = GFL_HERD[a.k]; let got = 0, fed = 0;
+  for (let i = base; i < Math.min(v.farm.length, base + Garden.perKind); i++) { const f = v.farm[i]; if (!Garden.hungry(f) && now >= f.at && Garden.collect(S, i)) got++; if (Garden.hungry(v.farm[i]) && Garden.feed(S, i)) fed++; }
+  if (got) gflUp(x + step * 2.5, y - 70, gdGood(a.prod), '+' + got); else if (fed) gflUp(x + step * 2.5, y - 70, gdArt('i-' + a.eat), '−' + fed); return got + fed;
+}
+function gflHerd(ai) {
+  const a = Garden.animals[ai], v = Garden.state(S); if (gflHerdOne(ai)) { save(); wallet(); wowSfx?.('star'); showGarden(); return; }
+  if (v.farm.slice(ai * Garden.perKind, (ai + 1) * Garden.perKind).some(f => Garden.hungry(f))) ydSource(a.eat, '', 1);
+}
+function gflTakeHouse(id) { const w = Garden.shop(id), out = Garden.collectShop(S, id), [x, y] = GFL_HOUSE[id]; if (out.length) gflUp(x, y - 130, gdGood(out[0]?.out || out[0]?.id || out[0]), '+' + out.length); return out.length; }
+function gflHouse(id) { const q = Garden.state(S).shops[id]; if (!q) return gflBuild(id); if (q.jobs.some(j => Date.now() >= j.at)) { gflTakeHouse(id); save(); wowSfx?.('star'); if (Garden.state(S).shops[id].jobs.length) return showGarden(); } gflShop = id; showGarden(); }
+function gflAll() {
+  const v = Garden.state(S), now = Date.now(); let n = 0; v.plots.forEach((p, i) => { if (Garden.ripe(p, now) && gflReapOne(i)) n++; }); Garden.animals.forEach((a, i) => { n += gflHerdOne(i); }); for (const id of Object.keys(v.shops)) n += gflTakeHouse(id);
+  if (!n) return toast('Nothing is ready yet'); save(); wallet(); wowSfx?.('prism'); showGarden();
+}
+function gflBuild(id) {
+  const w = Garden.shop(id), L = Garden.level(S).lv; popup(`<div class="gd-pop gfl-pop"><h2>${w.name}</h2><img class="gfl-big" src="${gflPic(id)}" alt=""><div class="gfl-row">${w.recipes.slice(0, 5).map(r => `<span class="gfl-q"><img src="${gdGood(r.out)}" alt=""></span>`).join('')}</div>${L < w.lv ? `<p>Opens at Garden Lv. ${w.lv} (you: ${L}).</p>` : `<button class="gd-big" ${S.gold < w.price ? 'disabled' : ''} onclick="$('#modal').close();gardenShopBuy('${id}')">${denPlain}Build · ${uiIcon('gold')} ${fmt(w.price)}</button>`}</div>`);
+}
+// --- the dresser of a house
+function gflDresser(id, v, now) {
+  const w = Garden.shop(id), q = v.shops[id], order = w.recipes.map((rc, r) => ({ rc, r, why: Garden.recipeWhy(S, w, rc) })).sort((a, b) => (a.rc.clv || a.rc.lv || 0) - (b.rc.clv || b.rc.lv || 0) || a.r - b.r), can = o => !o.why && Object.entries(o.rc.need).every(([k, n]) => Garden.have(S, k) >= n);
+  if (gflRec[id] == null) gflRec[id] = (order.find(can) || order[0]).r; const o = order.find(x => x.r === gflRec[id]), rc = o.rc, full = q.jobs.length >= Garden.queue, c = w.cook && Garden.cookLevel(S);
+  const mine = order.filter(x => Garden.have(S, x.rc.out) > 0).slice(0, 5), pad = (a, n) => a.concat(Array(Math.max(0, n - a.length)).fill('<span class="e"></span>')).join('');
+  return `<div class="gfl-dim" onclick="gflBack()"></div><div class="gfl-dr"><div class="gfl-shelf"><h3>${w.name}${c ? ` · Lv. ${c.lv}` : ''}</h3><div class="gfl-line up">${pad(mine.map(x => `<button onclick="gflGood('${x.rc.out}')" aria-label="${Garden.goods[x.rc.out].name}">${denPlain}<img src="${gdGood(x.rc.out)}" alt=""><b>${Garden.have(S, x.rc.out)}</b></button>`), 5)}</div>
+    <div class="gfl-line lo">${pad(q.jobs.map(j => { const g = w.recipes[j.r].out; return now >= j.at ? `<button onclick="gflTakeHouse('${id}');save();showGarden()" aria-label="Take">${denPlain}<img src="${gdGood(g)}" alt=""></button>` : `<span class="w"><img src="${gdGood(g)}" alt="">${gflTime(j.at, now)}</span>`; }), Garden.queue)}</div></div>
+   <div class="gfl-rec kit-plate"><div class="gfl-tl">${order.map(x => `<button class="gfl-q ${x.r === o.r ? 'on' : ''} ${x.why ? 'lk' : can(x) ? 'ok' : ''}" onclick="gflRec['${id}']=${x.r};gflKeep()" aria-label="${Garden.goods[x.rc.out].name}">${denPlain}<img src="${gdGood(x.rc.out)}" alt="">${x.why ? `<b>${/(\d+)$/.test(x.why) ? 'Lv. ' + x.why.match(/(\d+)$/)[1] : wico('lock')}</b>` : ''}</button>`).join('')}</div>
+    <div class="gfl-nm"><b>${Garden.goods[rc.out].name}</b>${rc.buff ? `<small>${rc.buff.text}, ${rc.buff.h} h</small>` : ''}</div>
+    <div class="gfl-in">${gdNeed(rc.need)}<span class="gfl-min">${wico('time')}${gflShort(Garden.jobMs(S, rc))}</span><button class="gfl-go" ${o.why || full || !can(o) ? 'disabled' : ''} onclick="gflMake('${id}',${o.r})">${denPlain}${w.cook ? 'Cook' : 'Make'}</button></div>${o.why ? `<p class="gfl-why">${o.why}</p>` : full ? '<p class="gfl-why">The shelf is full</p>' : ''}</div></div>`;
+}
+function gflKeep() { const t = document.querySelector('.gfl-tl')?.scrollTop || 0; showGarden(); const e = document.querySelector('.gfl-tl'); if (e) e.scrollTop = t; }
+function gflMake(id, r) { if (Garden.make(S, id, r)) { save(); wowSfx?.('tap'); gflKeep(); } }
+// --- pop-ups: one good, the store, the orders, the pets
+function gflGood(id) {
+  const n = Garden.have(S, id), g = Garden.goods[id], d = Garden.dish(id); if (!n) return gardenBarn();
+  popup(`<div class="gd-pop gfl-pop"><h2>${g.name}</h2><img class="gfl-big" src="${gdGood(id)}" alt=""><p>You have ${fmt(n)}.${d ? ` Eat one: <b>${d.buff.text}</b> for ${d.buff.h} h.` : ''}</p><div class="gfl-row">${d ? `<button class="gd-big" onclick="gardenEat('${id}')">${denPlain}Eat</button>` : ''}<button class="gd-big" onclick="gflSell('${id}',1)">${denPlain}Sell 1 · ${uiIcon('gold')}${fmt(g.sell)}</button>${n > 1 ? `<button class="gd-big" onclick="gflSell('${id}',${n})">${denPlain}Sell all · ${uiIcon('gold')}${fmt(g.sell * n)}</button>` : ''}</div></div>`);
+}
+function gflSell(id, n) { if (!Garden.sell(S, id, n)) return; save(); wallet(); wowSfx?.('coin'); const shop = gflShop; showGarden(); if (Garden.have(S, id)) gflGood(id); else if (shop) $('#modal').close(); else gardenBarn(); }
+function gardenBarn() {
+  const ids = Object.keys(Garden.goods).filter(k => !Garden.goods[k].herb && Garden.have(S, k) > 0);
+  popup(`<div class="gd-pop gfl-pop"><h2>Store</h2>${ids.length ? `<div class="gfl-tiles">${ids.map(k => `<button class="gfl-q ok" onclick="gflGood('${k}')" aria-label="${Garden.goods[k].name}">${denPlain}<img src="${gdGood(k)}" alt=""><b>${fmt(Garden.have(S, k))}</b></button>`).join('')}</div><p>Tap a thing to sell it. A dish can be eaten.</p>` : '<p>Nothing here yet. Harvest a bed or collect eggs.</p>'}</div>`);
+}
+function gflOrders() {
+  const now = Date.now(), left = Garden.bundleLeft(S), b = Garden.board(S, now);
+  popup(`<div class="gd-pop gfl-pop gfl-orders"><h2>Orders</h2>${b.map((o, i) => { if (now < o.at) return `<div class="gfl-or wait"><span>A new order in ${gflTime(o.at, now)}</span></div>`; const p = Garden.orderPay(S, o), ok = Garden.canDeliver(S, o, now);
+    return `<div class="gfl-or"><div class="gfl-on">${Object.entries(o.need).map(([k, n]) => { const h = Garden.have(S, k); return `<span class="gfl-q ${h >= n ? 'ok' : 'no'}" role="button" onclick="ydSource('${k}','',${n})"><img src="${gdGood(k)}" alt=""><b>${Math.min(h, 999)}/${n}</b></span>`; }).join('')}</div><div class="gfl-op"><span>${uiIcon('gold')}${fmt(p.gold)}</span>${p.bundle ? `<span>${bagIcon('stonebag')}${p.bundle}</span>` : ''}</div><button class="gd-big" ${ok ? '' : 'disabled'} onclick="gflDeliver(${i})">${denPlain}Deliver</button><button class="gfl-swap" onclick="gflSkip(${i})" aria-label="Another order">${denPlain}${wico('renew')}</button></div>`; }).join('')}<p>${left ? `${left} more today bring crystals too.` : 'Crystals come again tomorrow.'}</p></div>`);
+}
+function gflDeliver(i) { if (!Garden.deliver(S, i)) return; save(); wallet(); wowSfx?.('coin'); showGarden(); gflOrders(); }
+function gflSkip(i) { if (Garden.skipOrder(S, i)) { save(); showGarden(); gflOrders(); } }
+function gflPetList() {
+  const v = Garden.state(S), L = Garden.level(S).lv; popup(`<div class="gd-pop gfl-pop"><h2>Garden pets</h2><p>${Garden.outCount(v)} of ${Garden.outMax} are outside. Only those help.</p>${Garden.petsList.map(p => { const own = v.pets.includes(p.id), out = v.out.includes(p.id), why = Garden.adoptWhy(S, p.id);
+    return `<div class="gfl-or gfl-pt"><img src="${gdArt('pet-' + p.id)}" alt="" onclick="gardenPetCard('${p.id}')"><span><b>${p.name}</b><small>${p.text}</small></span>${own ? `<button class="gd-big" ${!out && !p.pact && Garden.outCount(v) >= Garden.outMax ? 'disabled' : ''} onclick="gflPetOut('${p.id}',${!out})">${denPlain}${out ? 'Rest' : 'Outside'}</button>` : p.pact && !Garden.pactOn(S) ? `<button class="gd-big" onclick="pactOpen('pact','garden')">${denPlain}Friendship</button>` : `<button class="gd-big" ${why ? 'disabled' : ''} onclick="gardenAdopt('${p.id}')">${denPlain}${L < p.lv ? 'Lv. ' + p.lv : p.pact ? 'Free' : p.gold ? uiIcon('gold') + fmt(p.gold) : uiIcon('prism') + p.prisms}</button>`}</div>`; }).join('')}</div>`);
+}
+function gflPetOut(id, out) { if (Garden.setOut(S, id, out)) { save(); showGarden(); gflPetList(); } }
