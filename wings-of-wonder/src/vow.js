@@ -30,7 +30,7 @@ const Vow = {
   // Gift Shop (gold / prisms) and the balloon's packs (prisms only), open on the day of the event.
   wares: [{ id: 'rose', item: 'rose', n: 1, cost: { gold: 2000 }, limit: 10 }, { id: 'ring', item: 'ring', n: 1, cost: { prisms: 60 }, limit: 5 },
     { id: 'box', item: 'box', n: 1, cost: { prisms: 150 }, limit: 3 }],
-  packs: [{ id: 'p1', name: 'Breeze Pack', limit: 1, price: 60, was: 600, give: { rose: 12, ring: 1, chest1: 2 } },
+  packs: [{ id: 'p1', name: 'Breeze Pack', limit: 1, price: 55, was: 550, give: { rose: 12, ring: 1, chest1: 2 } },
     { id: 'p2', name: 'Cloud Pack', limit: 3, price: 190, was: 950, give: { rose: 18, ring: 3, chest2: 1 } },
     { id: 'p3', name: 'Sunrise Pack', limit: 5, price: 640, was: 3200, give: { ring: 9, box: 2, chest2: 2 } },
     { id: 'p4', name: 'Starlight Pack', limit: 5, price: 1220, was: 3050, give: { ring: 7, box: 5, chest3: 1 } }],

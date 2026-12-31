@@ -20,7 +20,7 @@ v.lock=V.lockStep*3;assert.equal(V.bonus({vow:v}).attack,2*V.lockStats.attack);
 assert.ok(V.claimGoal(v,0).give);assert.equal(V.claimGoal(v,0),null);
 // Shop and packs: only on the day, limits, wallet.
 const w={gold:5000,scales:100};assert.equal(V.buy(v,'rose',w,T0+2*day).err,'closed');let b=V.buy(v,'rose',w,T0);assert.ok(b.ok);assert.equal(w.gold,3000);assert.equal(V.buy(v,'p2',w,T0).err,'prisms');
-b=V.buy(v,'p1',w,T0);assert.ok(b.ok);assert.equal(w.scales,40);assert.equal(V.buy(v,'p1',{gold:0,scales:999},T0).err,'limit');
+b=V.buy(v,'p1',w,T0);assert.ok(b.ok);assert.equal(w.scales,45);assert.equal(V.buy(v,'p1',{gold:0,scales:999},T0).err,'limit');
 const rest=V.take(v,b.give);assert.equal(Object.keys(rest).join(),"chest1");assert.ok(!V.wares.some(x=>x.cost.crystal)&&!/crystal|pearl/i.test(JSON.stringify([V.names,V.goals,V.ranks,V.part,V.packs,V.transferCost]).replace(/pairpearl/g,"")),"no crystal or pearl in the event");
 // Treats of the dungeons: the first 20 wins of the day, enough for the goals: about half of them after 8 wins, all after 20.
 assert.equal(V.drop(v,T0+2*day),null,'no treats on other days');const sum={rose:0,ring:0,box:0};let at8=0;for(let i=1;i<=V.dropDaily;i++){const g=V.drop(v,T0);assert.ok(g.rose);for(const k in g)sum[k]+=g[k];if(i===8)at8=V.giftIds.reduce((a,k)=>a+sum[k]*V.gifts[k].pts,0)*V.mutual}

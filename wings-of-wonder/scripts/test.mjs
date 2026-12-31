@@ -2143,7 +2143,7 @@ vm.runInContext(`
  S.pearls=0;if(r.summonDraw(S,'basic',1,Math.random,T0).ok)throw Error('Unaffordable basic draw');
  // Advanced: Star Orbs or prisms; guarantees and the Summon Level.
  if(r.summonPay(S,'advanced',1)||r.summonDraw(S,'advanced',1,Math.random,T0).ok)throw Error('Advanced needs orbs or prisms');
- S.scales=30*45;const got=[];for(let i=0;i<45;i++)got.push(r.summonDraw(S,'advanced',1,()=>0,T0).results[0].rarity);
+ S.scales=32*45;const got=[];for(let i=0;i<45;i++)got.push(r.summonDraw(S,'advanced',1,()=>0,T0).results[0].rarity);
  if(S.scales!==0||got.slice(0,9).some(x=>x!=='Rare')||got[9]!=='Epic'||got[19]!=='Epic'||got[39]!=='Super Rare'||got.filter(x=>x==='Super Rare').length!==1||got[40]!=='Rare')throw Error('Guarantees '+got.join());
  if(S.summon.adv!==45||r.summonLevel(S).level!==5||r.summonLevel(S).into!==5||S.summon.gala.basic!==11)throw Error('Summon Level');
  // The Festival: quests for today's Basic summons pay Star Orbs and tokens; orbs pay for Advanced draws.
@@ -2169,10 +2169,10 @@ vm.runInContext(`
  // The room: Home > Summon opens it; four pages; the Pets room's own Summon page uses the same rule.
  if(!cityGroups.flat().some(x=>x[1]==='Summon'&&x[2]==='citySummon'))throw Error('Home Summon icon');
  S=defaults();S.pearls=2400;summonPage='Basic';openScreen('citySummon');let html=$('#main').innerHTML;
- if(!html.includes('Basic Summon')||!html.includes("summonDo('basic',10)")||!html.includes('scn-skip')||!html.includes('scn-wood'))throw Error('Basic page');
+ if(!html.includes('<strong>Basic</strong>')||!html.includes("summonDo('basic',10)")||!html.includes('scn-skip')||!html.includes('scn-wood'))throw Error('Basic page');
  summonDo('basic',10);if(S.pearls!==400||!S.summon||r.summonState(S).gala.basic!==10||!$('#modalBody').innerHTML.includes('Basic Summon')||!$('#modalBody').innerHTML.includes('sum-reveal'))throw Error('Draw from the room');
  summonSkipToggle();summonDo('basic',1);if($('#modalBody').innerHTML.includes('sum-reveal')||S.pearls!==200)throw Error('Skip');
- summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Basic summons')||!html.includes('mile'))throw Error('Festival page');
+ summonGo('Gala');html=$('#main').innerHTML;if(!html.includes('galaTake(0)')||!html.includes('80 Basic draws')||!html.includes('gm-mile'))throw Error('Festival page');
  galaTake(0);if(r.summonState(S).orbs!==1||!$('#main').innerHTML.includes('Claimed'))throw Error('Claim on the page');
  summonGo('Advanced');html=$('#main').innerHTML;if(!html.includes('Summon Level')||!html.includes('Super Rare</b> in')||html.includes("summonDo('advanced',1)\\" disabled"))throw Error('Advanced page');
  summonDo('advanced',1);if(r.summonState(S).orbs!==0||S.summon.adv!==1)throw Error('Advanced draw from the room');
@@ -2192,23 +2192,23 @@ vm.runInContext(`
  if(r.featEnds(T)!==M0+wk||r.featEnds(M0+wk)!==M0+2*wk||new Date(r.featEnds(T)).getUTCDay()!==1)throw Error('Featured until Monday');
  // Draws: a Star Orb or prisms like Advanced, no Advanced pity or Summon Level; every draw is a spark point.
  S=defaults();S.scales=0;if(r.summonPay(S,'featured',1)||r.summonDraw(S,'featured',1,Math.random,T).ok)throw Error('Featured needs orbs or prisms');
- S.scales=30;const seq=[.99,.1,.5];let d=r.summonDraw(S,'featured',1,()=>seq.shift(),T);
+ S.scales=32;const seq=[.99,.1,.5];let d=r.summonDraw(S,'featured',1,()=>seq.shift(),T);
  if(!d.ok||S.scales!==0||d.results[0].rarity!=='Super Rare'||!d.results[0].feat||d.results[0].id!==pool[0]||r.petShards(S,pool[0])!==r.summonShardN['Super Rare']||S.summon.feat.pts!==1||S.summon.adv!==0||S.summon.pityS!==0||S.summon.marks.s!==1)throw Error('One featured draw');
  // Bias: over many seeded draws half of the Super Rare results are the featured pet.
  let seed=7;const rng=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
- S=defaults();S.scales=30*4000;const sr={};let n=0;
+ S=defaults();S.scales=32*4000;const sr={};let n=0;
  for(let i=0;i<400;i++)for(const x of r.summonDraw(S,'featured',10,rng,T).results)if(x.rarity==='Super Rare'){n++;sr[x.id]=(sr[x.id]||0)+1}
  const share=sr[pool[0]]/n,other=Math.max(...Object.entries(sr).filter(([id])=>id!==pool[0]).map(([,c])=>c))/n;
  if(n<380||n>580||share<.42||share>.58||other>.12||Object.keys(sr).length!==10)throw Error('Featured share '+n+' '+share.toFixed(3)+' '+other.toFixed(3));
  // Spark: at 80 points take a whole pet of the featured pet's shards, once a week; points reset on Monday.
- S=defaults();S.scales=30*100;const id=pool[0];
+ S=defaults();S.scales=32*100;const id=pool[0];
  for(let i=0;i<79;i++)r.summonDraw(S,'featured',1,()=>0,T);
  if(r.featDue(S,T)||r.featClaim(S,T)||S.owned.includes(id))throw Error('Spark not full');
  r.summonDraw(S,'featured',1,()=>0,T);if(!r.featDue(S,T))throw Error('Spark full');
  const got=r.featClaim(S,T);if(!got||got.id!==id||got.shards!==r.petShardNeed||!got.isNew||!S.owned.includes(id)||r.featDue(S,T)||r.featClaim(S,T)||!S.summon.feat.took)throw Error('Spark claim');
  for(let i=0;i<20;i++)r.summonDraw(S,'featured',1,()=>0,T);if(r.featClaim(S,T)||r.summonState(S,T).feat.pts!==100)throw Error('Once a week');
  let next=r.summonState(S,M0+wk);if(next.feat.pts!==0||next.feat.took||next.feat.week!=='2026-12-07')throw Error('Spark resets with the week');
- S.scales=30*80;for(let i=0;i<80;i++)r.summonDraw(S,'featured',1,()=>0,M0+wk);const again=r.featClaim(S,M0+wk);if(!again||again.id!==pool[1])throw Error('Next week spark');
+ S.scales=32*80;for(let i=0;i<80;i++)r.summonDraw(S,'featured',1,()=>0,M0+wk);const again=r.featClaim(S,M0+wk);if(!again||again.id!==pool[1])throw Error('Next week spark');
  // Saves: old summon records (no feat) stay valid; bad feat records are refused.
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Featured save');
  const old={...S.summon};delete old.feat;if(!valid({...S,summon:old}))throw Error('Old summon save');
@@ -2219,7 +2219,7 @@ vm.runInContext(`
  if(!html.includes("summonGo('Featured')")||html.includes('feat-dot'))throw Error('Featured tab');
  summonGo('Featured');html=$('#main').innerHTML;const now=r.featPet(),nx=r.featPet(Date.now(),1),nm=x=>r.familiars.find(p=>p.id===x).name;
  if(!html.includes('well-feat')||!html.includes(nm(now))||!html.includes(nm(nx))||!html.includes('next: ')||!html.includes('featLeft')||!html.includes("summonDo('featured',10)")||!html.includes('Claim at 80'))throw Error('Featured page');
- summonDo('featured',10);if(S.scales!==2700||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Featured Summon'))throw Error('Draw from the Featured page');
+ summonDo('featured',10);if(S.scales!==2680||r.summonState(S).feat.pts!==10||!$('#modalBody').innerHTML.includes('Featured Summon'))throw Error('Draw from the Featured page');
  const v=r.summonState(S);v.feat.pts=80;S.summon=v;citySummon();html=$('#main').innerHTML;if(!html.includes('feat-dot')||!html.includes('featTake()'))throw Error('Spark ready on the page');
  featTake();if(!r.summonState(S).feat.took||!$('#main').innerHTML.includes('Claimed ✓')||$('#main').innerHTML.includes('feat-dot'))throw Error('Claim from the page');
  summonLeave();if(screen!=='home')throw Error('Featured back to the city');
