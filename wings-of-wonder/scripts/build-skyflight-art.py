@@ -11,3 +11,4 @@ def put(src, name, size, q=92, box=None):
     im.save(O / f'{name}.webp', quality=q, method=6); print(name, im.size, (O / f'{name}.webp').stat().st_size // 1024, 'KB')
 put('sky', 'skf-sky', None, 88); put('isles-a', 'skf-isles-a', None, 90); put('isles-b', 'skf-isles-b', None, 90); put('finds', 'skf-finds', (1440, 960), 93); put('clouds', 'skf-clouds', (1920, 1280), 90)
 put('concept', 'skf-card', (1200, 800), 92, (1400, 120, 2840, 1080))
+g = Image.open(I / 'guard.webp').convert('RGBA').resize((1920, 1280), Image.LANCZOS); g.save(O / 'skf-guard.webp', quality=86, method=6); print('skf-guard', g.size, (O / 'skf-guard.webp').stat().st_size // 1024, 'KB')
