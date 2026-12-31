@@ -233,7 +233,7 @@ if (typeof globalThis !== 'undefined') globalThis.Yard = Yard;
 
 // YARD_UI -----------------------------------------------------------------------------------------------------------
 // Places on the painting `yard-land`, in the units of the old one (its 1024 x 1536 stand in the middle, x may be below 0 or above 1024): a house = [name x, y, tap box x, y, w, h, where the neighbour stands x, y, over its door x, y]
-const YD_HOUSE = [[212, 552, 12, 219, 288, 314, 302, 548, 200, 352], [118, 908, -90, 533, 432, 381, 322, 912, 190, 640], [884, 552, 732, 224, 322, 317, 744, 572, 852, 352], [884, 880, 740, 541, 323, 331, 722, 905, 852, 655]];
+const YD_HOUSE = [[302, 548, 12, 219, 288, 314, 302, 548, 200, 352], [322, 912, -90, 533, 432, 381, 322, 912, 190, 640], [744, 571, 732, 224, 322, 317, 744, 572, 852, 352], [722, 904, 740, 541, 323, 331, 722, 905, 852, 655]];
 const YD_BUILD = { fountain: [512, 672, 138], table: [420, 862, 146], tree: [640, 852, 180], swing: [-150, 540, 170], pavilion: [1390, 730, 260], arch: [512, 990, 285] };
 const YL_ISLE = [1046, -8, 236];   // the museum on its own floating island in the night sky: x, y, width
 const YD_PIER = [[398, 1140], [626, 1140]];
