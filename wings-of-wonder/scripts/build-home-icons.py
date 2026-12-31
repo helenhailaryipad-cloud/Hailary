@@ -12,7 +12,7 @@ SHEETS = {'a': (4, 3, 'topup starter mythic day-xmas limited shop blessings summ
           'e': (4, 3, 'day-icefest day-lunar day-carnival day-valentine day-clover day-easter day-sakura day-summer day-harvest day-halloween day-friday day-thanks'),
           'f': (4, 3, 'm-guild m-synth m-rank m-gallery m-cards m-titles m-assist m-pact m-isle m-schedule m-guide m-tips'),
           # brighter ones painted later (2026-12-31); run these last, they replace the same names of a-f
-          'bright': (3, 2, 'wings boutique mythic blessings war mount'), 'cup-path': (2, 1, 'cup path')}
+          'bright': (3, 2, 'wings boutique mythic blessings war mount'), 'cup-path': (2, 1, 'cup path'), 'todo': (1, 1, 'todo')}
 LATE = set('wings boutique mythic blessings war mount'.split())
 def deep(q):   # the older sheets are a little pale: deeper middle tones, fuller colour (2026-12-31, the user: "clearer, brighter")
     a = np.asarray(q).astype(float); c = a[..., :3] / 255; l = (c * [.2126, .7152, .0722]).sum(-1, keepdims=True); y = l ** 1.32 * .97; a[..., :3] = np.clip(y + (c - l) * 1.28, 0, 1) * 255; return Image.fromarray(a.astype('uint8'))

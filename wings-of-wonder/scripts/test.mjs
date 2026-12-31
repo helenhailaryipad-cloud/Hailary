@@ -3328,7 +3328,7 @@ vm.runInContext(`{const s=defaults();s.xp=WonderProgress.xpAt(120);const t=NextT
  if(NextTask.pick(s,120,Date.now()).text!=='Run the EXP Forest')throw Error('next task second');
  for(const r of MustDo.list(s,120))fake[r.id]=999;MustDo.state(s).got=MustDo.track.map((x,k)=>k);
  if(NextTask.pick(s,120,Date.now()).kind!=='done'||NextTask.pick(s,120,Date.now(),{claim:'Mail',claimGo:"socialOpen('Mail')"}).kind!=='claim')throw Error('next task end');MustDo.count=oc;
- if(typeof homeNextTask!=='function'||!/nt-line/.test(homeNextTask()))throw Error('next task ui');}`,context);
+ if(typeof homeNextTask!=='function'||!/city-todo/.test(homeNextTask())||!ntRows().length)throw Error('next task ui');}`,context);
 // Every opener function that goes to a Level-road screen must be known to UNLOCK_CALLS, or a locked system looks open (Twin Mirage, Friendship)
 {const files=fs.readdirSync('src').filter(f=>f.endsWith('.js')),all=files.map(f=>fs.readFileSync('src/'+f,'utf8')).join('\n'),skip=new Set(['cityAction','homePowers','testCloudMap','goldInfo','rallyLeave','cloudHuntBack']);
  const [screens,calls]=vm.runInContext('[Object.fromEntries(Unlocks.list.flatMap(u=>u.screens.map(s=>[s,u.id]))),UNLOCK_CALLS]',context),miss=[];
@@ -3621,13 +3621,17 @@ vm.runInContext(`{
  for(const g of [{left:257,right:689,H:1180,B:236,floor:-53},{left:164,right:323,H:844,B:156,floor:-38}]){let last=9;for(let y=0;y>-2.2*g.B;y-=4){const k=T.sizeAt(y,g);if(k>last+1e-9)throw Error('higher is smaller');last=k}if(Math.abs(T.sizeAt(g.floor,g)-T.scaleAt(g.floor,g.H))>1e-9)throw Error('no jump in size at take-off');for(const [x,y,z] of LiveFig.isles(4,{...g,y0:620}))if(Math.abs(T.sizeAt(y-620,g)/z-1)>.12)throw Error('at an island she is as big as whoever stands there '+T.sizeAt(y-620,g)+' '+z)}
  for(const c of [{z:9,x:-50,y:9e3},{z:.2,x:0,y:0}]){T.view(c,820,1180);if(c.z<1||c.z>T.zoomMax||c.x<410/c.z-.01||c.x>820-410/c.z+.01||c.y<590/c.z-.01||c.y>1180-590/c.z+.01)throw Error('the view stays inside the painting '+JSON.stringify(c))}
 }`,context);
+vm.runInContext(`{ // she never hangs in the middle of the sky: the nearest island, or the ground when that is nearer; daily doors stand in Day Plan, sold things on home
+ const g={l:-100,r:100,floor:-38,B:156},I=[{id:'a',x:-60,y:-390,h:67},{id:'b',x:55,y:-290,h:67}];let p=Stroll.perch(50,-300,I,g,false);if(p[2].id!=='b'||p[0]>=55)throw Error('lands beside, towards the middle');if(Stroll.perch(-20,-400,I,g)[2].id!=='a')throw Error('nearest');if(Stroll.perch(0,-70,I,g)!==null||Stroll.perch(0,-300,[],g)!==null)throw Error('the ground is nearer');
+ const keep=S,scr=screen;S=defaults();S.xp=WonderProgress.xpAt(250);screen='home';home();const h=$('#main').innerHTML,left=h.slice(h.indexOf('city-left-events'),h.indexOf('city-extra'));for(const n of ['Top-up','Star Rites','Summon','Boutique','Market'])if(!left.includes(n))throw Error('sold on home: '+n);for(const n of ['Siege','Treasure','Blessings','Wishwell'])if(left.includes('>'+n+'<')||!homeDoors().includes('>'+n+'<'))throw Error('daily things stand in Day Plan: '+n);if(h.includes('homeAutoToggle')||h.includes('nt-line'))throw Error('no Auto, no plate on home');S=keep;screen=scr;
+}`,context);
 console.log('PASS: Stroll on home: answers at once, goes where she is sent, stays inside her area, zoom never shows past the painting.');
 
 vm.runInContext(`{
  const F=LiveFig,go={vx:1,up:1},no={vx:0,up:0};let s=F.fresh();for(let i=0;i<90;i++)F.step(s,go,1/60);if(!(s.hair<-.7&&s.yaw>.8))throw Error('hair trails, she turns '+JSON.stringify(s));
  let over=0;for(let i=0;i<240;i++){F.step(s,no,1/60);over=Math.max(over,s.hair)}if(!(over>.05)||Math.abs(s.hair)>.02)throw Error('hair swings past and settles '+over);
  const a=F.fresh(),b=F.fresh();for(let i=0;i<60;i++)F.step(a,go,1/60);for(let i=0;i<20;i++)F.step(b,go,1/20);if(Math.abs(a.hair-b.hair)>.03)throw Error('the same at 60 and 20 pictures a second');F.step(s,go,30);if(!Object.values(s).every(Number.isFinite))throw Error('a long pause breaks nothing');
- for(const g of [{left:257,right:689,y0:773,B:236},{left:188,right:323,y0:620,B:156}]){const L=F.isles(4,g);if(L.length<3||L.some(([x,y,s])=>x<g.left||x>g.right||y-g.B*s<g.y0*.17||y>g.y0-g.B*1.1))throw Error('every other player has an island in the free sky '+JSON.stringify(L));for(const a of L)for(const b of L)if(a!==b&&Math.abs(a[0]-b[0])<g.B*.47&&Math.abs(a[1]-b[1])<g.B*.47)throw Error('islands apart')}
+ for(const g of [{left:180,right:940,y0:945,B:254},{left:122,right:330,y0:667,B:156},{left:126,right:318,y0:512,B:133}]){const L=F.isles(4,g);if(L.length<2||L.some(([x,y,s])=>x<g.left||x>g.right||y-g.B*s<g.y0*.17||y>g.y0-g.B*1.1))throw Error('every other player has an island in the free sky '+JSON.stringify(L));for(const a of L)for(const b of L)if(a!==b&&Math.abs(a[0]-b[0])<g.B*.47&&Math.abs(a[1]-b[1])<g.B*.47)throw Error('islands apart')}
  const P=(n,o={})=>Array.from({length:n},(_,i)=>({id:'p'+i,from:'live',at:i+1,...o})),mine={id:'own1',from:'own',at:0};
  for(const sm of [true,false])for(const n of [0,1,3,5,8,30]){const L=[...P(n),mine],s=Together.seat(L,sm,0),cap=Together.floor[sm?0:1],isl=Together.islands[sm?0:1];if(!s.near.includes(mine)||s.near.length!==Math.min(cap,n+1)||s.isles.length!==Math.min(isl,Math.max(0,n+1-cap))||s.more!==Math.max(0,n+1-cap-isl)||s.isles.some(e=>s.near.includes(e)))throw Error('seats '+[sm,n,s.near.length,s.isles.length,s.more])}
  {const L=P(20),met=new Set();for(let k=0;k<20;k++)for(const e of Together.seat(L,false,k*Together.turnMs).isles)met.add(e.id);if(met.size!==17)throw Error('everyone gets an island in turn '+met.size);const a=Together.seat(L,false,0).near;for(const e of L)e.far=!a.includes(e);if(Together.seat([{id:'q',from:'live',at:0,mine:false},...L],false,0).near.some(e=>e.id==='q'))throw Error('nobody loses the place on the platform')}
@@ -4039,7 +4043,7 @@ vm.runInContext(`{const L=Lake,F=MoonwaterFish,day=864e5,t=Date.UTC(2027,0,3,12)
 console.log('PASS: Moonwater Lake: ten casts that wait, guests of the month, golden fish, basket for aquarium, kitchen and orders, no ranking');
 vm.runInContext(`{ // the list of today behind the next-task line
  const s=defaults(),now=Date.UTC(2027,0,15,12);s.xp=WonderProgress.xpAt(120);const first=NextTask.pick(s,120,now),l=NextTask.today(s,120,now,first);if(l.length!==NextTask.todayMax||l[0]!==first||new Set(l.map(t=>t.go)).size!==l.length||l.some(t=>!t.go||!t.text))throw Error('List of today');
- if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday(event)'))throw Error('Line');
+ if(NextTask.today(s,120,now,{kind:'done'}).some(t=>t.kind==='done')||!homeNextTask().includes('ntToday()'))throw Error('Line');
 }`,context);console.log('PASS The list of today');
 vm.runInContext(`{
  const t=Date.UTC(2027,0,15,12),D=864e5,F=Forage,Y=Dyes,ok=()=>Forage.valid(S.walk)&&Dyes.valid(S.dyes)&&valid(S);S=defaults();S.gold=1e5;
