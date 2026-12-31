@@ -88,7 +88,7 @@ function crwPlay(box, o) {
     const Z = m ? im.naturalHeight : 0, s = m ? b / m[3] * .96 : b / im.naturalHeight, w = m ? Z * s : im.naturalWidth * s, h = m ? Z * s : b, X = m ? -(m[0] + m[2] / 2) * s : -w / 2, Y = m ? -(m[1] + m[3]) * s : -h, put = () => m ? c.drawImage(im, cell * Z, 0, Z, Z, X, Y, w, h) : c.drawImage(im, X, Y, w, h);
     c.save(); c.globalAlpha = f.a; c.translate(x, y); c.rotate(rot); c.scale(sx, sy); put(); if (hu < .11) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .4 * (1 - hu / .11) * f.a; put(); } c.restore(); c.globalAlpha = 1;
   };
-  const bar = f => { if (f.gone || f.a < .5 || f.beast) return; const b = B(f), w = b * (f.hero ? .5 : .36), h = Math.max(4, b * .035), x = f.sx - w / 2, y = f.sy + b * .07; c.fillStyle = '#3a2450'; c.beginPath(); c.roundRect(x - 1.5, y - 1.5, w + 3, h + 3, h); c.fill(); c.fillStyle = f.bar || (f.hero ? '#5fd36a' : '#ff8a5a'); c.beginPath(); c.roundRect(x, y, Math.max(h, w * f.hp), h, h); c.fill();
+  const bar = f => { if (f.gone || f.a < .5 || f.beast || o.low && !f.hero) return; const b = B(f), w = b * (f.hero ? .5 : .36), h = Math.max(4, b * .035), x = f.sx - w / 2, y = f.sy + b * .07; c.fillStyle = '#3a2450'; c.beginPath(); c.roundRect(x - 1.5, y - 1.5, w + 3, h + 3, h); c.fill(); c.fillStyle = f.bar || (f.hero ? '#5fd36a' : '#ff8a5a'); c.beginPath(); c.roundRect(x, y, Math.max(h, w * f.hp), h, h); c.fill();
     if (f.hero || f.tag || o.aim?.() === f.i) { const z = Math.max(13, b * .095); c.font = `800 ${z}px WonderRound, Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = z * .24; c.strokeStyle = '#43206e'; c.strokeText(f.name, f.sx, y + h + 3); c.fillStyle = '#fff4d8'; c.fillText(f.name, f.sx, y + h + 3); } };
   const paint = dt => {
     const { W, H, q } = r; c.setTransform(q, 0, 0, q, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'high'; c.save(); if (r.shake) c.translate((Math.random() - .5) * r.shake * 8, (Math.random() - .5) * r.shake * 8);
@@ -126,7 +126,7 @@ function crwHunt(o) {
   crwBeast = null; const box = document.querySelector?.('.crw-box'); if (!box?.prepend || !document.createElement) return;
   const n = 1 + (o.team?.length || 0), at = n === 1 ? [[.25, 0]] : n === 2 ? [[.32, .05], [.16, -.12]] : [[.35, .02], [.17, -.17], [.17, .2]], g = { time: 0, ev: [], over: false, fighters: [...at.map((p, i) => ({ i, p, hp: 1, maxhp: 1, dead: false })), { i: n, p: [.71, .02], hp: 1, maxhp: 1, dead: false }], next: o.foe };
   crwBeast = g; g.n = n; g.move = dt => { g.time += dt; };
-  crwPlay(box, { bg: o.bg, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? .82 : o.y || .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
+  crwPlay(box, { bg: o.bg, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? o.y ? .7 : .82 : o.y || .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
     map: (s, r) => { const b = crwPx(r, n); return [r.cx + (s.p[0] - .5) * r.W / r.pw, (o.ring || .7) + (s.p[1] + .1) * b * 1.5 / r.ph]; },
     who: [{ i: 0, hero: 1, name: heroNm() }, ...(o.team || []).map((t, i) => ({ i: i + 1, name: t.name, male: t.male, tag: n < 3 })), { i: n, beast: o.foe.art, gold: o.foe.gold, big: n > 1 ? 1.75 : 1.65, name: '' }], foeOf: () => null });
 }
