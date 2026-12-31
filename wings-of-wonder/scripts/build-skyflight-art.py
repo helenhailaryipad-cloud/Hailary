@@ -11,4 +11,12 @@ def put(src, name, size, q=92, box=None):
     im.save(O / f'{name}.webp', quality=q, method=6); print(name, im.size, (O / f'{name}.webp').stat().st_size // 1024, 'KB')
 put('sky', 'skf-sky', None, 88); put('isles-a', 'skf-isles-a', None, 90); put('isles-b', 'skf-isles-b', None, 90); put('finds', 'skf-finds', (1440, 960), 93); put('clouds', 'skf-clouds', (1920, 1280), 90)
 put('concept', 'skf-card', (1200, 800), 92, (1400, 120, 2840, 1080))
-g = Image.open(I / 'guard.webp').convert('RGBA').resize((1920, 1280), Image.LANCZOS); g.save(O / 'skf-guard.webp', quality=86, method=6); print('skf-guard', g.size, (O / 'skf-guard.webp').stat().st_size // 1024, 'KB')
+import numpy as np
+def clean(im): a = np.array(im); a[a[..., 3] < 22] = 0; return Image.fromarray(a)
+# the terrace of the hidden gate, and Bellwing on his four paws: one row of four square cells (standing, a breath, gathering, leaping), all paws on one line; prints his box for CRW_SHEET (crowdfight.js)
+g = clean(Image.open(I / 'gate.webp').convert('RGBA')); g = g.crop(g.getbbox()); g = g.resize((2400, round(2400 * g.height / g.width)), Image.LANCZOS); g.save(O / 'skf-gate.webp', quality=90, method=6); print('skf-gate', g.size, (O / 'skf-gate.webp').stat().st_size // 1024, 'KB')
+L, C = clean(Image.open(I / 'lion.webp').convert('RGBA')), 1200; sheet = Image.new('RGBA', (C * 4, C))
+for n in range(4):
+    c = L.crop((n % 2 * 1440, n // 2 * 960, n % 2 * 1440 + 1440, n // 2 * 960 + 960)); b = c.getbbox(); k = C / 1440; p = c.crop((0, 0, 1440, b[3])).resize((C, round(b[3] * k)), Image.LANCZOS); sheet.alpha_composite(p, (n * C, C - 10 - p.height))
+    if n == 0: q = p.getbbox(); print('CRW_SHEET', [q[0], q[1] + C - 10 - p.height, q[2] - q[0], q[3] - q[1]])
+sheet.save(O / 'skf-lion.webp', quality=90, method=6); print('skf-lion', (O / 'skf-lion.webp').stat().st_size // 1024, 'KB')
