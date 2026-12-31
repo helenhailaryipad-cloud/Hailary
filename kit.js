@@ -111,9 +111,15 @@ function shopShow(o) {
 function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k) || /^(accuracy|dodge|critResistance|critRate)$/.test(k); }
 function shwInfo() {
   const o = shwNow; if (!o) return; const [t, f, off] = o.buy || [];
-  popup(`<div class="den-item shp-card shw-card"><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
-    ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.pack.length > 1 ? `<p class="shw-in">In the pack: ${o.pack[1][0]}<b>${fmt(o.pack[1][1])}</b></p>` : ''}
+  const pic = o.on && !(typeof heroPainted === 'function' && heroPainted()) ? `<img src="${o.on}" alt="">` : o.pic;
+  popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
+    ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
     ${t ? `<div class="den-actions"><button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button></div>` : ''}</div>`);
+}
+// How the thing looks on HER, in what she wears now (user's photo of the reference's item card, 2026-12-30): [kind, id] -> the picture.
+function shopOnHer(kind, id) {
+  const bow = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), wing = fashionWing()?.id || '';
+  return kind === 'hair' ? hairShotPath(dyedLook().dress, id) : kind === 'mount' ? mountedLookPath(id) : registeredLookPath(kind === 'dress' ? id : undefined, undefined, kind === 'weapon' ? id : kind === 'dress' ? 0 : bow, kind === 'wings' ? id : kind === 'weapon' ? '' : wing);
 }
 function shopStats(st, mul = 1, gain = 0) { const L = WonderGear.labels || {}, f = (k, n) => shopPct(k) ? +n.toFixed(2) + '%' : fmt(Math.round(n)); return Object.entries(st || {}).map(([k, n]) => [k === 'penetration' ? 'ARP' : k === 'finalPercent' ? 'All Stats' : esc(L[k] || k), '+' + f(k, n * mul), gain ? f(k, n * gain) : '']); }
 function shopWings(id, fx) { return `<img src="${artPath(id)}" alt="">${typeof supWingFx === 'function' ? supWingFx(fx || (typeof supWingFxKind === 'function' && supWingFxKind(id)) || 'spark', [.04, .1, .92, .8], 18) : ''}`; }

@@ -75,7 +75,7 @@ function showAtelier() {
   const A = Atelier, now = Date.now(), feat = A.featured(now), id = atlSel && A.pool.includes(atlSel) ? atlSel : feat, base = A.base(id);
   const mul = A.mul(S, id), packs = A.packs(S, id), w = A.why(S, id, now), own = A.owns(S, id), cp = riteCP(base);
   const list = [...new Set([feat, ...A.pool.filter(x => A.owns(S, x))])];
-  shopShow({ cls: 'atl-room', hue: '#6f45b8', title: 'Wing Atelier', back: 'atlBack()', kind: 'wings', pic: shopWings(id), chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: id === feat ? `This week · new wings in ${atlLeft(A.weekEnd(now))}` : 'Your wings · more packs any week',
+  shopShow({ on: shopOnHer('wings', id), cls: 'atl-room', hue: '#6f45b8', title: 'Wing Atelier', back: 'atlBack()', kind: 'wings', pic: shopWings(id), chips: [[uiIcon('prism'), fmt(S.scales || 0)]], time: id === feat ? `This week · new wings in ${atlLeft(A.weekEnd(now))}` : 'Your wings · more packs any week',
     cp: cp * (own ? mul : 1), rar: A.rar(id), name: esc(A.name(id)) + ' Wings', sub: own ? `Pack ${packs} of ${A.max} · adds the stats again` : '', pack: [[`<img src="${artPath(id)}" alt="">`, 1], [uiIcon('prism'), A.prisms]],
     buy: [w === 'Max' ? 'Max ✓' : w || atlEur(A.eur), `atlAsk('${id}')`, !!w], stats: shopStats(base, own ? mul : 1, own && w !== 'Max' ? 1 : 0), thumbs: list.map(x => [`<img src="${artPath(x)}" alt="">`, `atlSel='${x}';showAtelier()`, x === id, A.owns(S, x), esc(A.name(x))]) });
 }
