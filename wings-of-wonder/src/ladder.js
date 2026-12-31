@@ -23,8 +23,7 @@ const Ladder = {
   figs: 8,
   figPool() {
     if (this._pool) return this._pool;
-    const out = []; for (let n = 1; n <= this.figs; n++) out.push({ src: 'arena-fig-' + n, male: n % 2 === 1 });
-    const H = typeof HERO_ART !== 'undefined' ? HERO_ART : null;
+    const out = [], H = typeof HERO_ART !== 'undefined' ? HERO_ART : null; if (!H) for (let n = 1; n <= this.figs; n++) out.push({ src: 'arena-fig-' + n, male: n % 2 === 1 });   // in the game only rivals with painted fight pictures (arenafight.js)
     if (H) for (const [k, sex] of [['saber', 1], ['caster', 0], ['assassin', 1], ['summoner', 0], ['paladin', 1]]) for (const l of H[k]?.looks || []) if (!/^sup/.test(l.id)) out.push({ src: H[k].art + '-look-' + l.id, male: !!sex });
     return (this._pool = out);
   },
@@ -232,6 +231,7 @@ function ladderRoom(tabs) {
   const figs = rivals.map((f, k) => { const [n, tone] = odds(f);
     return `<button class="arn-fig ${spots[k]} ${k === ladderPick ? 'on' : ''}" onclick="ladderPick=${k};cityGameplay()" aria-label="${esc(f.name)}" aria-pressed="${k === ladderPick}">${denPlain}<span class="arn-light"></span>${ladderFig(f)}<span class="arn-nm"><b>${esc(f.name)}</b><em class="${tone}">Win ${n}%</em></span></button>`; }).join('');
   const f = rivals[ladderPick], [win, tone] = f ? odds(f) : [0, 'even'], ms = Ladder.restoreIn(S);
+  if (f && typeof arfWarm === 'function' && typeof document.createElement === 'function') arfWarm(Ladder.fig(f.fig).src);
   if (!ladderClock) ladderClock = setInterval(ladderTick, 1000);
   const side = (list, c) => `<div class="twg-side ${c}">${list.map(([p, t, js]) => `<button onclick="${js}">${denPlain}<i>${wico(p)}</i><small>${t}</small></button>`).join('')}</div>`;
   const who = (name, pw, pts, rank, c) => `<div class="arn-who ${c}"><b>${name}</b><span>⚔ ${num(pw)}</span><small>${small && rank ? '' : wico('crown') + ' ' + fmt(pts)}${rank ? (small ? '' : ' · ') + 'No. ' + rank : ''}</small></div>`;
@@ -254,69 +254,24 @@ function ladderGo() {
   const room = $('.gml-arn'); if (!room || !show) { ladderBusy = false; return ladderResult(res); }
   ladderBattle(room, res, power);
 }
-// The battle (2026-12-10, user: "Reina is squashed and it is somehow fast, think of something more interesting"): FIGHT! banner,
-// turns with a lunge, a glowing shot flying across, an impact burst, flinch and damage numbers; every 4th attack of a side is its
-// skill (name banner, three shots, white flash, CRIT); the loser falls (K.O.), then the result. About 10 s; Skip jumps to the result.
-const LADDER_TURN = 640, LADDER_SKILL = 1000;
+// The battle itself is drawn by arenafight.js; here are the two golden cards, the name of a skill and Skip.
 function ladderSkillName(src) { const m = { male: 'Sky Cleave', mage: 'Starfall', rogue: 'Phantom Rush', summ: 'Spirit Stampede', pal: 'Dawnbreaker' }; return m[String(src).split('-')[0]] || 'Tempest Strike'; }
+let ladderShow = null;
 function ladderBattle(room, res, power) {
-  const mine = typeof heroPainted === 'function' && heroPainted() ? ladderSkillName(heroPainted().art) : 'Celestial Arrow', theirs = ladderSkillName(Ladder.fig(res.foe.fig).src);
+  const mine = typeof heroPainted === 'function' && heroPainted() ? ladderSkillName(heroPainted().art) : 'Celestial Arrow', theirs = ladderSkillName(Ladder.fig(res.foe.fig).src), foe = arfSide(Ladder.fig(res.foe.fig).src);
+  if (!res.sim || !foe) { ladderPending = res; return ladderFinish(res); }
   const ov = document.createElement('div'); ov.className = 'ar-duel ar-duel2'; ov.style?.setProperty?.('--abg', `url('${artPath('arena-bg')}')`);
-  ov.innerHTML = `<div class="ar-side me"><span class="ar-plat"></span><img src="${reinaWorldLookPath()}" alt=""><div class="ar-hud"><b>${esc(heroNm())}</b><i><em></em></i><small>⚔ ${fmt(power)}</small></div></div><div class="ar-vs">VS</div>
-    <div class="ar-side foe"><span class="ar-plat"></span>${ladderFig(res.foe)}<div class="ar-hud"><b>${esc(res.foe.name)} <em>AI</em></b><i><em></em></i><small>⚔ ${fmt(res.foe.power)}</small></div></div>
-    <div class="ar-banner">FIGHT!</div><button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
-  room.appendChild(ov);
-  const sides = [...ov.querySelectorAll('.ar-side')], bars = ov.querySelectorAll('.ar-hud i em'), r = Ladder.rng(res.foe.i * 31 + res.pts);
-  const winner = res.win ? 0 : 1, loser = 1 - winner;
-  // The blows: the real stat fight when there is one (PvP by stats), else the old even split.
-  let acts;
-  if (res.sim) acts = res.sim.acts;
-  else {
-    let n = 11 + Math.floor(r() * 3); if ((n - 1) % 2 !== winner) n++;
-    const turns = []; for (let t = 0; t < n; t++) turns.push(t % 2);
-    const split = (side, total) => { const idx = turns.map((a, t) => a === side ? t : -1).filter(t => t >= 0), w = idx.map((t, k) => (k % 4 === 3 ? 2.4 : .7 + r() * .6)); const sum = w.reduce((a, b) => a + b, 0); return Object.fromEntries(idx.map((t, k) => [t, w[k] / sum * total])); };
-    const dmg = { ...split(winner, 100), ...split(loser, 100 - Math.round(20 + r() * 50)) }, hp = [1, 1], pow = [power, res.foe.power], c = [0, 0];
-    acts = turns.map((a, t) => { hp[1 - a] = Math.max(0, hp[1 - a] - dmg[t] / 100); const skill = ++c[a] % 4 === 0; return { a, skill, crit: skill, dmg: Math.round(pow[a] * dmg[t] / 100 * (2.2 + r() * .4)), hp: [...hp] }; });
-  }
-  const n = acts.length, step = n > 16 ? LADDER_TURN * 16 / n : LADDER_TURN;
-  const center = el => { const a = el.getBoundingClientRect(), b = ov.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * .42]; };
-  const fx = (cls, x, y, html = '', life = 900) => { const d = document.createElement('span'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; ov.appendChild(d); setTimeout(() => d.remove(), life); return d; };
+  const card = (n, pw) => `<div class="ar-hud"><b>${n}</b><i><em></em></i><small>⚔ ${fmt(pw)}</small></div>`;
+  ov.innerHTML = `<div class="ar-side me">${card(esc(heroNm()), power)}</div><div class="ar-side foe">${card(esc(res.foe.name) + ' <em>AI</em>', res.foe.power)}</div><div class="ar-banner">FIGHT!</div><button class="ar-skip" onclick="ladderSkip()">${denPlain}Skip</button>`;
+  room.appendChild(ov); const bars = ov.querySelectorAll('.ar-hud i em');
   const banner = (txt, cls = '') => { const b = ov.querySelector('.ar-banner'); b.textContent = txt; b.className = 'ar-banner ' + cls; void b.offsetWidth; b.classList.add('on'); };
-  const shot = (a, delay, big) => setTimeout(() => {
-    if (!ov.isConnected) return;
-    const [x0, y0] = center(sides[a].querySelector('img')), [x1, y1] = center(sides[1 - a].querySelector('img')), d = fx('ar-shot ' + (a ? 'foe' : 'me') + (big ? ' big' : ''), 0, 0, '', 600);
-    const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-    d.animate([{ transform: `translate(${x0}px,${y0 - 14 + r() * 28}px) rotate(${ang}deg) scale(.5)`, opacity: .2 }, { transform: `translate(${x1}px,${y1 - 10 + r() * 20}px) rotate(${ang}deg) scale(1)`, opacity: 1 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
-  }, delay);
-  const turn = t => {
-    if (!ov.isConnected) return;
-    if (t >= n) return ladderKO();
-    ov.classList.add('going'); const x = acts[t], a = x.a, b = 1 - a, skill = x.skill, img = sides[a].querySelector('img');
-    img.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${a ? -7 : 7}%) scale(1.04)` }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
-    if (skill) { banner(a ? theirs + '!' : mine + '!', a ? 'foe' : 'me'); ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); }
-    const shots = skill ? 3 : 1; for (let q = 0; q < shots; q++) shot(a, 120 + q * 110, skill);
-    setTimeout(() => {
-      if (!ov.isConnected) return;
-      bars[0].style.width = Math.round(x.hp[0] * 100) + '%'; bars[1].style.width = Math.round(x.hp[1] * 100) + '%';
-      const tgt = sides[b], [px, py] = center(tgt.querySelector('img')), ox = px + (b ? 1 : -1) * tgt.offsetWidth * .3 + (r() - .5) * 24;
-      (x.procs || []).forEach((pc, q) => { const w = pvpProcWord(pc), on = w.side ? b : a, [qx, qy] = center(sides[on].querySelector('img')); fx('ar-proc ' + w.cls, qx + (on ? 1 : -1) * sides[on].offsetWidth * .3, qy + 24 + q * 30, w.text, 1300); });
-      if (!x.miss && !x.dmg) return;
-      if (x.miss) { fx('ar-num2 miss', ox, py - 40, 'MISS', 1000); return; }
-      tgt.classList.remove('hit'); void tgt.offsetWidth; tgt.classList.add('hit');
-      fx('ar-boom' + (skill ? ' big' : '') + (a ? ' foe' : ' me'), px, py, '', 700);
-      fx('ar-num2' + (x.crit ? ' crit' : ''), ox, py - 40, (x.crit ? '<small>CRIT</small>' : x.block ? '<small>BLOCK</small>' : '') + '-' + fmt(x.dmg), 1100);
-    }, 120 + (shots - 1) * 110 + 300);
-    ladderTimer = setTimeout(() => turn(t + 1), skill ? Math.max(step, LADDER_SKILL * step / LADDER_TURN) : step);
-  };
-  const ladderKO = () => {
-    if (!ov.isConnected) return;
-    sides[loser].classList.add('ko'); sides[winner].classList.add('win'); banner(res.win ? 'K.O.!' : 'Defeated', res.win ? 'me' : 'foe');
-    ladderTimer = setTimeout(() => ladderFinish(res), 1500);
-  };
-  banner('FIGHT!', 'go'); ladderPending = res; ladderTimer = setTimeout(() => turn(0), 900);
+  ladderPending = res; banner('FIGHT!', 'go');
+  ladderShow = arfPlay(ov, { me: S.hero?.cls && HERO_ART[S.hero.cls] ? { cls: S.hero.cls, look: saberLook().id } : { cls: 'archer' }, foe, acts: res.sim.acts, win: res.win,
+    banner: a => banner((a ? theirs : mine) + '!', a ? 'foe' : 'me'), bars: hp => hp.forEach((v, i) => { bars[i].style.width = Math.round(v * 100) + '%'; }),
+    end: () => { banner(res.win ? 'Victory!' : 'Defeated', res.win ? 'me' : 'foe'); }, done: () => ladderFinish(res) });
 }
 function ladderSkip() { clearTimeout(ladderTimer); if (ladderPending) ladderFinish(ladderPending); }
-function ladderFinish(res) { clearTimeout(ladderTimer); ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }
+function ladderFinish(res) { clearTimeout(ladderTimer); ladderShow?.stop(); ladderShow = null; ladderPending = null; ladderBusy = false; $('.ar-duel')?.remove(); if (screen !== 'cityGameplay') return; cityGameplay(); ladderResult(res); }
 const LADDER_EXIT = 5, LADDER_EXIT_REPORT = 12; let ladderExitT = 0;
 // Result like the reference: VS card (her points +n, the rival's -n), EXP and Honor gained, auto exit after a few seconds.
 function ladderResult(res) {

@@ -266,7 +266,9 @@ async function heroDbInit(db, id) {
 // Painted heroes (Saber, Caster): every outfit is one full painting (outfit + hair + weapon) with its own battle frames and
 // riding layer; art names are `<art>-look-<id>`, `<art>-face-<id>`, `<art>-fight-<id>`, `<art>-ride-<id>`.
 // heroSaber() keeps its old name but means "a painted hero" (callers use it for "not Reina's layered wardrobe").
-function heroPainted() { return typeof S !== 'undefined' && typeof HERO_ART !== 'undefined' && HERO_ART[S?.hero?.cls] || null; }
+// asHero({cls, look}, fn): everything drawn inside fn is drawn as that hero (a rival in the arena), not as hers.
+let heroAs = null; function asHero(h, fn) { const was = heroAs; heroAs = h; try { return fn(); } finally { heroAs = was; } }
+function heroPainted() { if (heroAs) return HERO_ART[heroAs.cls] || null; return typeof S !== 'undefined' && typeof HERO_ART !== 'undefined' && HERO_ART[S?.hero?.cls] || null; }
 function heroSaber() { return !!heroPainted(); }
 function heroCaster() { return typeof S !== 'undefined' && S?.hero?.cls === 'caster'; }
 function heroArt(kind, id) { const p = heroPainted() || HERO_ART.saber; return p.art + '-' + kind + '-' + (id ?? saberLook().id); }
@@ -366,7 +368,7 @@ for (const list of [SABER_LOOKS, ROGUE_LOOKS, PALADIN_LOOKS, CASTER_LOOKS, SUMMO
   for (const [id, name, rar, col] of [['sewlinen', 'Meadow Linen', 'SR', '#7f9c4a'], ['sewdawn', 'Dawn Weaver', 'SSR', '#ffc27a']]) list.push({ id, name, rar, gold: 0, sword: list[0].sword, col, sew: true });
 function supLookOwned(l) { const o = S?.supreme?.own || {}; return !!l?.sup && ['outfit', 'hair', 'weapon'].some(p => (o[l.sup + ':' + p] || 0) > 0); }
 function heroLooks() { return (heroPainted() || HERO_ART.saber).looks; }
-function saberLook() { const L = heroLooks(); return L.find(l => l.id === S?.hero?.look) || L[0]; }
+function saberLook() { const L = heroLooks(); return L.find(l => l.id === (heroAs ? heroAs.look : S?.hero?.look)) || L[0]; }
 function saberOwns(id) { return id === heroLooks()[0].id || (typeof Sewing !== 'undefined' && Sewing.owns(S, id)) || (typeof Pact !== 'undefined' && Pact.owns(S, id)) || (typeof Season !== 'undefined' && Season.owns(S, id)) || (S.hero?.owned || []).includes(id) || supLookOwned(heroLooks().find(l => l.id === id)); }
 let saberPick = null;
 let saberTab = 'looks', saberMountPick = null;
@@ -484,8 +486,8 @@ function saberDraw(c, g, x, floor, width, height) {
   c.scale(facing, 1);
   const sx = sheet.naturalHeight / 3072;   // stored smaller than the 1536 x 1024 rows the meta is measured in; two looks a file
   softImage(c, sheet, 1536 * sx * at[1], 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
-  if (f === 2 && motionAllowed() && (P.bolt === 'orb' || P.bolt === 'spirit')) {   // the cast: a burst of light at the crystal, in the look's colour
-    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', cx = h * .42, cy = -h * .56, r = h * (.08 + .14 * p);
+  if (f === 2 && g.bare && (P.bolt === 'orb' || P.bolt === 'spirit')) { /* the arena draws its own magic */ } else if (f === 2 && motionAllowed() && (P.bolt === 'orb' || P.bolt === 'spirit')) {   // the cast: a burst of light at the crystal, in the look's colour
+    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', orb = P.bolt === 'orb', cx = orb ? (1536 - fx) * k + lunge - h * .05 : h * .42, cy = orb ? -h * .72 : -h * .56, r = h * (.08 + .14 * p);
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;
     const gl = c.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.25, col); gl.addColorStop(1, col + '00');
     c.fillStyle = gl; c.beginPath(); c.arc(cx, cy, r * 2.2, 0, 7); c.fill();
