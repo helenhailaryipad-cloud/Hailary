@@ -483,16 +483,18 @@ function footOf(cs, box) {   // the colour a painting ends with, read from the p
 function footTone() {
   const st = document.getElementById?.('stage'), m = document.getElementById?.('main'); if (!st?.getBoundingClientRect || !m || typeof document.elementsFromPoint !== 'function' || document.querySelector('dialog[open]')) return;   // under an open window nothing can be found
   const r = st.getBoundingClientRect(); if (!r.width) return; let tone = '', pic = null;
-  for (const e of document.elementsFromPoint(r.left + 6, r.bottom - 3)) {
-    if (!m.contains(e)) continue; const cs = getComputedStyle(e), own = cs.getPropertyValue('--foot-tone').trim(); if (own === 'picture') { pic = e; break; } if (own) { tone = own; break; }
+  const home = typeof screen !== 'undefined' && screen === 'home' && typeof sc !== 'undefined' && !!sc.cv?.isConnected, under = home || !!m.querySelector('.gfl-room');   // rooms whose painting goes on below the page by itself: the strip lies UNDER them, for iPads that cut the painting off at the page's end all the same (user photo, 2026-12-31)
+  if (!home) for (const e of document.elementsFromPoint(r.left + 6, r.bottom - 3)) {
+    if (!m.contains(e)) continue; const cs = getComputedStyle(e), own = cs.getPropertyValue('--foot-tone').trim(); if (own === 'picture') { if (cs.backgroundImage === 'none') continue; pic = e; break; } if (own) { tone = own; break; }
     const bf = [cs, getComputedStyle(e, '::before'), getComputedStyle(e, '::after')].find(c => /url\(/.test(c.backgroundImage) && (c === cs || c.content !== 'none' && c.position === 'absolute')); if (bf && e.getBoundingClientRect().height > r.height * .3) { tone = footOf(bf, e.getBoundingClientRect()); break; }
     const g = cs.backgroundImage.match(/rgba?\([^)]*\)/g), c = g ? g[g.length - 1] : cs.backgroundColor, a = /rgba\(.*,\s*([\d.]+)\)/.exec(c);
     if (!c || c === 'transparent' || a && +a[1] < .7) continue; tone = c.replace(/rgba\((.*),[^,]*\)/, 'rgb($1)'); break;
   }
-  const key = [tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom), pic ? 'pic' + getComputedStyle(pic).backgroundImage : ''].join('|'); if (key === footSeen) return; footSeen = key;
+  const key = [home, under, tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom), pic ? 'pic' + getComputedStyle(pic).backgroundImage : ''].join('|'); if (key === footSeen) return; footSeen = key;
   let f = document.getElementById('pageFoot'); if (!f) { f = document.createElement('div'); f.id = 'pageFoot'; f.setAttribute('aria-hidden', 'true'); document.body.append(f); }
-  f.style.cssText = `position:fixed;z-index:1;pointer-events:none;left:${r.left}px;width:${r.width}px;top:${Math.floor(r.bottom)}px;height:60px;overflow:hidden;background:${tone || 'none'}`; f.innerHTML = '';
-  if (pic) { const p = pic.getBoundingClientRect(), c = getComputedStyle(pic), d = document.createElement('div'); d.style.cssText = `position:absolute;left:${p.left - r.left}px;top:${r.bottom - p.bottom}px;width:${p.width}px;height:${p.height}px;transform:scaleY(-1)`; for (const k of ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) d.style[k] = c[k]; f.append(d); }   // the painting itself goes on, mirrored
+  if (under) document.body.insertBefore(f, st); else document.body.append(f);
+  f.style.cssText = `position:fixed;z-index:1;pointer-events:none;left:${r.left}px;width:${r.width}px;top:${Math.floor(r.bottom)}px;height:60px;overflow:hidden;background:${tone || 'none'}`; f.innerHTML = ''; if (home) sc.foot = '';
+  if (pic) { const p = pic.getBoundingClientRect(), c = getComputedStyle(pic), d = document.createElement('div'); d.style.cssText = `position:absolute;left:${p.left - r.left}px;top:${r.bottom - p.bottom}px;width:${p.width}px;height:${p.height}px;transform:scaleY(-1)`; for (const k of ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) d.style[k] = c[k]; f.append(d); const v = getComputedStyle(pic, '::before'), g = v.content !== 'none' && v.position === 'absolute' && (v.backgroundImage.match(/rgba?\([^)]*\)/g) || [v.backgroundColor]); if (g) { const o = document.createElement('div'); o.style.cssText = `position:absolute;inset:0;background:${g[g.length - 1]}`; f.append(o); } }   // the painting itself goes on, mirrored
 }
 let footTm = 0; function footSoon() { if (!footTm) footTm = setTimeout(() => { footTm = 0; footTone(); }, 160); }
 if (typeof window !== 'undefined') { window.addEventListener?.('resize', () => footSoon()); document.addEventListener?.('close', () => footSoon(), true); }
