@@ -4,15 +4,16 @@
 // what is being made on the lower one, the recipes as squares below. Rules, prices and saves are those of garden.js (Garden); this file only draws. CSS `.gfl-*` (stage.css, before the generated tail).
 // Places are points of the painting `garden-land` at 1440 x 960: [x, y of the feet, width].
 const GFL_BED = [[565, 292], [742, 284], [560, 468], [730, 460], [566, 644], [742, 636]];
-const GFL_HOUSE = { mill: [950, 268], bakery: [1115, 268], dairy: [1284, 268], loom: [944, 448], kitchen: [1124, 448], cook: [1310, 448] };
+const GFL_HOUSE = { mill: [950, 268], bakery: [1115, 268], dairy: [1284, 268], loom: [944, 448], kitchen: [1124, 448], cook: [1310, 448], juice: [1106, 716] };
+const GFL_HIVE = [[494, 172], [654, 166], [818, 172]];
 const GFL_HERD = { hen: [134, 288, 56, 54], sheep: [150, 224, 54, 72], cow: [142, 456, 56, 88], pig: [128, 520, 58, 66] };   // first of six: x, y, step, width
-const GFL_PET = { dog: [1086, 690, 90], cat: [640, 752, 74], bunny: [470, 700, 66], duck: [352, 664, 58], hedgehog: [835, 742, 64], fox: [905, 330, 78], pupl: [700, 158, 72], pupc: [470, 350, 72] };
+const GFL_PET = { dog: [762, 742, 88], cat: [640, 752, 74], bunny: [470, 700, 66], duck: [352, 664, 58], hedgehog: [1046, 528, 62], fox: [905, 330, 78], pupl: [470, 262, 68], pupc: [470, 350, 72] };
 const GFL_FEED = { hen: 'wheat', cow: 'carrot', sheep: 'potato', pig: 'corn' };
 // Upright screens (user: "one field is good for the iPad, on a phone it is perhaps too much; maybe page by page"): the same field in two or three pages the finger snaps to, each whole on the
 // screen: animals, beds, houses. gflPages = null on a lying screen, else {u = px of one point, at: [[key, middle x, name, picture, ready?]]}
 const GFL_PAGE = {
   farm: [276, 'Animals', () => gdArt('hen'), (v, now) => v.farm.some((f, i) => Garden.hungry(f) ? (v.feed[Garden.animals[Math.floor(i / Garden.perKind)].eat] || 0) > 0 : now >= f.at)],
-  beds: [655, 'Beds', () => gdArt('i-carrot'), (v, now) => v.plots.slice(0, v.open).some(p => !p || Garden.ripe(p, now))],
+  beds: [655, 'Beds', () => gdArt('i-carrot'), (v, now) => v.hives.some(at => now >= at) || v.plots.slice(0, v.open).some(p => !p || Garden.ripe(p, now))],
   town: [1127, 'Houses', () => gflPic('mill'), (v, now) => Object.values(v.shops).some(q => q.jobs.some(j => now >= j.at))]
 };
 let gflTo = 0;
@@ -53,6 +54,19 @@ function gflHouses(v, now, L) {
     return `<button class="gfl-o gfl-house" style="${st}" onclick="gflHouse('${w.id}')" aria-label="${w.name}">${denPlain}<img src="${gflPic(w.id)}" alt="">${s}</button>`;
   }).join('');
 }
+// the hives stand behind the beds: a full one offers its honey (two jars while a flower stands in a bed), the next one to buy is a pale picture with its price
+function gflHives(v, now, L) {
+  const two = Garden.blooming(S); return GFL_HIVE.map(([x, y], i) => { const at = v.hives[i], st = gflAt(x, y, 86), pic = `<img src="${gdArt('hive')}" alt="">`;
+    if (at == null) { const h = Garden.hives[i]; return i > v.hives.length ? '' : `<button class="gfl-o gfl-off gfl-hive" style="${st}" onclick="gflHiveCard()" aria-label="New hive">${denPlain}${pic}<b class="gfl-t">${L < h.lv ? `${wico('lock')}Lv. ${h.lv}` : `${uiIcon('gold')}${fmt(h.price)}`}</b></button>`; }
+    return `<button class="gfl-o gfl-hive" style="${st}" onclick="gflHive()" aria-label="Beehive">${denPlain}${pic}<i class="gfl-bee"><img src="${gdArt('bee')}" alt=""></i>${two ? `<i class="gfl-bee b"><img src="${gdArt('bee')}" alt=""></i>` : ''}${now >= at ? gflBub(gdGood('honey'), two ? 2 : '') : gflTime(at, now)}</button>`; }).join('');
+}
+function gflHoney() { const n = Garden.honey(S); if (n) gflUp(654, 60, gdGood('honey'), '+' + n); return n; }
+function gflHive() { if (!gflHoney()) return gflHiveCard(); save(); wowSfx?.('star'); showGarden(); }
+function gflHiveCard() {
+  const v = Garden.state(S), n = v.hives.length, h = Garden.hives[n], L = Garden.level(S).lv, two = Garden.blooming(S);
+  popup(`<div class="gd-pop gfl-pop"><h2>Beehives</h2><img class="gfl-big" src="${gdArt('hive')}" alt=""><p>A hive is full every ${gflShort(Garden.hiveMin * 6e4)}. Bees need no food.</p><div class="gfl-row">${Garden.flowers.map(f => `<span class="gfl-q"><img src="${gdArt(f)}" alt=""></span>`).join('')}</div><p>${two ? '<b>A flower grows in your bed: two jars from every hive.</b>' : 'Plant one of these flowers and every hive gives two jars.'}</p>${h ? L < h.lv ? `<p>The ${n ? 'next' : 'first'} hive opens at Garden Lv. ${h.lv} (you: ${L}).</p>` : `<button class="gd-big" ${S.gold < h.price ? 'disabled' : ''} onclick="gflHiveBuy()">${denPlain}${n ? 'One more hive' : 'Put up a hive'} · ${uiIcon('gold')} ${fmt(h.price)}</button>` : ''}</div>`);
+}
+function gflHiveBuy() { if (!Garden.buyHive(S)) return; $('#modal').close(); save(); wallet(); wowSfx?.('coin'); showGarden(); }
 function gflPets(v) { const pa = Garden.pactOn(S); return v.out.filter(id => pa || !Garden.pet(id)?.pact).map(id => `<button class="gfl-o" style="${gflAt(...GFL_PET[id])}" onclick="gardenPetCard('${id}')" aria-label="${Garden.pet(id).name}">${denPlain}<img src="${gdArt('pet-' + id)}" alt=""></button>`).join(''); }
 function gflBoard(now) {
   const b = Garden.board(S, now), ok = b.filter(o => Garden.canDeliver(S, o, now)).length, ids = [...new Set(b.filter(o => now >= o.at).flatMap(o => Object.keys(o.need)))].slice(0, 3);
@@ -65,8 +79,8 @@ function showGarden() {
   const m = $('#main'), W = m.clientWidth || 1376, H = m.clientHeight || 925; const pages = gflPages(W, H); let mw = pages ? pages.u * 1440 : Math.max(W, H * 1.5), mh = mw / 1.5; if (mw > W && mw < W * 1.05) { mw = W; mh = H; } gflSize = W + 'x' + H;
   const ci = Garden.chests.findIndex((c, i) => !v.got.includes(i)), chest = Garden.chests[ci], buffs = Garden.activeBuffs(S, now), dewy = Garden.waterMax(S) - v.today.water, home = typeof yardOpen === 'function' && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, Unlocks.list.find(u => u.id === 'yard')));
   m.innerHTML = `<section class="gfl-room" style="--u:${(mw / 1440).toFixed(4)}px;--land:url('${gdArt('land')}');--shelf:url('${gdArt('shelf')}');--gflbtn:url('${artPath('ui-btn-gold')}')">
-   <div class="gfl-view${pages ? ' pg' : ''}" ${pages ? 'onscroll="gflPageOn()"' : ''}>${pages && mh < H ? `<i class="gfl-under" style="width:${mw}px;height:${mh}px;top:${mh - 1}px"></i>` : ''}${pages ? pages.at.map(p => `<i class="gfl-snap" style="left:${Math.round(p[1] * pages.u - W / 2)}px;width:${W}px"></i>`).join('') : ''}<div class="gfl-map" style="width:${mw}px;height:${mh}px" onclick="gflWalk(event)">${GFL_BED.map((_, i) => gflBed(i, v, now)).join('')}${gflHerds(v, now)}${gflHouses(v, now, L.lv)}${gflPets(v)}${gflBoard(now)}
-    ${chest ? `<button class="gfl-o gfl-chest" style="${gflAt(1010, 612, 58)}" onclick="gardenChest(${ci})" aria-label="Harvest chest">${denPlain}${bagIcon(chest.id)}<b class="gfl-t">${Math.min(v.harvests, chest.at)}/${chest.at}</b></button>` : ''}
+   <div class="gfl-view${pages ? ' pg' : ''}" ${pages ? 'onscroll="gflPageOn()"' : ''}>${pages && mh < H ? `<i class="gfl-under" style="width:${mw}px;height:${mh}px;top:${mh - 1}px"></i>` : ''}${pages ? pages.at.map(p => `<i class="gfl-snap" style="left:${Math.round(p[1] * pages.u - W / 2)}px;width:${W}px"></i>`).join('') : ''}<div class="gfl-map" style="width:${mw}px;height:${mh}px" onclick="gflWalk(event)">${GFL_BED.map((_, i) => gflBed(i, v, now)).join('')}${gflHives(v, now, L.lv)}${gflHerds(v, now)}${gflHouses(v, now, L.lv)}${gflPets(v)}${gflBoard(now)}
+    ${chest ? `<button class="gfl-o gfl-chest" style="${gflAt(985, 590, 56)}" onclick="gardenChest(${ci})" aria-label="Harvest chest">${denPlain}${bagIcon(chest.id)}<b class="gfl-t">${Math.min(v.harvests, chest.at)}/${chest.at}</b></button>` : ''}
     <div class="gfl-me" id="gflMe" style="left:${gflMe[0] / 14.4}%;top:${gflMe[1] / 9.6}%;z-index:${Math.round(gflMe[1])}"><img src="${typeof pcHeroFig === 'function' ? pcHeroFig() : ''}" alt=""></div></div></div>
    <div class="gfl-top"><button data-back aria-label="Back" onclick="gflBack()">‹</button></div>
    ${buffs.length ? `<div class="gfl-buffs">${buffs.map(x => `<button onclick="gardenBuffInfo('${x.dish.out}')" aria-label="${Garden.goods[x.dish.out].name}">${denPlain}<img src="${gdGood(x.dish.out)}" alt=""><b class="gfl-t" data-gfl="${x.until}">${gflShort(x.left)}</b></button>`).join('')}</div>` : ''}
@@ -75,7 +89,7 @@ function showGarden() {
   bagArtVars(); const q = document.querySelector('.gfl-view'); if (q) { if (pages && gflTo) { gflX = [pages.at[gflTo - 1][1] * pages.u - W / 2, 0]; gflTo = 0; } if (!gflX) gflX = [pages ? pages.at[Math.min(1, pages.at.length - 1)][1] * pages.u - W / 2 : Math.max(0, mw * .5 - W / 2), 0]; q.scrollLeft = gflX[0]; q.scrollTop = gflX[1]; if (pages) gflPageOn(); }
   const map = document.querySelector('.gfl-map'); for (const [x, y, src, n] of gflUpQ.splice(0)) if (map?.style) { const e = document.createElement('div'); e.className = 'gfl-up'; if (!e.style) continue; e.style.cssText = `left:${x / 14.4}%;top:${y / 9.6}%`; e.innerHTML = `<img src="${src}" alt=""><b>${n}</b>`; map.append(e); setTimeout(() => e.remove(), 1300); }
   gardenTimer = setInterval(gflTick, 1000);
-  if (want === 'orders') gflOrders(); else if (want === 'pets') gflPetList();
+  if (want === 'orders') gflOrders(); else if (want === 'hive') gflHiveCard(); else if (want === 'pets') gflPetList();
 }
 function gflTick() {
   if (screen !== 'garden' || !document.querySelector('.gfl-room')) { clearInterval(gardenTimer); return; }
@@ -112,7 +126,7 @@ function gflHerd(ai) {
 function gflTakeHouse(id) { const w = Garden.shop(id), out = Garden.collectShop(S, id), [x, y] = GFL_HOUSE[id]; if (out.length) gflUp(x, y - 130, gdGood(out[0]?.out || out[0]?.id || out[0]), '+' + out.length); return out.length; }
 function gflHouse(id) { const q = Garden.state(S).shops[id]; if (!q) return gflBuild(id); if (q.jobs.some(j => Date.now() >= j.at)) { gflTakeHouse(id); save(); wowSfx?.('star'); if (Garden.state(S).shops[id].jobs.length) return showGarden(); } gflShop = id; showGarden(); }
 function gflAll() {
-  const v = Garden.state(S), now = Date.now(); let n = 0; v.plots.forEach((p, i) => { if (Garden.ripe(p, now) && gflReapOne(i)) n++; }); Garden.animals.forEach((a, i) => { n += gflHerdOne(i); }); for (const id of Object.keys(v.shops)) n += gflTakeHouse(id);
+  const v = Garden.state(S), now = Date.now(); let n = gflHoney(); v.plots.forEach((p, i) => { if (Garden.ripe(p, now) && gflReapOne(i)) n++; }); Garden.animals.forEach((a, i) => { n += gflHerdOne(i); }); for (const id of Object.keys(v.shops)) n += gflTakeHouse(id);
   if (!n) return toast('Nothing is ready yet'); save(); wallet(); wowSfx?.('prism'); showGarden();
 }
 function gflBuild(id) {
