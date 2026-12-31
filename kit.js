@@ -112,7 +112,7 @@ function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k)
 function shwInfo() {
   const o = shwNow; if (!o) return; const [t, f, off] = o.buy || [];
   const pic = o.on && !(typeof heroPainted === 'function' && heroPainted()) ? `<img src="${o.on}" alt="">` : o.pic;
-  popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
+  popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'room-terrace')}')${o.glow ? ';--glow:' + o.glow : ''}">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.full || o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
     ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
     ${t ? `<div class="den-actions"><button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button></div>` : ''}</div>`);
 }

@@ -28991,3 +28991,4 @@ html body #stage#stage#stage #modal#modal .shw-card dd:nth-of-type(odd){margin-r
 html body #stage#stage#stage #modal#modal:has(.shw-card){max-height:calc(var(--sh,900px) - 24px)!important}
 html body #stage#stage#stage #modal#modal .shw-card .den-actions{margin-top:8px!important}
 @media (max-width:560px){html body #stage#stage#stage #modal#modal .shw-card dt,html body #stage#stage#stage #modal#modal .shw-card dd{font-size:15px!important}html body #stage#stage#stage #modal#modal .shw-card dl{gap:4px 6px!important}}
+html body #stage#stage#stage #modal#modal .shw-card .shw-on.k-weapon>img{padding:14px 6px 12px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px var(--glow,#fff))!important}
