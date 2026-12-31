@@ -29347,3 +29347,40 @@ html body #stage#stage#stage#stage #main#main#main .shp-c.poor u{color:#b0301c!i
 html body #stage#stage#stage#stage #main#main#main .shp-f{bottom:calc(min(var(--u)*12.2,132px) - var(--u)*1.1)!important}@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .shp-f{bottom:calc(min(var(--u)*12.2,132px) - var(--u)*2)!important;padding-bottom:calc(var(--u)*1.6)!important}}
 html body #stage#stage#stage#stage #main#main#main .shp-c small:empty{display:none!important}html body #stage#stage#stage#stage #main#main#main .shp-yd .shp-g{gap:calc(var(--u)*1.3) calc(var(--u)*.6)!important}
 html body #stage#stage#stage#stage #main#main#main .shp-c small:has(img){gap:1px!important;font-size:max(11px,calc(var(--u)*1.12))!important;letter-spacing:-.3px!important}html body #stage#stage#stage#stage #main#main#main .shp-c small:has(img) :is(img,i){width:calc(var(--u)*1.7)!important;height:calc(var(--u)*1.7)!important}
+/* PRISM BAZAAR: everything stands inside its frame; the weekly staircase is as high as the frame, no more */
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-body{border-width:12px!important;padding:8px 14px!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room:has(.tp-week) .tp-body{overflow:hidden!important;display:block!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wnote{position:absolute!important;left:18px!important;top:14px!important;margin:0!important;max-width:34%!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-week{height:100%!important;gap:8px!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk{min-height:0!important;box-sizing:border-box!important;justify-content:flex-end!important;gap:5px!important;padding:7px 6px!important;overflow:hidden!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk1{height:74%!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk2{height:80.5%!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk3{height:87%!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk4{height:93.5%!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk5{height:100%!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk>*{flex:none!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;background:none!important;border:0!important;box-shadow:none!important;padding:2px 0!important;font-size:15px!important;white-space:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val small{font-size:12px!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val img{width:16px!important;height:16px!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-dbl{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:14px!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-wpile{flex:1 1 0!important;min-height:0!important;width:auto!important;max-width:92%!important;aspect-ratio:auto!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-wtiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-tile b{font-size:12px!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-buy{padding:7px 2px!important;font-size:16px!important;min-height:0!important;height:auto!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk s,html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk>small{font-size:12px!important;line-height:1!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-card .tp-x2{position:static!important;justify-self:center!important;margin:0 0 3px!important;transform:none!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-rebate,html body #stage#stage#stage#stage #main#main#main .tp-room .tp-spval,html body #stage#stage#stage#stage #main#main#main .tp-room .tp-sp>small{display:none!important}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-sp{gap:7px!important}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-body{padding:6px 8px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-week{gap:4px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk{padding:6px 3px!important;gap:4px!important;border-radius:11px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val small{display:none!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val,html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-dbl{font-size:12px!important;gap:1px!important;letter-spacing:-.3px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-val img,html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-dbl img{width:13px!important;height:13px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-dbl s{display:none!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-wtiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-tile b{font-size:10.5px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-buy{font-size:12.5px!important;letter-spacing:-.4px!important}}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wnote{left:14px!important;font-size:13px!important}}
+html body #stage#stage#stage#stage #main#main#main .tp-room .tp-tile b{font-size:13px!important}html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-tile b{font-size:12.5px!important}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main .tp-room .tp-wk .tp-tile b{font-size:10.5px!important;letter-spacing:-.4px!important}html body #stage#stage#stage#stage #main#main#main .tp-room .tp-card{padding:8px 3px 0!important;overflow:hidden!important}html body #stage#stage#stage#stage #main#main#main .tp-room .tp-card .tp-x2{font-size:11px!important;padding:2px 5px!important}}
