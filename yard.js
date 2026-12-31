@@ -232,18 +232,22 @@ for (const [k, x] of Object.entries(Yard.sets)) x.list.forEach(([name, w, cost, 
 if (typeof globalThis !== 'undefined') globalThis.Yard = Yard;
 
 // YARD_UI -----------------------------------------------------------------------------------------------------------
-// Places on the paintings in 1024 x 1536 units: a house = [label x, y, tap box x, y, w, h, where the neighbour stands x, y]
-const YD_HOUSE = [[190, 548, 10, 220, 300, 300, 284, 612], [852, 556, 735, 210, 285, 320, 762, 612], [165, 915, 0, 530, 330, 360, 292, 880], [866, 868, 740, 540, 284, 300, 752, 925]];
-const YD_BUILD = { fountain: [512, 662, 128], table: [412, 858, 138], tree: [636, 850, 180], swing: [398, 552, 122], pavilion: [642, 548, 124], arch: [512, 990, 285] };
+// Places on the painting `yard-land`, in the units of the old one (its 1024 x 1536 stand in the middle, x may be below 0 or above 1024): a house = [name x, y, tap box x, y, w, h, where the neighbour stands x, y, over its door x, y]
+const YD_HOUSE = [[212, 552, 12, 219, 288, 314, 302, 548, 200, 352], [118, 908, -90, 533, 432, 381, 322, 912, 190, 640], [884, 552, 732, 224, 322, 317, 744, 572, 852, 352], [884, 880, 740, 541, 323, 331, 722, 905, 852, 655]];
+const YD_BUILD = { fountain: [512, 672, 138], table: [420, 862, 146], tree: [640, 852, 180], swing: [-150, 540, 170], pavilion: [1390, 730, 260], arch: [512, 990, 285] };
+const YL_ISLE = [1046, -8, 236];   // the museum on its own floating island in the night sky: x, y, width
 const YD_PIER = [[398, 1140], [626, 1140]];
 let ydIn = false, ydTab = 'place', ydSel = -1, ydFrom = 'home', ydDrag = null;
 // Everybody who walks: one step of a path = one CSS move, nothing per frame. Keys: me, in (she inside), n0-n3 the neighbours, g the guest, wk / wc on the walk (forage.js).
 const ydW = {};
-const YD_DOOR = [[[205, 545], [198, 482]], [[838, 550], [850, 494]], [[262, 838], [200, 772]], [[795, 838], [852, 796]]];
-const YD_SPOTS = [[284, 640], [742, 640], [512, 752], [392, 738], [632, 738], [470, 834], [560, 834], [350, 560], [674, 560], [360, 905], [668, 905], [430, 1100], [600, 1100]];
 function ydWalker(key, x, y) { return ydW[key] ||= { x, y, to: null, t0: 0, ms: 1, path: [], left: 0, in: 0, next: Date.now() + 2500 + Math.random() * 6000 }; }
 function ydNow(w) { if (!w.to) return [w.x, w.y]; const k = Math.min(1, (Date.now() - w.t0) / w.ms); return [w.x + (w.to[0] - w.x) * k, w.y + (w.to[1] - w.y) * k]; }
-function ydSend(key, path, done) { const w = ydW[key]; if (!w) return; [w.x, w.y] = ydNow(w); clearTimeout(w.tm); w.to = null; w.path = path.slice(); w.done = done; ydLeg(key); }
+function ydSend(key, path, done) {
+  const w = ydW[key]; if (!w) return; [w.x, w.y] = ydNow(w); clearTimeout(w.tm); w.to = null; w.done = done; if (key === 'cvw') { w.path = path.slice(); return ydLeg(key); }
+  // a figure without painted steps never floats over a place (user, 2026-12-31: "not walking, she floats like a statue"): it fades out here and stands there; only the wagon rolls
+  const p = path.at(-1); w.path = []; if (!p) { w.done = null; done?.(); return; } const el = document.querySelector?.(`[data-w="${key}"]`); if (el?.style) { el.style.transition = 'opacity .2s'; el.style.opacity = 0; }
+  if (Math.abs(p[0] - w.x) > 4) w.left = p[0] < w.x ? 1 : 0; w.tm = setTimeout(() => { [w.x, w.y] = p; ydMoveEl(key); const e = document.querySelector?.(`[data-w="${key}"]`); if (e?.style) e.style.opacity = ''; const f = w.done; w.done = null; f?.(); }, 220);
+}
 function ydLeg(key) {
   const w = ydW[key], p = w.path.shift(); if (!p) { w.to = null; ydMoveEl(key); const f = w.done; w.done = null; f?.(); return; }
   w.to = p; w.t0 = Date.now(); w.ms = Math.max(120, Math.hypot(p[0] - w.x, (p[1] - w.y) * 1.2) * (w.pace || 3.2)); if (Math.abs(p[0] - w.x) > 4) w.left = p[0] < w.x ? 1 : 0; ydMoveEl(key); w.tm = setTimeout(() => { [w.x, w.y] = p; w.to = null; ydLeg(key); }, w.ms);
@@ -252,27 +256,12 @@ function ydMoveEl(key) { const w = ydW[key], el = document.querySelector?.(`[dat
 function ydZ(y) { return Math.round((ydIn || ydView) && screen === 'yard' ? y / 1.536 : y / 4); }
 function ydResume() { const l = Object.keys(ydW).filter(k => ydW[k].to); if (l.length) requestAnimationFrame(() => requestAnimationFrame(() => l.forEach(k => ydW[k].to && ydMoveEl(k)))); }
 function ydWalkFig(key, src, cls = '', extra = '') { const w = ydW[key], [x, y] = ydNow(w); return `<div class="yd-fig ${cls}${w.left ? ' left' : ''}${w.in ? ' gone' : ''}" data-w="${key}"${/^n\d/.test(key) ? ` onclick="ydHouse(${key[1]})"` : ''} style="${ydPct(x, y)};z-index:${ydZ(y)}"><img src="${src}" alt="" draggable="false">${extra}</div>`; }
-// a way over the lawn that goes round the pond (in steps of 30 degrees along its rim, the shorter side)
-function ydWet(a, b) { for (let i = 0; i <= 16; i++) { const x = a[0] + (b[0] - a[0]) * i / 16, y = a[1] + (b[1] - a[1]) * i / 16; if (Math.hypot((x - 512) / 180, (y - 628) / 96) < .99) return true; } return false; }
-function ydWay(a, to) {
-  if (!ydWet(a, to)) return [to]; const an = p => Math.atan2((p[1] - 628) / 96, (p[0] - 512) / 180), A = an(a); let d = an(to) - A; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-  const n = Math.max(1, Math.ceil(Math.abs(d) / .52)), out = []; for (let i = 0; i <= n; i++) { const w = A + d * i / n; out.push([Math.round(512 + 222 * Math.cos(w)), Math.round(628 + 118 * Math.sin(w))]); if (i && !ydWet(out.at(-1), to)) break; } return [...out, to];
-}
-// The neighbours live here (user: "will they just stand? or go into the house and disappear there?"): they stroll, stand a while, go home, are away, come out again.
-// Whoever has asked for something stays outside, so the bubble can be seen. A tap on a house works all the time.
+// Inside a home the pet goes to its basket, its toys or to her now and then; the neighbours in the yard stand by their doors (2026-12-31: nobody floats).
 let ydLifeT = 0;
 function ydLifeStart() { if (!ydLifeT) ydLifeT = setInterval(ydLife, 1000); }
 function ydLife() {
   if (screen !== 'yard') { clearInterval(ydLifeT); ydLifeT = 0; return; } if (document.hidden || typeof motionAllowed === 'function' && !motionAllowed()) return; const now = Date.now(), v = S.yard, R = (a, b) => a + Math.random() * (b - a);
-  if (ydView === 'shop') return; if (ydIn && !ydView) { ydPetLife(now, R); if (ydGuestOn && now > ydGuestOn) ydGuestLeave(); if (!ydGuestOn || ydGuestBye) return; } if (ydIn || ydView) { const w = ydW.g; if (w && document.querySelector('[data-w="g"]') && !w.to && now > w.next) ydSend('g', [ydView ? [Math.round(R(300, 640)), Math.round(R(1330, 1400))] : [ydClear(R), Math.round(R(1190, 1290))]], () => { w.next = Date.now() + R(6e3, 13e3); }); return; }
-  for (let k = 0; k < 4; k++) {
-    const w = ydW['n' + k], [step, door] = YD_DOOR[k], key = 'n' + k; if (!w || w.to || now < w.next) continue; const q = Yard.askOf(v, k), rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
-    if (w.in) { w.in = 0; [w.x, w.y] = door; ydMoveEl(key); w.next = now + 9e3; setTimeout(() => { if (!w.to && !w.in) ydSend(key, [step, YD_HOUSE[k].slice(6)], rest(5e3, 12e3)); }, 450); continue; }
-    if (!(q && !q[3]) && Math.random() < .34) { ydSend(key, [...ydWay([w.x, w.y], step), door], () => { w.in = 1; ydMoveEl(key); w.next = Date.now() + R(14e3, 32e3); }); continue; }
-    const busy = Object.keys(ydW).filter(x => x !== key && (x === 'me' || x[0] === 'n') && !ydW[x].in).map(x => (ydW[x].path.at(-1) || ydW[x].to || [ydW[x].x, ydW[x].y])), things = Yard.builds.filter(b => b.id !== 'fountain' && b.id !== 'arch' && Yard.open(v, b.id)).map(b => YD_BUILD[b.id]);
-    const free = [YD_HOUSE[k].slice(6), ...YD_SPOTS].filter(p => Math.hypot(p[0] - w.x, p[1] - w.y) > 60 && busy.every(b => Math.hypot(p[0] - b[0], (p[1] - b[1]) * 1.3) > 105) && things.every(b => Math.hypot(p[0] - b[0], (p[1] - b[1]) * 1.6) > 62));
-    if (free.length) { const to = free[Math.floor(Math.random() * free.length)]; ydSend(key, ydWay([w.x, w.y], to), rest(6e3, 15e3)); } else w.next = now + 4e3;
-  }
+  if (ydView === 'shop') return; if (ydIn && !ydView) { ydPetLife(now, R); if (ydGuestOn && now > ydGuestOn) ydGuestLeave(); } 
 }
 function yardOpen(from) { ydFrom = from || 'home'; ydIn = false; ydView = ''; go('yard'); }
 function ydFolk() { const own = typeof pcHeroes === 'function' ? pcHeroes().map(h => h.id) : [], fr = WonderGear.socialState(S).friends || [], all = WonderGear.socialFolk.map(f => f.id); return [...new Set([...own, ...fr, ...all])]; }
@@ -284,22 +273,44 @@ const YD_LOOKS = { nyra: 4, kael: 5, pip: 3, vesper: 7, briar: 2, orin: 1, wren:
 function ydFig(id) { return /^hero/.test(id) ? pcFig(ydWho(id)) : artPath('arena-fig-' + (YD_LOOKS[id] || 3)); }
 function ydPct(x, y) { return `left:${(x / 10.24).toFixed(2)}%;top:${(y / 15.36).toFixed(2)}%`; }
 function ydState() { const had = JSON.stringify(S.yard || 0), v = Yard.state(S, Date.now(), ydFolk()); if (had !== JSON.stringify(v)) save(); return v; }
-function ydNeed(v, id) { return Object.entries(Yard.build(id).need).map(([g, n]) => { const can = Yard.canBring(S, v, g), miss = Yard.miss(v, id, g); return `<button class="yd-need ${miss ? '' : 'ok'}" ${can || miss ? '' : 'disabled'} aria-label="${can ? 'Bring' : 'Where to get'} ${Garden.goods[g].name}" onclick="${can ? `ydBring('${g}')` : `ydSource('${g}','',${miss})`}">${denPlain}<img src="${gdGood(g)}" alt=""><b>${Yard.sum(v, id, g)}/${n}</b><small>${miss ? (can ? 'Bring ' + can : Garden.goods[g].name) : '✓'}</small></button>`; }).join(''); }
+// The yard as ONE wide land that slides under the finger (2026-12-31, like the big garden; before it was a narrow painting between blurred sides). `yard-land` = the painting she likes in the middle,
+// new lawn, trees and clouds around it: YL_W x YL_H points, the old 1024 x 1536 painting begins at YL_X, YL_Y. Signs and bar are those of the garden (`.gfl-*`), names stand on the white ribbons of home.
+const YL_W = 2542.4, YL_H = 1553.7, YL_X = 759.2, YL_Y = 26.5;
+const ylAt = (x, y, w = 0, z = 0) => `left:${((x + YL_X) / YL_W * 100).toFixed(2)}%;top:${((y + YL_Y) / YL_H * 100).toFixed(2)}%;${w ? `width:${(w / YL_W * 100).toFixed(2)}%;` : ''}z-index:${z || Math.round(y)}`;
+const ylBox = (x, y, w, h) => `left:${((x + YL_X) / YL_W * 100).toFixed(2)}%;top:${((y + YL_Y) / YL_H * 100).toFixed(2)}%;width:${(w / YL_W * 100).toFixed(2)}%;height:${(h / YL_H * 100).toFixed(2)}%`;
+const ylScale = (W, H) => Math.max(W <= 560 || H <= 500 ? .6 : W < 800 ? .74 : .86, W / YL_W, H / YL_H);
+let ylX = null, ylUpQ = [], ylT = 0;
+function ylUp(x, y, src, n) { ylUpQ.push([x, y, src, n]); }
+function ylFly(map, at) { for (const [x, y, src, n] of ylUpQ.splice(0)) if (map?.style) { const e = document.createElement('div'); if (!e.style) continue; e.className = 'gfl-up'; e.style.cssText = at(x, y); e.innerHTML = `<img src="${src}" alt=""><b>${n}</b>`; map.append(e); setTimeout(() => e.remove(), 1300); } }
+const ylSign = (x, y, pic, n, act, name, cls = '') => `<button class="gfl-sign" style="${ylAt(x, y, 0, 2000)}" onclick="event.stopPropagation();${act}" aria-label="${name}">${denPlain}<i class="gfl-bub ${cls}">${pic}${n ? `<em>${n}</em>` : ''}</i></button>`;
 function showYard() {
-  const v = ydState(); ydLifeStart(); if (ydView === 'shop') return ydShopView(v); if (ydView) return ydVisitView(v, +ydView[1]); if (ydIn) return ydHomeView(v); ydWalker('me', 512, 1090); YD_HOUSE.forEach((h, k) => ydWalker('n' + k, h[6], h[7])); const D = Yard.done(v), all = D === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), bk = Yard.basket(v);
-  const built = Yard.builds.filter(x => Yard.open(v, x.id)).map(x => { const [px, py, w] = YD_BUILD[x.id]; return `<img class="yd-b" style="${ydPct(px, py)};width:${w / 10.24}%;z-index:${x.id === 'arch' ? 262 : Math.round(py / 4)}" src="${artPath('yard-b-' + x.id)}" alt="${x.name}">`; }).join('');
-  let site = ''; if (!all) { const [px, py, w] = YD_BUILD[b.id], k = Math.round(Yard.share(v, b.id) * 100); site = `<div class="yd-b yd-site" style="${ydPct(px, py)};width:${w / 10.24}%;z-index:${Math.round(py / 4)}"><img class="gh" src="${artPath('yard-b-' + b.id)}" alt=""><img class="up" style="clip-path:inset(${100 - k}% 0 0 0)" src="${artPath('yard-b-' + b.id)}" alt=""><b>${k}%</b></div>`; }
-  const pier = YD_PIER.map(([x, y], i) => v.o[i] ? `<img class="yd-b" style="${ydPct(x, y)};width:${Yard.furn[v.o[i]].w * .5}%;z-index:${Math.round(y / 4)}" src="${artPath('yard-f-' + v.o[i])}" alt="">` : '').join('');
-  const doors = YD_HOUSE.map((h, k) => { const q = Yard.askOf(v, k), id = v.r[k]; return `<div class="yd-tap" style="left:${h[2] / 10.24}%;top:${h[3] / 15.36}%;width:${h[4] / 10.24}%;height:${h[5] / 15.36}%" onclick="ydHouse(${k})"></div>
-    <button class="yd-tag" style="${ydPct(h[0], h[1])}" onclick="ydDoor(${k})">${denPlain}${ydName(id)} <small>${ydTag(id)}</small></button>${id ? ydWalkFig('n' + k, ydFig(id), '', q && !q[3] ? `<span class="yd-ask"><img src="${gdGood(q[1])}" alt=""></span>` : '') : ''}`; }).join('');
-  $('#main').innerHTML = `<section class="yd-page" style="--yd-bg:url('${artPath('yard-bg')}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="go(ydFrom==='yard'?'home':ydFrom)">‹</button><div class="yd-rib">Home</div><button class="yd-q" aria-label="Rules" onclick="ydRules()">${denPlain}?</button></div>
-    <div class="yd-map" id="ydMap" onclick="ydWalk(event)">${built}${site}${pier}${doors}<div class="yd-tap" style="left:33%;top:6%;width:34%;height:23%" onclick="event.stopPropagation();ydEnter()"></div>${typeof Museum === 'undefined' ? '' : `<div class="yd-tap mz-isle" style="${mzBox([34, 46, 264, 312])}" onclick="event.stopPropagation();museumOpen('yard')"><img src="${artPath('mz-isle')}" alt="" draggable="false"></div><button class="yd-tag mine" style="${ydPct(166, 268)}" onclick="event.stopPropagation();museumOpen('yard')">${denPlain}Museum</button>`}<button class="yd-tag mine" style="${ydPct(512, 462)}" onclick="event.stopPropagation();ydEnter()">${denPlain}My house</button>
-      ${ydWalkFig('me', pcHeroFig(), 'me')}</div>
-    <div class="yd-panel">${all ? `<div class="yd-proj"><img src="${artPath('yard-b-pavilion')}" alt=""><div><b>Everything is built!</b><small>Built together by five houses.</small></div></div>` : `<div class="yd-proj"><img src="${artPath('yard-b-' + b.id)}" alt=""><div><b>${b.name}</b><small>${full ? 'Everything is here!' : `Neighbours bring ${Yard.carry} things a day.`}</small></div>${full ? `<button class="den-gold" onclick="ydFinish()">${denPlain}Open it!</button>` : ''}</div>${full ? '' : `<div class="yd-needs">${ydNeed(v, b.id)}</div>`}`}
-      <div class="yd-row">${Yard.builds.map(x => `<button class="yd-pick ${Yard.open(v, x.id) ? 'done' : x.id === v.p ? 'on' : ''}" aria-label="${x.name}" onclick="ydPick('${x.id}')">${denPlain}<img src="${artPath('yard-b-' + x.id)}" alt="">${Yard.open(v, x.id) ? '<em>✓</em>' : ''}</button>`).join('')}</div>
-      <div class="yd-acts four"><button onclick="walkOpen()">${denPlain}<img src="${artPath('garden-sunpetal')}" alt="">Walk</button><button onclick="dyesOpen('yard')">${denPlain}${dyeJar('rose')}Dyes</button><button onclick="ydGarden()">${denPlain}<img src="${artPath('garden-icon')}" alt="">Garden</button><button onclick="ydBasket()" ${bk ? '' : 'disabled'}>${denPlain}<img src="${artPath('yard-f-basket')}" alt="">${D ? bk ? 'Basket' : 'Tomorrow' : 'Build first'}</button></div></div></section>`;
-  ydResume();
+  const v = ydState(); if (ydView === 'shop') return ydShopView(v); if (ydView) { ydLifeStart(); return ydVisitView(v, +ydView[1]); } if (ydIn) { ydLifeStart(); return ydHomeView(v); }
+  const D = Yard.done(v), all = D === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), bk = Yard.basket(v), m = $('#main'), W = document.body.clientWidth || 1376, H = m.clientHeight || 925, u = ylScale(W, H), view = document.querySelector('.yl-view'); if (view) ylX = [view.scrollLeft, view.scrollTop];
+  const pic = id => `<img src="${artPath('yard-b-' + id)}" alt="">`, k = all ? 100 : Math.round(Yard.share(v, b.id) * 100);
+  const built = Yard.builds.filter(x => Yard.open(v, x.id)).map(x => { const [px, py, w] = YD_BUILD[x.id]; return `<button class="gfl-o" style="${ylAt(px, py, w, x.id === 'arch' ? 1048 : 0)}" onclick="ydPick('${x.id}')" aria-label="${x.name}">${denPlain}${pic(x.id)}</button>`; }).join('');
+  const site = all ? '' : (([px, py, w]) => `<button class="gfl-o yl-site" style="${ylAt(px, py, w)}" onclick="ylBuild()" aria-label="${b.name}">${denPlain}<img class="gh" src="${artPath('yard-b-' + b.id)}" alt=""><img class="up" style="clip-path:inset(${100 - k}% 0 0 0)" src="${artPath('yard-b-' + b.id)}" alt=""><b class="gfl-t"><span>${full ? 'Open it!' : k + '%'}</span><i class="gfl-ln" style="--p:${k}%"></i></b></button>`)(YD_BUILD[b.id]);
+  const pier = YD_PIER.map(([x, y], i) => v.o[i] ? `<span class="gfl-o" style="${ylAt(x, y, Yard.furn[v.o[i]].w * 5.12)}"><img src="${artPath('yard-f-' + v.o[i])}" alt=""></span>` : '').join('');
+  const doors = YD_HOUSE.map((h, i) => { const q = Yard.askOf(v, i), id = v.r[i], ask = q && !q[3], gift = !Yard.visited(v, i), [g, n] = Yard.present(v, i), sx = h[8], sy = h[9];
+    return `<button class="yl-tap" style="${ylBox(h[2], h[3], h[4], h[5])}" onclick="ydDoor(${i})" aria-label="${Yard.houses[i].name}">${denPlain}</button>${id ? `<button class="gfl-o yl-who" style="${ylAt(h[6], h[7], 86)}" onclick="ydDoor(${i})" aria-label="${ydName(id)}">${denPlain}<img src="${ydFig(id)}" alt=""></button>` : ''}
+    <button class="yl-rb" style="${ylAt(h[0], h[1], 0, 1900)}" onclick="ydDoor(${i})">${denPlain}<b>${ydName(id)} <small>${ydTag(id)}</small></b></button>${gift ? ylSign(sx - (ask ? 34 : 0), sy, `<img src="${gdGood(g)}" alt="">`, n, `ylTake(${i})`, 'A little present') : ''}${ask ? ylSign(sx + (gift ? 34 : 0), sy, `<img src="${gdGood(q[1])}" alt="">`, q[2], `ydDoor(${i})`, `${ydName(id)} asks`, Yard.canAsk(S, v, i) ? 'eat' : 'eat no') : ''}`; }).join('');
+  const isle = typeof Museum === 'undefined' ? '' : `<button class="yl-tap yl-isle" style="${ylBox(YL_ISLE[0], YL_ISLE[1], YL_ISLE[2], YL_ISLE[2] * 1.18)}" onclick="museumOpen('yard')" aria-label="Museum">${denPlain}<img src="${artPath('mz-isle')}" alt="" draggable="false"></button><button class="yl-rb go" style="${ylAt(YL_ISLE[0] + YL_ISLE[2] / 2, YL_ISLE[1] + YL_ISLE[2] * .8, 0, 1900)}" onclick="museumOpen('yard')">${denPlain}<b>Museum</b></button>`;
+  m.innerHTML = `<section class="gfl-room yl-room" style="--u:${u.toFixed(4)}px;--land:url('${artPath('yard-land')}')"><div class="gfl-view yl-view" style="height:${H + 44}px"><div class="gfl-map yl-map" style="width:${Math.round(u * YL_W)}px;height:${Math.round(u * YL_H)}px">${isle}${built}${site}${pier}${doors}
+    <button class="yl-tap" style="${ylBox(338, 92, 348, 353)}" onclick="ydEnter()" aria-label="My house">${denPlain}</button><button class="yl-rb go" style="${ylAt(512, 474, 0, 1900)}" onclick="ydEnter()">${denPlain}<b>My house</b></button><span class="gfl-o yl-me" style="${ylAt(512, 1006, 118, 1100)}"><img src="${typeof pcHeroFig === 'function' ? pcHeroFig() : ''}" alt=""></span></div></div>
+   <div class="gfl-top"><button data-back aria-label="Back" onclick="ylX=null;go(ydFrom==='yard'?'home':ydFrom)">‹</button></div>
+   <div class="gfl-foot"><div class="gfl-low"></div><div class="gfl-bar"><button onclick="ylBuild()">${denPlain}<img src="${artPath('yard-b-' + (all ? 'pavilion' : b.id))}" alt=""><span>Build</span></button><button onclick="walkOpen()">${denPlain}<img src="${artPath('garden-sunpetal')}" alt=""><span>Walk</span></button><button onclick="dyesOpen('yard')" data-pic="bowl">${denPlain}<span>Dyes</span></button><button onclick="ydGarden()">${denPlain}<img src="${artPath('garden-icon')}" alt=""><span>Garden</span></button><button onclick="ylBasket()">${denPlain}<img src="${artPath('yard-f-basket')}" alt=""><span>Basket</span></button><button onclick="ydRules()" data-pic="book">${denPlain}<span>Rules</span></button></div></div></section>`;
+  const q = document.querySelector('.yl-view'); if (q) { if (!ylX) ylX = [(512 + YL_X) * u - W / 2, Math.max(0, Math.min((YL_Y + 1060) * u - H * .8, u * YL_H - H))]; q.scrollLeft = ylX[0]; q.scrollTop = ylX[1]; } ylFly(document.querySelector('.yl-map'), (x, y) => ylAt(x, y, 0, 2500));
 }
+function ylTake(k) { const [g] = Yard.present(ydState(), k), r = Yard.visit(S, k); if (!r) return; if (typeof trailTick === 'function') trailTick('yard'); const h = YD_HOUSE[k]; ylUp(h[8], h[9] - 40, gdGood(g), '+' + r.n); save(); wowSfx?.('star'); showYard(); }
+function ylBasket() { if (Yard.basket(ydState())) return ydBasket(); const D = Yard.done(ydState()); popup(`<div class="gd-pop gfl-pop"><h2>Evening basket</h2><img class="gfl-big" src="${artPath('yard-f-basket')}" alt=""><p>${D ? `Taken today. The next one comes in ${sureTime((Yard.day() + 1) * 864e5 - Date.now())}.` : 'It comes every day once the first thing is built.'}</p></div>`); }
+// what is being built: what goes in, how much is there, and the six things
+function ylBuild() {
+  const v = ydState(), all = Yard.done(v) === Yard.builds.length, b = Yard.build(v.p), full = !all && Yard.full(v, v.p), k = all ? 100 : Math.round(Yard.share(v, b.id) * 100);
+  popup(`<div class="gd-pop gfl-pop yl-pop"><h2>${all ? 'Everything is built' : b.name}</h2><div class="yl-big"><img class="gh" src="${artPath('yard-b-' + (all ? 'pavilion' : b.id))}" alt=""><img style="clip-path:inset(${100 - k}% 0 0 0)" src="${artPath('yard-b-' + (all ? 'pavilion' : b.id))}" alt=""></div>${all ? '<p>Built together by five houses.</p>' : full ? `<button class="gd-big" onclick="$('#modal').close();ydFinish()">${denPlain}Open it!</button>`
+    : `${Object.entries(b.need).map(([g, n]) => { const can = Yard.canBring(S, v, g), miss = Yard.miss(v, b.id, g); return `<div class="gfl-or"><span class="gfl-q ${miss ? 'no' : 'ok'}" role="button" onclick="ydSource('${g}','',${miss || n})"><img src="${gdGood(g)}" alt=""></span><span class="yl-n"><b>${Yard.sum(v, b.id, g)} / ${n}</b><small>${miss ? `you have ${fmt(Yard.stock(S, g))}` : 'all here'}</small></span>${miss ? can ? `<button class="gd-big" onclick="ylBring('${g}')">${denPlain}Bring ${can}</button>` : `<button class="gd-big" onclick="ydSource('${g}','',${miss})">${denPlain}Where?</button>` : ''}</div>`; }).join('')}<p>Neighbours bring ${Yard.carry} things a day.</p>`}
+    <div class="gfl-tiles">${Yard.builds.map(x => `<button class="gfl-q ${Yard.open(v, x.id) ? 'ok' : x.id === v.p ? 'on' : 'lk'}" aria-label="${x.name}" onclick="ylPick('${x.id}')">${denPlain}<img src="${artPath('yard-b-' + x.id)}" alt=""></button>`).join('')}</div></div>`);
+}
+function ylBring(g) { ydBring(g); ylBuild(); }
+function ylPick(id) { const v = ydState(); if (Yard.open(v, id)) return ydPick(id); ydPick(id); ylBuild(); }
 // where a material comes from (user: "where do I get these materials?"): every material on a card can be tapped
 function ydWhence(g) {
   const G = Garden, v = G.state(S), lv = G.level(S).lv, out = [], name = G.goods[g].name, dur = m => m < 60 ? m + ' min' : +(m / 60).toFixed(1) + ' h', pl = a => a.k === 'sheep' ? 'sheep' : a.name.toLowerCase() + 's';
@@ -345,16 +356,8 @@ function ydGive(k) { const g = Yard.askGive(S, k); if (!g) return; save(); showY
 function ydHeart(k) { const g = Yard.heartTake(S, k); if (!g) return; save(); $('#modal').close(); showYard(); bagArtVars(); resultShow({ win: true, title: 'Good neighbours!', kicker: Yard.houses[k].name, stars: null, body: g.furn ? `<div class="yd-pop"><img class="big" src="${artPath('yard-f-' + g.furn)}" alt=""><p>${Yard.furn[g.furn].name}, for your home or the pier.</p></div>` : `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] }); }
 function ydInvite(k) { const v = ydState(); popup(`<div class="yd-pop"><h2>${Yard.houses[k].name}</h2><p>Who shall live here? The hearts stay with the house.</p><div class="yd-folk">${ydFolk().map(id => { const j = v.r.indexOf(id); return `<button class="${j === k ? 'on' : ''}" ${j === k ? 'disabled' : ''} onclick="ydMove(${k},'${id}')">${denPlain}${pcFace(ydWho(id))}<b>${ydName(id)}</b><small>${j === k ? 'lives here' : j >= 0 ? 'swap houses' : ydTag(id)}</small></button>`; }).join('')}</div></div>`); }
 function ydMove(k, id) { if (!Yard.move(S, k, id, ydFolk())) return; save(); showYard(); ydDoor(k); }
-// --- walking: a tap on the lawn (around the pond) or on the floor of her home
-function ydLawn(x, y) {
-  y = Math.max(500, Math.min(1220, y)); const b = y < 560 ? [330, 715] : y < 720 ? [255, 770] : y < 900 ? [350, 725] : y < 975 ? [300, 730] : [330, 690]; x = Math.max(b[0], Math.min(b[1], x));
-  const dx = (x - 512) / 185, dy = (y - 628) / 100, r = Math.hypot(dx, dy); if (r < 1) { if (r < .05) y = 735; else { x = 512 + dx / r * 185; y = 628 + dy / r * 100; } } return [Math.round(x), Math.round(y)];
-}
 function ydSpot(e) { const r = $('#ydMap').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1024, (e.clientY - r.top) / r.height * 1536]; }
-function ydWalk(e) {
-  const [x, y] = ydSpot(e); if (ydIn || ydView) { if (ydIn && !ydView) { ydSel = -1; if (ydRest) ydGetUp(); ydMark(); } return ydSend('in', [[Math.round(Math.max(90, Math.min(930, x))), Math.round(Math.max(790, Math.min(ydView ? 1410 : 1310, y)))]]); }
-  ydSend('me', ydWay(ydNow(ydW.me), ydLawn(x, y)));
-}
+function ydWalk() { if (ydIn && !ydView) { ydSel = -1; if (ydRest) ydGetUp(); ydMark(); } }   // a tap on the floor only lets go: she gets up, nothing is chosen any more
 // --- inside
 function ydEnter() { ydGuestOn = 0; ydGuestGone = false; ydGuestBye = false; ydGetUp(); ydPetOut(); ydIn = true; ydView = ''; ydSel = -1; ydTab = 'place'; showYard(); }
 function ydLeave() { ydGuestOn = 0; ydGetUp(); ydPetOut(); ydIn = false; showYard(); }
@@ -388,12 +391,12 @@ function ydPetGo(f, stay = 26e3) {   // to its basket and in
 }
 function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(110, Math.min(915, x + a)), Math.min(1300, y + 24)]; }
 function ydPetLife(now, R) {
-  const w = ydW.p, v = S.yard; if (!w || !document.querySelector?.('[data-w="p"]') || w.to || now < w.next) return; const rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
+  const w = ydW.p, v = S.yard; if (!w || !document.querySelector?.('[data-w="p"]') || w.to || now < w.next) return;
   if (ydNest) return ydPetOut();
   if (ydRest) { const to = ydPetBeside(ydRest); if (Math.hypot(to[0] - w.x, to[1] - w.y) > 60) return ydSend('p', [to], () => { w.left = to[0] > ydFront(ydRest || v.f[0] || ['', 500, 700])[0] ? 1 : 0; ydMoveEl('p'); w.next = Date.now() + 15e3; }); w.next = now + 15e3; return; }
   const k = Math.random(), nest = v.f.find(f => f[0] === 'basket'), toys = v.f.find(f => f[0] === 'toys'); if (nest && k < .34) return ydPetGo(nest);
   if (toys && k < .6) return ydSend('p', [[Math.max(110, Math.min(915, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
-  ydSend('p', [[Math.round(R(150, 880)), Math.round(R(960, 1300))]], rest(5e3, 12e3));
+  ydPetHop(2); w.next = now + R(9e3, 18e3);
 }
 function ydPetHop(n) { const el = document.querySelector?.('[data-w="p"]>img'); if (!el || typeof motionAllowed === 'function' && !motionAllowed()) return; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = `yd-hop .46s ease-in-out ${n}`; setTimeout(() => { el.style.animation = ''; }, 460 * n + 60); }
 function ydPetTap(e) {

@@ -55,6 +55,9 @@ const Marks = {
     ['get', /ydGive\((\d)\)/, k => Yard.canAsk(S, Yard.look(S), +k)],
     ['get', /ydHeart\((\d)\)/, k => Yard.heartReady(Yard.look(S), +k)],
     ['get', /^ydBring\('(\w+)'\)/, g => Yard.canBring(S, Yard.look(S), g) > 0],
+    ['get', /^ylBring\('(\w+)'\)/, g => Yard.canBring(S, Yard.look(S), g) > 0],
+    ['get', 'ylBuild()', () => { const v = Yard.look(S); return Yard.done(v) < Yard.builds.length && (Yard.full(v, v.p) || Object.keys(Yard.build(v.p).need).some(g => Yard.canBring(S, v, g) > 0)); }],
+    ['get', 'ylBasket()', () => !!Yard.basket(Yard.look(S))],
     ['get', 'ydFinish(', () => true],
     ['get', /ydVisitHome\((\d)\)/, k => Yard.praiseDue(Yard.look(S), +k)],
     ['get', 'ydPraise(', () => !Yard.praised(Yard.look(S))],
@@ -430,7 +433,7 @@ function marksPass() {
   const ask = Marks.look(), GO = /^\s*(Go|Go ›|Go & Upgrade|Power Up)\s*$/, put = [];
   for (const b of document.querySelectorAll(hall ? '#main .fight-dock button, #main .fgm-btn, #main .fgm-box button' : '#main button, #main .mg-event, #modal[open] button')) {
     const on = (b.getAttribute('onclick') || '') + (b.dataset.go ? `'${b.dataset.go}'` : '');
-    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.rl-for,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
+    const plain = !on || b.hasAttribute('data-back') || b.classList.contains('nt-line') || b.classList.contains('ul-locked') || b.disabled || GO.test(b.textContent) || b.matches('.yl-map button:not(.go),.rl-for,.mu-go,.rr-hint,.gd2-go,.mu-chest:not(.ready),.mu-tlstep:not(.ready),.chat-tool,.ww-orb:not(.due)');
     let kind = '';
     if (!plain) {
       if (b.classList.contains('mg-event')) kind = Marks.today('arcade') ? 'get' : '';

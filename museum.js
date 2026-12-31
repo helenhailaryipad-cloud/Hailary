@@ -72,7 +72,7 @@ const MZ_FISH = { 'silver-minnow': ['pond', 0, 0.97, 0.49, 1, 3], 'moonfin-trout
 // Everything stands at the points of the paintings (1024 x 1536, like the Yard's), people are the Yard's walkers (ydW).
 const MZ_HALLS = { fish: { name: 'Aquarium', art: 'mz-water', door: [190, 905], go: 'Go fishing', on: "go('fishing')" }, cards: { name: 'Gallery', art: 'mz-gallery', door: [512, 860], go: 'Album', on: "albumOpen('home')" }, relics: { name: 'Treasury', art: 'mz-shelves', door: [845, 905], go: 'Stars', on: "relicsOpen('home')" } };
 const MZ_GLASS = [43, 358, 938, 471], MZ_WALL = [34, 341, 956, 582], MZ_SHELF = [[174, 402, 626, 853], [479, 694, 904]], MZ_ARCH = [[77, 371, 230, 420], [389, 360, 243, 400], [730, 371, 235, 420]];
-let mzHall = '', mzPage = { fish: 0, cards: 0 }, mzFrom = 'yard', mzIn = '', mzT = 0, mzBusy = 0, mzSay = '';
+let mzHall = '', mzPage = { fish: 0, cards: 0 }, mzFrom = 'yard', mzIn = '', mzBusy = 0, mzSay = '';
 function museumOpen(from, hall = '') { mzFrom = from || 'yard'; mzIn = mzHall = hall; mzSay = ''; if (hall) { mzPut('mz', 560, 1290); mzPut('mv', 250, 1240); } go('museum'); }   // straight into a hall: Back leads out again
 function mzBox([x, y, w, h]) { return `left:${x / 10.24}%;top:${y / 15.36}%;width:${w / 10.24}%;height:${h / 15.36}%`; }
 function mzNew(k) { return Museum.isNew(S, k) ? '<em class="mz-new">New</em>' : ''; }
@@ -83,12 +83,10 @@ function mzArt(k) {   // one treasure as a picture
 }
 function mzCard(id) { const c = Album.card(id); return `<i class="mz-pic r${c.rar}${c.full ? ' full' : ''}"><img src="${artPath(c.art)}" alt="" loading="lazy"></i>`; }
 function mzName(k) { const id = k.slice(2); return k[0] === 'f' ? MoonwaterFish.byId.get(id).name : k[0] === 'c' ? Album.card(id).name : Relics.get(id).name; }
-function mzClamp(x, y) { return [Math.round(Math.max(110, Math.min(915, x))), Math.round(Math.max(mzHall ? 1225 : 960, Math.min(1310, y)))]; }
 function mzPut(key, x, y) { ydWalker(key, x, y); const w = ydW[key]; clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [], done: null, in: 0 }); }
 function mzVisitor() { return Museum.visitor(S, ydFolk().filter(id => !/^hero/.test(id))); }
 function showMuseum() {
   const h = mzHall, H = MZ_HALLS[h], who = mzVisitor(); Museum.state(S); mzBusy = 0; if (!ydW.mz) mzPut('mz', 620, 1150); if (!ydW.mv) mzPut('mv', 330, 1080);
-  if (!mzT) mzT = setInterval(mzLife, 1000);
   $('#main').innerHTML = `<section class="yd-page in mz${h ? ' hall' : ''}" style="--yd-bg:url('${artPath(H ? H.art : 'mz-lobby')}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="mzBack()">‹</button><div class="yd-rib">${H ? H.name : 'Museum'}</div><button class="yd-q" aria-label="Rules" onclick="mzRules()">${denPlain}?</button></div>
     <div class="yd-map" id="ydMap" onclick="mzWalk(event)">${h === 'fish' ? mzTank() : h === 'cards' ? mzWall() : h === 'relics' ? mzShelves() : mzLobby()}
       ${who ? ydWalkFig('mv', ydFig(who), 'mz-v', `<b class="hit" onclick="mzTalk(event)"></b>${mzSay ? `<span class="mz-say">${mzSay}</span>` : ''}`) : ''}${ydWalkFig('mz', pcHeroFig(), 'me')}</div>
@@ -158,9 +156,5 @@ const MZ_LINES = { fish: ['I could watch them for hours.', 'That one looked at m
 function mzTalk(e) { e?.stopPropagation?.(); const l = MZ_LINES[mzHall], st = Museum.star(S); let i = l.indexOf(mzSay); mzSay = !mzHall && st && i === l.length - 1 ? `${esc(mzName(st))} is my favourite.` : l[(i + 1) % l.length]; mzBubble(); clearTimeout(ydW.mv.say); ydW.mv.say = setTimeout(mzHush, 5000); }
 function mzBubble() { const f = document.querySelector?.('.mz [data-w="mv"]'); if (!f) return; f.querySelector?.('.mz-say')?.remove(); if (mzSay) f.insertAdjacentHTML?.('beforeend', `<span class="mz-say">${mzSay}</span>`); }
 function mzHush() { mzSay = ''; mzBubble(); }
-function mzWalk(e) { if (mzBusy) return; const [x, y] = ydSpot(e); ydSend('mz', [mzClamp(x, y)]); }
-function mzLife() {
-  if (screen !== 'museum') { clearInterval(mzT); mzT = 0; return; } const w = ydW.mv; if (!w || w.to || document.hidden || mzSay || Date.now() < w.next || typeof motionAllowed === 'function' && !motionAllowed()) return;
-  const me = (ydW.mz.path.at(-1) || ydW.mz.to || [ydW.mz.x])[0]; let x = 150 + Math.random() * 720; if (Math.abs(x - me) < 190) x = me < 512 ? me + 240 : me - 240; ydSend('mv', [mzClamp(x, (mzHall ? 1225 : 1020) + Math.random() * (mzHall ? 40 : 130))], () => { w.next = Date.now() + 7e3 + Math.random() * 9e3; });
-}
+function mzWalk() { mzHush(); }   // she stands; only a door leads on (2026-12-31: nobody floats)
 function mzRules() { howPop('Museum', [[`<i class="mz-cut" style="${mzFishStyle('jade-carp')}"></i>`, 'It fills by itself', 'Your fish, cards and relics stand here too. You keep them.'], [howPic('mz-frame'), 'Tap to look closer', 'A curtain tells where a card comes from.'], [howPic('mz-pedestal'), 'Choose a star', 'One treasure stands in the entrance hall.']], 'Gifts wait for 10, 25, 50 and more treasures.'); }

@@ -57,7 +57,7 @@ const WARM = {
  "scheduleOpen('home')":["room-hall"],
  "seasonOpen('home')":["comp-avatar-frames","season-xmas"],
  "unlockPreviewPop()":["chh-meadow","realm-totem"],
- "yardOpen('home')":["yard-bg","mz-isle","yard-b-swing","yard-b-tree"]
+ "yardOpen('home')":["yard-land","mz-isle","yard-b-swing","yard-b-tree"]
 };
 const warmth = { done: new Set(), run: 0, busy: false };
 const warmUse = () => { try { return JSON.parse(localStorage.getItem('wow-warm') || '{}'); } catch { return {}; } };

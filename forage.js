@@ -12,8 +12,8 @@ const Forage = {
     snow: ['redberry', 'redberry', 'redberry', 'moonbell', 'dewleaf'], oasis: ['sunpetal', 'sunpetal', 'emberroot', 'emberroot', 'lotus'], crystal: ['moonbell', 'moonbell', 'lotus', 'skybloom', 'dewleaf'], roost: ['emberroot', 'emberroot', 'skybloom', 'sunpetal', 'woodberry'], star: ['skybloom', 'skybloom', 'skybloom', 'moonbell', 'moonbell'] },
   daily: 20, most: 40, each: 7, twin: .12,
   // where things grow, in 1024 x 1536 units (the clearing is mirrored every other time): the garden's lawn, elsewhere round the stone circle
-  lawn: [[190, 640], [400, 610], [640, 620], [830, 660], [270, 770], [520, 740], [740, 790], [170, 900], [410, 900], [620, 920], [840, 930], [260, 1040], [500, 1060], [360, 1160], [600, 1130]],
-  ring: [[120, 895], [280, 868], [512, 850], [745, 868], [905, 895], [80, 1000], [945, 1010], [75, 1110], [950, 1120], [190, 1190], [345, 1172], [512, 1192], [680, 1172], [835, 1190], [425, 1250]],
+  lawn: [[190, 640], [400, 610], [640, 620], [830, 660], [270, 770], [520, 740], [740, 790], [170, 900], [410, 900], [620, 920], [840, 930], [260, 1040], [270, 1160], [800, 1060]],
+  ring: [[120, 895], [280, 868], [512, 850], [745, 868], [905, 895], [80, 1000], [945, 1010], [75, 1110], [950, 1120], [190, 1190], [835, 1190], [240, 1260]],
   spots(pl) { return pl === 'garden' ? this.lawn : this.ring; }, top(pl) { return pl === 'garden' ? 590 : 840; },
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return h >>> 0; },
   day(now = Date.now()) { return Math.floor(now / 864e5); },
@@ -38,34 +38,31 @@ const Forage = {
 if (typeof globalThis !== 'undefined') globalThis.Forage = Forage;
 
 // FORAGE_UI ---------------------------------------------------------------------------------------------------------
-let wkBusy = -1;
 function walkOpen() { go('walk'); }
 function wkMate() { const v = ydState(), k = Yard.hash('wk' + v.d) % 4; return v.r[k]; }
 function wkBg(p) { return p.id === 'garden' ? artPath('garden-bg') : artPath(p.art); }   // the garden's own wide lawn, not the terrace of the home screen
 function wkArt(id) { return `<span class="wk-pl"><img src="${artPath(Forage.finds[id].art)}" alt="${Forage.finds[id].name}" draggable="false"></span>`; }
+// The clearing fills the whole window and slides under the finger (2026-12-31); a tap on a plant picks it at once, she and the neighbour stand and wait.
+const WK_ME = [596, 1236], WK_MATE = [448, 1262]; let wkX = null, wkKey = '';
 function showWalk() {
-  const v = Forage.state(S), left = v.b, P = PLACES.find(p => p.id === v.pl) || PLACES[0], c = Forage.clearing(v), done = Forage.done(v), mate = wkMate(), L = level(), bg = wkBg(P), f = Dyes.look(S).f;
-  ydWalker('wk', 580, 1200); ydWalker('wc', 390, 1235);
-  $('#main').innerHTML = `<section class="yd-page wk" style="--yd-bg:url('${bg}')"><div class="yd-top"><button class="yd-back" data-back aria-label="Back" onclick="go('yard')">‹</button><div class="yd-rib">${P.name}</div><button class="yd-q" aria-label="Rules" onclick="wkRules()">${denPlain}?</button></div>
-    <div class="yd-map" id="ydMap" onclick="wkTap(event)"><div class="wk-bg${v.k % 2 ? ' fl' : ''}"></div>${c.map((x, i) => x.got ? '' : `<button class="wk-f" data-i="${i}" aria-label="${Forage.finds[x.id].name}" style="${ydPct(x.x, x.y)};z-index:${Math.round(x.y / 4)};--k:${(.74 + (x.y - Forage.top(v.pl)) / (1240 - Forage.top(v.pl)) * .4).toFixed(2)}" onclick="event.stopPropagation();wkPick(${i})">${denPlain}<i class="wk-tuft"></i>${wkArt(x.id)}</button>`).join('')}
-      ${mate ? ydWalkFig('wc', ydFig(mate), 'mate', `<b class="wk-name">${ydName(mate)} <small>${ydTag(mate)}</small></b>`) : ''}${ydWalkFig('wk', pcHeroFig(), 'me')}</div>
-    <div class="yd-panel"><div class="wk-head"><img src="${artPath('yard-f-basket')}" alt=""><div><b>${left ? `${left} finds left` : 'The basket is full'}</b><small>${left ? 'Tap a plant to pick it.' : `Room for ${Forage.daily} more in ${sureTime((Forage.day() + 1) * 864e5 - Date.now())}.`}</small></div><button class="den-gold" onclick="wkNext()" ${left ? '' : 'disabled'}>${denPlain}${done ? 'Walk on' : 'Other path'}</button></div>
-      <div class="wk-have">${Object.keys(Forage.finds).map(id => `<span class="${f[id] ? '' : 'no'}">${wkArt(id)}<b>${f[id] || 0}</b></span>`).join('')}</div>
-      <div class="yd-row wk-places">${PLACES.map(p => { const lock = !window.WOW_NO_GATE && L < p.lv; return `<button class="${p.id === v.pl ? 'on' : ''}" onclick="wkGo('${p.id}')" aria-label="${p.name}">${denPlain}<i style="background-image:url('${wkBg(p)}')"></i><small>${lock ? 'Lv. ' + p.lv : p.name.split(' ').pop()}</small></button>`; }).join('')}</div>
-      <div class="yd-acts"><button onclick="dyesOpen('walk')">${denPlain}${dyeJar('violet')}Make dyes</button></div></div></section>`;
-  ydResume();
+  const v = Forage.state(S), P = PLACES.find(p => p.id === v.pl) || PLACES[0], c = Forage.clearing(v), done = Forage.done(v), mate = wkMate(), m = $('#main'), W = document.body.clientWidth || 1376, H = m.clientHeight || 925, u = Math.max(W / 1024, H / 1536, .56), view = document.querySelector('.wk-view'), key = v.pl + v.k + W;
+  if (view) wkX = [view.scrollLeft, view.scrollTop]; if (key !== wkKey) wkX = null; wkKey = key; const at = (x, y, w, z = 0) => `left:${(x / 10.24).toFixed(2)}%;top:${(y / 15.36).toFixed(2)}%;width:${w}px;z-index:${z || Math.round(y)}`, big = Math.min(158 * u, Math.max(84, Math.min(W, H) * .15));
+  m.innerHTML = `<section class="gfl-room wk-room" style="--u:${Math.min(u, 1).toFixed(4)}px;--land:none"><div class="gfl-view wk-view" style="height:${H + 44}px"><div class="gfl-map yl-map" style="width:${Math.round(u * 1024)}px;height:${Math.round(u * 1536)}px"><div class="wk-land${v.k % 2 ? ' fl' : ''}" style="background-image:url('${wkBg(P)}')"></div>
+    ${c.map((x, i) => x.got ? '' : `<button class="gfl-o wk-p" data-i="${i}" aria-label="${Forage.finds[x.id].name}" style="${at(x.x, x.y, Math.round(big * (.8 + (x.y - Forage.top(v.pl)) / (1240 - Forage.top(v.pl)) * .3)))}" onclick="wkPick(${i})">${denPlain}<i class="wk-tuft"></i>${wkArt(x.id)}</button>`).join('')}
+    ${mate ? `<span class="gfl-o" style="${at(...WK_MATE, Math.round(big * 1.1))}"><img src="${ydFig(mate)}" alt=""></span><span class="yl-rb" style="${at(WK_MATE[0], WK_MATE[1], 0, 1900).replace('width:0px;', '')};margin-top:${-Math.round(big * 1.1 * 1.62)}px"><b>${ydName(mate)} <small>${ydTag(mate)}</small></b></span>` : ''}<span class="gfl-o" style="${at(...WK_ME, Math.round(big * 1.35))}"><img src="${pcHeroFig()}" alt=""></span></div></div>
+   <div class="gfl-top"><button data-back aria-label="Back" onclick="wkX=null;go('yard')">‹</button></div>
+   <div class="gfl-foot"><div class="gfl-low"><span class="kit-tag wk-left"><img src="${artPath('yard-f-basket')}" alt=""><b id="wkLeft">${v.b}</b></span></div><div class="gfl-bar"><button onclick="wkPlaces()">${denPlain}<img src="${artPath('place-map')}" alt=""><span>Places</span></button><button onclick="wkNext()" data-pic="renew">${denPlain}<span>${done ? 'Walk on' : 'New path'}</span></button><button onclick="wkHave()">${denPlain}<img src="${artPath('garden-moonbell')}" alt=""><span>Plants</span></button><button onclick="dyesOpen('walk')" data-pic="bowl">${denPlain}<span>Dyes</span></button><button onclick="wkRules()" data-pic="book">${denPlain}<span>Rules</span></button></div></div></section>`;
+  const q = document.querySelector('.wk-view'); if (q) { if (!wkX) wkX = [u * 512 - W / 2, Math.min(u * 1536 - H, Math.max(0, u * 1262 - H * (W <= 560 ? .71 : .8)))]; q.scrollLeft = wkX[0]; q.scrollTop = wkX[1]; }
 }
+function wkPlaces() { const L = level(), v = Forage.state(S); popup(`<div class="gd-pop gfl-pop"><h2>Where to?</h2><div class="wk-pg">${PLACES.map(p => { const lock = !window.WOW_NO_GATE && L < p.lv; return `<button class="${p.id === v.pl ? 'on' : ''}${lock ? ' lk' : ''}" onclick="wkGo('${p.id}')" aria-label="${p.name}">${denPlain}<i style="background-image:url('${wkBg(p)}')"></i><b>${p.name}</b><small>${lock ? `${wico('lock')}Lv. ${p.lv}` : [...new Set(Forage.grows[p.id])].map(id => `<img src="${artPath(Forage.finds[id].art)}" alt="">`).join('')}</small></button>`; }).join('')}</div></div>`); }
+function wkHave() { const f = Dyes.look(S).f; popup(`<div class="gd-pop gfl-pop"><h2>Your plants</h2><div class="gfl-tiles">${Object.entries(Forage.finds).map(([id, x]) => `<span class="gfl-q ${f[id] ? 'ok' : ''}"><img src="${artPath(x.art)}" alt="${x.name}"><b>${fmt(f[id] || 0)}</b></span>`).join('')}</div><p>Plants become dyes. The kitchen and the neighbours use them too.</p></div>`); }
 function wkRules() { howPop('The Walk', [[howPic('garden-moonbell'), 'Pick what grows', 'Every place has its own plants.'], [howPic('yard-f-basket'), `${Forage.daily} finds a day`, `Up to ${Forage.most} wait for you if you skip a day.`], [dyeJar('rose'), 'Make dyes', 'Plants become colours for your gowns.']], 'A neighbour comes along: one extra find for every finished clearing.'); }
-function wkTap(e) { const [x, y] = ydSpot(e); wkBusy = -1; wkWalk([Math.round(Math.max(70, Math.min(954, x))), Math.round(Math.max(Forage.top(S.walk.pl), Math.min(1290, y)))]); }
-function wkWalk(to, done) { const w = ydW.wk; w.pace = 1.9; ydSend('wk', [to], done); const c = ydW.wc; if (c) { c.pace = 2.3; ydSend('wc', [[Math.max(70, Math.min(954, to[0] + (to[0] > ydNow(w)[0] ? -165 : 165))), Math.min(1300, to[1] + 26)]]); } }
 function wkPick(i) {
-  const v = Forage.state(S), c = Forage.clearing(v)[i]; if (!c || c.got) return; if (v.b < 1) return toast('The basket is full. Room again at 00:00 UTC.'); wkBusy = i; const key = v.pl + v.k;
-  wkWalk([c.x + (ydNow(ydW.wk)[0] < c.x ? -64 : 64), c.y + 6], () => {
-    if (screen !== 'walk' || wkBusy !== i || S.walk.pl + S.walk.k !== key) return; wkBusy = -1; const r = Forage.pick(S, i); if (!r) return; if (typeof trailTick === 'function') trailTick('walk'); save();
-    const el = document.querySelector(`.wk-f[data-i="${i}"]`); if (el) { el.insertAdjacentHTML('beforeend', `<b class="wk-plus">+${r.n}</b>`); el.classList.add('got'); }
-    setTimeout(() => { if (screen !== 'walk') return; showWalk(); if (r.gift) toast(`${ydName(wkMate())} found one too: +1 ${Forage.finds[r.gift].name}`); }, 520);
-  });
+  const v = Forage.state(S), c = Forage.clearing(v)[i]; if (!c || c.got) return; if (v.b < 1) return toast(`The basket is full. Room again in ${sureTime((Forage.day() + 1) * 864e5 - Date.now())}.`);
+  const r = Forage.pick(S, i); if (!r) return; if (typeof trailTick === 'function') trailTick('walk'); save(); wowSfx?.('star'); const el = document.querySelector(`.wk-p[data-i="${i}"]`), at = (x, y) => `left:${x / 10.24}%;top:${y / 15.36}%;z-index:2500`;
+  ylUp(c.x, c.y - 70, artPath(Forage.finds[r.id].art), '+' + r.n); if (r.gift) ylUp(WK_MATE[0], WK_MATE[1] - 210, artPath(Forage.finds[r.gift].art), '+1'); ylFly(document.querySelector('.wk-room .yl-map'), at); if (el) { el.classList.add('got'); el.disabled = true; }
+  const n = document.querySelector('#wkLeft'); if (n) n.textContent = S.walk.b; if (r.gift || !S.walk.b) setTimeout(() => { if (screen === 'walk') showWalk(); }, 900);
 }
 function wkNext() { Forage.next(S); wkEnter(); }
-function wkGo(id) { const p = PLACES.find(x => x.id === id); if (!window.WOW_NO_GATE && level() < p.lv) return toast(`${p.name} opens at Lv. ${p.lv}. You are Lv. ${level()}.`); if (Forage.go(S, id)) wkEnter(); }
-function wkEnter() { wkBusy = -1; save(); for (const [k, x] of [['wk', 580], ['wc', 390]]) { const w = ydW[k]; if (w) { clearTimeout(w.tm); w.to = null; w.path = []; w.x = x; w.y = 1340; } } showWalk(); requestAnimationFrame(() => { if (screen === 'walk') wkWalk([600, 1180]); }); }
+function wkGo(id) { const p = PLACES.find(x => x.id === id); if (!window.WOW_NO_GATE && level() < p.lv) return toast(`${p.name} opens at Lv. ${p.lv}. You are Lv. ${level()}.`); $('#modal').close?.(); if (Forage.go(S, id)) wkEnter(); }
+function wkEnter() { wkX = null; save(); showWalk(); }
