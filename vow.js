@@ -184,10 +184,9 @@ function vwName(id) { return id === 'me' ? heroNm() : vwFolk()[id]?.name || id; 
 function vwFace(id) { return typeof folkFace === 'function' ? folkFace(id) : ''; }
 function vwIco(k, cls = '') { const n = Vow.icons.indexOf(k); return `<i class="vw-ico ${cls}" style="background-position:${(n % 4) / 3 * 100}% ${Math.floor(n / 4) * 100}%"></i>`; }
 function vwNav(n) { return `<i class="vw-nico" style="background-position:${(n % 3) / 2 * 100}% ${Math.floor(n / 3) * 100}%"></i>`; }
-function vwTile(k, n) {
-  if (Vow.icons.includes(k)) return `<span class="vw-tile" title="${Vow.names[k]}">${vwIco(k)}<b>${fmt(n)}</b></span>`;
-  if (k === 'gold') return `<span class="vw-tile">${uiIcon('gold')}<b>${fmt(n)}</b></span>`;
-  const it = WonderGear.bagItemById[k]; return `<span class="vw-tile" title="${it ? it.name : k}">${typeof bagIcon === 'function' ? bagIcon(k) : ''}<b>${fmt(n)}</b></span>`;
+function vwTile(k, n) {   // the square of the whole game: enamel in the colour of the quality, the number in the corner
+  const own = Vow.icons.includes(k), it = own ? null : WonderGear.bagItemById[k], hue = own ? { b: '#5aa8ff', p: '#a873ea', o: '#f0a040' }[Vow.gifts[k]?.card] || '#a873ea' : it && typeof bagHue === 'function' ? bagHue(it.rarity) : '#f0a040';
+  return `<span class="vw-tile twg-t" style="--rarity:${hue}" title="${own ? Vow.names[k] : it ? it.name : k}">${own ? vwIco(k) : k === 'gold' ? uiIcon('gold') : typeof bagIcon === 'function' ? bagIcon(k) : ''}<b>${fmt(n)}</b></span>`;
 }
 function vwTiles(give) { if (typeof bagArtVars === 'function') bagArtVars(); return Object.entries(give || {}).map(([k, n]) => vwTile(k, n)).join(''); }
 function vwClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
@@ -223,17 +222,19 @@ function vowTick() {
   if (screen !== 'vow') return vowStop();
   const v = S.vow, now = Date.now(); if (!v) return;
   if (v.day !== Vow.day(now) || (Vow.closed(now) && v.paid !== v.day)) return showVow();
-  const c = document.querySelector('.vw-count'), x = vowCountText(now); if (c && c.textContent !== x) c.textContent = x;
+  const c = document.querySelector('.twg-count'), x = vowCountText(now); if (c && c.textContent !== x) c.textContent = x;
 }
-function vowChrome(title, sub, body, extra = '') {
-  const v = S.vow, tabs = [['main', 'Pair', 0], ['goal', 'Goals', 1], ['ceremony', 'Balloon', 2], ['test', 'Treats', 3], ['witness', 'Parade', 4]];
-  const goalDot = Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i));
-  return `<section class="vw-room vw-tab-${vowTab}" style="--vwbg:url('${artPath('comp-vow-bg')}');--vwico:url('${artPath('comp-vow-icons')}');--vwnav:url('${artPath('comp-vow-nav')}');--vwbadge:url('${artPath('comp-vow-badges')}')">
-   <div class="vw-top"><span class="vw-chip">${vwIco('point')}<span class="vw-lab">My Points:</span> <b>${fmt(Vow.score(v))}</b></span><span class="vw-wallet"><span>${uiIcon('gold')}${fmt(S.gold)}</span><span><img src="${artPath('ui-prism')}" alt="">${fmt(S.scales)}</span></span></div>
-   <h1 class="vw-title">${title}</h1>${sub ? `<div class="vw-ribbon">${sub}</div>` : ''}<div class="vw-count">${vowCountText()}</div>
-   <button class="vw-help" aria-label="Rules" onclick="vowRules()">${denPlain}?</button>${body}${extra}
-   <div class="vw-nav"><button data-back aria-label="Back" onclick="go('home')">‹</button>${tabs.map(([id, t, n]) => `<button class="${vowTab === id ? 'on' : ''}" onclick="vowGo('${id}')">${denPlain}${vwNav(n)}<small>${t}</small>${id === 'goal' && goalDot || id === 'witness' && vowTab !== 'witness' && Vow.paradeOn() && v.venue < Vow.paradeCap ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
+// Every page of the event is one plan (user's six photos, 2026-12-31): the painting with the name and the clock on top, ONE golden frame with rows of enamel squares, the golden wing bar. Styles .twg-* at the end of stage.css.
+function vowChrome(title, pic, frame) {
+  const v = S.vow, goalDot = Vow.goals.some((g, i) => Vow.score(v) >= g.at && !v.goal.includes(i));
+  const tabs = [['main', 'Pair', 0], ['goal', 'Goals', 1, goalDot], ['ceremony', 'Balloon', 2], ['test', 'Treats', 3], ['witness', 'Parade', 4, vowTab !== 'witness' && Vow.paradeOn() && v.venue < Vow.paradeCap]];
+  gmLobby({ id: 'vow vw-room twg twg-' + vowTab, title, back: "go('home')", bg: 'comp-vow-bg', noRules: 1, css: `--vwbadge:url('${artPath('comp-vow-badges')}')`,
+    top: [[vwIco('point'), fmt(Vow.score(v))], [uiIcon('gold'), fmt(S.gold)], [uiIcon('prism'), fmt(S.scales || 0)]],
+    pic: `<p class="twg-count">${vowCountText()}</p>${pic}`, frame,
+    bar: [...tabs.map(([id, t, n, dot]) => [vwNav(n), t, `vowGo('${id}')`, dot, vowTab === id]), ['scroll', 'Rules', 'vowRules()']] });
 }
+// one row: a short head line, the squares, what can be done at the right
+function vowRow(head, give, act, cls = '') { return `<div class="twg-row ${cls}"><h3>${head}</h3><div class="twg-ts">${vwTiles(give)}</div><div class="twg-act">${act}</div></div>`; }
 // The atlases as CSS variables on the page root, so pop-ups (outside the room) can use them too.
 function vowArtVars() { const r = document.documentElement; if (!r?.style?.setProperty) return; for (const [k, id] of [['--vwico', 'comp-vow-icons'], ['--vwnav', 'comp-vow-nav'], ['--vwbadge', 'comp-vow-badges'], ['--prl', 'parade-lanterns'], ['--fqban', 'parade-quizban'], ['--fqbrd', 'parade-quizboards'], ['--fsign', 'parade-signs'], ['--fplq', 'parade-plaque']]) r.style.setProperty(k, `url('${artPath(id)}')`); }
 function vowGo(tab) { if (tab === 'bond') return vowBondPop(); if (tab === 'shop') return vowShopPop(); vowTab = tab; if (typeof screenChangedAt !== 'undefined') screenChangedAt = Date.now(); showVow(); }
@@ -243,41 +244,33 @@ function showVow() {
   else if (vowTab === 'venue') paradeView(); else vowMain(v);
   if (vowTab !== 'venue') vowTimer = setInterval(vowTick, 1000);
 }
-// The four buttons under the main page all open pop-ups in the same .vp style (user: "some say coming soon, some
-// change the page - clean it up, make them consistent").
-function vowSubTabs() {
-  return `<div class="vw-subs">${[['Our Globe', 'vowBondPop()'], ['Change Pair', 'vowTransferPop()'], ['Gift Shop', 'vowShopPop()'], ['Rewards', 'vowRewards()']]
-    .map(([t, f]) => `<button onclick="${f}">${denPlain}${t}</button>`).join('')}</div>`;
-}
-function vowListScroll(el) { el.parentElement?.classList.toggle('end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4); }
+// How a friend looks when standing beside her (the same as in the quiz of the festival).
+function vowMateArt(id) { const cs = vwFolk()[id]?.sex === 'm' ? ['assassin', 'saber', 'paladin'] : ['caster', 'summoner'], h = HERO_ART[cs[Vow.hash(vwName(id)) % cs.length]]; return artPath(h.art + '-look-' + h.looks[0].id); }
 function vowMain(v) {
   const now = Date.now(), open = Vow.open(now), d = Vow.period(now), me = open ? Vow.score(v) : 0, mine = open && v.partner ? { me: true, names: [heroNm(), vwName(v.partner)], score: me } : null, rows = Vow.board(d, open ? now : Vow.closeAt(d), mine);
-  const list = rows.map(r => { const c = r.couple, badge = r.no <= 3 ? `<i class="vw-badge" style="background-position:${(r.no - 1) * 50}% 0"><b>${r.no}</b></i>` : `<i class="vw-no">No.${r.no}</i>`;
-    return `<div class="vw-row ${c?.me ? 'me' : ''} ${r.no <= 3 ? 'top' : ''}">${badge}<div><b>${c ? esc(c.names[0]) + ' <u>✦</u> ' + esc(c.names[1]) + (c.ai ? ' <small>AI</small>' : '') : 'Free place'}</b><span>${c ? fmt(c.score) + ' pts' : 'From ' + fmt(r.need) + ' points'}</span></div></div>`; }).join('');
-  const body = `<div class="vw-stage"><img class="vw-hero" src="${reinaLookPath(false)}" alt="Reina">${v.partner ? `<span class="vw-pair">${vwFace(v.partner)}<b>${esc(vwName(v.partner))} <small>AI</small></b></span>` : ''}</div>
-   <button class="vw-gift" onclick="vowRewards()">${denPlain}${vwNav(5)}<small>Rewards</small></button>
-   <div class="vw-board"><div class="vw-bhead"><b>${open ? "Today's pairs" : 'Pairs of the last time'}</b><small>Swipe to see all ${rows.length}</small></div><div class="vw-list" onscroll="vowListScroll(this)">${list}</div><i class="vw-more">▾</i>
-    <div class="vw-mine">${!open ? 'Opens ' + vowNextDay(now) : mine ? (() => { const r = rows.find(x => x.couple?.me); return r ? `<b>No.${r.no}</b> You ✦ ${esc(vwName(v.partner))} · ${fmt(me)} pts` : `Not ranked yet · ${fmt(me)} / ${fmt(Vow.rankNeed)} pts`; })() : 'Choose a friend to join the ranking'}</div></div>
-   <div class="vw-cta"><button class="vw-big" onclick="vowFindPop()">${denPlain}${v.partner ? 'With ' + esc(vwName(v.partner)) : 'Find a Friend'}${v.partner || !open ? '' : '<em></em>'}</button><button class="vw-big" onclick="vowSendPop()">${denPlain}Send a Gift</button></div>${vowSubTabs()}`;
-  $('#main').innerHTML = vowChrome('Two Wings', 'One wing is yours, one is your friend’s', body);
+  const list = rows.map(r => { const c = r.couple;
+    return `<div class="twg-p${c?.me ? ' me' : ''}">${r.no <= 3 ? `<i class="twg-no" style="background-position:${(r.no - 1) * 50}% 0"><b>${r.no}</b></i>` : `<i class="twg-n">${r.no}</i>`}<b>${c ? esc(c.names[0]) + ' ✦ ' + esc(c.names[1]) + (c.ai ? ' <small>AI</small>' : '') : 'Free place'}</b><span>${c ? fmt(c.score) : 'from ' + fmt(r.need)}</span></div>`; }).join('');
+  const r = mine && rows.find(x => x.couple?.me), line = !open ? 'Pairs of the last time' : r ? `You are <b>No.${r.no}</b> with ${fmt(me)} points` : mine ? `<b>${fmt(me)}</b> of ${fmt(Vow.rankNeed)} points for a place` : 'Choose a friend to join the ranking';
+  const side = (list, c) => `<div class="twg-side ${c}">${list.map(([p, t, f]) => `<button onclick="${f}">${denPlain}<i>${p}</i><small>${t}</small></button>`).join('')}</div>`;
+  vowChrome('Two Wings', `<div class="twg-duo"><img src="${reinaWorldLookPath()}" alt="">${v.partner ? `<img class="mate" src="${vowMateArt(v.partner)}" alt="">` : ''}</div>
+   ${side([[vwIco('lock'), 'Globe', 'vowBondPop()'], [wico('renew'), 'Change', 'vowTransferPop()']], 'l')}${side([[wico('casket'), 'Shop', 'vowShopPop()'], [vwNav(5), 'Rewards', 'vowRewards()']], 'r')}
+   ${v.partner ? `<p class="twg-names">${esc(heroNm())} ✦ ${esc(vwName(v.partner))} <small>AI</small></p>` : ''}`,
+    [`<div class="twg-list">${list}</div>`, gmlLine(line), `<div class="twg-two"><button class="gml-play" ${!v.partner && open ? 'data-mk="1"' : ''} onclick="vowFindPop()">${denPlain}<b>${v.partner ? 'Friend' : 'Find a Friend'}</b></button><button class="gml-play" onclick="vowSendPop()">${denPlain}<b>Send a Gift</b></button></div>`]);
 }
 function vowGoal(v) {
   const sc = Vow.score(v), now = Date.now(), open = Vow.open(now), closed = Vow.closed(now);
-  const rows = Vow.goals.map((g, i) => { const got = v.goal.includes(i), ok = sc >= g.at;
-    const btn = got ? '<span class="vw-stamp done">Claimed</span>' : ok ? `<button class="vw-claim" onclick="vowClaimGoal(${i})">${denPlain}Claim</button>` : closed && open ? '<span class="vw-stamp miss">Next time</span>' : `<span class="vw-prog">${fmt(sc)}/${fmt(g.at)}</span>`;
-    return `<div class="vw-card"><h3>${fmt(g.at)} Wing Points</h3><div class="vw-cbody"><div class="vw-tiles">${vwTiles(g.give)}</div>${btn}</div></div>`; }).join('');
-  $('#main').innerHTML = vowChrome('Goals of the Day', 'Your points and your friend’s together', `<div class="vw-cards">${rows}</div>`);
+  vowChrome('Goals of the Day', '', Vow.goals.map((g, i) => { const got = v.goal.includes(i), ok = sc >= g.at;
+    return vowRow(`${fmt(g.at)} points`, g.give, got ? '<span class="twg-done">Claimed</span>' : ok ? `<button class="twg-b" onclick="vowClaimGoal(${i})">${denPlain}Claim</button>` : closed && open ? '<span class="twg-off">Next time</span>' : `<span class="twg-off"><b>${fmt(sc)}</b>/${fmt(g.at)}</span>`); }));
 }
 function vowClaimGoal(i) {
   const g = Vow.claimGoal(S.vow, i); if (!g) return; vowPay(g.give); save(); showVow(); bagArtVars?.();
   resultShow({ win: true, title: 'Goal reached!', kicker: fmt(g.at) + ' Wing Points', stars: null, body: `<div class="vw-tiles vw-res">${vwTiles(g.give)}</div>`, buttons: [['Lovely', 'gold', '']] });
 }
 function vowCeremony(v) {
-  const open = Vow.open(), eur = vowPay2 === 'eur', rows = eur ? Vow.euros.map(p => `<div class="vw-card"><h3>${p.name}</h3><div class="vw-cbody eur"><div class="vw-tiles">${vwTiles(p.give)}</div>
-     <button class="vw-price" ${open ? '' : 'disabled'} onclick="vowEurAsk('${p.id}')">${denPlain}${open ? `<span>${euro(p.eur)}</span>` : 'Opens ' + vowNextDay()}</button></div></div>`).join('') : Vow.packs.map((p, i) => { const left = Vow.left(v, p.id);
-    return `<div class="vw-card"><h3>${p.name} <small>· ${left} left today</small></h3><div class="vw-cbody"><i class="vw-off"><b>-${Vow.off(p)}%</b></i><div class="vw-tiles">${vwTiles(p.give)}</div>
-     <button class="vw-price" ${left && open ? '' : 'disabled'} onclick="vowBuy('${p.id}')">${denPlain}${!open ? 'Opens ' + vowNextDay() : left ? `<span><img src="${artPath('ui-prism')}" alt="">${fmt(p.price)}</span><s>${fmt(p.was)}</s>` : 'Sold out'}</button></div></div>`; }).join('');
-  $('#main').innerHTML = vowChrome('Gift Balloon', 'It lands once a week', `<img class="vw-shrine" src="${artPath('comp-vow-shrine')}" alt=""><div class="vw-payby">${[['prisms', 'For prisms'], ['eur', 'For euros']].map(([k, t]) => `<button class="fst-s ${vowPay2 === k ? 'on' : ''}" onclick="vowPay2='${k}';showVow()">${denPlain}<b>${t}</b></button>`).join('')}</div><div class="vw-cards">${rows}</div>`);
+  const open = Vow.open(), eur = vowPay2 === 'eur', when = 'Opens ' + vowNextDay(), b = (off, f, h) => `<button class="twg-b" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${h}</button>`;
+  const rows = eur ? Vow.euros.map(p => vowRow(p.name, p.give, b(!open, `vowEurAsk('${p.id}')`, open ? euro(p.eur) : when)))
+    : Vow.packs.map(p => { const left = Vow.left(v, p.id); return vowRow(`${p.name} <small>Left ${left}</small><em>-${Vow.off(p)}%</em>`, p.give, b(!left || !open, `vowBuy('${p.id}')`, !open ? when : left ? uiIcon('prism') + fmt(p.price) : 'Sold out')); });
+  vowChrome('Gift Balloon', `<img class="twg-pic" src="${artPath('comp-vow-shrine')}" alt="">`, [gmlTabs([['For prisms', "vowPay2='prisms';showVow()", !eur], ['For euros', "vowPay2='eur';showVow()", eur]]), ...rows]);
 }
 let vowPay2 = 'prisms';
 function vowEurAsk(id) {
@@ -292,19 +285,16 @@ function vowBuy(id) {
 }
 function vowTest(v) {
   const open = Vow.open(), n = open ? v.drops : 0, every = k => k === 1 ? 'Every win' : k * 2 === Vow.dropDaily ? `Win ${k} and ${k * 2}` : `Every ${k}th win`;
-  const body = `<div class="vw-parch"><b class="vw-tag">Win dungeons, find treats</b><p>The first ${Vow.dropDaily} wins of the day bring something for your friend: Guardian Hunt, the halls, material dungeons, EXP Forest.</p>
-   <div class="vw-wins"><span class="vp-bar"><u style="width:${n / Vow.dropDaily * 100}%"></u></span><b>${n}/${Vow.dropDaily}</b></div>
-   <div class="vw-drops">${Vow.giftIds.map(k => `<span class="vw-dcard c-${Vow.gifts[k].card}">${vwIco(k)}<small>${Vow.gifts[k].name}</small><em>${every(Vow.dropEvery[k])}</em></span>`).join('')}</div>
-   ${open ? `<button class="vw-go" onclick="go('dungeons')">${denPlain}To the dungeons</button>` : `<p class="vw-shut">${vowShut()}</p>`}</div>`;
-  $('#main').innerHTML = vowChrome('Treats', 'Found in dungeons, given to friends', body);
+  vowChrome('Treats', '', [gmlLine('Win dungeons: treats for your friend'), `<div class="twg-three">${Vow.giftIds.map(k => `<div>${vwTile(k, 1).replace(/<b>.*<\/b>/, '')}<b>${Vow.gifts[k].name}</b><small>${every(Vow.dropEvery[k])}</small></div>`).join('')}</div>`,
+    `<div class="twg-bar"><span><u style="width:${n / Vow.dropDaily * 100}%"></u></span><b>${n}/${Vow.dropDaily} today</b></div>`, open ? gmlPlay('Dungeons', "go('dungeons')") : gmlLine(vowShut())]);
 }
 // The parade's page: the ship with the winners (a tap = the Festival Pier) and ONE sign: wishes, lanterns and quiz are one evening (user 2026-12-29). No plates, no small print: words are letters, buttons painted signs.
 function vowWitness(v) {
   const now = Date.now(), buff = Vow.buffOn(v), on = Vow.paradeOn(now), d = Vow.day(Vow.paradeNext(now)) - Vow.day(now);
-  const body = `<button class="prd-pic" aria-label="The best pairs on the ship" onclick="pierOpen('vow')" style="background-image:url('${artPath('parade-wide')}')">${denPlain}<canvas id="prdPort"></canvas></button><div class="prd-doors">${on
-    ? `<button class="fst-b" onclick="vowGo('venue')">${denPlain}<b>To the parade</b></button>`
-    : `<p class="fst-t">The parade begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at ${Vow.clock(Vow.parade[0])} server time,<br>in ${vowUntil(Vow.paradeNext(now) - now)}</p>`}</div>`;
-  $('#main').innerHTML = vowChrome('Evening Parade', buff ? `EXP +${buff}% is active today!` : on || !Vow.open(now) ? 'The best pairs invite everybody' : 'After the ranking closes', body); prdPort();
+  const say = [[wico('gift'), 'Lanterns to catch'], [wico('scroll'), 'Quiz for two'], [wico('star'), 'Piñatas for all']];
+  vowChrome('Evening Parade', `<button class="prd-pic" aria-label="The best pairs on the ship" onclick="pierOpen('vow')" style="background-image:url('${artPath('parade-wide')}')">${denPlain}<canvas id="prdPort"></canvas></button>`,
+    [`<div class="twg-three small">${say.map(([p, w]) => `<div>${p}<b>${w}</b></div>`).join('')}</div>`, buff ? gmlLine(`EXP <b>+${buff}%</b> is active today!`) : '',
+      on ? gmlPlay('To the parade', "vowGo('venue')") : gmlLine(`Begins ${d ? d === 1 ? 'tomorrow' : 'on Saturday' : 'today'} at <b>${Vow.clock(Vow.parade[0])}</b> server time, in <b>${vowUntil(Vow.paradeNext(now) - now)}</b>`)]); prdPort();
 }
 function vowUntil(ms) { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + h % 24 + 'h' : h ? h + 'h ' + m % 60 + 'm' : m + 'm'; }
 function vpHead(t) { return `<div class="vp-head"><h2>${t}</h2></div>`; }
@@ -339,7 +329,7 @@ function vowTransfer(pay) {
 function vowShopPop() {
   const v = vowState(), open = Vow.open();
   const rows = Vow.wares.map(w => { const left = Vow.left(v, w.id), [ck, cn] = Object.entries(w.cost)[0], cur = ck === 'gold' ? uiIcon('gold') : `<img src="${artPath('ui-prism')}" alt="">`, g = Vow.gifts[w.item];
-    return `<div class="vp-card"><span class="vp-gico c-${g ? g.card : 'b'}">${vwIco(w.item, 'big')}</span><div class="vp-info"><b>${Vow.names[w.item]}</b><span class="vp-tag">+${fmt(g.pts)} points</span><span class="vp-tag">${left} left today</span></div><button class="vp-invite vp-price" ${left && open ? '' : 'disabled'} onclick="vowBuyPop('${w.id}')">${denPlain}${left ? `<span>${cur}${fmt(cn)}</span>` : 'Sold out'}</button></div>`; }).join('');
+    return `<div class="vp-card">${vwTile(w.item, w.n)}<div class="vp-info"><b>${Vow.names[w.item]}</b><span class="vp-tag">+${fmt(g.pts)} points</span><span class="vp-tag">${left} left today</span></div><button class="vp-invite vp-price" ${left && open ? '' : 'disabled'} onclick="vowBuyPop('${w.id}')">${denPlain}${left ? `<span>${cur}${fmt(cn)}</span>` : 'Sold out'}</button></div>`; }).join('');
   popup(`<div class="vp vp-shop">${vpHead('Gift Shop')}<div class="vp-own">${Vow.giftIds.map(k => `<span>${vwIco(k)}<b>${fmt(v.gifts[k])}</b></span>`).join('')}</div>
    <div class="vp-list">${rows}</div><p class="vp-lead">${open ? `${Vow.freeRoses} Star Candies are free on the day. Dungeons bring more.` : vowShut()}</p></div>`);
 }
@@ -392,7 +382,7 @@ function vowSendPop() {
   const v = vowState(), open = Vow.open(), soc = WonderGear.socialState ? WonderGear.socialState(S) : { friends: [] }, all = vowAll(), who = [...new Set([v.partner, ...soc.friends.filter(id => all.includes(id))].filter(Boolean))];
   if (!who.includes(vowSel.to)) vowSel.to = v.partner || who[0] || '';
   const k = vowSel.gift, g = Vow.gifts[k], have = v.gifts[k] || 0; vowSel.n = Math.max(1, Math.min(vowSel.n, Math.max(1, have), Vow.sendMax));
-  const cards = Vow.giftIds.map(id => { const x = Vow.gifts[id]; return `<button class="vp-gift c-${x.card} ${k === id ? 'on' : ''}" onclick="vowPick('${id}')">${denPlain}<em>×${fmt(v.gifts[id])}</em>${vwIco(id, 'big')}<b>${x.name}</b><small>+${fmt(x.pts)} points</small><small>Globe +${x.lock}</small></button>`; }).join('');
+  const cards = Vow.giftIds.map(id => { const x = Vow.gifts[id]; return `<button class="vp-gift c-${x.card} ${k === id ? 'on' : ''}" onclick="vowPick('${id}')">${denPlain}${vwTile(id, v.gifts[id])}<b>${x.name}</b><small>+${fmt(x.pts)} points</small><small>Globe +${x.lock}</small></button>`; }).join('');
   const pair = vowSel.to && vowSel.to === v.partner && open, pts = pair ? g.pts * vowSel.n * Vow.mutual : 0;
   popup(`<div class="vp vp-send">${vpHead('Send a Gift')}
    <div class="vp-pair"><span class="vp-face me">${portrait('reina')}</span><i>✦</i><span class="vp-face">${vowSel.to ? vwFace(vowSel.to) : '<b class="vp-q">?</b>'}</span><p><b>${vowSel.to ? 'To ' + esc(vwName(vowSel.to)) : 'No friends yet'}</b><small>${vowSel.to ? (pair ? 'Your pair · points ×' + Vow.mutual : 'Friendship grows') : 'Add a friend first'}</small></p></div>
