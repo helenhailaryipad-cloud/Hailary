@@ -1829,7 +1829,7 @@ function summonPets(count){
  const result=WonderGear.summonDraw(S,'basic',count);
  if(!result.ok)return;
  save();if(screen==='cityPet')cityPet();else showPetGallery();
- summonShow('Pet Summon',result.results);
+ summonShow('Pet Summon',result.results,'',['basic',count,'summonPets('+count+')']);
 }
 
 function showPetGallery(id=selectedPetId||S.dragon){

@@ -29093,3 +29093,19 @@ html body #stage#stage#stage#stage #main#main#main .gm-mile>small{background:non
 html body #stage#stage#stage#stage #main#main#main .ft2-box .shw-hd{grid-template-columns:minmax(0,1fr) auto!important}html body #stage#stage#stage#stage #main#main#main .ft2-box .shw-hd>h1{grid-column:1!important;text-align:left!important}html body #stage#stage#stage#stage #main#main#main .ft2-box .shw-hd>.shw-b.go,html body #stage#stage#stage#stage #main#main#main .ft2-box .shw-hd>.feat-took{grid-column:2!important}
 html body #stage#stage#stage#stage #main#main#main .gm-mile{outline:none!important}
 #main#main#main .gm-mile::before,#main#main#main .gm-mile::after{display:none!important}
+
+/* the result: five a row, and the same draw once more */
+html body #stage#stage#stage #modal#modal .sum-grid{display:grid!important;grid-template-columns:repeat(5,62px)!important;gap:14px 8px!important;justify-content:center!important;padding:8px 0 10px!important}
+html body #stage#stage#stage #modal#modal .sum-grid.few{grid-template-columns:repeat(auto-fit,110px)!important}
+html body #stage#stage#stage #modal#modal .sum-card.sq{--tw:62px;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;outline:0!important;box-shadow:none!important}
+html body #stage#stage#stage #modal#modal .few .sum-card.sq{--tw:104px}
+html body #stage#stage#stage #modal#modal .few .sum-card.sq>small{font-size:16px!important}
+html body #stage#stage#stage #modal#modal .sum-card.sq::before,html body #stage#stage#stage #modal#modal .sum-card.sq::after,html body #stage#stage#stage #modal#modal .sum-again button::before,html body #stage#stage#stage #modal#modal .sum-again button::after{display:none!important}
+html body #stage#stage#stage #modal#modal .sum-again{width:100%!important;box-sizing:border-box!important;justify-self:stretch!important;display:grid!important;grid-template-columns:1fr 1.35fr!important;gap:5px 12px!important;align-items:end!important;margin:12px 4px 4px!important}
+html body #stage#stage#stage #modal#modal .sum-again>span{grid-column:2!important;grid-row:1!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:4px!important;font:700 15px/1 Arial,sans-serif!important;color:#5a3a12!important;white-space:nowrap!important}
+html body #stage#stage#stage #modal#modal .sum-again>span b{color:#17602f!important;font:800 16px/1 Arial,sans-serif!important}html body #stage#stage#stage #modal#modal .sum-again>span.short b{color:#b3261e!important}
+html body #stage#stage#stage #modal#modal .sum-again>span>*:first-child{width:24px!important;height:24px!important;flex:none!important}
+html body #stage#stage#stage #modal#modal .sum-again button{grid-row:2!important;width:100%!important;height:48px!important;min-height:0!important;margin:0!important;padding:0 8px!important;border-radius:14px!important;border:2px solid #c79232!important;background:#fffdf4!important;color:#5a3206!important;font:800 18px/1 Arial,sans-serif!important;box-shadow:none!important;outline:0!important;text-shadow:none!important;white-space:nowrap!important}
+html body #stage#stage#stage #modal#modal .sum-again .sum-go{background:linear-gradient(#ffefb0,#f0c765)!important}
+html body #stage#stage#stage #modal#modal .sum-again .sum-go:disabled{opacity:1!important;filter:grayscale(.8)!important;color:#8a7a60!important}
+@media (max-width:420px){html body #stage#stage#stage #modal#modal .sum-grid:not(.few){grid-template-columns:repeat(5,54px)!important;gap:12px 7px!important}html body #stage#stage#stage #modal#modal .sum-grid:not(.few) .sum-card.sq{--tw:54px}}

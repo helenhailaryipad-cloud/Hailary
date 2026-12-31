@@ -635,10 +635,16 @@ function summonGo(page){if(page==='Shop'){const p=summonPage;storeOpen('mark',sc
 function summonLeave(){go('home')}
 // colour of a pet's quality on an enamel square
 const SUM_HUE={Common:'#6fbf73',Rare:'#4a9df0',Epic:'#a873ea','Super Rare':'#f0a040',Legendary:'#e8574a',Mythic:'#ff7ac0'};
-// The result window. Cards turn up one after another unless Skip is ticked.
-function summonShow(title,results,note=''){
- const cards=results.map((x,i)=>{const p=WonderGear.familiars.find(q=>q.id===x.id);return `<span class="sum-card sq${x.feat?' sum-feat':''}" style="animation-delay:${(i*.13).toFixed(2)}s"><i class="twg-t" style="--rarity:${SUM_HUE[p.rarity]||'#f0a040'}"><img src="${petPicture(p)}" alt="">${x.isNew?'<em>New</em>':''}<b>${x.shards?'+'+x.shards:'+1'}</b></i><small>${esc(p.name)}</small></span>`}).join('');
- popup('<div class="den-congrats sum-result'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="sum-grid">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+'<small>Tap anywhere to close</small></div>');
+// The result window: five squares a row, their colour is the quality, a tap names the pet. `again` = [well, count, call]: the same draw once more, with what she has and what it takes.
+function summonShow(title,results,note='',again=null){
+ const few=results.length<4,cards=results.map((x,i)=>{const p=WonderGear.familiars.find(q=>q.id===x.id);return `<button class="sum-card sq${x.feat?' sum-feat':''}" style="animation-delay:${(i*.13).toFixed(2)}s" aria-label="${esc(p.name)}, ${p.rarity}" onclick="event.stopPropagation();toast('${esc(p.name)} · ${p.rarity}')">${denPlain}<i class="twg-t" style="--rarity:${SUM_HUE[p.rarity]||'#f0a040'}"><img src="${petPicture(p)}" alt="">${x.isNew?'<em>New</em>':''}<b>${x.shards?'+'+x.shards:'+1'}</b></i>${few?'<small>'+esc(p.name)+'</small>':''}</button>`}).join('');
+ popup('<div class="den-congrats sum-result'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="sum-grid'+(few?' few':'')+'">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+summonAgain(again)+'</div>');
+}
+function summonAgain(again){
+ if(!again)return '<small>Tap anywhere to close</small>';
+ const [kind,n,call]=again,r=WonderGear,basic=kind==='basic',well=r.summonWells[kind],pay=r.summonPay(S,kind,n),item=basic?r.bagCount(S,'wish'):S.summon?.orbs||0,
+  byItem=pay?!!(pay.item||pay.orbs):item>=n,have=byItem?item:basic?S.pearls||0:S.scales,need=byItem?n:n*well.unit,pic=byItem?(basic?bagIcon('wish'):sumIcon(0)):uiIcon(basic?'pearl':'prism');
+ return `<div class="sum-again" onclick="event.stopPropagation()"><button class="sum-ok" onclick="$('#modal').close()">${denPlain}OK</button><span class="${pay?'':'short'}">${pic}<b>${fmt(have)}</b> / ${fmt(need)}</span><button class="sum-go" onclick="${call}" ${pay?'':'disabled'}>${denPlain}Draw ×${n}</button></div>`;
 }
 function summonDo(kind,count){
  const r=WonderGear,before=r.summonState(S).marks,result=r.summonDraw(S,kind,count);
@@ -646,8 +652,8 @@ function summonDo(kind,count){
  if(typeof trailTick==='function')trailTick('summon',result.results.length);
  const best=result.results.find(x=>x.rarity==='Super Rare');if(best)r.socialNote(S,'Summoned a Super Rare pet: '+r.familiars.find(p=>p.id===best.id).name+'!');
  save();citySummon();
- const after=r.summonState(S).marks,gained=r.markKinds.map(([,key,name])=>after[key]>before[key]?'+'+(after[key]-before[key])+' '+name:'').filter(Boolean);
- summonShow(r.summonWells[kind].name,result.results,gained.length?'Spirit Marks: '+gained.join(' · '):'');
+ const after=r.summonState(S).marks,gained=r.markKinds.map(([,key,name])=>after[key]>before[key]?'+'+(after[key]-before[key])+' '+name.replace(' Mark',''):'').filter(Boolean);
+ summonShow(r.summonWells[kind].name,result.results,gained.length?'Marks: '+gained.join(' · '):'',[kind,count,`summonDo('${kind}',${count})`]);
 }
 // Featured Summon page: this week's Super Rare pet, the spark and next week's pet (rules: WonderGear.feat*).
 let featTimer=0;
