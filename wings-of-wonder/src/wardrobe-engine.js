@@ -44,7 +44,7 @@
   // the 500 x 800 figure stays centred and the same size.
   const canvas=createCanvas((500+2*pad)*scale,(800+padTop)*scale),ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.translate(pad,padTop);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const coverage=selected.filter(it=>it.kind==='dress').flatMap(it=>it.bodyCoverage||[]);
+  const coverage=selected.flatMap(it=>it.bodyCoverage||[]);
   // Per-pixel masks of body parts the outfit hides (a calf wider than its boot, bare toes).
   const erase=selected.filter(it=>it.kind==='dress'&&it.bodyErase).map(it=>images.get(it.bodyErase));
   let snap=null;

@@ -895,7 +895,7 @@ function ensureWardrobeCatalog(){
   // Lavender Braid falls behind the shoulder: below the ear it sits behind the body, capes and sleeves.
   if(id===11){WonderWardrobe.register({id:'hair:11',kind:'hair',layers:[{slot:'hairBack',asset:'fit-control-hair-11-back',clip:'M0 60 H235 V800 H0 Z'},{slot:'hairFront',asset,exclude:['M0 135 H215 V800 H0 Z']}]});continue;}
   // Every hairstyle but 11 is a 1024 painting on the bald base (1-10 repainted 2026-12-01), one front layer (+ back layer).
-  if(id!==11){WonderWardrobe.register({id:'hair:'+id,kind:'hair',layers:[...(wardrobeBackHairs.has(id)?[{slot:'hairBack',asset:asset+'-back'}]:[]),{slot:'hairFront',asset}]});continue;}
+  if(id!==11){WonderWardrobe.register({id:'hair:'+id,kind:'hair',bodyCoverage:HAIR_COVER[id],layers:[...(wardrobeBackHairs.has(id)?[{slot:'hairBack',asset:asset+'-back'}]:[]),{slot:'hairFront',asset}]});continue;}
   if(wardrobePixelHairs.has(id)){WonderWardrobe.register({id:'hair:'+id,kind:'hair',layers:[{slot:'hairFront',asset:'fit-control-hair-'+id}]});continue;}
   const layers=[{slot:'hairBack',asset,exclude:[hairFront]},{slot:'hairFront',asset,clip:hairFront}];
   WonderWardrobe.register({id:'hair:'+id,kind:'hair',layers});
@@ -949,6 +949,8 @@ const SHOOT_BOWS={1:[0.398,0.1,0.144,0.836,0.006],2:[0.352,0.066,0.165,0.829,0.0
 // Fifth and sixth number: how far from the nocks the string is tied (its beads); only the string between them is cut out, never the wood.
 // User: "bows can be bigger: it is a weapon, it should look threatening, not only flowers".
 const SHOOT_PAD=120,SHOOT_TOP=130,SHOOT_BOW_SCALE=1.9;
+// the body's own ear where a hairstyle was painted with the ear a little lower (two tips showed)
+const HAIR_COVER={2:['M279 98 H304 V130 H279 Z'],13:['M279 98 H304 V130 H279 Z']};
 const shootBowSource=w=>!w||w===11||w===12||w===13?2:w;
 // Her raised forearm (and its sleeve) lies over the hair (user photo, 2026-12-30: hair shone through the wrist).
 const SHOOT_ARM='M40 126 L178 132 L190 124 L208 124 L222 132 L223 148 L214 161 L204 164 L142 167 L104 182 L40 196 Z',SHOOT_FIST='M430 158 H500 V214 H430 Z';
@@ -957,7 +959,7 @@ const SHOOT_ARM='M40 126 L178 132 L190 124 L208 124 L222 132 L223 148 L214 161 L
 const SHOOT_FILL={4:[[26,4],[-14,2]],8:[[34,-4],[-6,-6]],14:[[14,-4],[-16,-4]],25:[[14,0]]};
 function shootHair(id){
  if(![1,2,3,4,5,6,7,8,10,12,13,14,17,18,19,20,22,23,24,25].includes(+id))return 'hair:'+id;const key='hair:'+id+':shoot';
- if(!WonderWardrobe.get(key))WonderWardrobe.register({id:key,kind:'hair',layers:[{slot:'hairFront',asset:'fit-control-hair-'+id,exclude:['M0 143 H224 L238 153 V800 H0 Z']},{slot:'hairBack',asset:'fit-control-hair-'+id,rect:[0,7,500,800],clip:'M0 142 H239 V800 H0 Z'},...(SHOOT_FILL[id]||[]).map(([x,y])=>({slot:'hairBack',asset:'fit-control-hair-'+id,rect:[x,y,500,800],clip:'M128 146 H216 V182 H128 Z'}))].concat((WonderWardrobe.get('hair:'+id)?.layers||[]).filter(l=>l.slot==='hairBack'))});
+ if(!WonderWardrobe.get(key))WonderWardrobe.register({id:key,kind:'hair',bodyCoverage:HAIR_COVER[id],layers:[{slot:'hairFront',asset:'fit-control-hair-'+id,exclude:['M0 143 H224 L238 153 V800 H0 Z',...({10:['M211 117 H227 V150 H206 V132 Z'],23:['M216 133 H234 V153 H216 Z']}[id]||[])]},{slot:'hairBack',asset:'fit-control-hair-'+id,rect:[0,7,500,800],clip:'M0 142 H239 V800 H0 Z'},...(SHOOT_FILL[id]||[]).map(([x,y])=>({slot:'hairBack',asset:'fit-control-hair-'+id,rect:[x,y,500,800],clip:'M128 146 H216 V182 H128 Z'}))].concat((WonderWardrobe.get('hair:'+id)?.layers||[]).filter(l=>l.slot==='hairBack'))});
  return key;
 }
 function shootRegister(d,full=d){
