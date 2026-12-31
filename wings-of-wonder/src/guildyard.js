@@ -112,13 +112,6 @@ function gypKeys() { return (S.guild?.members || []).slice(0, 6).map((id, i) => 
 function gypLife() {
   if (!gypOn()) { clearInterval(gypLifeT); gypLifeT = 0; return; } if (document.hidden || typeof motionAllowed === 'function' && !motionAllowed()) return;
   const now = Date.now(), R = (a, b) => a + Math.random() * (b - a), keys = gypKeys();
-  for (const key of keys) {
-    const w = ydW[key]; if (!w || w.to || now < w.next) continue; const rest = (a, b) => () => { w.next = Date.now() + R(a, b); };
-    if (w.in) { w.in = 0; [w.x, w.y] = GYP_DOOR[w.at]; ydMoveEl(key); w.next = now + 9e3; setTimeout(() => { if (!w.to && !w.in) ydSend(key, [GYP_NODE[w.at]], rest(4e3, 9e3)); }, 450); continue; }
-    if (GYP_DOOR[w.at] && Math.random() < .5) { ydSend(key, [GYP_DOOR[w.at]], () => { w.in = 1; ydMoveEl(key); w.next = Date.now() + R(12e3, 28e3); }); continue; }
-    const taken = new Set(Object.keys(ydW).filter(k => k !== key && (k === 'gme' || k.startsWith('gm')) && !ydW[k].in).map(k => ydW[k].at)), eve = GuildYard.evening(now), free = Object.keys(GYP_NODE).filter(k => k !== w.at && !taken.has(k) && !['S', 'iS', 'A', 'G', 'P', 'iN', 'SM', 'DY', ...(S.gyard?.b > 4 ? ['R'] : [])].includes(k));
-    const fire = free.filter(k => k[0] === 'F' || k === 'iW' || k === 'iE'), pool = eve && fire.length && Math.random() < .6 ? fire : free; if (pool.length) gypSend(key, pool[Math.floor(Math.random() * pool.length)], rest(6e3, 16e3)); else w.next = now + 4e3;
-  }
   if (now > gypSaid) { gypSaid = now + R(11e3, 20e3); const out = keys.filter(k => ydW[k] && !ydW[k].in && !ydW[k].to && !gypHides(k)); if (out.length) gypBubble(out[Math.floor(Math.random() * out.length)], GYP_SAY[Math.floor(Math.random() * GYP_SAY.length)]); }
 }
 // would the words of this one cover her?

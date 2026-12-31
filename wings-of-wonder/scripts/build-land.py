@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""The big garden island `garden-land` (2026-12-31): art-source/garden/land.webp (the whole painting, 2880 x 1920) was painted once more in four overlapping quarters at full detail
+"""Big lands (2026-12-31): `garden-land` from art-source/garden, `yard-land` from art-source/yard (its lowest clouds cut off: CROP). land.webp (the whole painting, 2880 x 1920) was painted once more in four overlapping quarters at full detail
 (land-q00 / q01 / q10 / q11 = crops of 1600 x 1067 at (0 | 1280, 0 | 853), each 2880 x 1920). Here they are laid over each other with soft seams: 4320 x 2880.
-Places on it: GFL_* in src/farmland.js, points of 2400 x 1600.    python3 scripts/build-garden-land.py"""
+Places: GFL_* in src/farmland.js, YL_* in src/yard.js.    python3 scripts/build-land.py garden | yard"""
 from pathlib import Path
+import sys
 import cv2, numpy as np
-R = Path(__file__).resolve().parents[1]; SRC = R/'scripts/art-source/garden'; K = 1.5; W, H = 4320, 2880
+R = Path(__file__).resolve().parents[1]; NAME = sys.argv[1] if len(sys.argv) > 1 else 'garden'; SRC = R/'scripts/art-source'/NAME; CROP = {'yard': 2640}.get(NAME, 2880); K = 1.5; W, H = 4320, 2880
 base = cv2.resize(cv2.imread(str(SRC/'land.webp')), (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
 acc = np.zeros((H, W, 3), np.float32); ws = np.zeros((H, W, 1), np.float32)
 for j, y in enumerate((0, 853)):
@@ -24,4 +25,4 @@ for j, y in enumerate((0, 853)):
         else: a[-oy:] *= s(ry[::-1])[:, None]
         acc[y0:y0+h, x0:x0+w] += q*a[..., None]; ws[y0:y0+h, x0:x0+w] += a[..., None]
 out = np.where(ws > .01, acc/np.maximum(ws, .01), base).clip(0, 255).astype(np.uint8)
-cv2.imwrite(str(R/'src/assets/generated/garden-land.webp'), out, [cv2.IMWRITE_WEBP_QUALITY, 86]); print(out.shape)
+cv2.imwrite(str(R/f'src/assets/generated/{NAME}-land.webp'), out[:CROP], [cv2.IMWRITE_WEBP_QUALITY, 86]); print(out.shape)

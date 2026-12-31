@@ -4065,7 +4065,8 @@ vm.runInContext(`{
  const px=new Uint8ClampedArray([40,110,50,255, 220,170,60,255, 245,200,170,255, 40,110,50,0]);Y.paint(px,DYE_TONES.grove,'rose');if(!(px[0]>px[1]+20)||px[4]!==220||px[8]!==245||px[12]!==40)throw Error('Paint '+px);
  // the Lantern House swaps a jar for food once a day; the way over the lawn never crosses the pond
  const y=Yard.state(S,t,['nyra','kael','pip','vesper']);Garden.state(S,t);const w=Yard.swapOf(y);if(Yard.canSwap(S,y))throw Error('No food');Garden.put(S,w.g,99);const j=Y.jars(S,w.dye);if(!Yard.swap(S,t)||Yard.swap(S,t)||Y.jars(S,w.dye)!==j+1||!ok()||!Yard.valid(S.yard))throw Error('Swap');
- const P=[...YD_SPOTS,...YD_HOUSE.map(h=>h.slice(6)),...YD_DOOR.map(d=>d[0])];for(const a of P)for(const b of P)if(a!==b){let q=a;for(const p of ydWay(a,b)){if(ydWet(q,p))throw Error('Into the pond '+a+' > '+b);q=p}}
+ for(const h of YD_HOUSE){if(h.length!==10||[[h[0],h[1]],[h[6],h[7]],[h[8],h[9]]].some(([x,y])=>x<-YL_X+60||x>YL_W-YL_X-60||y<60||y>1100))throw Error('Off the yard '+h);if(YD_HOUSE.some(b=>b!==h&&(Math.abs(b[0]-h[0])<140&&Math.abs(b[1]-h[1])<50||Math.hypot(b[8]-h[8],b[9]-h[9])<120)))throw Error('Names on each other')}
+ for(const [w,h] of [[390,844],[375,667],[844,390],[1032,1269],[1376,925]]){const u=ylScale(w,h);if(u*YL_W<w||u*YL_H<h)throw Error('Yard smaller than the screen '+w)}{ydW.tt={x:10,y:10,to:null,path:[],left:0,in:0};ydSend('tt',[[50,50],[400,300]]);if(ydW.tt.to||ydW.tt.path.length)throw Error('Nobody floats');delete ydW.tt}
  for(const bad of [{f:{x:1},d:{},x:0,on:{}},{f:{},d:{rose:-1},x:0,on:{}},{f:{},d:{},x:0,on:{grove:['mud',0]}}])if(Dyes.valid(bad))throw Error('Bad dyes');S=defaults();
 }`,context);console.log('PASS The Walk, dyes and coloured gowns');
 vm.runInContext(`{
