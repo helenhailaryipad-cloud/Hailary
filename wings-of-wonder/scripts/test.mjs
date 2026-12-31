@@ -1489,7 +1489,7 @@ vm.runInContext(`{
  if(!H.valid(S.hunt)||!valid(S))throw Error('Hunt save valid');
  const mail=S.social?.mail?.length||0,{due}=H.roll(S,2000,t+7*864e5);if(!due||!due.rank||S.hunt.dmg!==0||S.hunt.base!==2000)throw Error('Week settles');
  S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('sb-lobby'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Brawl fight');brawlStop();contestLeave();
- contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('sh-arena'))throw Error('Hunt fight');huntSkip();brawlStop();
+ contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Hunt fight');huntSkip();brawlStop();
  if(!contestList().includes("contestGo('Brawl')")||!contestList().includes("contestGo('Hunt')"))throw Error('Contest list opens both');
  if(!valid(S))throw Error('Save valid after brawl and hunt');
 }`,context);
@@ -1515,7 +1515,7 @@ vm.runInContext(`{
  cloudHuntShow();if(!$('#modalBody').innerHTML.includes('Hunt Stamina'))throw Error('Cloud Hunt overview');
  const sky=C.sky();if(sky.length){cloudHuntCard(sky[0].id);if(!$('#modalBody').innerHTML.includes('Possible rewards'))throw Error('Beast card')}
  cloudHuntLog();if(!$('#modalBody').innerHTML.includes('Hunt Log'))throw Error('Hunt Log pop-up');
- const go=C.onMap(S)[0];if(go){chuntState();S.chunt.base=1;cloudHuntGo(go.id);if(!$('#main').innerHTML.includes('ch2-fight'))throw Error('Hunt fight');cloudHuntFinish();cloudHuntBack()}
+ const go=C.onMap(S)[0];if(go){chuntState();S.chunt.base=1;cloudHuntGo(go.id);if(!$('#main').innerHTML.includes('crw-box'))throw Error('Hunt fight');cloudHuntFinish();cloudHuntBack()}
  if(!valid(S))throw Error('Save valid after a hunt');
 }`,context);
 vm.runInContext(`{
@@ -1714,7 +1714,7 @@ vm.runInContext(`{
  // the room
  const RS=resultShow;let shown=null;resultShow=o=>{shown=o};try{
   S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("allyHelpOpen('shop'")||!h.includes("allyHelpOpen('mentor'"))throw Error('Help Board');
-  allyHelpGo(0);h=$('#main').innerHTML;if(!h.includes('ah-fight')||!h.includes('ah-mem m2')||!h.includes('Team'))throw Error('Fight of three');
+  allyHelpGo(0);h=$('#main').innerHTML;if(!h.includes('crw-box')||!h.includes('Helping'))throw Error('Fight of three');
   allySkip();if(!shown||!/Victory|Defeat/.test(shown.title)||!shown.body.includes('Auto exit in'))throw Error('Result window');
   if(shown.win&&(shown.stars!==3||!shown.body.includes('Obtain')||!shown.body.includes('Items Obtained')))throw Error('Victory lists Obtain and Items Obtained');
   if(!$('#main').innerHTML.includes('Helped'))throw Error('Helped stamp');

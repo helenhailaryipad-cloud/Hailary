@@ -146,7 +146,7 @@ function mirAsk() {
   setTimeout(() => { const t = document.querySelector('#tmMate .tm-ok'); if (t) { t.classList.remove('wait'); t.textContent = 'Accept'; } }, 900);
   setTimeout(() => { if (!document.getElementById('tmMate')) return; $('#modal').close(); mirStart(m.id); }, 1700);
 }
-const MIR_BEAT = 420;
+const MIR_BEAT = 460;
 function mirStart(mateId) {
   if (typeof vowState === 'function') vowState();
   const b = Mirage.boss(S), power = stats().power, beats = 22, ev = []; let foe = 100;
@@ -157,24 +157,20 @@ function mirStart(mateId) {
 }
 function mirFightView() {
   const p = mirPlay, m = WonderGear.socialById[p.mate];
-  $('#main').innerHTML = `<section class="tm-room tm-fight" style="--tm-bg:url('${artPath('mirage-bg')}')">
-    <div class="tm-top"><b class="tm-ribbon">Twin Mirage</b><span class="tm-pill">Auto battle</span></div>
-    <div class="tm-quest"><b>Twin Mirage</b><small>Defeat the ${esc(p.boss.name)} together. Then pick a heart, a flower or a ring: the same pick doubles the rewards.</small></div>
-    <div class="tm-hpw"><b>${esc(p.boss.name)} · Lv. ${level() + 3}</b><i><u id="tmFoe"></u></i></div>
-    <div class="tm-arena"><img class="tm-me" src="${mirHeroPic()}" alt=""><img class="tm-he" src="${mirMateFig(p.mate)}" alt=""><span class="tm-tag a">${esc(heroNm())}</span><span class="tm-tag b">${esc(m?.name || '')} <small>AI</small></span>
-      <img class="tm-foe" id="tmFoeImg" src="${artPath(p.boss.art)}" alt="" draggable="false"><div class="tm-pops" id="tmPops"></div></div></section>`;
+  $('#main').innerHTML = crwPage({ bg: 'realm-mirage', me: arfCard(esc(heroNm()) + ' & ' + esc(m?.name || ''), 'Twin Mirage'), foe: arfCard(esc(p.boss.name), 'Lv. ' + (level() + 3)) });
+  crwHunt({ bg: 'realm-mirage', ring: .75, team: [{ name: m?.name || '', male: m?.sex !== 'f' }], foe: { art: p.boss.art } }); crwBar(0, 100); crwBar(1, 100);
   mirStop(); mirTimer = setInterval(mirTick, 60);
 }
 function mirTick() {
   const p = mirPlay; if (!p || p.done || screen !== 'mirage') { mirStop(); return; }
-  const due = Math.floor((Date.now() - p.at) / MIR_BEAT), pops = document.getElementById('tmPops');
+  if (typeof crwNow !== 'undefined' && crwNow && !crwNow.ready) { p.at = Date.now(); return; }
+  const due = Math.floor((Date.now() - p.at) / MIR_BEAT);
   while (p.shown < Math.min(due, p.ev.length)) {
-    const e = p.ev[p.shown++]; if (e.me) p.foe = e.foe;
-    if (pops) { const n = document.createElement('i'); n.className = 'tm-num' + (e.me ? (e.who === 'mate' ? ' mate' : '') : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + fmt(e.dmg); n.style.left = (e.me ? (window.innerWidth <= 560 ? 34 + Math.random() * 28 : 48 + Math.random() * 24) : 10 + Math.random() * 30) + '%'; n.style.top = (14 + Math.random() * 36) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000); }
-    const el = e.me ? document.getElementById('tmFoeImg') : document.querySelector('.tm-me'); if (el?.classList) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+    const e = p.ev[p.shown++]; if (e.me) p.foe = e.foe; else p.team = Math.max(45, (p.team || 100) - 9);
+    crwHit(e.me ? { by: e.who === 'mate' ? 1 : 0, dmg: e.dmg, crit: e.crit, skill: p.shown % 6 === 0 } : { by: 'foe', on: p.shown % 2, dmg: e.dmg, cost: .1 }); if (p.shown === p.ev.length) setTimeout(crwFall, 380);
   }
-  const f = document.getElementById('tmFoe'); if (f) f.style.width = p.foe + '%';
-  if (p.shown >= p.ev.length) { mirStop(); p.done = true; setTimeout(mirChoice, 700); }
+  crwBar(1, p.foe); crwBar(0, p.team || 100);
+  if (p.shown >= p.ev.length) { mirStop(); p.done = true; setTimeout(mirChoice, 1500); }
 }
 let mirChoiceT = 0;
 function mirChoice() {

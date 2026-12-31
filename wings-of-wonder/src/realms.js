@@ -355,43 +355,13 @@ function realmGo(id) {
 function realmRunView(id, f, out) {
   clearInterval(realmTimer); const gen = ++realmFightGen, R = Realms.get(id), now = Date.now(), killed = out.kills.map(k => k.b);
   realmOut = { id, f, out, gen };
-  const rows = (R.personal ? killed : [0, 1, 2, 3]).map(b => { const x = Realms.boss(id, f, b), dead = !killed.includes(b) && Realms.respawn(S, id, f, b, now), strong = out.strong.includes(b);
-    return `<div class="rl-row" id="rlRow${b}"><b>${rlF(id, f)} · ${x.name}</b><em class="${dead || strong ? 'wait' : 'ready'}">${strong ? 'Too strong' : dead ? rlClock(dead - now) : 'Ready'}</em></div>`; }).join('');
-  $('#main').innerHTML = `<section class="rl-run" style="--rlbg:url('${rlArt(id)}')">
-   <div class="rl-top"><button data-back aria-label="Back" onclick="realmRunEnd(${gen})">‹</button><div class="rl-ribbon">${R.name} · ${rlF(id, f)}</div><button class="rl-skip" onclick="realmRunEnd(${gen})">${denPlain}Skip ›</button></div>
-   <div class="rl-arena">
-    <div class="rl-blist"><div class="rl-rage"><span>Rage <b id="rlRage">0</b></span><i><b id="rlRageBar"></b></i></div><h4>Boss List</h4>${rows}</div>
-    <img class="rl-me" src="${reinaLookPath(false)}" alt="">
-    <div class="rl-foe"><div class="rl-hp"><i id="rlHp"></i></div><img id="rlFoe" src="${artPath(Realms.boss(id, f, killed[0]).art)}" alt=""></div>
-    <div class="rl-nums" id="rlNums"></div><div class="rl-obtain" id="rlObtain"></div>
-    <div class="rl-auto">⚔&#xFE0E; Auto-fighting${out.merge > 1 ? ' · Merge ×' + out.merge : ''}</div>
-    <div class="rl-banner" id="rlBanner"></div>
-   </div></section>`;
-  const power = stats().power, live = () => gen === realmFightGen && screen === 'realms';
-  let i = 0, rage = 0;
-  const fight = () => {
-    if (!live()) return;
-    if (i >= out.kills.length) {
-      const bn = $('#rlBanner'); if (bn) { bn.textContent = rage >= 100 ? 'Rage is full · leaving the realm' : 'No more bosses ready · leaving'; bn.classList.add('on'); }
-      return setTimeout(() => realmRunEnd(gen), 1700);
-    }
-    const k = out.kills[i], x = Realms.boss(id, f, k.b), row = $('#rlRow' + k.b), foe = $('#rlFoe'), hp = $('#rlHp'), nums = $('#rlNums');
-    document.querySelectorAll('.rl-row').forEach(r => r.classList.remove('on')); row?.classList.add('on'); if (row) row.querySelector('em').textContent = 'Fighting'; if (row) row.querySelector('em').className = 'fight';
-    if (foe) { foe.src = artPath(x.art); foe.classList.remove('gone'); } if (hp) hp.style.width = '100%';
-    const t0 = Date.now(), dur = 1700;
-    const hit = () => {
-      if (!live()) return;
-      const p = Math.min(1, (Date.now() - t0) / dur); if (hp) hp.style.width = (100 - p * 100) + '%';
-      if (nums && Math.random() < .55) { const n = document.createElement('b'); n.textContent = fmt(Math.round(power * (.4 + Math.random() * .8))); n.style.left = (window.innerWidth <= 560 ? 40 + Math.random() * 18 : 52 + Math.random() * 30) + '%'; n.style.top = 22 + Math.random() * 30 + '%'; nums.append(n); setTimeout(() => n.remove(), 900); foe?.classList.remove('hit'); void foe?.offsetWidth; foe?.classList.add('hit'); }
-      if (p < 1) return setTimeout(hit, 140);
-      foe?.classList.add('gone'); rage = Math.min(100, rage + Realms.rage); const rg = $('#rlRage'), rb = $('#rlRageBar'); if (rg) rg.textContent = rage; if (rb) rb.style.width = rage + '%';
-      if (row) { const em = row.querySelector('em'); em.className = 'wait'; em.textContent = rlClock(Realms.respawnMs); row.classList.add('done'); }
-      const ob = $('#rlObtain'); if (ob) { for (const l of rlLines(k.reward)) { const d = document.createElement('div'); d.className = 'rl-ob'; d.innerHTML = `Obtain ${l.icon}<b>${l.name}</b> ×${fmt(l.n)}${k.first ? ' <i>first ×2</i>' : ''}`; ob.prepend(d); } while (ob.children.length > 5) ob.lastChild.remove(); }
-      i++; setTimeout(fight, 450);
-    };
-    setTimeout(hit, 250);
-  };
-  setTimeout(fight, 400);
+  const first = Realms.boss(id, f, killed[0]), bg = 'realm-' + id, RING = { gold: .88, crystal: .84, gem: .8, essence: .86, shard: .77, seal: .79, beast: .8, wish: .84, deep: .75, maze: .62, pet: .5, totem: .74, rune: .68, mirage: .75, isle: .47, dawn: .62, wyrm: .7, element: .69 };
+  $('#main').innerHTML = crwPage({ bg, me: arfCard(esc(heroNm()), '<span class="crw-t1">Rage 0 / 100</span>'), foe: arfCard('<span class="crw-t2"></span>', '<span class="crw-t3"></span>'), skip: `realmRunEnd(${gen})`, back: `realmRunEnd(${gen})`, more: '<div class="crw-get"></div>' });
+  crwHunt({ bg, ring: RING[id] || .7, foe: { art: first.art } });
+  const N = out.kills.length; let rage = 0;
+  crwRun({ n: N, live: () => gen === realmFightGen && screen === 'realms', done: () => realmRunEnd(gen), end: () => rage >= 100 ? 'Rage is full!' : 'All done!',
+    foe: i => { const x = Realms.boss(id, f, out.kills[i].b); return { art: x.art, name: x.name, sub: `${rlF(id, f)} · ${i + 1} / ${N}${out.merge > 1 ? ' · ×' + out.merge : ''}` }; },
+    fell: i => { rage = Math.min(100, rage + Realms.rage); crwText('.crw-t1', `Rage ${rage} / 100`); return rlLines(out.kills[i].reward).map(l => [l.icon, l.name, l.n]); } });
 }
 function realmRunEnd(gen) {
   if (!realmOut || gen !== realmOut.gen) return; const { id, f, out } = realmOut; realmOut = null;

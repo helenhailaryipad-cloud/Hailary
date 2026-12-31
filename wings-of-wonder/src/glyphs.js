@@ -427,39 +427,14 @@ function glIsleResult(r, fought) {
     buttons: more ? [['Exit', 'violet', ''], [`Once more (${left})`, 'gold', `glIsleGo('${fought ? 'fight' : 'sweep'}')`]] : [['Exit', 'gold', '']] });
 }
 function glIsleFight(r) {
-  const room = $('.gl-room'); if (!room) return glIsleResult(r, true);
-  document.getElementById('glFight')?.remove();
-  const foe = w => artPath('guardian-t' + (w === Glyphs.isleWaves - 1 ? GL_FOES[r.isle] : 7 + ((GL_FOES[r.isle] + w * 5) % 22)));
-  const ov = document.createElement('div'); ov.id = 'glFight'; ov.className = 'gl-fight';
-  ov.innerHTML = `<div class="gl-fbg" style="--gl-bg:url('${artPath('glyph-isles')}')"></div>
-    <div class="gl-fhud"><b>${glIsleName(r.isle)} · T${r.tier}</b><span>Wave <i id="glfW">1</i>/${Glyphs.isleWaves}</span><span>Remaining time <i id="glfT">05:00</i></span></div>
-    <div class="gl-fside me"><span class="gl-fplat"></span><img src="${reinaWorldLookPath()}" alt=""></div>
-    <div class="gl-fside foe"><span class="gl-fplat"></span><img id="glfFoe" src="${foe(0)}" alt=""><div class="gl-fhp"><i id="glfHp"></i></div></div>
-    <div class="gl-fobtain" id="glfOb"></div><div class="gl-fnums" id="glfNums"></div>`;
-  room.appendChild(ov);
-  const drops = [...r.got.map(g => [glKindName(g.p), 1]), ['Skyshard', r.shards]].concat(r.ess ? [[Glyphs.kind(r.ess).name + ' Essence', 1]] : []);
-  const per = Math.ceil(drops.length / Glyphs.isleWaves), t0 = Date.now(), total = GL_WAVE_MS * Glyphs.isleWaves, hit = Math.max(1, stats().power / 40);
-  let w = 0, last = -1;
-  const tick = () => {
-    if (!document.getElementById('glFight')) return;
-    const el = Date.now() - t0, wave = Math.min(Glyphs.isleWaves - 1, Math.floor(el / GL_WAVE_MS)), into = (el % GL_WAVE_MS) / GL_WAVE_MS;
-    const sec = Math.max(0, 300 - Math.floor(el / 1000)); const T = document.getElementById('glfT'); if (T) T.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-    if (wave !== w) { // the wave falls: its drops float in, the next foe steps in
-      for (const [n, c] of drops.slice(w * per, w * per + per)) { const li = document.createElement('div'); li.className = 'gl-fob'; li.innerHTML = `Obtain <b>${esc(n)}</b> ×${c}`; document.getElementById('glfOb')?.appendChild(li); }
-      w = wave; const f = document.getElementById('glfFoe'); if (f) { f.src = foe(w); f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); }
-      const W = document.getElementById('glfW'); if (W) W.textContent = w + 1;
-    }
-    const hp = document.getElementById('glfHp'); if (hp) hp.style.width = (el >= total ? 0 : Math.max(0, 100 - into * 112)) + '%';
-    const step = Math.floor(el / 380); if (step !== last && el < total) { last = step; const n = document.createElement('i'); const crit = step % 5 === 4;
-      n.className = 'gl-fnum' + (crit ? ' crit' : ''); n.textContent = fmt(Math.round(hit * (crit ? 2.4 : .8 + (step * 37 % 10) / 20))); n.style.left = (58 + (step * 13 % 22)) + '%'; n.style.top = (34 + (step * 7 % 18)) + '%';
-      document.getElementById('glfNums')?.appendChild(n); setTimeout(() => n.remove(), 900);
-      const me = ov.querySelector('.me img'); me?.classList.remove('shot'); void me?.offsetWidth; me?.classList.add('shot'); }
-    if (el >= total + 500) { for (const [n, c] of drops.slice(w * per)) { const li = document.createElement('div'); li.className = 'gl-fob'; li.innerHTML = `Obtain <b>${esc(n)}</b> ×${c}`; document.getElementById('glfOb')?.appendChild(li); }
-      return setTimeout(() => { document.getElementById('glFight')?.remove(); if (screen === 'glyphs') showGlyphs(); glIsleResult(r, true); }, 1100); }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  if (typeof document.querySelectorAll !== 'function' || !$('.gl-room')) return glIsleResult(r, true);
+  const N = Glyphs.isleWaves, art = w => 'guardian-t' + (w === N - 1 ? GL_FOES[r.isle] : 7 + ((GL_FOES[r.isle] + w * 5) % 22)), bg = { dew: 'realm-pet', frost: 'realm-solo', bloom: 'realm-totem', storm: 'realm-element', ember: 'realm-wyrm', gale: 'realm-dawn' }[r.isle] || 'realm-maze';
+  const drops = [...r.got.map(g => [glTileArt(g.p), glKindName(g.p), 1]), [bagIcon('glShard'), 'Skyshard', r.shards]].concat(r.ess ? [[bagIcon(Glyphs.essItem(r.ess)), Glyphs.kind(r.ess).name + ' Essence', 1]] : []), per = Math.ceil(drops.length / N);
+  $('#main').innerHTML = crwPage({ bg, me: arfCard(esc(heroNm()), glIsleName(r.isle)), foe: arfCard('<span class="crw-t2"></span>', '<span class="crw-t3"></span>'), more: '<div class="crw-get"></div>' });
+  const page = document.querySelector('.crw-box'); crwHunt({ bg, ring: { 'realm-pet': .5, 'realm-solo': .75, 'realm-totem': .74, 'realm-element': .69, 'realm-dawn': .62, 'realm-maze': .62 }[bg] || .7, foe: { art: art(0) } });
+  crwRun({ n: N, live: () => screen === 'glyphs' && document.querySelector('.crw-box') === page, foe: i => ({ art: art(i), name: Realms.pool.find(x => x[0] === art(i))?.[1] || 'Isle Warden', sub: 'T' + r.tier + ' · ' + (i + 1) + ' / ' + N }), fell: i => drops.slice(i * per, i * per + per), end: () => 'Victory!', done: () => { if (screen !== 'glyphs') return; showGlyphs(); glIsleResult(r, true); } });
 }
+function glTileArt(p) { return glEmblem(p.k); }
 function glKindName(p) { return Glyphs.kind(p.k).name + ' ' + Glyphs.slots[p.s].name; }
 function glOakView() {
   const o = Glyphs.orb(glOrb), cur = o.cur === 'gold' ? uiIcon('gold') : o.cur === 'pearls' ? uiIcon('pearl') : uiIcon('prism');

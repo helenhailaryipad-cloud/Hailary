@@ -420,46 +420,37 @@ function huntGo() {
   const r = Hunt.hunt(S, stats().power); if (!r) { toast('No hunts left today.'); return; }
   if (typeof trailTick === 'function') trailTick('contest');
   save();
-  huntPlay = { r, b, lv, hp0, base: v.base, at: Date.now(), shown: 0, cur: lv, hp: hp0 };
+  huntPlay = { r, b, lv, hp0, base: v.base, at: Date.now(), shown: 0, cur: lv, hp: hp0, blows: 0 };
   contestPage = 'HuntFight'; huntRoom();
   huntTimer = setInterval(huntTick, 100);
 }
 function huntFightView() {
   const p = huntPlay;
-  $('#main').innerHTML = `<section class="satchel sh sh-fight" style="--sh-bg:url('${artPath('hunt-lair')}');--tone:${p.b.col}">
-  <div class="sh-ftop"><button class="sh-back" data-back aria-label="Leave the hunt" onclick="huntSkip();contestLeave()">‹</button><div class="sh-name"><h2>${esc(p.b.name)}</h2><span class="sh-lv">Lv. ${p.cur}</span></div><div class="sh-bar"><u></u><b></b></div><span class="sh-clock"></span></div>
-  <div class="sh-arena">${huntBossArt(p.b, 'fight')}<img class="sh-me" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"><div class="sh-pops"></div><div class="sh-banner" hidden></div></div>
-  <div class="sh-fbot"><span>Damage <b class="sh-total">0</b></span><button class="sh-skip" onclick="huntSkip()">${denPlain}Skip ››</button></div></section>`;
+  $('#main').innerHTML = crwPage({ bg: 'hunt-lair', me: arfCard(esc(heroNm()), 'Damage <span class="crw-t1">0</span>'), foe: arfCard(esc(p.b.name), '<span class="crw-t2"></span><span class="crw-t3"></span>'), skip: 'huntSkip()', back: 'huntSkip();contestLeave()' });
+  crwHunt({ bg: 'hunt-lair', pw: 1440 / 2160, ring: .585, foe: { art: p.b.art } }); crwBar(0, 100); p.nextFoe = 2.2; p.mine = 0;
   huntPaint();
 }
 function huntPaint() {
   const p = huntPlay; if (!p || typeof document.querySelector !== 'function') return;
-  const need = Hunt.levelHp(p.base, p.cur), q = s => document.querySelector(s), u = q('.sh-fight .sh-bar u'), b = q('.sh-fight .sh-bar b');
-  if (u) u.style.width = Math.max(0, 100 - p.hp / need * 100) + '%';
-  if (b) b.textContent = Pvp.short(Math.max(0, need - p.hp)) + ' / ' + Pvp.short(need);
-  const lv = q('.sh-lv'); if (lv) lv.textContent = 'Lv. ' + p.cur;
-  const t = q('.sh-total'); if (t) t.textContent = fmtN(p.r.hits.slice(0, p.shown).reduce((a, h) => a + h.dmg, 0));
-  const c = q('.sh-clock'); if (c) c.textContent = Math.max(0, Math.ceil(Hunt.length - (Date.now() - p.at) / 1000)) + ' s';
+  const need = Hunt.levelHp(p.base, p.cur); crwBar(1, 100 - p.hp / need * 100);
+  crwText('.crw-t2', 'Lv. ' + p.cur); crwText('.crw-t1', fmtN(p.r.hits.slice(0, p.shown).reduce((a, h) => a + h.dmg, 0))); crwText('.crw-t3', Math.max(0, Math.ceil(Hunt.length - (Date.now() - p.at) / 1000)) + ' s');
 }
 function huntTick() {
   const p = huntPlay;
   if (!p || screen !== 'cityContest' || contestPage !== 'HuntFight') { brawlStop(); return; }
-  const el = (Date.now() - p.at) / 1000, pops = document.querySelector('.sh-pops');
+  if (crwNow && !crwNow.ready) { p.at = Date.now(); return; }
+  const el = (Date.now() - p.at) / 1000; let sum = 0, crit = false;
   while (p.shown < p.r.hits.length && p.r.hits[p.shown].t <= el) {
-    const h = p.r.hits[p.shown++];
-    p.hp += h.dmg;
+    const h = p.r.hits[p.shown++]; sum += h.dmg; crit ||= h.crit; p.hp += h.dmg;
     while (p.hp >= Hunt.levelHp(p.base, p.cur)) { p.hp -= Hunt.levelHp(p.base, p.cur); huntBanner('Lv. ' + p.cur + ' has fallen!'); p.cur++; }
-    if (pops) {
-      const n = document.createElement('i'); n.className = 'sh-pop' + (h.crit ? ' crit' : ''); n.textContent = (h.crit ? 'Crit ' : '') + fmtN(h.dmg);
-      n.style.left = (window.innerWidth <= 560 ? 26 + Math.random() * 26 : 38 + Math.random() * 30) + '%'; n.style.top = (22 + Math.random() * 26) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1100);
-    }
-    const boss = document.querySelector('.sh-boss.fight'); if (boss) { boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); }
-    const me = document.querySelector('.sh-me'); if (me) { me.classList.remove('shot'); void me.offsetWidth; me.classList.add('shot'); }
   }
+  p.sum = (p.sum || 0) + sum; p.crit ||= crit;
+  if (p.sum && el >= p.mine) { crwHit({ by: 0, dmg: p.sum, crit: p.crit, skill: ++p.blows % 5 === 0 }); p.sum = 0; p.crit = false; p.mine = el + .85; }
+  if (el >= p.nextFoe) { p.nextFoe = el + 2.6; crwHit({ by: 'foe', dmg: Math.round(stats().health * .05), cost: .05 }); crwBar(0, 100 - el / Hunt.length * 48); }
   huntPaint();
   if (p.shown >= p.r.hits.length) { brawlStop(); setTimeout(huntFinish, 600); }
 }
-function huntBanner(text) { const b = document.querySelector?.('.sh-banner'); if (!b) return; b.textContent = text; b.hidden = false; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function huntBanner(text) { const b = document.querySelector?.('.crw .ar-banner'); if (!b) return; b.textContent = text; b.className = 'ar-banner me'; void b.offsetWidth; b.classList.add('on'); }
 function huntSkip() { const p = huntPlay; if (!p) return; brawlStop(); p.shown = p.r.hits.length; huntFinish(); }
 function huntFinish() {
   const p = huntPlay; if (!p || p.done) return; p.done = true;

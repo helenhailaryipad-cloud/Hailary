@@ -206,7 +206,7 @@ function showAllyHelp() {
     ${tabs}<div class="ah-body">${body}</div></section>`;
 }
 // ---- the help fight: settled at once, played back ----
-const AH_BEAT = 380;
+const AH_BEAT = 430;
 function allyHelpGo(k) {
   const c = AllyHelp.ctx(), out = AllyHelp.help(S, k, Date.now(), Math.random, c.lv, c.tier); if (!out) return;
   if (typeof trailTick === 'function') trailTick('allyhelp');
@@ -224,36 +224,28 @@ function allyHelpGo(k) {
 }
 function allyFightView() {
   const p = allyPlay, r = p.out.ally;
-  const team = [['me', heroNm()], [r.id, r.name], [r.mate, folk(r.mate)?.name || '']];
-  $('#main').innerHTML = `<section class="ah-room ah-fight" style="--ah-bg:url('${artPath(r.d.art || r.d.id)}')">
-    <div class="ah-top"><button class="ah-back" data-back aria-label="Back to the board" onclick="allySkip()">‹</button><h2>${esc(r.d.name)}</h2><span class="ah-pill">Helping ${esc(r.name)} <small>AI</small></span></div>
-    <div class="ah-bars"><div class="ah-hb me"><b>Team <small>3/3</small></b><i><u id="ahTeam"></u></i></div><span class="ah-vs">VS</span><div class="ah-hb foe"><b>T${r.d.tier} ${esc(r.d.boss)}</b><i><u id="ahFoe"></u></i></div></div>
-    <div class="ah-arena"><div class="ah-team">${team.map(([id, n], i) => `<span class="ah-mem m${i}" data-who="${id}">${i ? allyFace(id) : `<img class="ah-hero" src="${ahHeroPic()}" alt="">`}<b>${esc(n)}${i ? ' <small>AI</small>' : ''}</b></span>`).join('')}</div>
-      <img class="ah-foe" id="ahFoeImg" src="${artPath(r.d.art || r.d.id)}" alt="" draggable="false"><div class="ah-pops" id="ahPops"></div></div>
-    <div class="ah-fbot"><span>${p.out.paid ? 'Auto battle · rewarded help' : 'Auto battle · practice'}</span><button class="ah-skip" onclick="allySkip()">${denPlain}Skip ››</button></div></section>`;
+  const mate = id => ({ name: folk(id)?.name || r.name, male: folk(id)?.sex !== 'f' }), bg = ['realm-rune', 'realm-totem', 'realm-wyrm', 'realm-dawn'][r.d.tier % 4];
+  p.ids = ['me', r.id, r.mate]; $('#main').innerHTML = crwPage({ bg, me: arfCard('Helping ' + esc(r.name), p.out.paid ? 'Rewarded help' : 'Practice'), foe: arfCard(esc(r.d.boss), 'T' + r.d.tier), skip: 'allySkip()', back: 'allySkip()' });
+  crwHunt({ bg, ring: { 'realm-totem': .74, 'realm-dawn': .64 }[bg] || .7, team: [mate(r.id), mate(r.mate)], foe: { art: r.d.art || r.d.id } });
   allyPaint(); allyStop(); allyTimer = setInterval(allyTick, 60);
 }
 function ahHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
 function allyPaint() {
   const p = allyPlay; if (!p) return;
-  const a = document.getElementById?.('ahTeam'), b = document.getElementById?.('ahFoe');
-  if (a) a.style.width = p.team + '%'; if (b) b.style.width = p.foe + '%';
+  crwBar(0, p.team); crwBar(1, p.foe);
 }
 function allyTick() {
   const p = allyPlay;
   if (!p || p.done || screen !== 'allyHelp') { allyStop(); return; }
-  const due = Math.floor((Date.now() - p.at) / AH_BEAT), pops = document.getElementById?.('ahPops');
+  if (typeof crwNow !== 'undefined' && crwNow && !crwNow.ready) { p.at = Date.now(); return; }
+  const due = Math.floor((Date.now() - p.at) / AH_BEAT);
   while (p.shown < Math.min(due, p.ev.length)) {
     const e = p.ev[p.shown++]; if (e.me) p.foe = e.foe; else p.team = e.team;
-    if (pops && typeof document.createElement === 'function') {
-      const n = document.createElement('i'); n.className = 'ah-num' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : ''); n.textContent = (e.crit ? 'Crit ' : '') + '-' + fmt(e.dmg);
-      n.style.left = (e.me ? (window.innerWidth <= 560 ? 34 + Math.random() * 28 : 48 + Math.random() * 24) : 8 + Math.random() * 30) + '%'; n.style.top = (16 + Math.random() * 34) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
-    }
-    const el = e.me ? document.getElementById?.('ahFoeImg') : document.querySelector?.('.ah-team');
-    if (el?.classList) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+    if (e.me) crwHit({ by: Math.max(0, p.ids?.indexOf(e.who) ?? 0), dmg: e.dmg, crit: e.crit, skill: p.shown % 7 === 0 }); else crwHit({ by: 'foe', on: p.shown % 3, dmg: e.dmg, cost: p.out.win ? .08 : .16 });
+    if (p.shown === p.ev.length) setTimeout(() => p.out.win ? crwFall() : crwLose(), 380);
   }
   allyPaint();
-  if (p.shown >= p.ev.length) { allyStop(); setTimeout(allyFinish, 650); }
+  if (p.shown >= p.ev.length) { allyStop(); setTimeout(allyFinish, 1500); }
 }
 function allySkip() { const p = allyPlay; if (!p || p.done) { allyPlay = null; showAllyHelp(); return; } allyStop(); p.shown = p.ev.length; allyFinish(); }
 let allyAutoT = 0;
