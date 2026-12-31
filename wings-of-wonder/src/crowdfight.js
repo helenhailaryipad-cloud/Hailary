@@ -165,7 +165,7 @@ const LBY_BAR = [['Duel', 'swords', 'Duel', "duelGo(Marks.duel()||duelTab)"], ['
 function lbyPage(o) {
   crwStop(); lbyShow?.stop?.(); lbyShow = null;
   const pic = ([i, t, js, dot]) => `<button class="lby-pic" onclick="${js}">${denPlain}<i>${i.startsWith('<') ? i : wico(i)}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`, n = Math.ceil(o.pics.length / 2), P = o.play;
-  $('#main').innerHTML = `<section class="crw gfl-room lby ${o.cls}"><div class="ar-duel2 crw-box" style="--abg:url('${artPath(o.bg)}')">${o.me ? `<div class="ar-side me">${o.me}</div>` : ''}${o.foe ? `<div class="ar-side foe">${o.foe}</div>` : ''}<div class="ar-banner"></div>${o.html || ''}</div>
+  $('#main').innerHTML = `<section class="crw gfl-room lby ${o.cls}"><div class="ar-duel2 crw-box" style="--abg:url('${artPath(o.bg)}')">${o.me ? `<div class="ar-side me">${o.me}</div>` : ''}${o.foe ? `<div class="ar-side foe">${o.foe}</div>` : ''}<div class="ar-banner"></div>${o.html || ''}</div>${o.name ? `<b class="kit-tag lby-name">${o.name}</b>` : ''}
    <button data-back aria-label="Back" onclick="contestLeave()">‹</button>
    <div class="gfl-foot"><div class="lby-mid">${o.row ? `<div class="lby-row">${o.row.map(([p, t, js, on, dot]) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" onclick="${js}">${denPlain}<i>${p}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`).join('')}</div>` : ''}
     <p class="lby-line">${o.line}</p><div class="lby-go"><span class="lby-pl">${o.pics.slice(0, n).map(pic).join('')}</span><button class="gml-play" onclick="${P[1]}" ${P[2] ? 'disabled' : ''}>${denPlain}<b>${P[0]}</b></button><span class="lby-pr">${o.pics.slice(n).map(pic).join('')}</span></div></div>
