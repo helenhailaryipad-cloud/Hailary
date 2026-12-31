@@ -37,6 +37,7 @@ const Schedule = {
       ['Guild Beast', '3 challenges a day', 'guardian-t21', "guildGo('Beast')", 'cityGuild'],
       ['Guardian Hunt', 'Boss energy renews at 00:00', 'scene-dungeons', "go('dungeons')", 'dungeons'],
       ['Material Dungeons', '2 free attempts each a day', 'realm-gold', "go('cityGameplay');playSection=0;cityGameplay()", 'cityGameplay'],
+      ['Sky Flight', 'New islands every day', 'skf-card', "skyFlightOpen('schedule')", 'skyflight'],
       ['Treasure Gallop', 'Chests against the clock, twice a day', 'chh-meadow', "gallopOpen('schedule')", 'gallop'],
       ['EXP Forest', '2 free entries a day', 'forge-zphEssence', "go('expLobby')", 'expLobby'],
       ...(fishAll ? [['Fishing', 'Ten casts a day · rarest fish 22:00-23:00', 'cover-fishing', "go('fishing')", 'fishing']] : []),
@@ -156,7 +157,7 @@ setInterval(() => { try { if (document.hidden) return; document.querySelectorAll
 // CALL_SHOW ms. Whoever comes into the game (or back to it) later is called once more to everything that is on and not visited yet. While an event runs it also
 // stands on the home screen (`callSide`). Not called: locked systems, what is already done, during the beginner tips and in games held by a finger (CALL_WAIT: after
 // them). Keys per device: localStorage `wow-herald`; off in Settings (`herald`).
-const CALL_SHOW = 10000, CALL_AWAY = 3 * 6e4, CALL_WAIT = /^(title|heroes|heroNew|dash|glide|racers|swarm|jungle|burrow|cascade|petal|blocks|pairs)$/;
+const CALL_SHOW = 10000, CALL_AWAY = 3 * 6e4, CALL_WAIT = /^(title|heroes|heroNew|dash|glide|skyflight|racers|swarm|jungle|burrow|cascade|petal|blocks|pairs)$/;
 // id -> [cell of the Day Plan pictures (mustdo.js), icon on the home screen]
 const CALL_ART = { cloud: ['carnage', 'cloud-war-citadel'], rally: ['rally', 'left-rally'], gather: ['gather', 'gather-icon'], realm: ['', 'titan-bosshead-f1'], vowc: ['', 'parade-shiptall'], festq: ['', 'parade-shiptall'], 'tl-beast': ['beast', 'guardian-t21'], 'tl-moon': ['moon', 'fishing-crowned-goldfish'], fish: ['moon', 'fishing-crowned-goldfish'] };
 // one word for the home screen

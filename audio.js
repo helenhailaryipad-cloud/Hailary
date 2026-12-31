@@ -99,7 +99,7 @@ const WowAudio = {
   // which theme a screen plays
   place: {
     battle: ['dungeon', 'gallop', 'cloudWar', 'cityContest', 'isleArena', 'siege', 'realms', 'cityHunting', 'titans'],
-    nature: ['fishing', 'cards', 'garden', 'gathering', 'yard', 'walk', 'dyes', 'museum', 'treasure', 'worldMap', 'pier', 'cityExplore'],
+    nature: ['skyflight', 'fishing', 'cards', 'garden', 'gathering', 'yard', 'walk', 'dyes', 'museum', 'treasure', 'worldMap', 'pier', 'cityExplore'],
     play: ['games', 'bakery', 'racers', 'pairs', 'cascade', 'merge', 'jungle', 'burrow', 'blocks', 'petal', 'glide', 'dash', 'glass', 'party', 'defense', 'defenseLobby', 'vale'],
     magic: ['rites', 'citySummon', 'wishwell', 'topup', 'festTop', 'shop', 'eliteSale', 'wingAtelier', 'citySupreme', 'patron', 'huntHall', 'bossWheel', 'fashion', 'pact', 'vow', 'titles', 'grace'],
   },

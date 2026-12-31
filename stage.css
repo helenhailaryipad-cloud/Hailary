@@ -28353,6 +28353,24 @@ html body #stage#stage#stage#stage #main#main#main .mu-bags{flex:1 1 auto!import
 html body #stage#stage#stage#stage #main#main#main .kr-buys{width:100%!important}html body #stage#stage#stage#stage #main#main#main .kr-goals,html body #stage#stage#stage#stage #main#main#main .kr-tasks{width:100%!important;min-width:0!important}
 html body #stage#stage#stage#stage #main#main#main .sl-mid{align-items:center!important}html body #stage#stage#stage#stage #main#main#main .sl-stage{min-height:0!important;height:100%!important;display:grid!important;place-items:center!important}html body #stage#stage#stage#stage #main#main#main .sl-loom{width:calc(var(--sh,900px)*.285)!important;height:auto!important;max-height:none!important;margin:0!important}html body #stage#stage#stage#stage #main#main#main .sl-cp{top:auto!important;bottom:4px!important}
 html body #stage#stage#stage#stage #main#main#main .fm-room button{white-space:nowrap}html body #stage#stage#stage#stage #main#main#main .fm-room .wg-lv button:not(.wg-fe):not(.get-more){letter-spacing:-.3px}}
+/* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
+body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
+body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}
+body[data-screen=skyflight] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
+#main .skf-room{position:absolute;inset:0;margin:0;padding:0;border:0;overflow:hidden;background:#a9c6f3}
+#main .skf-room #skfCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#main .skf-top{position:absolute;left:0;right:0;top:0;height:0;z-index:3}
+html body #stage#stage#stage #main#main .skf-top .skf-n{position:absolute;left:24px;top:22px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;box-shadow:none;outline:none!important;-webkit-appearance:none;appearance:none}
+#main .skf-top .skf-n img{height:34px;width:34px;object-fit:contain;flex:none}
+#main .skf-top .skf-n b{font:800 20px WonderRound,Arial,sans-serif;color:#4a2b12;white-space:nowrap}
+#main .skf-say{position:absolute;left:12%;right:12%;top:max(86px,13%);z-index:2;pointer-events:none;text-align:center;font:800 clamp(24px,4.4vmin,40px)/1.15 WonderRound,Arial,sans-serif;color:#fff3cf;-webkit-text-stroke:5px #4a2466;paint-order:stroke fill;opacity:0}
+#main .skf-say.in{animation:skf-say 4.2s ease both}
+@keyframes skf-say{0%{opacity:0;transform:translateY(10px)}10%,78%{opacity:1;transform:none}100%{opacity:0}}
+#main .skf-hand{position:absolute;left:0;right:0;bottom:max(24px,9%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#main .skf-hand img{width:72px;height:auto}
+#main .skf-hand b{font:800 clamp(20px,3.4vmin,30px)/1.2 WonderRound,Arial,sans-serif;color:#fff3cf;-webkit-text-stroke:5px #4a2466;paint-order:stroke fill;text-align:center}
+@media (max-width:560px){html body #stage#stage#stage #main#main .skf-top .skf-n{left:18px;top:18px}#main .skf-top .skf-n b{font-size:17px}#main .skf-top .skf-n img{width:28px;height:28px}}
+
 /* THE CROSS COVERS NOTHING (2026-12-30, user photo of Crown Set): what stands left and right of a figure begins below the cross and ends above the frame. */
 @media (min-width:561px){html body #stage{--ts:min(var(--t),calc((var(--sh,900px)*.378 - 118px)/3))}
 html body #stage#stage#stage#stage #main#main#main .satchel-stage>.satchel-rail{grid-template-columns:repeat(2,var(--ts))!important;grid-auto-rows:var(--ts)!important;align-self:end!important;margin-bottom:12px!important}

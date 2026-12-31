@@ -12,6 +12,7 @@ const Guide = {
       { name: 'Challenge', pic: 'hud-challenge', go: "go('cityExplore')", text: 'Clear stages; gold and EXP pile up offline.' },
       { name: 'Resource Realms', pic: 'realm-hub', wide: 1, u: 'realms', go: "go('realms')", text: 'Eight realms, one resource each.' },
       { name: 'Gear halls', pic: 'realm-solo', wide: 1, u: 'hall-solo', go: "rlPick('solo');realmFrom='dungeons';go('realms')", text: 'Bosses that drop gear of your tier.' },
+      { name: 'Sky Flight', pic: 'skf-card', wide: 1, u: 'skyflight', go: "skyFlightOpen('guide')", text: 'Fly from island to island and pick things up.' },
       { name: 'Treasure Gallop', pic: 'chh-meadow', wide: 1, u: 'gallop', go: "gallopOpen('guide')", text: 'Chests against the clock, then a boss.' },
       { name: 'Sky Arena', pic: 'hud-rank', go: "go('cityGameplay');playSection=3;cityGameplay()", text: 'Duel other adventurers; rewards at 22:00.' },
       { name: 'Sky Rally', pic: 'rally-boss', u: 'rally', go: "go('skyRally')", text: 'A shared boss three times a day.' },
