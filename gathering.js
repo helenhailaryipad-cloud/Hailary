@@ -346,7 +346,7 @@ function gatherBadge(now = Date.now()) {
 }
 function gatherHomeIcon() {
   const now = Date.now(), live = Gathering.live(now), ven = Gathering.venue(Gathering.next(now).start);
-  return `<button class="city-icon gg-home${live ? ' live' : ''}" onclick="ggFrom='home';gatherOpen()" aria-label="${esc(ven.name)}"><span class="city-glyph"><img src="${artPath('gather-icon')}" alt="">${Gathering.due(S, now) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">${ven.id === 'pool' ? 'Moonpool' : 'Ball'}</span></button>`;
+  return `<button class="city-icon gg-home${live ? ' live' : ''}" onclick="ggFrom='home';gatherOpen()" aria-label="${esc(ven.name)}"><span class="city-glyph"><img src="${artPath(ven.id === 'pool' ? 'hi-pool' : 'hi-ball')}" alt="">${Gathering.due(S, now) ? '<i class="city-notice" aria-hidden="true">!</i>' : ''}</span><span class="city-caption">${ven.id === 'pool' ? 'Moonpool' : 'Ball'}</span></button>`;
 }
 // Guild Info banner (cityGuild) and the Day Plan / home hooks read this.
 function gatherBanner() {
