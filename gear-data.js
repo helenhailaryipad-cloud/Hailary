@@ -1023,8 +1023,8 @@ function validBag(s){
 // Optional save field `summon`; every number here is a placeholder.
 const summonWells={
  basic:{name:'Basic Summon',unit:200,odds:[['Common',.45],['Rare',.35],['Epic',.16],['Super Rare',.04]]},
- advanced:{name:'Advanced Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
- featured:{name:'Featured Summon',unit:30,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
+ advanced:{name:'Advanced Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
+ featured:{name:'Featured Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
 };
 const summonPity={epic:10,top:40},summonLevelStep=10,summonLevelMax=20,summonDupGold=100;
 const markKinds=[['Rare','r','Rare Mark'],['Epic','e','Epic Mark'],['Super Rare','s','Royal Mark']],markKey=Object.fromEntries(markKinds.map(([rarity,key])=>[rarity,key]));
