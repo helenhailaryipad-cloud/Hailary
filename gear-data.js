@@ -1231,14 +1231,14 @@ function warStep(g,rng=Math.random){
   if(foes.length){
    const o=foes.sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];let hit;
    if(g.stat){if(f.cd>0)continue;f.cd+=warGap*g.vs/Math.max(20,f.F.speed);const P=globalThis.Pvp,sk=++f.n%P.skillEvery===0,h=P.meleeHit?P.meleeHit(f,o,g.time,warGap,rng,sk):P.hit(f.F,o.F,rng,sk);hit=h.total??(h.miss?0:Math.max(1,Math.round(h.dmg*f.form)));
-    const st=f.st;if(h.miss)st.misses++;else{st.hits++;st.big=Math.max(st.big,h.dmg);if(h.crit)st.crits++;if(sk)st.skills++}st.dealt+=hit;if(h.block)o.st.blocked++;if(h.stun)o.cd=Math.max(0,o.cd)+h.stun;if(h.back){f.hp=Math.max(1,f.hp-h.back);o.st.dealt+=h.back}o.pop={t:g.time,dmg:hit,miss:h.miss&&!h.extra,crit:h.crit,block:h.block,me:f.hero,procs:h.procs}}
+    const st=f.st;if(h.miss)st.misses++;else{st.hits++;st.big=Math.max(st.big,h.dmg);if(h.crit)st.crits++;if(sk)st.skills++}st.dealt+=hit;if(h.block)o.st.blocked++;if(h.stun)o.cd=Math.max(0,o.cd)+h.stun;if(h.back){f.hp=Math.max(1,f.hp-h.back);o.st.dealt+=h.back}o.pop={t:g.time,dmg:hit,miss:h.miss&&!h.extra,crit:h.crit,block:h.block,me:f.hero,procs:h.procs};const ev=g.ev||=[];if(ev.push({a:f.id,o:o.id,dmg:hit,miss:h.miss&&!h.extra,crit:h.crit,block:h.block,skill:sk})>60)ev.shift()}
    else hit=Math.round(f.atk*dt*(.8+rng()*.4));
    o.hp-=hit;if(!o.hurtBy.includes(f.id))o.hurtBy.push(f.id);
    if(o.hp<=0){o.hp=0;o.dead=warRules.respawn;o.by=f.id;f.kills++;f.pending.kills++;
     for(const id of o.hurtBy)if(id!==f.id){const a=g.fighters[id];a.assists++;a.pending.assists++}
     g.log.unshift(f.name+' defeated '+o.name);g.log.length=Math.min(g.log.length,6)}
   }else if(t.owner!==f.faction){
-   const hit=Math.round(f.atk*dt);t.hp-=hit;t.dmg[f.faction]+=hit;f.hits++;f.pending.hits++;
+   const hit=Math.round(f.atk*dt);t.hp-=hit;t.dmg[f.faction]+=hit;f.hits++;f.pending.hits++;const ev=g.ev||=[];if(ev.push({a:f.id,spot:f.target})>60)ev.shift();
    if(t.hp<=0){const taker=t.dmg.indexOf(Math.max(...t.dmg));g.log.unshift(warFactions[taker].name+' took the '+warFactions[g.totems.indexOf(t)].name+' totem');g.log.length=Math.min(g.log.length,6);t.owner=taker;t.hp=warRules.totemHp;t.dmg=[0,0,0]}
   }else if(t.hp<warRules.totemHp)t.hp=Math.min(warRules.totemHp,t.hp+Math.round(f.atk*dt*.25));
  }

@@ -117,7 +117,7 @@ function arfPlay(box, o) {
   return { r, stop() { r.on = false; }, go(acts, win) { F.forEach(f => { f.n = 0; f.x = r.home?.[f.i] ?? f.x; }); r.acts = acts; r.win = win; plans = acts.map(x => arfPlan(x, F[x.a], F[x.a].n++)); speed = Math.max(1, plans.reduce((n, b) => n + b.d, 0) / ARF_LONG); r.act = -1; r.in = 1; r.t = Math.max(r.t, ARF_IN); r.hold = .75; r.play = true; } };
 }
 function arfSheets(cls, look) { artBitmap(HERO_ART[cls].art + '-look-' + look); return artBitmap(HERO_ART[cls].art + '-fights-' + (HERO_ART[cls].fightAt()[look] || [0])[0]); }
-function arfReady(F) { return F.every(f => f.cls === 'archer' ? !!registeredShootBitmap() : (f.cls === 'beast' ? artBitmap(f.art) : arfSheets(f.cls, f.look))?.naturalWidth); }
+function arfReady(F) { return F.every(f => f.cls === 'archer' ? !!(registeredShootBitmap() && registeredCombatBitmap()) : (f.cls === 'beast' ? artBitmap(f.art) : arfSheets(f.cls, f.look))?.naturalWidth); }
 const arfMe = () => heroPainted() ? { cls: S.hero.cls, look: saberLook().id } : { cls: 'archer' };
 // an adventurer by name always looks the same
 function arfOf(name) { const L = Ladder.figPool(); return arfSide(L[[...String(name)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % L.length].src); }

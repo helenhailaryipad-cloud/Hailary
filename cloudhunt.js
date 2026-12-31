@@ -266,42 +266,16 @@ function cloudHuntGo(id) {
 // The fight: Reina (or the painted hero) and the animated beast on a Cloud War arena picture, played back for `sec`.
 function chuntFightView() {
   const p = chuntPlay; if (!p) return;
-  const b = p.r.b, gen = ++chuntGen, body = $('#main');
-  body.innerHTML = `<section class="ch2-fight${b.golden ? ' gold' : ''}"><div class="ch2-top"><button data-back aria-label="Back to the map" onclick="cloudHuntSkip(true)">‹</button><h2>${esc(b.name)} <small>Lv. ${b.lv}</small></h2><span class="ch2-clock">${wico('time')} <b data-ch2-clock></b></span></div>
-  <div class="ch2-field" style="background-image:url('${artPath('cloud-arena-' + (b.id % 10))}')"><canvas width="1280" height="840" aria-label="${esc(heroNm())} hunting ${esc(b.name)}"></canvas>
-   <label class="ch2-hp"><i>${b.golden ? 'Golden beast' : 'Sky beast'}</i><progress max="1000" value="1000"></progress><b data-ch2-hp>100%</b></label></div>
-  <div class="ch2-bottom"><span>Auto-hunting · <b>${esc(heroNm())}</b></span><button class="ch2-skip" onclick="cloudHuntSkip()">${denPlain}Skip ››</button></div>
-  <div class="ch2-info"><h3>Hunting for</h3><div class="bag-gains ch2-drops"><span class="bag-gain" style="--rarity:#9fd3ff">${cloudTokenIcon()}<b>×${p.r.tokens}</b></span>${chuntDrops(b)}</div><p>Drops are rolled once for this beast. Hunt Stamina left today: <b>${CloudHunt.left(S.chunt)}</b></p></div></section>`;
-  if (typeof body.querySelector !== 'function') return;
-  const canvas = body.querySelector('canvas'), ctx = canvas.getContext && canvas.getContext('2d'), bar = body.querySelector('progress'), num = body.querySelector('[data-ch2-hp]'), clock = body.querySelector('[data-ch2-clock]');
-  if (!ctx) return;
-  const sec = p.r.sec, actor = { clock: 0, heroShotAt: -1, spriteIdle: true }, g = { hitFX: [] }, shots = [], nums = [];
-  let t = 0, last = performance.now(), nextShot = .3, nextOrb = 2, orb = null, hurt = -9;
-  const frame = now => {
-    if (gen !== chuntGen || !canvas.isConnected || !chuntPlay) return;
-    const dt = Math.min(.1, (now - last) / 1000); last = now; t += dt; actor.clock = t; if (typeof tickImpacts === 'function') tickImpacts(g, dt);
-    const k = Math.min(1, t / sec), hp = 1 - k, dead = k >= 1;
-    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 640, 420);
-    if (typeof cloudArenaFloor === 'function') cloudArenaFloor(ctx, 1, dead ? Math.max(0, 1 - (t - sec) / .6) : 1);
-    if (!dead && t >= nextShot) { shots.push(t); actor.heroShotAt = t; nextShot = t + .6; }
-    if (!dead && t >= nextOrb) { orb = t; nextOrb = t + 3; }
-    ctx.save(); ctx.shadowColor = '#ffffffe6'; ctx.shadowBlur = 9; if (typeof drawReina === 'function') drawReina(ctx, actor, 140, 368, 155, 220); ctx.restore();
-    const bow = typeof reinaBowPoint === 'function' ? reinaBowPoint(140, 368, 155, 220) : [200, 236];
-    const foeA = dead ? Math.max(0, 1 - (t - sec) / .6) : 1;
-    if (foeA > 0) { ctx.save(); ctx.globalAlpha = foeA; ctx.shadowColor = b.golden ? '#ffd361' : '#ffffffe6'; ctx.shadowBlur = b.golden ? 18 : 10; if (t - hurt < .12) ctx.filter = 'brightness(1.8)'; if (typeof drawCloudFoe === 'function') drawCloudFoe(ctx, b.art, 486, 369, 200, 245, t, nextOrb, orb, hurt); ctx.restore(); }
-    for (let i = shots.length - 1; i >= 0; i--) {
-      const q = (t - shots[i]) / .3;
-      if (q >= 1) { shots.splice(i, 1); hurt = t; nums.push({ at: t, n: Math.round(800 + Math.random() * 600) * b.lv, x: 470 + Math.random() * 40, y: 200 }); if (typeof addImpact === 'function') addImpact(g, 480, 232, b.golden ? '#ffe27a' : '#fff0c0'); }
-      else if (typeof drawGoldenArrow === 'function') drawGoldenArrow(ctx, bow[0] + (470 - bow[0]) * q, bow[1] + (236 - bow[1]) * q, 54, .02);
-    }
-    if (orb !== null) { const q = (t - orb) / .8; if (q >= 1) { orb = null; if (typeof addImpact === 'function') addImpact(g, 150, 240, '#d08aff'); } else { const x = 458 - 314 * q, y = 226 + 28 * q - 26 * Math.sin(Math.PI * q); ctx.save(); ctx.fillStyle = '#ffdbff'; ctx.shadowColor = '#b65fff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(x, y, 8, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); } }
-    if (typeof paintImpacts === 'function') paintImpacts(ctx, g);
-    for (let i = nums.length - 1; i >= 0; i--) { const n = nums[i], a = (t - n.at) / .9; if (a >= 1) { nums.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - a; ctx.font = '900 20px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#3a1a00'; ctx.fillStyle = b.golden ? '#ffe27a' : '#fff4d0'; ctx.strokeText(chuntFmt(n.n), n.x, n.y - 40 * a); ctx.fillText(chuntFmt(n.n), n.x, n.y - 40 * a); ctx.restore(); }
-    bar.value = Math.round(hp * 1000); num.textContent = Math.ceil(hp * 100) + '%'; clock.textContent = Math.max(0, Math.ceil(sec - t)) + ' s';
-    if (t >= sec + .8) { cloudHuntFinish(); return; }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+  const b = p.r.b, gen = ++chuntGen, body = $('#main'), sec = p.r.sec, st = typeof stats === 'function' ? stats() : { power: 1e4, health: 1e4 };
+  body.innerHTML = crwPage({ bg: 'realm-element', me: arfCard(esc(heroNm()), 'Cloud Hunt'), foe: arfCard(esc(b.name), 'Lv. ' + b.lv + (b.golden ? ' · golden' : '')), skip: 'cloudHuntSkip()', back: 'cloudHuntSkip(true)' });
+  crwHunt({ bg: 'realm-element', ring: .69, foe: { art: 'guardian-t' + b.art, gold: b.golden } }); if (typeof body.querySelector !== 'function') return;
+  let t = 0, last = Date.now(), mine = .5, his = 1.8, n = 0; const blows = Math.max(4, Math.round((sec - .5) / .95));
+  const timer = setInterval(() => {
+    if (gen !== chuntGen || !chuntPlay || !document.querySelector('.crw-box')) return clearInterval(timer); const now = Date.now(); if (crwNow && !crwNow.ready || document.hidden) { last = now; return; } t += (now - last) / 1000; last = now;
+    if (n < blows && t >= mine) { n++; mine += .95; crwHit({ by: 0, dmg: Math.round(st.power * (.15 + Math.random() * .12)), crit: Math.random() < .2, skill: n % 5 === 0 }); const left = 100 * (1 - n / blows); setTimeout(() => crwBar(1, left), 380); if (n === blows) setTimeout(crwFall, 420); }
+    if (n < blows && t >= his) { his += 2.5; crwHit({ by: 'foe', dmg: Math.round(st.health * .06), cost: .07 }); crwBar(0, 100 - 42 * t / sec); }
+    if (n >= blows && t >= mine + .9) { clearInterval(timer); cloudHuntFinish(); }
+  }, 60); crwBar(0, 100); crwBar(1, 100);
 }
 function cloudHuntSkip(leave) { if (!chuntPlay) { if (leave) cloudHuntBack(); return; } chuntGen++; if (leave) { chuntPlay = null; cloudHuntBack(); return; } cloudHuntFinish(); }
 function cloudHuntBack() { chuntPlay = null; chuntGen++; if (typeof resultClose === 'function') resultClose(); if (screen === 'cloudWar') cityCloudWar(); else go('cloudWar'); }

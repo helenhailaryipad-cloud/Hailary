@@ -777,12 +777,13 @@ function warSend(n){const g=warGame;if(!g||g.over)return;if(n<0)WonderGear.warHe
 function warTick(){
  const r=WonderGear,g=warGame;
  if(!g||screen!=='cityContest'||contestPage!=='Fight'){warStop();return}
+ if(typeof crwNow!=='undefined'&&crwNow&&!crwNow.ready)return;
  if(typeof document!=='undefined'&&document.hidden)return;
  const before=g.nextTally;r.warStep(g);
  if(g.nextTally!==before&&g.lastTally)g.note={text:'+'+g.lastTally.gain+' points',until:g.time+3};
  const due=r.warQuestsDue(S,g,warPaid);
  if(due.length){if(warPaid)save();toast('Quest: '+due[due.length-1].at+' points'+(warPaid?' · reward sent to the bag':' (practice)'))}
- if(g.over){warStop();warFinish()}else warPaint();
+ if(g.over){warStop();if(typeof crwNow!=='undefined'&&crwNow)setTimeout(()=>{if(warGame===g&&screen==='cityContest'&&contestPage==='Fight')warFinish()},1200);else warFinish()}else warPaint();
 }
 function warFinish(){
  const r=WonderGear,g=warGame,result=r.warSettle(S,g,warPaid);if(!result)return;
@@ -804,18 +805,28 @@ function warClock(n){n=Math.max(0,Math.ceil(n));return Math.floor(n/60)+':'+Stri
 function warPaint(){
  const r=WonderGear,g=warGame;if(!g||typeof document.querySelectorAll!=='function')return;
  const q=sel=>document.querySelector(sel),hero=r.warHero(g),w=r.warRules;
- document.querySelectorAll('.tw-f').forEach((el,i)=>{const f=g.fighters[i];el.style.left=f.x+'%';el.style.top=f.y+'%';el.classList.toggle('down',f.dead>0);el.style.setProperty('--hp',Math.round(f.hp/f.maxhp*100)+'%');
-  const pop=el.querySelector('.tw-pop'),pp=f.pop,show=pp&&g.time-pp.t<.6&&(f.hero||pp.me);if(pop){pop.className='sb-pop tw-pop'+(show?' on'+(pp.crit?' crit':'')+(pp.miss?' miss':'')+(f.hero?' hurt':''):'');pop.textContent=show?(pp.miss?'MISS':(pp.crit?'CRIT ':'')+'-'+Pvp.short(pp.dmg)+(pp.block?' ⛨':'')+(pp.procs?.length&&typeof pvpProcWord==='function'?' · '+pvpProcWord(pp.procs[0]).text:'')):''}});
- document.querySelectorAll('.tw-totem').forEach((el,i)=>{const t=g.totems[i];el.style.setProperty('--tone',r.warFactions[t.owner].color);el.style.setProperty('--hp',Math.round(t.hp/w.totemHp*100)+'%');el.dataset.owner=t.owner;el.classList.toggle('aim',hero.order===i);el.querySelector('.war-ico').style.backgroundPosition=t.owner/3*100+'% 0%'});
+ document.querySelectorAll('.tw-goto').forEach((el,i)=>{const x=g.totems[i];el.style.setProperty('--hp',Math.round(x.hp/w.totemHp*100)+'%');if(el.dataset.owner!=x.owner){el.dataset.owner=x.owner;const ic=el.querySelector('.war-ico');if(ic)ic.style.backgroundPosition=x.owner/3*100+'% 0%'}el.setAttribute('aria-pressed',hero.order===i)});
+ const hb=q('.crw-box .ar-side.me .ar-hud i em');if(hb)hb.style.width=(hero.dead>0?0:Math.round(hero.hp/hero.maxhp*100))+'%';
  document.querySelectorAll('.tw-score b').forEach((el,i)=>el.textContent=g.scores[i]);
  const set=(sel,text)=>{const el=q(sel);if(el)el.textContent=text};
- set('.tw-time',warClock(w.length-g.time));set('.tw-next','Tally in '+Math.max(0,Math.ceil(g.nextTally-g.time))+' s');
- set('.tw-mine b',hero.points);const p=hero.pending;set('.tw-pending','This round: '+p.kills+' kills · '+p.assists+' assists · '+p.hits+' totem hits · totems ×'+(1+w.flag*r.warHeld(g,g.faction)).toFixed(1));
- const next=r.warQuests.find((x,n)=>!g.claimed.includes(n));set('.tw-quest',next?'Reach '+next.at+' points: '+Math.min(hero.points,next.at)+' / '+next.at:'All quests done');
+ set('.crw-tm',warClock(w.length-g.time));set('.crw-nx','Count '+warClock(g.nextTally-g.time));
+ set('.crw-p',hero.dead>0?'Back in '+Math.ceil(hero.dead)+' s':hero.points+' points');
+ const next=r.warQuests.find((x,n)=>!g.claimed.includes(n));set('.crw-q',next?'Gift at '+next.at:'All gifts taken');
  const bar=q('.tw-bar u');if(bar)bar.style.width=(next?Math.min(100,hero.points/next.at*100):100)+'%';
- set('.tw-log',g.note&&g.time<g.note.until?g.note.text:g.log[0]||'The fight begins');
  const auto=q('.tw-auto');if(auto)auto.setAttribute('aria-pressed',hero.order===null);
  const fast=q('.tw-fast');if(fast)fast.setAttribute('aria-pressed',warFast);
+}
+// Totem War as a real fight (crowdfight.js): five against five against five around three totems on their stands.
+function warScene(box,g){
+ const r=WonderGear,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),M=f=>[cl(f.x/100,.1,.9),cl(f.y/100,.19,.8)],owner=g.totems.map(t=>t.owner),hp=g.totems.map(()=>1);
+ crwPlay(box,{bg:'comp-war-field',pw:1800/2160,size:.122,map:M,sim:()=>warGame||g,spots:g.totems.map(t=>[t.x/100,t.y/100]),
+  who:g.fighters.map(f=>({i:f.id,hero:f.hero,name:f.hero?heroNm():f.name,male:CRW_MEN.includes(f.name),ring:f.hero?'':r.warFactions[f.faction].color,bar:f.hero?'':r.warFactions[f.faction].color})),
+  foeOf:(f,L)=>{let b=null,d=r.warRules.reach*1.7;for(const o of L)if(o.faction!==f.faction&&!(o.dead>0)){const q=Math.hypot(o.x-f.x,o.y-f.y);if(q<d){d=q;b=o.id}}return b},
+  goal:f=>{const t=(warGame||g).totems[f.target];return t?[t.x/100,t.y/100]:null},
+  tap:(i,u,v)=>{const n=g.totems.findIndex(t=>Math.abs(t.x/100-u)<.11&&v<t.y/100+.05&&v>t.y/100-.2);if(n>=0)warSend(n)},
+  things:(c,P,q)=>(warGame||g).totems.map((t,i)=>{const [x,y]=P(t.x/100,t.y/100);if(owner[i]!==t.owner){owner[i]=t.owner;q.fx.push({k:'beam',x,y,z:q.ph*.24,l:1.1,t:0,col:r.warFactions[t.owner].color})}hp[i]+=(t.hp/r.warRules.totemHp-hp[i])*.08;
+   return [y+q.ph*.004,()=>{const im=artBitmap('comp-war-icons'),z=q.ph*.2,w=z*.5,col=r.warFactions[t.owner].color;c.globalAlpha=.5;c.drawImage(arfGlow(col),x-z*.55,y-z*.95,z*1.1,z*1.1);c.globalAlpha=1;if(im?.naturalWidth)c.drawImage(im,256*t.owner,0,256,256,x-z/2,y-z*.94,z,z);if(hp[i]<.995){const Y=y+z*.09;c.fillStyle='#3a2450';c.beginPath();c.roundRect(x-w/2-2,Y-2,w+4,11,6);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,Y,Math.max(7,w*hp[i]),7,4);c.fill()}}]})
+ });
 }
 function cityContest(){
  const r=WonderGear,v=r.contestState(S),w=r.warRules;warArtVars();bagArtVars();
@@ -826,11 +837,12 @@ function cityContest(){
  const medals=sumChip(warIcon(3),v.medals,'Contest medals');
  if(contestPage==='Fight'){
   const g=warGame;
-  $('#main').innerHTML=`<section class="satchel tw tw-fight"><div class="tw-top">${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}" style="--tone:${f.color}">${warIcon(4+i)}<b>0</b></span>`).join('')}<span class="tw-clock"><b class="tw-time"></b><small class="tw-next"></small></span></div>
-  <div class="tw-field" style="background-image:url('${artPath('comp-war-field')}')">${g.totems.map((t,i)=>`<button class="tw-totem" aria-label="${r.warFactions[i].name} totem" style="left:${t.x}%;top:${t.y}%" onpointerdown="warSend(${i})">${denPlain}<b class="tw-ring"></b>${warIcon(t.owner)}<i class="tw-hp"></i></button>`).join('')}${g.fighters.map(f=>`<span class="tw-f ${f.hero?'tw-me':''}" style="left:${f.x}%;top:${f.y}%;--tone:${r.warFactions[f.faction].color}">${portrait(['reina','nyra','kael','pip','vesper','briar','orin'][f.face])}<i class="tw-hp"></i><i class="sb-pop tw-pop"></i>${f.hero?'<b>'+esc(heroNm())+'</b>':''}</span>`).join('')}</div>
-  <div class="tw-panel"><div class="tw-mine">${warIcon(4+g.faction)}<b>0</b><small>${warPaid?'your points':'practice'}</small><button class="tw-auto" aria-pressed="true" onpointerdown="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div>
-  <p class="tw-quest"></p><i class="tw-bar"><u></u></i></div>
-  <div class="satchel-nav well-nav"><button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></div></section>`;
+  $('#main').innerHTML=`<section class="crw gfl-room"><div class="ar-duel2 crw-box" style="--abg:url('${artPath('comp-war-field')}')">
+   <div class="ar-side me">${arfCard(esc(heroNm()),'<span class="crw-p"></span><span class="crw-q"></span>')}</div>
+   <div class="ar-side foe"><div class="ar-hud crw-sc"><p>${r.warFactions.map((f,i)=>`<span class="tw-score ${i===g.faction?'mine':''}">${warIcon(4+i)}<b>0</b></span>`).join('')}</p><small><span class="crw-tm"></span><span class="crw-nx"></span></small></div></div><div class="ar-banner"></div>
+   <div class="crw-low">${g.totems.map((t,i)=>`<button class="tw-goto" aria-label="Go to the ${r.warFactions[i].name} totem" onclick="warSend(${i})">${denPlain}${warIcon(t.owner)}<em></em></button>`).join('')}<button class="tw-auto" aria-pressed="true" onclick="warSend(-1)">${denPlain}Auto</button><button class="tw-fast" aria-pressed="${warFast}" onclick="warSpeed()">${denPlain}×2</button><button class="tw-skip" onclick="warSkip()">${denPlain}Skip</button></div></div>
+   <button data-back aria-label="Leave the fight" onclick="contestLeave()">‹</button></section>`;
+  const box=document.querySelector('.crw-box');if(box?.prepend&&document.createElement)warScene(box,g);
   warPaint();return;
  }
  $('#main').innerHTML=`<section class="satchel tw tw-lobby" style="background-image:url('${artPath('comp-war-key')}')"><div class="satchel-top"><strong>Totem War</strong>${medals}${sumChip(uiIcon('gold'),S.gold,'Gold')}</div>
