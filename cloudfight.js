@@ -36,7 +36,7 @@ function drawCloudDefender(c,g){const id=cloudDefId(g.cloudRun.slot),[w,h]=CLOUD
 const CLOUD_ECHO=.5;// joining a defender others have beaten: half its health
 // Start (or come back to) the fight with a defender.
 function cloudCrawl(index,slot){
- const role=cloudPortalSlots[slot]?.[0];if(!role)return;cloudLast=index;const lim=cloudEnemyHealth[role];
+ const role=cloudPortalSlots[slot]?.[0];if(!role)return;(S.cloud=WonderGear.cloudState(S)).at=index;const lim=cloudEnemyHealth[role];
  const echo=cloudEcho(index,slot);if(cloudDamage(index,slot)>=lim&&!echo){toast('Defeated · returns in '+cloudClock());return}
  if(game?.running&&!game.ended&&game.mode!=='cloud'){toast('Finish or leave your current adventure first.');return}
  let frac=echo?CLOUD_ECHO:Math.max(.05,1-cloudDamage(index,slot)/lim),secs=cloudFightSecs(role)*frac;

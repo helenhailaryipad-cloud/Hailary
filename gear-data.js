@@ -1316,7 +1316,7 @@ function cloudState(s,now=Date.now()){
  const v=s.cloud||{},day=utcDay(now),today=v.day===day;
  const round=v.round||cloudRound(now);
  const wk=cloudWeek(now);
- return {...(v.mp!==undefined?{mp:v.mp}:{}),...(today&&v.tg?.length?{tg:[...v.tg]}:{}),...(v.round===cloudRound(now)&&v.ec?.length?{ec:[...v.ec]}:{}),...(v.mk?{mk:{...v.mk}}:{}),...(v.mc?{mc:[...v.mc]}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,rk:today&&v.rk?{...v.rk}:{},got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
+ return {...(v.mp!==undefined?{mp:v.mp}:{}),...(v.at!==undefined?{at:v.at}:{}),...(today&&v.tg?.length?{tg:[...v.tg]}:{}),...(v.round===cloudRound(now)&&v.ec?.length?{ec:[...v.ec]}:{}),...(v.mk?{mk:{...v.mk}}:{}),...(v.mc?{mc:[...v.mc]}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,rk:today&&v.rk?{...v.rk}:{},got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
 }
 // True when a new round began since the save was last touched; `owners` are the territories taken in the old round.
 function cloudNewRound(s,owners={},now=Date.now()){
@@ -1351,7 +1351,7 @@ function validCloud(v){
  return !!v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.round==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v.round)&&typeof v.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)
   &&int(v.carnage)&&v.carnage<=cloudRules.carnageCap&&int(v.tokens)&&Array.isArray(v.claimed)&&new Set(v.claimed).size===v.claimed.length&&v.claimed.every(n=>Number.isInteger(n)&&n>=0&&n<cloudPointRewards.length)
   &&(v.got===undefined||Array.isArray(v.got)&&new Set(v.got).size===v.got.length&&v.got.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories))&&!!v.held&&typeof v.held==='object'&&!Array.isArray(v.held)&&Object.entries(v.held).every(([i,f])=>/^\d+$/.test(i)&&Number(i)<cloudRules.territories&&Number.isInteger(f)&&f>=0&&f<cloudRules.factions)
-  &&(v.tg===undefined||Array.isArray(v.tg)&&new Set(v.tg).size===v.tg.length&&v.tg.every(n=>Number.isInteger(n)&&n>=0&&n<cloudTeam.steps.length))&&(v.ec===undefined||Array.isArray(v.ec)&&new Set(v.ec).size===v.ec.length&&v.ec.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories*10))
+  &&(v.at===undefined||Number.isInteger(v.at)&&v.at>=0&&v.at<cloudRules.territories)&&(v.tg===undefined||Array.isArray(v.tg)&&new Set(v.tg).size===v.tg.length&&v.tg.every(n=>Number.isInteger(n)&&n>=0&&n<cloudTeam.steps.length))&&(v.ec===undefined||Array.isArray(v.ec)&&new Set(v.ec).size===v.ec.length&&v.ec.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories*10))
   &&(v.extra===undefined||int(v.extra))&&(v.rk===undefined||!!v.rk&&typeof v.rk==='object'&&!Array.isArray(v.rk)&&Object.entries(v.rk).every(([k,n])=>k in cloudRewardCap&&int(n)&&n<=cloudRewardCap[k]))&&(v.mp===undefined||int(v.mp))&&(v.mk===undefined||!!v.mk&&typeof v.mk==='object'&&!Array.isArray(v.mk)&&Object.entries(v.mk).every(([c,n])=>/^[2-6]$/.test(c)&&int(n)))&&(v.mc===undefined||Array.isArray(v.mc)&&new Set(v.mc).size===v.mc.length&&v.mc.every(c=>Number.isInteger(c)&&c>=2&&c<=6))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
 }
 // ---- Social: chat, friends, flowers, mail and thank-you notes ------------------------------------------------------
