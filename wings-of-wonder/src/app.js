@@ -1608,12 +1608,15 @@ function homeLeftFit(){try{
  const hits=()=>icons.some(x=>{const r=x.getBoundingClientRect();if(!r.width)return false;if(r.bottom>gTop-4)return true;
   return pets.some(p=>{const sx=p.width*.14,sy=p.height*.1;return r.left<p.right-sx&&r.right>p.left+sx&&r.bottom>p.top+sy&&r.top<p.bottom-sy})});
  // Pictures as big as the room allows (2026-12-30, user: "the icons on the left are tiny"): three columns, every row only as high as what is in it; measured once at 36 px, the rest is arithmetic (one layout of home costs a lot).
- e.classList.remove('lf-big','lf-s1','lf-s2','lf-s3');e.style.removeProperty('--hglyph');
- {const W=e.closest('#stage')?.clientWidth||800,cap=W<=560?42:Math.min(54,Math.round(W*.064)),low=W<=560?30:36,rows=Math.ceil(n/3);
-  if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>e.style.setProperty('--hglyph',g+'px');size(36);
-   const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom)),fold=n%3?0:e.querySelector('.city-fold')?.getBoundingClientRect().height||0;/* the arrow stands in the free place of the last row */
-   for(let g=Math.max(low,Math.min(cap,36+Math.floor((gTop-6-fold-last)/rows))),k=0;g>=low&&k<8;g-=3,k++){size(g);if(!hits())return}
-   e.classList.remove('lf-big');e.style.removeProperty('--hglyph')}}
+ for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k);e.classList.remove('lf-big','lf-s1','lf-s2','lf-s3');
+ // Close together and in proportion to the screen (2026-12-31, user: "move all icons closer to each other; on the phone they are as big as on the iPad"): the caption goes with the picture, a column is just as wide as its longest caption.
+ {const W=e.closest('#stage')?.clientWidth||800,phone=W<=560,cap=phone?Math.round(W*.087):Math.min(54,Math.round(W*.064)),low=phone?24:34,rows=Math.ceil(n/3);
+  if(rows<=8){set(3);e.classList.add('lf-big');e.classList.toggle('lf-row',n%3>0);const size=g=>{e.style.setProperty('--hglyph',g+'px');e.style.setProperty('--hcap',Math.max(phone?10.4:11.4,Math.min(14.2,g*.27)).toFixed(1)+'px')};size(cap);
+   const words=[...e.querySelectorAll('.city-caption,small.city-time')].filter(x=>x.offsetParent);
+   for(let g=cap,k=0;g>=low&&k<8;k++){size(g);const r=document.createRange();let w=g+6;for(const x of words){r.selectNodeContents(x);w=Math.max(w,r.getBoundingClientRect().width+4)}
+    e.style.setProperty('max-width','none','important');e.style.setProperty('width',Math.ceil(w*3)+'px','important');if(!hits())return;
+    const last=Math.max(...icons.map(x=>x.getBoundingClientRect().bottom));g-=Math.max(2,Math.floor((last-gTop+4)/rows/1.35))}
+   e.classList.remove('lf-big');for(const k of ['--hglyph','--hcap','width','max-width'])e.style.removeProperty(k)}}
  // three columns first (big, normal, small, smallest pictures), then four; a short last row starts at the left (2026-12-21, user circled
  // four columns with Wishwell alone on the pet)
  const S4=['','lf-s1','lf-s2','lf-s3'],clr=()=>e.classList.remove(...S4.filter(Boolean));
@@ -1790,7 +1793,7 @@ function homeRightFit(){
   const eb=ex.getBoundingClientRect().bottom-H+6;if(jobs.getBoundingClientRect().top-H<eb)jobs.style.setProperty('top',eb+'px','important');
   return !sk||jobs.getBoundingClientRect().bottom<=sk.getBoundingClientRect().top-6};
  // as big as the icons on the left, or the next smaller size that still fits
- ex.style.removeProperty('--hglyph');const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
+ ex.style.removeProperty('--hglyph');{const c=hud.querySelector('.city-left-events.lf-big')?.style.getPropertyValue('--hcap');c?ex.style.setProperty('--hcap',c):ex.style.removeProperty('--hcap')}const own=()=>ex.querySelector('.city-glyph')?.offsetWidth||0;
  const ok=()=>{if(!fit())return false;const was=own(),big=hud.querySelector('.city-left-events.lf-big')?.querySelector('.city-glyph')?.offsetWidth||0;for(let g=big;g>was+1;g-=4){ex.style.setProperty('--hglyph',g+'px');if(fit())return true}ex.style.removeProperty('--hglyph');return fit()};
  hud.classList.remove('rush-slim','rx-tight','rx-one','rx-two');if(ok())return;hud.classList.add('rush-slim');if(ok())return;hud.classList.add('rx-tight');if(ok())return;
  // still ONE column at the edge (user drew it, 2026-12-30: the second column stood in the middle of the islands): the pictures get a little smaller, two by two only when even 34 px (phone 29) do not fit
