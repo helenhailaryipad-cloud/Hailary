@@ -46,7 +46,7 @@ const Trail = {
     [2500, { items: { evoOre: 2 } }], [3000, { items: { chest2: 1 } }], [3500, { items: { awakenCore: 3 } }], [4000, { items: { shardbag: 1 } }], [4500, { items: { ascendShard: 2 } }],
     [5000, { items: { gembox: 1 } }], [5500, { items: { ascendShard: 2, chest3: 1 } }]],
   dungeonTickets: 5,
-  // Wayfarer Shop (user photo of the reference's Adventure Shop: six wares for adventure coins, one at -30%, "automatically
+  // Hare’s Cart (user photo of the reference's Adventure Shop: six wares for adventure coins, one at -30%, "automatically
   // refreshes when all items are sold out", manual refresh 100). Coins come from every claim (give.coins) and are kept
   // across days in v.coins; the six wares in v.shop. A ware: [kind, id, n, price]. Frames / bubbles are copies of the
   // theme avatar frames and chat bubbles (a repeat raises its tier, like the reference's "T6 Relic (Owned)").

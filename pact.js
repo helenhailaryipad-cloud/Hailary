@@ -32,7 +32,7 @@ const Pact = {
   stagePct(k) { return Math.round((.04 + .01 * k) * 100) / 100; },   // stage 1 .05% ... stage 10 .14%
   chest: { rose: 4, coin: 60, mirShard: 5 },
   ann: { coin: 300, box: 1, ring: 1 },
-  // Union Store (Union Coins), weekly limits from Monday 00:00 UTC
+  // Squirrel Hollow (Union Coins), weekly limits from Monday 00:00 UTC
   wares: [
     { id: 'rose', item: 'rose', n: 3, coin: 60, limit: 10 }, { id: 'ring', item: 'ring', n: 1, coin: 150, limit: 3 },
     { id: 'box', item: 'box', n: 1, coin: 400, limit: 1 },
@@ -234,7 +234,7 @@ const Pact = {
   exDaily: 5, exTrades: 3, exPostMax: 60,
   exBlock: /^(museCard\d|expPot\w*|dreamStone|cloakDream|backSunwatch|backRose|superTicket|keyPack)$/,
   exPool: ['matMount', 'matElf', 'matCloak', 'matBack', 'matFootprint', 'matTail', 'wingPlume', 'petTreat', 'badgeOre', 'evoOre', 'enchantScroll', 'relicDust', 'setAurora', 'awakenCore', 'spiritEmber', 'compStone', 'ascendShard'],
-  // what one piece is worth in prisms (the Materials tab of the General Store): swaps and the friend's gifts go by worth, never piece for piece
+  // what one piece is worth in prisms (the Materials tab of the Maple’s Stall): swaps and the friend's gifts go by worth, never piece for piece
   exCost: { matMount: 3, matElf: 3, matCloak: 3, matBack: 3, matFootprint: 3, matTail: 3, wingPlume: 7, petTreat: 1.5, badgeOre: 5, evoOre: 10, enchantScroll: 15, relicDust: 4, setAurora: 10, awakenCore: 10, spiritEmber: 8, compStone: 12.5, ascendShard: 30 },
   exWorth: [30, 45, 60], whWorth: 30,
   exRead(s, now = Date.now()) { const v = s.pact && s.pact.ex, d = this.day(now); return v && v.d === d ? v : { d, n: 0, t: [] }; },
@@ -814,7 +814,7 @@ function pcOutfitCard(id) {
   const pic = heroPainted() ? artPath(heroPainted().art + '-look-' + id) : artPath('fit-icon-' + id);
   popup(`<div class="pc-pop pc-ocard"><img src="${pic}" alt=""><h3>${o.name} <small>SR</small></h3><p class="pc-note">Friendship outfit · ${c ? 'Owned · T' + c : 'From a friendship rite'}</p>
     <div class="pc-ost">${Object.keys(st).map(k => `<span>${{ attack: 'ATK', health: 'HP', defense: 'DEF' }[k]} <b>+${fmt(st[k])}</b>${c && c < Pact.outfitMax ? ` <em>▲ ${fmt(nx[k] - st[k])}</em>` : ''}</span>`).join('')}</div>
-    <p class="pc-note">A second copy from another rite or the Friendship Store raises its tier.</p>${c ? `<div class="pc-acts"><button class="pc-gold" onclick="$('#modal').close();go('fashion')">${denPlain}Wear in Fashion</button></div>` : ''}</div>`);
+    <p class="pc-note">A second copy from another rite or the Squirrel Hollow raises its tier.</p>${c ? `<div class="pc-acts"><button class="pc-gold" onclick="$('#modal').close();go('fashion')">${denPlain}Wear in Fashion</button></div>` : ''}</div>`);
   $('#modal')?.classList?.add('bw-pop', 'pc-mpop');
 }
 

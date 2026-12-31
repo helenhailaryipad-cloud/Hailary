@@ -352,7 +352,7 @@ const SUP_WORD = { ember: 'Phoenix', frost: 'Snowfrost', jade: 'Jade', star: 'St
 for (const [list, sex, weapon] of [[SABER_LOOKS, 'm', 'Greatsword'], [ROGUE_LOOKS, 'm', 'Daggers'], [PALADIN_LOOKS, 'm', 'Warhammer'], [CASTER_LOOKS, 'f', 'Staff'], [SUMMON_LOOKS, 'f', 'Grimoire']])
   for (const k of SUP_SETS) list.push({ id: 'sup' + k, name: SUP_NAME[sex][k], rar: 'UR', gold: 0, sword: SUP_WORD[k] + ' ' + weapon, col: SUP_COL[k], sup: k });
 // Star Pact union outfits (2026-12-15, pact.js): one Lantern Promise and one Moonlit Accord look per class (the class's
-// own weapon), owned with the outfit won in a union rite or the Union Store, never sold for gold.
+// own weapon), owned with the outfit won in a union rite or the Squirrel Hollow, never sold for gold.
 const PACT_COL = { pactlantern: '#f2cf73', pactmoon: '#a9c8ff', pactpicnic: '#9fe0b8', pactcomet: '#8fa8ff' };
 for (const list of [SABER_LOOKS, ROGUE_LOOKS, PALADIN_LOOKS, CASTER_LOOKS, SUMMON_LOOKS])
   for (const [id, name] of [['pactlantern', 'Lantern Promise'], ['pactmoon', 'Moonlit Accord'], ['pactpicnic', 'Blossom Picnic'], ['pactcomet', 'Twin Comet']]) list.push({ id, name, rar: 'SR', gold: 0, sword: list[0].sword, col: PACT_COL[id], pact: true });

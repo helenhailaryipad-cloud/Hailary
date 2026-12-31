@@ -400,7 +400,7 @@ function forgetTalent(s,slot,cell){
 function setTalentTarget(s,slot,id){
  if(!talentSlot(slot)||id!==''&&(!Object.hasOwn(talentById,id)||talentById[id].top))return false;const t=talentState(s);t.slots[slot].target=id;s.petTalents=t;return true;
 }
-// Talent Shop: a scroll inscribes one chosen talent into the first empty open cell of a slot.
+// Scroll Nest: a scroll inscribes one chosen talent into the first empty open cell of a slot.
 function buyTalentScroll(s,slot,id){
  if(!talentSlot(slot)||!Object.hasOwn(talentById,id))return false;const t=talentState(s),v=t.slots[slot],cell=v.cells.findIndex((x,n)=>n<v.open&&!x);
  if(t.seals<talentPrice(id)||cell<0||v.cells.includes(id))return false;t.seals-=talentPrice(id);v.cells[cell]=id;s.petTalents=t;return true;
@@ -760,7 +760,7 @@ const bagItems=[
  {id:'expPot2',name:'2x EXP Potion',kind:'Potion',rarity:'p',art:true,text:'EXP x2 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:2}},
  {id:'expPot3',name:'3x EXP Potion',kind:'Potion',rarity:'r',art:true,text:'EXP x3 in the EXP Forest for 1 hour. Same strength adds an hour; another strength replaces it.',give:{expPot:3}},
  {id:'stam',name:'Sundrop',kind:'Energy',rarity:'b',art:true,text:'+24 boss energy, any time. Keeps as long as you like.',give:{stamina:1}},
- {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Basic pet summon (or 200 Moon Pearls when used).',give:{pearls:200}},
+ {id:'wish',name:'Wish Ticket',kind:'Ticket',rarity:'p',text:'One Meadow Call (or 200 Moon Pearls when used).',give:{pearls:200}},
  {id:'petegg',name:'Pet Egg',kind:'Pet',rarity:'o',pet:true,text:'Hatches into one random pet. A pet she already has becomes a spare copy.',give:{pet:1}},
  {id:'sealbag',name:'Seal Satchel',kind:'Pet',rarity:'p',pet:true,text:'Holds 50 talent seals for the Pet Talent room.',give:{seals:50}},
  {id:'shardbag',name:'Star Shard Pouch',kind:'Bundle',rarity:'p',text:'Holds 10 star shards.',give:{shard:10}},
@@ -778,8 +778,8 @@ const bagItems=[
  {id:'petTreat',name:'Pet Treat',kind:'Pet Material',rarity:'p',mat:true,art:true,pet:true,text:'Feeds a pet in the Pets room: every level takes treats as well as gold. Every dungeon guardian brings one.'},
  {id:'badgeOre',name:'Badge Ore',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Forges a pet\'s badge one rank higher (Pets room, Badge). Dungeon guardians drop it.'},
  {id:'rebirthStone',name:'Rebirth Stone',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'Rebirth: a pet at its level cap is reborn: +20 levels to its cap and +10% ATK, up to five times.'},
- {id:'ascendShard',name:'Ascension Shard',kind:'Tier-up Material',rarity:'o',mat:true,art:true,text:'Raises Orange (2★) or finer gear one tier; a T5 piece takes 5. Guardians, Contest and Honor Shops.'},
- {id:'spiritEmber',name:'Spirit Ember',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Evolves a pet (Pets room, Evolve). Dungeon guardians often bring one; the Talent Shop sells a few a week.'},
+ {id:'ascendShard',name:'Ascension Shard',kind:'Tier-up Material',rarity:'o',mat:true,art:true,text:'Raises Orange (2★) or finer gear one tier; a T5 piece takes 5. Guardians, Contest and Owl’s Perchs.'},
+ {id:'spiritEmber',name:'Spirit Ember',kind:'Pet Material',rarity:'o',mat:true,art:true,pet:true,text:'Evolves a pet (Pets room, Evolve). Dungeon guardians often bring one; the Scroll Nest sells a few a week.'},
  {id:'mythPlume',name:'Mythic Plume',kind:'Pet Material',rarity:'r',mat:true,art:true,pet:true,text:'For a pet\'s higher evolution stages (Starlit and Mythic). Dungeon guardians drop it now and then.'},
  {id:'dreamStone',name:'Dreamland Stone',kind:'Tier-up Material',rarity:'r',mat:true,art:true,text:'Makes Rainbow and Divine Rainbow gear in Gear Crafting. Daily Top-up rows from EUR 54.99; guardians, rarely.'},
  {id:'divineSpark',name:'Divine Spark',kind:'Deify Material',rarity:'r',mat:true,art:true,text:'Deifies an evolved and awakened equipment slot one stage in the Forge (Deify): a lasting ATK or HP bonus.'},
@@ -920,12 +920,12 @@ const bagItems=[
  {id:'advSigil',name:'Ascent Sigil',kind:'Material',rarity:'p',art:true,mat:true,adv:true,text:'Lights the marks of Rank Advance (Phase 2). Guardians drop it; every rank-up gives more.'},
  {id:'mindChest',name:'Dream Reliquary',kind:'Chest',rarity:'o',art:true,mind:true,text:'Holds one dream piece of your dream tier: Orange, 12% a 2-Star Red.',give:{mind:true}},
  // Ancient Titans (2026-12-02, src/titans.js): a key for the Tomb Chamber, a casket with one rune stone, the summon-slot card.
- {id:'titanKey',name:"Seeker's Compass",kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Opens the lit chamber\'s chest in Tomb Searching (Ancient Titans). Guardians, Forgotten Realm, Dust Shop.'},
- {id:'titanTorch',name:'Ember Torch',kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Lights the way to the Grand Hall in Tomb Searching instead of prisms. Dust Shop, Forgotten Realm.'},
+ {id:'titanKey',name:"Seeker's Compass",kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Opens the lit chamber\'s chest in Tomb Searching (Ancient Titans). Guardians, Forgotten Realm, Stone Trader.'},
+ {id:'titanTorch',name:'Ember Torch',kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Lights the way to the Grand Hall in Tomb Searching instead of prisms. Stone Trader, Forgotten Realm.'},
  {id:'titanSeal',name:'Sealed Rune Casket',kind:'Chest',rarity:'o',art:true,titan:'shrine',text:'Holds one rune stone for the Ancient Titans: Purple 60%, Orange 35%, Red 5%.',give:{titan:true}},
  {id:'rosePouch',name:'Rose Shard Bundle',kind:'Chest',rarity:'p',art:true,titan:'shrine',text:'20 Rose Shards for synthesizing Moonlit and Sunlit Titan runes. Only from Star Rites.',give:{rose:20}},
  {id:'titanCard',name:'Titan Summon Card',kind:'Titan Material',rarity:'r',mat:true,art:true,titan:'slot',text:'Opens Titan summon slots: slot 2 takes 3, slot 3 takes 6. From the Forgotten Realm.'},
- // Ally Help (2026-12-05, src/allyhelp.js): the token of the Helper's Exchange, sent with the thank-you notes of helped allies.
+ // Ally Help (2026-12-05, src/allyhelp.js): the token of the Otter’s Shed, sent with the thank-you notes of helped allies.
  // Castle Defense event cards (2026-12-09): the Grove Ticket adds a rewarded run; the four cards help inside a run (limits per run).
  {id:'tdTicket',name:'Grove Ticket',kind:'Event',rarity:'o',mat:true,art:true,td:true,text:'Adds one rewarded run to Castle Defense (use it in the lobby with the + beside the chances).'},
  {id:'tdRecruit',name:'Recruit Card',kind:'Event',rarity:'p',mat:true,art:true,td:true,text:'Castle Defense: one more hero card in your hand (up to 3 a run).'},
@@ -1018,14 +1018,14 @@ function validBag(s){
 }
 // ---- Summon --------------------------------------------------------------------------------------------------------
 // Two wells. Basic: a Wish Ticket from the bag or Moon Pearls (wishes retired 2026-12-14). Advanced: a Star Orb or prisms (save.scales); it has a
-// Summon Level and two guarantees. Rare and finer pets also leave Spirit Marks, the money of the Mark Shop. The
+// Summon Level and two guarantees. Rare and finer pets also leave Spirit Marks, the money of the Moth’s Attic. The
 // Festival pays Star Orbs and tokens for Basic summons made today; tokens open the month's milestones.
 // Optional save field `summon`; every number here is a placeholder.
 const summonWells={
  // Basic = little things for pets, many of them, and now and then shards of a simple pet (user 2026-12-31: "Advanced is the pet summon, Basic just some materials"); goods: [bag item, how many, chance].
- basic:{name:'Basic Summon',unit:200,goods:[['petTreat',3,.24],['badgeOre',1,.12],['gold1',1,.09],['spiritEmber',1,.07],['sealbag',1,.05],['rebirthStone',1,.03]],odds:[['Common',.21],['Rare',.14],['Epic',.04],['Super Rare',.01]]},
- advanced:{name:'Advanced Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
- featured:{name:'Featured Summon',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
+ basic:{name:'Meadow Call',unit:200,goods:[['petTreat',3,.24],['badgeOre',1,.12],['gold1',1,.09],['spiritEmber',1,.07],['sealbag',1,.05],['rebirthStone',1,.03]],odds:[['Common',.21],['Rare',.14],['Epic',.04],['Super Rare',.01]]},
+ advanced:{name:'Starlight Call',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]},
+ featured:{name:'Guest of the Week',unit:32,odds:[['Rare',.5],['Epic',.38],['Super Rare',.12]]}
 };
 const summonPity={epic:10,top:40},summonLevelStep=10,summonLevelMax=20,summonDupGold=100;
 const markKinds=[['Rare','r','Rare Mark'],['Epic','e','Epic Mark'],['Super Rare','s','Royal Mark']],markKey=Object.fromEntries(markKinds.map(([rarity,key])=>[rarity,key]));
@@ -1037,7 +1037,7 @@ const galaQuests=[10,20,30,40,50,60,70,80].map((need,i)=>({need,orbs:[1,1,2,2,2,
 const galaMilestones=[{at:20,item:'petegg',n:1},{at:45,item:'sealbag',n:2},{at:80,pet:'Epic'},{at:120,item:'chest3',n:1},{at:180,pet:'Super Rare'}];
 const utcDay=now=>new Date(now).toISOString().slice(0,10);
 function utcWeek(now){const d=new Date(now);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return utcDay(d)}   // Monday
-// Featured Summon (2026-12-02): one Super Rare familiar a UTC week (Monday 00:00 from `featRules.anchor`), in the fixed
+// Guest of the Week (2026-12-02): one Super Rare familiar a UTC week (Monday 00:00 from `featRules.anchor`), in the fixed
 // order of `featPool`. Draws cost like Advanced (a Star Orb or prisms); `share` of the Super Rare results are the featured
 // pet. Every draw adds a spark point; at `spark` points she may take a whole `petShardNeed` of its shards once a week.
 // Optional `summon.feat {week, pts, took}`; points reset with the week. Placeholders.
@@ -1114,7 +1114,7 @@ function summonDraw(s,kind,count=1,rng=Math.random,now=Date.now()){
  }
  s.summon=v;return {ok:true,results,pay};
 }
-// Mark Shop: a chosen pet for Spirit Marks of its rarity, a few of each a week, opened by the Summon Level.
+// Moth’s Attic: a chosen pet for Spirit Marks of its rarity, a few of each a week, opened by the Summon Level.
 function markOffer(s,id,now=Date.now()){
  const p=familiarById[id],key=markKey[p?.rarity];if(!key)return null;
  const v=summonState(s,now),left=markLimit-(v.shop.bought[id]||0),level=summonLevel(s).level,need=markNeed[p.rarity];
@@ -1266,7 +1266,7 @@ function buyContest(s,id){
  v.medals-=ware.price;s.contest=v;wareTake(s,'contest',ware);bagAdd(s,id,1);return true;
 }
 function validContest(v){const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;return v===undefined||!!v&&typeof v==='object'&&!Array.isArray(v)&&[v.medals,v.runs,v.best,v.wins].every(int)&&v.runs<=warRules.daily&&typeof v.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)}
-// ---- Cloud War: rounds, Carnage Points, Point Rewards, Cloud Shop --------------------------------------------------
+// ---- Cloud War: rounds, Carnage Points, Point Rewards, Crane’s Deck --------------------------------------------------
 // A round lasts one UTC hour; when it ends the defenders of every territory return, and each territory keeps the
 // faction that took it (`held`). Defeating a defender earns Carnage Points (up to `carnageCap` a UTC day) and as many
 // Cloud Tokens. Optional save field `cloud {round, held, day, carnage, claimed, tokens, mp}` (mp = week x 10 + factions of the war the holdings belong to); numbers are placeholders.
@@ -1376,7 +1376,7 @@ const chatLines=['Anyone up for the Moonfall guardian?','Just hatched a Pet Egg,
  'Tip: 1-Star Orange gear is great food for the Glimmer Maw.','Who has a spare Star Shard Pouch to trade?','The Jungle Trek dragon finally fell, three chests!',
  'Good luck on your summons today!','Three Orange pieces make a 2-Star Red, do not devour them.','Harvest Pairs under a minute, new record!',
  'Totem War tip: hold two totems and your points grow.','Thanks for the candy, friend!','Mind the Golden Boss, it hits hard.',
- 'Is the Summon Festival worth it? Star Orbs are nice.','Fishing at dawn gives the rarest catches, I think.','Let us clear the EXP trial together.'];
+ 'Is the Pet Festival worth it? Star Orbs are nice.','Fishing at dawn gives the rarest catches, I think.','Let us clear the EXP trial together.'];
 const chatReplies=['Hello! Nice to meet you.','Good luck out there!','Haha, same here.','See you in the dungeon!','Sounds good to me.','Thank you, friend!','On my way!'];
 const thankLines=['With your help I cleared the EXP trial and got great rewards. Thank you!','Your arrows saved me at the Moonfall gate. Thanks!',
  'We took a city in Cloud War thanks to you!','Thank you for the candy, here is a little something back.'];

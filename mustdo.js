@@ -22,7 +22,7 @@ const MustDo = {
     ['contest', 'Sky Contest', 'Honor', 2, 20, 'comp-war-field', "go('cityContest')"],
     ['siege', 'Pet Siege', 'Honor', 1, 10, 'comp-siege-map', "go('siege')"],
     ['pull', 'Star Rites', 'Fun', 1, 10, 'comp-rites-bg-moon', "go('rites')"],
-    ['summon', 'Pet Summon', 'Pet', 1, 10, 'comp-summon-glade', "go('citySummon')"],
+    ['summon', 'Summon', 'Pet', 1, 10, 'comp-summon-glade', "go('citySummon')"],
     ['guildsign', 'Guild sign-in', 'Guild', 1, 10, 'comp-guild-hall', "go('cityGuild')"],
     ['guildwar', 'Guild War', 'Guild', 3, 20, 'gwar-keep', "guildPage='War';go('cityGuild')"],
     ['flower', 'Send Star Candy', 'Friends', 3, 10, 'comp-social-banner', "go('citySocial')"],

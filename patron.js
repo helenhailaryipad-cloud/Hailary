@@ -6,7 +6,7 @@
 //   `Topup.grant`; real payment is NOT connected). Each level raises privileges that are wired into the game
 //   (`perks`, read with `perk(s,key)`): EXP bonus, Devour EXP bonus, Daily Blessings x N, Oak Chests per guardian win,
 //   boss energy cap, Resource Realm free entries and purchases, extra Boss Sweeps. A per-level "Exclusive Benefits"
-//   pack for prisms at a deep discount (once), a daily SVIP gift, the SVIP Shop (weekly limits), an SVIP badge on the
+//   pack for prisms at a deep discount (once), a daily SVIP gift, the Star Salon (weekly limits), an SVIP badge on the
 //   home plate (can be hidden). Optional save field S.patron {xp, vip[], packs[], day, hide, shop{week,b{}}}.
 // All numbers are placeholders.
 const Patron = {
@@ -84,7 +84,7 @@ const Patron = {
     if (!Patron.dailyReady(s, now)) return null; const p = Patron.raw(s), g = Patron.daily(Patron.level(s));
     p.day = Math.floor(now / 864e5); s.pearls = (s.pearls || 0) + g.pearls; for (const [i, n] of Object.entries(g.items)) globalThis.WonderGear?.bagAdd?.(s, i, n); return g;
   },
-  // Crafting stones a UTC day (user photo of the reference's SVIP Shop, 2026-12-10: "one a day at a discount, the next costs
+  // Crafting stones a UTC day (user photo of the reference's Star Salon, 2026-12-10: "one a day at a discount, the next costs
   // more if you want more"): the n-th buy of a ware today costs base x matSteps[n] (-70%, -40%, then full), up to matMax a day.
   mats: [
     { id: 'pm1', need: 1, mat: 'synthesis', n: 1, base: 180 },
@@ -173,7 +173,7 @@ function showPatron() {
   $('#main').innerHTML = `<section class="pt-room pt-p-${patronPage}"><div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">VIP</div>
     <span class="tp-chip">${uiIcon('gold') + fmt(S.gold)}</span><span class="tp-chip">${pearlIcon()}${fmt(S.pearls || 0)}</span><span class="tp-chip">${prismIcon()}${fmt(S.scales || 0)}</span></div>
    <div class="pt-banner" style="--ptb:url('${artPath('patron-banner')}')">${head}</div><div class="pt-body">${body}</div>
-   <div class="tp-nav pt-nav">${[['vip', 'VIP', 'rank'], ['must', 'Must-buy', 'quests'], ['shop', 'SVIP Shop', 'gift']].map(([k, n, ic]) => `<button class="${k === patronPage ? 'on' : ''}" onclick="${k === 'shop' ? "storeOpen('svip')" : `patronPage='${k}';patronView=0;showPatron()`}">${denPlain}${uiIcon(ic)}<span>${n}</span>${k === 'vip' && Patron.due(S) ? '<i class="tp-dot"></i>' : ''}</button>`).join('')}</div></section>`;
+   <div class="tp-nav pt-nav">${[['vip', 'VIP', 'rank'], ['must', 'Must-buy', 'quests'], ['shop', 'Star Salon', 'gift']].map(([k, n, ic]) => `<button class="${k === patronPage ? 'on' : ''}" onclick="${k === 'shop' ? "storeOpen('svip')" : `patronPage='${k}';patronView=0;showPatron()`}">${denPlain}${uiIcon(ic)}<span>${n}</span>${k === 'vip' && Patron.due(S) ? '<i class="tp-dot"></i>' : ''}</button>`).join('')}</div></section>`;
 }
 function patronPack(lv) { if (Patron.buyPack(S, lv)) { save(); toast('SVIP ' + lv + ' Exclusive Benefits bought.'); } showPatron(); }
 function patronVip(lv) { if (Patron.vipClaim(S, lv)) { save(); toast('VIP ' + lv + ' gift claimed: ' + Patron.vipTitles[lv - 1] + '.'); } showPatron(); }

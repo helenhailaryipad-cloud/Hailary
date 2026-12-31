@@ -1,7 +1,7 @@
 'use strict';
 // Starlight Grace (2026-12-02): a thank-you for every real-money top-up (the reference's "gratitude for every top-up"
 // constellation, own names, art and wording). Seven ice-blue emblems around a winged star guardian: six outer virtues
-// on a circle and Radiance in the centre. Every real purchase (`Topup.grant`, the Secret Shop's `Rites.cashGrant`,
+// on a circle and Radiance in the centre. Every real purchase (`Topup.grant`, the Raccoon’s Nook's `Rites.cashGrant`,
 // `sweepVipGrant`) pays Grace Sigils by its price (`pay`): 1 / 2 / 3 random outer sigils (+ a Radiance chance) / 4 + one
 // Radiance Sigil. One sigil of an emblem's OWN kind raises it one level (`up`); level 0 = not active, level 1 activates it.
 // Outer emblem n: a flat stat `base * (n + 1)` and a percent `mul * (n + 7)` (percent of the hero's stat, through the same

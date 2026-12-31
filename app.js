@@ -317,7 +317,7 @@ const reinaDresses = [
   // Crown Set exclusives: only from the Crown Boutique (supremeSets in gear-data.js), never for gold
   ['phoenix','Phoenix Empress'], ['snowqueen','Crystal Snow Queen'], ['peacock','Peacock Jade'], ['galaxy','Starlit Galaxy'],
   ['mermaid','Mermaid Princess'], ['icequeen','Ice Queen'], ['sweetheart','Sweetheart'], ['dragonempress','Celestial Dragon Empress'],
-  // Star Pact union outfits (pact.js): only from the union rites and the Union Store, never for gold
+  // Star Pact union outfits (pact.js): only from the union rites and the Squirrel Hollow, never for gold
   ['pactlantern','Lantern Promise'], ['pactmoon','Moonlit Accord'], ['pactpicnic','Blossom Picnic'], ['pactcomet','Twin Comet'],
   // Holiday Shop costumes (season.js): bought for euros in their holiday, never for gold
   ['xmsnow','Snowman Costume'], ['xmtree','Christmas Tree Costume'], ['xmpenguin','Penguin Costume'], ['xmelf','Christmas Elf Costume'], ['xmfairy','Snow Fairy Costume'], ['xmangel','Christmas Angel Costume'],
@@ -1525,7 +1525,7 @@ let cityExpanded=true;
 function homeDock(){const g=cityGroups[2],put=l=>l.map(k=>cityIcon(g.find(i=>i[0]===k))).join('');
  return `<div class="city-dock wdock" style="--wtip:url('${artPath('dock-tip-plain')}');--wband:url('${artPath('dock-band-plain')}')"><div class="wd-side l">${put(['pet','companion','skin'])}</div><button class="city-icon wd-hero" onclick="go('powerHall')" aria-label="Upgrade Hall"><span class="city-glyph"><img class="wd-face" src="${artPath('dock-heart')}" alt=""><img class="wd-ring" src="${artPath('dock-ring')}" alt=""></span><span class="city-caption">Upgrade</span></button><div class="wd-side r">${put(['bag','fashion','forge'])}</div></div>`}
 const cityGroups=[
- [['top-up','Top-up','topup'],['first','First Top-up','firstPack'],['mrpet','Mythic Pets','mrPets'],['season','Holiday Shop','season'],['edition','Limited','editions'],['shop','Shop','shop'],['benefits','Blessings','blessings'],['summon','Summon','citySummon'],['hunt','Gear Hunt','huntHall'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['race','Sky Sprint','levelRace'],['skypass','Sky Pass','skyPass'],['rally','Sky Rally','skyRally']],
+ [['top-up','Top-up','topup'],['first','First Top-up','firstPack'],['mrpet','Mythic Pets','mrPets'],['season','Holiday Shop','season'],['edition','Limited','editions'],['shop','Market','shop'],['benefits','Blessings','blessings'],['summon','Summon','citySummon'],['hunt','Gear Hunt','huntHall'],['fest','Top-up Fest','festTop'],['treasure','Treasure Hunt','treasure'],['race','Sky Sprint','levelRace'],['skypass','Sky Pass','skyPass'],['rally','Sky Rally','skyRally']],
  // No duplicates (user 2026-12-07): Master of Gear opened the same Forge page as Reinforce; Rush Rank the same room as the Ranking
  // Rush card top right; DailyGift the Quest Journal of the Quest Board. Couple (= Two Wings) left the drawer.
  // User (same day): Guild lives in the drawer (with its "!"), Fashion took its promo place (and left the drawer).
@@ -1842,7 +1842,7 @@ function summonPets(count){
  const result=WonderGear.summonDraw(S,'basic',count);
  if(!result.ok)return;
  save();if(screen==='cityPet')cityPet();else showPetGallery();
- summonShow('Pet Summon',result.results,'',['basic',count,'summonPets('+count+')']);
+ summonShow('Summon',result.results,'',['basic',count,'summonPets('+count+')']);
 }
 
 function showPetGallery(id=selectedPetId||S.dragon){

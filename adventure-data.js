@@ -30,7 +30,7 @@ const fresh=()=>({clears:{},claimed:[],pending:0,spins:0,contracts:0});
 const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
 // Boss energy (user: the free energy of a day = 15 guardians; the whole roulette needs about twice as many). A dungeon guardian
 // entry costs ENERGY_BOSS. The free ENERGY_DAY refills at 00:00 UTC (dungeonDay.spent counts it); bought energy waits
-// in a.energyExtra (kept across days) and is used after the free energy. The Secret Shop drops in by itself after a
+// in a.energyExtra (kept across days) and is used after the free energy. The Raccoon’s Nook drops in by itself after a
 // guardian she has beaten (user 2026-12-28: "it pops up at random after any of the bosses, one has to catch it; once a day, no more"; then: "mostly towards the end of
 // the first cycle, never at the first boss, and it must come every day, without it there is no roulette"): from `from` of the free energy spent on, `odds` a fight, and for sure with the fight after which
 // the free energy no longer pays another one; at most once a UTC day, open for `mins` minutes (a.deal {d: day, u: until, b: bought}); 15 Sundrops = 15 guardians, they wait in the bag as long as she likes. Numbers are placeholders.
