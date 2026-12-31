@@ -19,7 +19,7 @@ const LiveFig = {
   // name stay free between them); a narrow one = a zig-zag of up to three. g = {left, right, y0, B}.
   isles(n, g) {
     const w = g.right - g.left, at = (u, k, s) => [g.left + w * u, g.y0 - g.B * k, s]; if (w > g.B * 1.45) return [at(.17, 1.27, .56), at(.83, 1.31, .56), at(.30, 2.08, .45), at(.70, 2.16, .45)].slice(0, n);
-    return [at(.76, 2.06, .44), at(.21, 1.56, .44), at(.27, 2.52, .41)].slice(0, n);
+    return [at(.68, 2.18, .40), at(.33, 1.66, .41), at(.34, 2.72, .38)].slice(0, n);
   },
 };
 if (typeof globalThis !== 'undefined') globalThis.LiveFig = LiveFig;

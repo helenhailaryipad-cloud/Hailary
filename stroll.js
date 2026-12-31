@@ -21,7 +21,7 @@ const Stroll = {
   // Her size where she is (2026-12-26, owner: "at the islands she is three times bigger than the player who stands there"): on the ground the floor's perspective, in the sky she grows smaller with the height,
   // so that beside an island she is as big as whoever stands on it (sizes and heights = LiveFig.isles). g = {left, right, floor, H, B}
   sizeAt(y, g) {
-    const k = this.scaleAt(this.ground(y, g), g.H), h = (g.floor - y) / g.B; if (!(h > 0)) return k; const wide = g.right - g.left > g.B * 1.45, a = wide ? [1.05, .56, 1.87, .45] : [1.30, .44, 2.26, .41];
+    const k = this.scaleAt(this.ground(y, g), g.H), h = (g.floor - y) / g.B; if (!(h > 0)) return k; const wide = g.right - g.left > g.B * 1.45, a = wide ? [1.05, .56, 1.87, .45] : [1.42, .41, 2.48, .38];
     if (h >= a[0]) return a[1] + (a[3] - a[1]) * Math.min(1, (h - a[0]) / (a[2] - a[0])); const t = h / a[0], e = t * t * (3 - 2 * t); return k + (a[1] - k) * e;
   },
   // The camera: never past the edge of the painting.
