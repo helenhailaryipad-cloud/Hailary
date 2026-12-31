@@ -1,0 +1,16 @@
+import numpy as np,os
+from PIL import Image
+from scipy import ndimage as N
+S='/tmp/claude-0/s/138541819242/scratchpad';os.makedirs(S+'/hs/c',exist_ok=True)
+M={'a':(4,3,'topup starter mythic holiday limited shop blessings summon hunt fest treasure sprint'),'b':(4,3,'rally rites siege wings boutique wishwell ball pool pass fishing games war'),'c':(4,3,'more garden home challenge daily gameplay bounty hunting claim auto mount parade'),'d':(3,2,'pet companion skin bag fashion forge')}
+for k,(c,r,n) in M.items():
+  im=np.array(Image.open(f'{S}/hs/{k}.png').convert('RGBA'));h,w=im.shape[:2];al=im[...,3]>40
+  lab,cnt=N.label(N.binary_dilation(al,iterations=3));com=N.center_of_mass(al,lab,range(1,cnt+1));sz=N.sum(al,lab,range(1,cnt+1))
+  cell={}
+  for i,(y,x) in enumerate(com):
+    if sz[i]<150: continue
+    cell.setdefault(int(y*r/h)*c+int(x*c/w),[]).append(i+1)
+  for j,name in enumerate(n.split()):
+    m=np.isin(lab,cell[j]);ys,xs=np.where(m);o=im.copy();o[~m]=0;o=o[ys.min():ys.max()+1,xs.min():xs.max()+1]
+    p=Image.fromarray(o);f=460/max(p.size);p=p.resize((round(p.width*f),round(p.height*f)),1);q=Image.new('RGBA',(480,480));q.paste(p,((480-p.width)//2,(480-p.height)//2));q.save(f'{S}/hs/c/{name}.png')
+  print(k,{j:len(v) for j,v in cell.items()})
