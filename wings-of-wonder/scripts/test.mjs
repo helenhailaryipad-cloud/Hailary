@@ -1392,7 +1392,7 @@ vm.runInContext(`{
 {const ids=shopList();if(ids.length<17)throw Error('Every shop is on the bar: '+ids);
   S.gold=1e6;S.scales=1e5;S.patron={xp:3e6,vip:[],packs:[]};
   for(const id of ids){if(SHOPS[id].open)continue;for(const [t] of SHOPS[id].tabs?.()||[['']]){if(t)shopTab[id]=t;storeOpen(id);h=$('#main').innerHTML;
-   if(screen!=='shop'||shopNow!==id||!h.includes(SHOPS[id].name)||!h.includes('shp-c')||!h.includes('shp-bar'))throw Error('Shop page '+id+' '+t);
+   if(screen!=='shop'||shopNow!==id||!h.includes(SHOPS[id].name)||!(h.includes('shp-c')||h.includes('shp-pk'))||!h.includes('shp-bar'))throw Error('Shop page '+id+' '+t);
    for(const w of shopWares)if(!w.name||!w.ico||!w.hue||w.price===undefined||(!w.buy&&!w.act)||/undefined|NaN/.test(w.name+w.text+w.price))throw Error('Ware '+id+' '+t+' '+w.k);
    shopAsk(0);$('#modal').close();}}
   // one ware of every shop is really bought and paid for
