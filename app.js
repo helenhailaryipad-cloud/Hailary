@@ -953,9 +953,11 @@ const shootBowSource=w=>!w||w===11||w===12||w===13?2:w;
 // Her raised forearm (and its sleeve) lies over the hair (user photo, 2026-12-30: hair shone through the wrist).
 const SHOOT_ARM='M40 126 L178 132 L190 124 L208 124 L222 132 L223 148 L214 161 L204 164 L142 167 L104 182 L40 196 Z',SHOOT_FIST='M430 158 H500 V214 H430 Z';
 // Curls on the side of the raised arm hang behind her: they pass behind the arm and show again below it (user, 2026-12-30).
+// full curls leave no empty spot in the slit between arm and shoulder (user, twice: she circled it): the same curls once more, moved over
+const SHOOT_FILL={4:[[26,4],[-14,2]],8:[[34,-4],[-6,-6]],14:[[14,-4],[-16,-4]],25:[[14,0]]};
 function shootHair(id){
  if(![1,2,3,4,5,6,7,8,10,12,13,14,17,18,19,20,22,23,24,25].includes(+id))return 'hair:'+id;const key='hair:'+id+':shoot';
- if(!WonderWardrobe.get(key))WonderWardrobe.register({id:key,kind:'hair',layers:[{slot:'hairFront',asset:'fit-control-hair-'+id,exclude:['M0 143 H224 L238 153 V800 H0 Z']},{slot:'hairBack',asset:'fit-control-hair-'+id,rect:[0,7,500,800],clip:'M0 142 H239 V800 H0 Z'}].concat((WonderWardrobe.get('hair:'+id)?.layers||[]).filter(l=>l.slot==='hairBack'))});
+ if(!WonderWardrobe.get(key))WonderWardrobe.register({id:key,kind:'hair',layers:[{slot:'hairFront',asset:'fit-control-hair-'+id,exclude:['M0 143 H224 L238 153 V800 H0 Z']},{slot:'hairBack',asset:'fit-control-hair-'+id,rect:[0,7,500,800],clip:'M0 142 H239 V800 H0 Z'},...(SHOOT_FILL[id]||[]).map(([x,y])=>({slot:'hairBack',asset:'fit-control-hair-'+id,rect:[x,y,500,800],clip:'M128 146 H216 V182 H128 Z'}))].concat((WonderWardrobe.get('hair:'+id)?.layers||[]).filter(l=>l.slot==='hairBack'))});
  return key;
 }
 function shootRegister(d,full=d){
