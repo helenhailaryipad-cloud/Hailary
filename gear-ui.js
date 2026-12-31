@@ -637,7 +637,7 @@ function summonLeave(){go('home')}
 const SUM_HUE={Common:'#6fbf73',Rare:'#4a9df0',Epic:'#a873ea','Super Rare':'#f0a040',Legendary:'#e8574a',Mythic:'#ff7ac0'};
 // The result window: five squares a row, their colour is the quality, a tap names the pet. `again` = [well, count, call]: the same draw once more, with what she has and what it takes.
 function summonShow(title,results,note='',again=null){
- const few=results.length<4,cards=results.map((x,i)=>{const p=WonderGear.familiars.find(q=>q.id===x.id);return `<button class="sum-card sq${x.feat?' sum-feat':''}" style="animation-delay:${(i*.13).toFixed(2)}s" aria-label="${esc(p.name)}, ${p.rarity}" onclick="event.stopPropagation();toast('${esc(p.name)} · ${p.rarity}')">${denPlain}<i class="twg-t" style="--rarity:${SUM_HUE[p.rarity]||'#f0a040'}"><img src="${petPicture(p)}" alt="">${x.isNew?'<em>New</em>':''}<b>${x.shards?'+'+x.shards:'+1'}</b></i>${few?'<small>'+esc(p.name)+'</small>':''}</button>`}).join('');
+ const r=WonderGear,few=results.length<4,cards=results.map((x,i)=>{const g=x.item&&r.bagItemById[x.item],p=g||r.familiars.find(q=>q.id===x.id),say=esc(p.name)+(g?'':' · '+p.rarity);return `<button class="sum-card sq${x.feat?' sum-feat':''}" style="animation-delay:${(i*.13).toFixed(2)}s" aria-label="${say}" onclick="event.stopPropagation();toast('${say.replace(/&#39;|'/g,'’')}')">${denPlain}<i class="twg-t" style="--rarity:${g?bagHue(g.rarity):SUM_HUE[p.rarity]||'#f0a040'}">${g?bagIcon(g.id):`<img src="${petPicture(p)}" alt="">`}${x.isNew?'<em>New</em>':''}<b>${g?x.n:x.shards?'+'+x.shards:'+1'}</b></i>${few?'<small>'+esc(p.name)+'</small>':''}</button>`}).join('');
  popup('<div class="den-congrats sum-result'+(summonSkip?'':' sum-reveal')+'" onclick="$(\'#modal\').close()"><h2>'+title+'</h2><div class="sum-grid'+(few?' few':'')+'">'+cards+'</div>'+(note?'<p>'+note+'</p>':'')+summonAgain(again)+'</div>');
 }
 function summonAgain(again){
@@ -664,13 +664,7 @@ function featTake(){
  WonderGear.socialNote(S,'Took the featured pet '+WonderGear.familiars.find(p=>p.id===got.id).name+' from the spark!');
  save();citySummon();summonShow('Spark claimed',[got],got.isNew?'A new pet joins the collection.':'+'+got.shards+' shards for its stars.');
 }
-function featOdds(){
- const r=WonderGear,well=r.summonWells.featured,f=r.featRules,p=r.familiars.find(p=>p.id===r.featPet());
- popup('<h2>'+well.name+'</h2><div class="den-odds sum-odds">'+well.odds.map(([name,chance])=>'<span class="den-'+petRarity[name][1]+'"><b>'+Math.round(chance*100)+'%</b><small>'+name+'</small></span>').join('')+'</div>'
-  +'<p>One draw costs a Star Orb or '+well.unit+' prisms. '+Math.round(f.share*100)+'% of the Super Rare results are this week\'s featured pet, <b>'+esc(p.name)+'</b> ('+(well.odds[2][1]*f.share*100).toFixed(1)+'% a draw).</p>'
-  +'<p>Every draw adds 1 spark point. At '+f.spark+' points take '+r.petShardNeed+' shards of the featured pet, once a week. Points reset on Monday at 00:00 UTC, when the next pet is featured.</p>'
-  +'<p>Shards: Rare '+r.summonShardN.Rare+', Epic '+r.summonShardN.Epic+', Super Rare '+r.summonShardN['Super Rare']+'. '+r.petShardNeed+' shards unlock a pet, more raise its stars. Rare and finer pets leave a Spirit Mark.</p>');
-}
+function featOdds(){summonOdds('featured')}
 function featPage(top,nav,v){
  const r=WonderGear,f=r.featRules,now=Date.now(),p=r.familiars.find(x=>x.id===r.featPet(now)),next=r.featPet(now,1),fe=v.feat,well=r.summonWells.featured;
  const pts=Math.min(fe.pts,f.spark),ready=!fe.took&&fe.pts>=f.spark,until=new Date(r.featEnds(now)).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'});
@@ -691,11 +685,16 @@ function sumConsole(kind){
  return `<div class="scn-dock"><div class="scn scn-${look} ${ph?'narrow':'wide'}"><img src="${artPath('comp-summon-'+look+(ph?'-narrow':'-wide'))}" alt="" draggable="false">${face(1)}${face(10)}</div><button class="scn-skip ${look}" aria-pressed="${summonSkip}" onclick="summonSkipToggle()">${denPlain}<i></i>Skip</button></div>`;
 }
 function summonSkipToggle(){summonSkip=!summonSkip;citySummon()}
+// What comes out of a well: squares with their chance, then two or three short lines.
 function summonOdds(kind){
- const r=WonderGear,well=r.summonWells[kind];
- popup('<h2>'+well.name+'</h2><div class="den-odds sum-odds">'+well.odds.map(([name,chance])=>'<span class="den-'+petRarity[name][1]+'"><b>'+Math.round(chance*100)+'%</b><small>'+name+'</small></span>').join('')+'</div>'
-  +(kind==='basic'?'<p>One draw costs a Wish Ticket from the bag or '+well.unit+' Moon Pearls. Every Basic summon counts for the Summon Festival.</p>':'<p>One draw costs a Star Orb or '+well.unit+' prisms. Every '+r.summonPity.epic+' draws give an Epic or finer pet, every '+r.summonPity.top+' a Super Rare one. Each '+10+' draws raise the Summon Level, which opens finer pets in the Mark Shop.</p>')
-  +'<p>Every draw gives shards of one pet: Common '+r.summonShardN.Common+', Rare '+r.summonShardN.Rare+', Epic '+r.summonShardN.Epic+', Super Rare '+r.summonShardN['Super Rare']+(kind==='advanced'?' (the guaranteed Super Rare: '+r.petShardNeed+')':'')+'. '+r.petShardNeed+' shards unlock the pet, more shards raise its stars. Rare and finer pets leave a Spirit Mark of their rarity.</p>');
+ const r=WonderGear,well=r.summonWells[kind],f=r.featRules,p=r.familiars.find(q=>q.id===r.featPet());bagArtVars();
+ const sq=(pic,hue,chance,name)=>`<span class="sum-odd kit-own"><i class="twg-t" style="--rarity:${hue}">${pic}</i><b>${Math.round(chance*100)}%</b><small>${name}</small></span>`,like={Common:'d10',Rare:'d6',Epic:'d42','Super Rare':'d43'};
+ const goods=(well.goods||[]).map(([id,n,chance])=>sq(bagIcon(id),bagHue(r.bagItemById[id].rarity),chance,r.bagItemById[id].name+(n>1?' ×'+n:''))).join(''),
+  pets=well.odds.map(([name,chance])=>sq(`<img src="${petPicture(kind==='featured'&&name==='Super Rare'?p:r.familiars.find(q=>q.rarity===name&&q.id===like[name])||r.familiars.find(q=>q.rarity===name))}" alt="">`,SUM_HUE[name],chance,name)).join('');
+ popup(`<h2>${well.name}</h2><div class="sum-odds2">${goods}${pets}</div>`+{
+  basic:'<p>Little things for your pets, sometimes shards of a pet.</p><p>Every draw counts for the Festival. It pays Star Orbs for Advanced.</p>',
+  advanced:`<p>Always pets, Rare or better.</p><p>An Epic at least every ${r.summonPity.epic} draws, a Super Rare every ${r.summonPity.top}.</p><p>${r.petShardNeed} shards = a new pet. More raise its stars.</p>`,
+  featured:`<p>Half of the Super Rare pets are <b>${esc(p.name)}</b>.</p><p>${f.spark} draws in one week = the whole pet for sure.</p><p>A new pet comes every Monday.</p>`}[kind]);
 }
 function galaTake(n){if(WonderGear.galaClaim(S,n)){save();citySummon()}}
 function galaOpen(n){
@@ -722,6 +721,7 @@ function citySummon(){
     <div class="scn-level"><b>Summon Level ${lv.level}</b><span class="scn-stars" role="img" aria-label="${lv.max?'highest level':lv.into+' of '+lv.need+' draws to the next level'}">${Array.from({length:10},(_,i)=>`<i class="${lv.max||i<Math.floor(lv.into/lv.need*10)?'lit':''}"></i>`).join('')}</span><em><b class="hot">Super Rare</b> in ${r.summonPity.top-v.pityS}</em></div>`;
   $('#main').innerHTML=`<section class="satchel well well-${kind}" style="background-image:url('${artPath(basic?'comp-summon-glade':'comp-summon-oracle')}')">
   ${top(summonPage,(basic?sumChip(bagIcon('wish'),r.bagCount(S,'wish'),'Wish Tickets'):sumChip(sumIcon(0),v.orbs,'Star Orbs'))+wishes+prisms)}
+  <p class="sum-what">${basic?'Goods for pets, sometimes a pet':'Only pets, Rare and better'}</p>
   <div class="well-stage">${stage}</div>
   ${sumConsole(kind)}
   ${nav}</section>`;
@@ -1323,11 +1323,13 @@ let petStripReset=false,petPage='Formation',petFocus=null,emblemFilter='All',pet
 // The golden wings of the home dock as the bottom bar of a room (2026-12-29, user crossed out the pale strip): put wingBar() first inside the bar and give the bar the class wing-bar.
 function wingBar(){return `<i class="wb-a" style="background-image:url('${artPath('dock-tip-plain')}')"></i><i class="wb-b" style="background-image:url('${artPath('dock-band-plain')}')"></i><i class="wb-c" style="background-image:url('${artPath('dock-tip-plain')}')"></i>`}
 function petStatsLine(id){if(typeof PetStats==='undefined')return '';const f=PetStats.of(S,id),R=PetStats.role(f.role);return '<div class="den-pstats">'+sgRoleTag(f.role)+'<span>HP <b>'+fmt(Math.round(f.hp))+'</b></span><span>DEF <b>'+fmt(Math.round(f.def))+'</b></span><span>Crit <b>'+Math.round(f.crit)+'%</b></span><span>Speed <b>'+Math.round(f.speed)+'</b></span></div>'}
-function petOpen(page,id){if(page==='TalentShop'){storeOpen('talent');return}petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
+// drawing pets lives in ONE place, the Summon room (2026-12-31; the Pets room had a second page for the same thing)
+function petDraw(){summonGo(S.summon?.orbs>0||!(S.pearls>=200)?'Advanced':'Basic')}
+function petOpen(page,id){if(page==='Summon')return petDraw();if(page==='TalentShop'){storeOpen('talent');return}petPageNext=page||'';if(id)homePetPick=id;go('cityPet')}
 // Leaving the room: back to Wonders when it was opened from the Pets tab there, otherwise to the city.
 function petLeave(){if(petBack==='wonders'){petBack='';filter='wings';go('collection')}else go('home')}
 const petPages=['Formation','Gallery','Assist','Badge'];
-function petTab(page,id){if(page==='TalentShop'){storeOpen('talent',()=>petOpen('Talent'));return}
+function petTab(page,id){if(page==='Summon')return petDraw();if(page==='TalentShop'){storeOpen('talent',()=>petOpen('Talent'));return}
  if(page==='Badge'&&id&&petPage!=='Badge')emblemFilter='All';petPage=page;petFocus=id||petFocus||S.dragon;cityPet();
 }
 function setPetTeam(team){
@@ -1602,15 +1604,6 @@ function cityPet(){petFill();
     +'<div class="den-learn"><span class="den-cost">'+misc(0)+'<b class="'+(st.seals<cost?'low':'')+'">'+fmt(st.seals)+'</b> / '+cost+'</span><button class="den-gold" onclick="talentLearn()" '+(talentPending||!can||st.seals<cost||talentProphecy&&st.books<1?'disabled':'')+'>'+denPlain+'Learn</button><button class="den-check" aria-pressed="'+talentProphecy+'" onclick="talentProphecy=!talentProphecy;cityPet()">'+denPlain+'<i></i>Prophecy<small>'+misc(1)+'×'+st.books+'</small></button></div></div>'
     +slots;
   }
- }else if(petPage==='Summon'){
-  // Pet Summon lives in the room now: Moon Pearls in, shards of a random familiar out (50 unlock it).
-  const odds=[['Common','c',45],['Rare','r',35],['Epic','e',16],['Super Rare','s',4]],have=WonderGear.familiars.filter(q=>S.owned.includes(q.id)).length;
-  const call=(n)=>'<button class="den-gold" onclick="summonPets('+n+')" '+((S.pearls||0)<n*WonderGear.summonWells.basic.unit?'disabled':'')+'>'+denPlain+'Summon ×'+n+'<small>'+fmt(n*WonderGear.summonWells.basic.unit)+' pearls</small></button>';
-  body='<div class="den-forge den-summon"><div class="den-ring"><span class="den-card den-s den-mystery"><em>Pet</em><i>?</i></span></div><div class="kit-plate den-plate"><p class="den-banner">Summon a random pet with Moon Pearls</p>'
-   +'<div class="den-odds">'+odds.map(([name,key,n])=>'<span class="den-'+key+'"><b>'+n+'%</b><small>'+name+'</small></span>').join('')+'</div>'
-   +'<div class="den-cost">'+uiIcon('pearl')+'<b class="'+((S.pearls||0)<10?'low':'')+'">'+fmt(S.pearls||0)+'</b> Moon Pearls · collected <b>'+have+'</b> / '+WonderGear.familiars.length+'</div>'
-   +'<div class="den-actions">'+call(1)+call(10)+'</div>'
-   +'<p class="den-note">Every draw gives shards of one pet: 50 shards unlock it, more raise its stars.</p></div></div>';
  }else if(petPage==='Evolve'){top=power(atk);body=petEvoView(p,strip(pets,'Evolve'));   // Pet Evolution (petevo.js)
  }else if(petPage==='Synthesize'){
   const need=rules.synthNeed,from=rules.synthChain[synthTier],[stag,skey]=petRarity[synthTier],[,fkey]=petRarity[from];
@@ -1632,7 +1625,7 @@ function cityPet(){petFill();
    +strip(pets.filter(q=>emblemFilter==='All'||q.rarity===emblemFilter),'Badge')
    +'<div class="den-filters">'+['All',...['Common','Rare','Epic','Super Rare','Legendary','Mythic'].filter(r=>pets.some(q=>q.rarity===r))].map(f=>'<button aria-pressed="'+(emblemFilter===f)+'" onclick="emblemFilter=\''+f+'\';petStripReset=true;cityPet()">'+denPlain+f+'</button>').join('')+'</div>';
  }
- const side=petPage==='Synthesize'||petPage==='Summon'||petPage==='Evolve',inner=petPage==='Talent';   // side rooms of the Gallery and of Formation
+ const side=petPage==='Synthesize'||petPage==='Evolve',inner=petPage==='Talent';   // side rooms of the Gallery and of Formation
  $('#main').innerHTML='<section class="spirit-room den" data-page="'+petPage+'"><div class="den-top"><strong class="den-ribbon">'+petPage+'</strong>'+top+'</div><div class="den-body">'+body+'</div><div class="spirit-nav wing-bar">'+wingBar()+'<button data-back aria-label="'+(petPage==='TalentShop'?'Back to Talents':inner?'Back to Formation':side?'Back to Gallery':petBack==='wonders'?'Back to Wonders':'Back to city')+'" onclick="'+(petPage==='TalentShop'?'petTab(\'Talent\')':inner?'petTab(\'Formation\')':side?'petTab(\'Gallery\')':'petLeave()')+'">‹</button>'+petPages.map((page,i)=>'<button aria-pressed="'+(page===petPage||side&&page==='Gallery'||inner&&page==='Formation')+'" onclick="petTab(\''+page+'\')">'+(i?denPlain+'<span class="wb-ic">'+wico(['','book','friends','medal'][i])+'</span>':artImage('hud-pet',''))+page+'</button>').join('')+'</div></section>';
  {const st=document.querySelector('.spirit-room.den .den-strip');if(st&&stripX&&stripPage===petPage&&!petStripReset)st.scrollLeft=stripX;petStripReset=false}
 }
