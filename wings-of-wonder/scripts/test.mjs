@@ -4082,7 +4082,7 @@ vm.runInContext(`{
  if(new Set([0,1,2,3].map(k=>Y.lives('nyra',k,t).fresh)).size<3||[0,1,2,3].every(k=>Y.lives('nyra',k,t).fresh===Y.lives('nyra',k,t+7*D).fresh))throw Error('Something new');
  const h0=v.h[2];if(!Y.praise(S,2,t)||Y.praise(S,1,t)||v.h[2]!==h0+1||[0,1,2,3].some(k=>Y.praiseDue(v,k))||!ok())throw Error('Praise');Y.state(S,t+D,F);if([0,1,2,3].filter(k=>Y.praiseDue(v,k)).length!==1||!Y.praise(S,1,t+D))throw Error('Praise next day');
  for(const bad of [{rm:'star'},{rs:['mud']},{rs:['moss','moss']},{c:7},{own:{seaa:9}}])if(Y.valid({...v,...bad}))throw Error('Bad '+JSON.stringify(bad));
- S.xp=WonderProgress.xpAt(60);yardOpen('home');for(let k=0;k<4;k++){ydVisitHome(k);if(!$('#main').innerHTML.includes('home</div>'))throw Error('Visit view')}ydShop('sea');for(const k of [...Object.keys(Y.sets),'rooms']){ydSet=k;showYard();if(!$('#main').innerHTML.includes('Furniture'))throw Error('Shop view')}ydShopBack();if(ydView!=='v3')throw Error('Back to the visit');ydVisitBack();if(ydView)throw Error('Back');S=defaults();
+ S.xp=WonderProgress.xpAt(60);yardOpen('home');for(let k=0;k<4;k++){ydVisitHome(k);if(!$('#main').innerHTML.includes('home</div>'))throw Error('Visit view')}ydShop('sea');for(const k of [...Object.keys(Y.sets),'rooms']){ydSet=k;showYard();if(!$('#main').innerHTML.includes('Beaver’s Lodge'))throw Error('Shop view')}ydShopBack();if(ydView!=='v3')throw Error('Back to the visit');ydVisitBack();if(ydView)throw Error('Back');S=defaults();
 }`,context);console.log('PASS Furniture shop, rooms and the neighbours at home');
 vm.runInContext(`{
  // sitting, sleeping, playing at home: every seat is a real piece on the floor, its picture stays inside a sensible size, nothing goes into the save
