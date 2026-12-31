@@ -741,7 +741,7 @@ function galaRules(){howPop('Festival',[[sumIcon(4),'Call in the Meadow','Every 
 // ---- Sky Contest: Totem War (rules: WonderGear.war*). Gameplay > Sky Contest lists the modes; this room has the
 // lobby, the fight and the Badger’s Armory. ------------------------------------------------------------------------------
 let contestPage='War',warFaction=0,warGame=null,warPaid=false,warTimer=0,warFast=false;
-const contestModes=[['Star Duel','One against one, by rank','#4f8fe0','guardian-t9','Duel'],['Totem War','Three factions, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20','Brawl'],['Shadow Hunt','Hunt the weekly shadow boss','#7a55d0','guardian-t27','Hunt']];
+const contestModes=[['Star Duel','One against one','#4f8fe0','guardian-t9','Duel'],['Totem War','Three teams, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20','Brawl'],['Shadow Hunt','A new beast every week','#7a55d0','guardian-t27','Hunt']];
 function warArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--war-icons'))return;root.style.setProperty('--war-icons','url("'+artPath('comp-war-icons')+'")')}
 // 0-2 totems (Ember, Tide, Gale), 3 medal, 4-6 emblems, 7 crown
 const warIcon=n=>'<i class="war-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)*100+'%"></i>';
@@ -750,7 +750,7 @@ function contestLeave(){warStop();if(typeof brawlStop==='function')brawlStop();i
 // Red dot on a Sky Contest card: rewarded fights or hunts left today, or a damage reward to claim.
 function contestDue(open){try{if(open==='Brawl')return Brawl.due(S);if(open==='Hunt')return Hunt.due(S);if(open===true)return WonderGear.contestState(S).runs<WonderGear.warRules.daily}catch{}return false}
 function contestList(){
- return '<div class="sky-list">'+contestModes.map(([name,note,color,art,open])=>`<button class="sky-mode ${open?'':'soon'}" style="--tone:${color}" onclick="${open?(open==='Duel'?"duelGo('Qualification')":open===true?"contestGo('War')":"contestGo('"+open+"')"):"toast('"+name+" is not open yet.')"}">${denPlain}<b>${name}</b><small>${note}</small><em>${open==='Duel'?'Every two weeks · now: '+duelWindow(WonderGear.duelState(S)):open==='Brawl'?'Open every day · '+Brawl.state(S).runs+' / '+Brawl.daily+' rewarded fights today':open==='Hunt'?'New shadow every Monday · '+Hunt.left(Hunt.state(S))+' hunts left today':open?'Open every day · '+WonderGear.contestState(S).runs+' / '+WonderGear.warRules.daily+' rewarded fights today':'Coming later'}</em>${bossArtMarkup(art)}${contestDue(open)?'<i class="sky-dot"></i>':''}</button>`).join('')+'</div>';
+ return '<div class="sky-list">'+contestModes.map(([name,note,color,art,open])=>`<button class="sky-mode ${open?'':'soon'}" style="--tone:${color}" onclick="${open?(open==='Duel'?"duelGo('Qualification')":open===true?"contestGo('War')":"contestGo('"+open+"')"):"toast('"+name+" is not open yet.')"}">${denPlain}<b>${name}</b><small>${note}</small><em>${open==='Duel'?({qual:'Qualification now',group:'Group stage today',peak:'Peak Game today'}[WonderGear.duelState(S).stage]||'Next season '+duelDate(WonderGear.duelState(S).start+WonderGear.duelRules.period*864e5)):open==='Brawl'?Brawl.state(S).runs+'/'+Brawl.daily+' today':open==='Hunt'?Hunt.left(Hunt.state(S))+' hunts left today':open?WonderGear.contestState(S).runs+'/'+WonderGear.warRules.daily+' today':'Coming later'}</em>${bossArtMarkup(art)}${contestDue(open)?'<i class="sky-dot"></i>':''}</button>`).join('')+'</div>';
 }
 function warRulesShow(){const w=WonderGear.warRules,wi=n=>(warArtVars(),warIcon(n).replace('style="','style="width:56px;'));howPop('Totem War',[[howPic('comp-war-field','cover'),'Three factions',w.team+' each, '+w.length/60+' minutes, all auto.'],[wi(1),'Hold the totems','Each one adds '+Math.round(w.flag*100)+'% to your points.'],[wi(3),'Earn medals','Quests and the final ranking pay.']],'Tap a totem to send '+esc(heroNm())+' · '+w.daily+' rewarded fights a day.')}
 function warPrizes(items){return Object.entries(items).map(([id,n])=>'<span class="bag-gain" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b></span>').join('')}
@@ -788,11 +788,11 @@ function warTick(){
 function warFinish(){
  const r=WonderGear,g=warGame,result=r.warSettle(S,g,warPaid);if(!result)return;
  save();warPaint();bagArtVars();
- const st=r.warStanding(g),rows=st.list.map((f,i)=>i>2&&!f.hero?'':'<div class="'+(f.hero?'me':'')+'"><b>'+(i+1)+'</b>'+warIcon(4+f.faction)+'<span>'+esc(f.name)+(f.hero?'':' <small>AI</small>')+'</span><em>'+f.points+'</em></div>').join('');
+ const st=r.warStanding(g),rows=lbyRows(st.list.map((f,i)=>({me:f.hero,n:i+1,name:f.name,v:f.points,ic:warIcon(4+f.faction)})).filter((x,i)=>i<3||x.me));
  const best=g.scores.indexOf(Math.max(...g.scores));
- popup('<div class="war-result"><h2>'+(result.rank===1?'First place!':'Rank '+result.rank+' of '+st.list.length)+'</h2><p>'+result.points+' points · '+r.warFactions[best].name+' leads with '+g.scores[best]+'</p>'
-  +(result.prize?'<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffd86b">'+warIcon(3)+'<b>×'+result.prize.medals+'</b><small>Contest medals</small></span>'+warPrizes(result.prize.items)+'</div>':'<p>Practice fight: no rewards.</p>')
-  +'<div class="war-board">'+rows+'</div>'+warReport(g)+'<div class="den-actions"><button class="den-gold" onclick="$(\'#modal\').close();contestGo(\'War\')">'+denPlain+'Continue</button></div></div>');
+ resultShow({win:result.rank<=3,title:result.rank===1?'First place!':'Place '+result.rank+' of '+st.list.length,kicker:(warPaid?'Rewarded fight':'Practice fight')+' · '+r.warFactions[best].name+' leads with '+g.scores[best],score:result.points,label:'Points',
+  body:(result.prize?'<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffd86b">'+warIcon(3)+'<b>×'+result.prize.medals+'</b></span>'+warPrizes(result.prize.items)+'</div>':'<p>Practice fight: no rewards.</p>')+rows+warReport(g),
+  buttons:[['Fight again','gold','contestEnter()'],['Totem War','violet',"contestGo('War')"]]});
 }
 // Battle report against whoever defeated her last (or the top enemy fighter).
 function warReport(g){
@@ -820,9 +820,10 @@ function warPaint(){
 function warScene(box,g){
  const r=WonderGear,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),M=f=>[cl(f.x/100,.1,.9),cl(f.y/100,.19,.8)],owner=g.totems.map(t=>t.owner),hp=g.totems.map(()=>1);
  crwPlay(box,{bg:'comp-war-field',pw:1800/2160,size:.122,map:M,sim:()=>warGame||g,spots:g.totems.map(t=>[t.x/100,t.y/100]),
-  who:g.fighters.map(f=>({i:f.id,hero:f.hero,name:f.hero?heroNm():f.name,male:CRW_MEN.includes(f.name),ring:f.hero?'':r.warFactions[f.faction].color,bar:f.hero?'':r.warFactions[f.faction].color})),
+  ...(g.lobby?{at:()=>g.totems[g.faction].x/100,low:.5,fix:q=>{const V=q.H-44;return g.totems[g.faction].y/100+.03-((V<500?.62:.44)-.5)*V/q.ph}}:{}),
+  who:g.fighters.filter(f=>!f.off).map(f=>({i:f.id,hero:f.hero,name:f.hero?heroNm():f.name,male:CRW_MEN.includes(f.name),ring:f.hero?'':r.warFactions[f.faction].color,bar:f.hero?'':r.warFactions[f.faction].color})),
   foeOf:(f,L)=>{let b=null,d=r.warRules.reach*1.7;for(const o of L)if(o.faction!==f.faction&&!(o.dead>0)){const q=Math.hypot(o.x-f.x,o.y-f.y);if(q<d){d=q;b=o.id}}return b},
-  goal:f=>{const t=(warGame||g).totems[f.target];return t?[t.x/100,t.y/100]:null},
+  goal:f=>{if(g.lobby)return [g.totems[f.faction].x/100+(f.faction===2?0:f.faction?-.4:.4)];const t=(warGame||g).totems[f.target];return t?[t.x/100,t.y/100]:null},
   tap:(i,u,v)=>{const n=g.totems.findIndex(t=>Math.abs(t.x/100-u)<.11&&v<t.y/100+.05&&v>t.y/100-.2);if(n>=0)warSend(n)},
   things:(c,P,q)=>(warGame||g).totems.map((t,i)=>{const [x,y]=P(t.x/100,t.y/100);if(owner[i]!==t.owner){owner[i]=t.owner;q.fx.push({k:'beam',x,y,z:q.ph*.24,l:1.1,t:0,col:r.warFactions[t.owner].color})}hp[i]+=(t.hp/r.warRules.totemHp-hp[i])*.08;
    return [y+q.ph*.004,()=>{const im=artBitmap('comp-war-icons'),z=q.ph*.2,w=z*.5,col=r.warFactions[t.owner].color;c.globalAlpha=.5;c.drawImage(arfGlow(col),x-z*.55,y-z*.95,z*1.1,z*1.1);c.globalAlpha=1;if(im?.naturalWidth)c.drawImage(im,256*t.owner,0,256,256,x-z/2,y-z*.94,z,z);if(hp[i]<.995){const Y=y+z*.09;c.fillStyle='#3a2450';c.beginPath();c.roundRect(x-w/2-2,Y-2,w+4,11,6);c.fill();c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,Y,Math.max(7,w*hp[i]),7,4);c.fill()}}]})
@@ -845,13 +846,12 @@ function cityContest(){
   const box=document.querySelector('.crw-box');if(box?.prepend&&document.createElement)warScene(box,g);
   warPaint();return;
  }
- $('#main').innerHTML=`<section class="satchel tw tw-lobby" style="background-image:url('${artPath('comp-war-key')}')"><div class="satchel-top"><strong>Totem War</strong>${medals}${sumChip(uiIcon('gold'),S.gold,'Gold')}</div>
- <div class="tw-stage"><p class="tw-when">Open every day · rewarded fights today: <b>${v.runs} / ${w.daily}</b></p><button class="maw-help" aria-label="Rules" onclick="warRulesShow()">${denPlain}?</button>
-  <button class="tw-side" onclick="warRankShow()">${denPlain}${warIcon(7)}Ranking<br>Rewards</button><p class="tw-best">Best: <b>${v.best}</b> points · first places: <b>${v.wins}</b></p></div>
- <div class="tw-preview"><h3>Reward Preview</h3><div>${warIcon(3)}${bagIcon('chest2')}${bagIcon('wish')}${bagIcon('exp1')}</div></div>
- <div class="tw-sides">${r.warFactions.map((f,i)=>`<button aria-pressed="${i===warFaction}" style="--tone:${f.color}" onclick="warPick(${i})">${denPlain}${warIcon(4+i)}${f.name}</button>`).join('')}</div>
- <div class="tw-enter"><button class="tw-shop" onclick="contestGo('Shop')">${denPlain}${warIcon(3)}Contest<br>Shop</button><button class="den-gold" onclick="contestEnter()">${denPlain}Enter${v.runs>=w.daily?'<small>practice</small>':''}</button></div>
- <div class="satchel-nav well-nav"><button data-back aria-label="Back" onclick="contestLeave()">‹</button></div></section>`;
+ warGame=null;const g=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),heroNm(),S):null),paid=v.runs<w.daily;g.over=g.lobby=true;   // the three teams stand around their totems and wait
+ const mw=$('#main')?.clientWidth||900,mh=$('#main')?.clientHeight||1200,slim=mw<561,k=slim?.62:1;if(g.faction!==2&&(slim||mw>mh||mh<1000))g.fighters.forEach(f=>{f.off=f.faction===2});g.fighters.forEach(f=>{const T=g.totems[f.faction],n=f.id-g.fighters.find(x=>x.faction===f.faction).id,side=f.faction===0?1:f.faction===1?-1:0,[a,b]=side?[[2,9],[14,6],[25,8],[-9,5],[12,-3]][n]:(g.faction===2?[[2,9],[13,6],[-12,6],[23,3],[-23,3]]:[[2,-12],[13,-15],[-12,-14],[23,-10],[-23,-10]])[n];f.x=T.x+a*(side||1)*k;f.y=T.y+b*(slim?.8:1)})
+ const box=lbyPage({cls:'lby-war',bg:'comp-war-field',me:arfCard(esc(heroNm()),'⚔ '+gldPower(Math.round(stats().power))),foe:arfCard('Totem War','Hold the totems'),
+  row:r.warFactions.map((f,i)=>[warIcon(4+i),f.name,'warPick('+i+')',i===warFaction]),line:(paid?`Rewarded fights <b>${v.runs}/${w.daily}</b>`:'<b>Practice</b> · rewards tomorrow')+(v.best?` · Best <b>${v.best}</b> points`:''),
+  play:['Enter','contestEnter()'],pics:[['medal','Armory',"contestGo('Shop')"],['gift','Prizes','warRankShow()'],['scroll','Rules','warRulesShow()']]});
+ if(box?.prepend&&document.createElement)warScene(box,g);crwBar(0,100);crwBar(1,100);
 }
 
 // ---- Social room: Chat, Friends, Mail, Thank-you Note (rules: WonderGear.social*, chat*, mail*) ---------------------
@@ -1197,10 +1197,9 @@ function duelInspirePop(){
 function duelInspireNow(n){if(WonderGear.duelInspire(S,n)){save();duelInspirePop();cityContest()}else toast('Not enough prisms, or the cap is reached.')}
 function duelRankPop(){
  const r=WonderGear,v=r.duelState(S),q=r.duelQualRank(S),me=Math.round(stats().power);
- const row=(no,name,pts,pow,mine)=>`<div class="duel-rk ${mine?'me':''}"><b class="duel-no n${Math.min(no,4)}">${no||'–'}</b><span>${name}</span><em>Points: <i>${pts}</i></em><small>⚔ ${gldPower(pow)}</small></div>`;
- popup(`<h2>Qualification Rankings</h2><div class="duel-rks">${q.top.slice(0,20).map((a,i)=>row(i+1,esc(a.name)+' <small>AI</small>',a.now,Math.round(me*a.pow),false)).join('')}</div>${row(q.rank,esc(heroNm()),v.pts,me,true)}<p class="duel-note">Adventurers who fought and rank in the top <b>${r.duelRules.promote}</b> enter the group stage.</p>`);
+ popup(`<h2>Ranking</h2><p>The top <b>${r.duelRules.promote}</b> go on</p>${lbyRows(q.top.slice(0,20).map((a,i)=>({n:i+1,name:a.name,v:a.now})))}${lbyRows([{me:1,n:q.rank||'–',v:v.pts}])}`);
 }
-function duelRewardsPop(){bagArtVars();let from=1;popup('<h2>Ranking Rewards</h2><div class="war-ranks duel-rw">'+WonderGear.duelRanks.map(x=>{const label=x.to>1e6?x.label:x.label;from=x.to+1;return '<div><b>'+label+'</b>'+warPrizes(x.items)+'</div>'}).join('')+'</div><p>Sent by mail when the Peak Game ends.</p>')}
+function duelRewardsPop(){bagArtVars();let from=1;popup('<h2>Ranking Rewards</h2><div class="war-ranks duel-rw"><div><b>Each match</b>'+warPrizes(WonderGear.duelPart)+'</div>'+WonderGear.duelRanks.map(x=>{const label=x.to>1e6?x.label:x.label;from=x.to+1;return '<div><b>'+label+'</b>'+warPrizes(x.items)+'</div>'}).join('')+'</div><p>Sent by mail when the Peak Game ends.</p>')}
 function duelPick(k){
  const r=WonderGear,R=r.duelRules,pk=r.duelPeak(S),p=pk.players[k],v=r.duelState(S),rd=pk.rounds.find(x=>!x.revealed),m=rd?.matches.find(x=>x.a===k||x.b===k);
  const canBet=v.stage==='peak'&&m&&!m.mine&&!Object.hasOwn(v.bets,rd.k),canGuess=v.day<=R.peakDay&&v.guess===undefined&&!pk.rounds[0]?.revealed;
@@ -1210,14 +1209,14 @@ function duelBetNow(round,k){if(WonderGear.duelBet(S,round,k)){save();$('#modal'
 function duelGuessNow(k){if(WonderGear.duelGuess(S,k)){save();$('#modal').close();cityContest();toast('Champion guess saved.')}}
 // The fight window: both fighters, HP bars and the blows one by one, then the result.
 function duelShow(f,title,after){
- const out=()=>popup(`<h2>${title}</h2><div class="duel-end">${f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>'}<p>${esc(f.foe.name)} · ⚔ ${gldPower(f.foe.power)}</p><p class="duel-out">${(after||'').replace(/^<br>/,'')}</p></div>${f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):''}`);
+ const again=duelTab!=='Ultimate'&&typeof Marks==='object'&&Marks.duel()===duelTab,out=()=>resultShow({win:f.win,title:f.win?'Victory!':'Defeat',kicker:title,body:(after?`<p>${after.replace(/^<br>/,'')}</p>`:'')+(f.items?`<div class="bag-gains">${warPrizes(f.items)}</div>`:'')+(f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):''),buttons:again?[['Next match','gold','duelMatch()'],['Star Duel','violet','']]:[['OK','gold','']]});
  if(!f.acts||typeof arfDuel!=='function')return out();
  arfDuel({foe:arfOf(f.foe.name),cards:[arfCard(esc(heroNm()),esc(title)),arfCard(esc(f.foe.name)+' <em>AI</em>','⚔ '+gldPower(f.foe.power))],acts:f.acts,win:f.win,bg:'comp-war-field',y:.6,hp:[f.hp0??1,1],done:out});
 }
 function duelReport(f){const lines=Pvp.report(f.me,f.them,{st:f.st}),tip=Pvp.tip(f.me,f.them),b=f.build||Pvp.builds[4];return `<div class="ar-rep duel-rep"><h4>Battle report</h4><p class="ar-rep-foe">${esc(f.foe.name)}: <b>${b.name}</b> · ${b.line}</p><ul>${lines.map(l=>`<li class="${l.ok?'ok':'bad'}">${l.ok?'▲':'▼'} ${esc(l.t)}</li>`).join('')}</ul>${tip.best?`<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>`:''}</div>`}
 function duelMatch(){
  const r=WonderGear,v=r.duelState(S);let f=null,title='',after='';
- if(duelTab==='Qualification'){f=r.duelQualFight(S);title='Qualification · Match '+r.duelState(S).n;if(f)after=`<br>+${f.pts} points · participation reward in the bag`}
+ if(duelTab==='Qualification'){f=r.duelQualFight(S);title='Qualification · Match '+r.duelState(S).n;if(f)after=`<br>+${f.pts} points`}
  else if(duelTab==='Group'){f=r.duelGroupFight(S);title='Group stage · Round '+r.duelState(S).g.length;if(f)after=f.win?'<br>+'+r.duelRules.groupWin+' points':''}
  else if(duelTab==='Peak'||duelTab==='Ultimate'){f=r.duelPeakFight(S);if(f){title=['Round of 32','Round of 16','Group final','Semi-final','Final'][f.round];after=f.win?'<br>HP for the next round: '+r.duelState(S).php+'%':'<br>Out of the Peak Game.'}}
  if(f&&typeof trailTick==='function')trailTick('duel');
@@ -1227,11 +1226,11 @@ function duelMatch(){
 // Peak Game board (user photos 2026-11-22): four groups of eight, each a small bracket of round-faces around a VS
 // emblem; the four group winners meet in the Ultimate Showdown (semi-finals and final, with champion betting).
 let duelPeakGroup=null,duelClock=0;
-const duelSpots=[[13,9],[13,37],[87,9],[87,37],[13,63],[13,91],[87,63],[87,91]],duelMid=[[36,23],[64,23],[36,77],[64,77]],duelCore=[[50,36],[50,64]];
+const duelSpots=[[13,9],[13,37],[87,9],[87,37],[13,63],[13,91],[87,63],[87,91]],duelMid=[[36,23],[64,23],[36,77],[64,77]],duelCore=[[50,29],[50,71]];
 function duelFace(pk,k,cls=''){
  if(k===null||k===undefined)return `<span class="duel-face unknown ${cls}"><i>?</i></span>`;
- const p=pk.players[k];if(p.me)return `<span class="duel-face me ${cls}"><img src="${reinaLookPath(false)}" alt=""></span>`;
- const h=[...p.name].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);return `<span class="duel-face ${cls}" style="--hue:${h}"><i>${esc(p.name[0])}</i></span>`;
+ const p=pk.players[k];if(p.me)return `<span class="duel-face me ${cls}">${portrait('reina')}</span>`;
+ const a=typeof arfOf==='function'&&arfOf(p.name);return `<span class="duel-face ${cls}">${a?`<img src="${artPath(HERO_ART[a.cls].art+'-face-'+a.look)}" alt="">`:`<i>${esc(p.name[0])}</i>`}</span>`;
 }
 const duelShort=(pk,k)=>k===null||k===undefined?'This round':pk.players[k].me?esc(heroNm()):esc(pk.players[k].name.split(' ')[0])+' <small>AI</small>';
 function duelCountdown(v){
@@ -1264,7 +1263,7 @@ function duelChampPop(){
  const r=WonderGear,pk=r.duelPeak(S),v=r.duelState(S),last=[...pk.rounds].reverse().find(x=>x.revealed);
  const alive=last?last.matches.map(m=>m.win).filter(k=>k!==null):pk.players.map((_,k)=>k);
  const open=v.guess===undefined&&!pk.rounds[3]?.revealed&&v.day<=r.duelRules.peakDay;
- popup(`<h2>Champ Betting</h2><p>Guess the champion before the semi-finals are decided. A right guess pays <b>${fmt(r.duelRules.guessPay)}</b> gold.</p>${v.guess!==undefined?`<p>Your bet is on: <b>${duelWho(pk,v.guess)}</b></p>`:''}
+ popup(`<h2>Who will win?</h2><p>A right guess pays <b>${fmt(r.duelRules.guessPay)}</b> gold.</p>${v.guess!==undefined?`<p>Your bet is on: <b>${duelWho(pk,v.guess)}</b></p>`:''}
  <div class="duel-champs">${alive.map(k=>`<button ${open?'':'disabled'} onclick="duelGuessNow(${k})">${denPlain}${duelFace(pk,k)}<b>${duelShort(pk,k)}</b></button>`).join('')}</div>${open?'':'<p class="duel-note">Champion betting is closed.</p>'}`);
 }
 function duelRecordPop(){
@@ -1272,59 +1271,39 @@ function duelRecordPop(){
  const peak=pk.rounds.flatMap(rd=>rd.matches.filter(m=>m.mine&&m.win!==null).map(m=>`<div class="${m.win===0?'me':''}"><b>${names[rd.k]}</b><span>vs ${duelWho(pk,m.a===0?m.b:m.a)}</span><em>${m.win===0?'Win':'Loss'}</em></div>`));
  popup(`<h2>Record</h2><div class="gld-board"><div><b>Qual.</b><span>${v.n} fights · ${v.w} wins · ${v.pts} points</span><em></em></div>${v.g.length?`<div><b>Group</b><span>${v.g.filter(x=>x).length} wins · ${v.g.filter(x=>!x).length} losses</span><em></em></div>`:''}${peak.join('')}</div>`);
 }
-function duelBigTabs(pk,v,R){
- if(duelTab==='Peak'){
-  const mine=pk.inn?0:-1;if(duelPeakGroup===null)duelPeakGroup=mine>=0?0:0;const g=duelPeakGroup;
-  const canMatch=v.stage==='peak'&&pk.myRound>=0&&pk.myRound<3;
-  return {main:`<div class="duel-ghead"><b>Group ${g+1}</b><small>${pk.inn?pk.meAlive?'You fight in Group 1 · HP '+v.php+'%':'You are out of the Peak Game':'Tap a player to bet'}</small></div>${duelBoard(pk,g)}`,
-   bar:`<div class="duel-gtabs">${[0,1,2,3].map(i=>`<button ${i===g?'aria-current="page"':''} onclick="duelPeakGroup=${i};cityContest()">${denPlain}Group ${i+1}</button>`).join('')}</div>`,canMatch};
- }
- const semis=pk.rounds[3],fin=pk.rounds[4],w=m=>m?.win??null;
- const finalists=fin?[fin.matches[0].a,fin.matches[0].b]:[null,null],champ=pk.champion;
- const fig=(k,side)=>`<div class="duel-fin ${side}">${k!==null&&pk.players[k].me?`<img src="${reinaLookPath(false)}" alt="">`:`<img class="shade" src="${reinaLookPath(false)}" alt="">`}${champ!==null&&champ===k?'<b class="duel-crown">' + wico('crown') + '</b>':''}
-  ${k!==null&&fin&&!fin.revealed&&!pk.players[k].me?`<button class="duel-bet" onclick="duelPick(${k})">${denPlain}Bet</button>`:''}</div>`;
- const canMatch=v.stage==='peak'&&pk.myRound>=3;
- return {main:`<div class="duel-ult">${fig(finalists[0],'l')}${fig(finalists[1],'r')}
-  <div class="duel-band"><span>${duelFace(pk,finalists[0])}<b>${finalists[0]===null?'Undetermined':duelWho(pk,finalists[0])}</b></span><i>VS</i><span><b>${finalists[1]===null?'Undetermined':duelWho(pk,finalists[1])}</b>${duelFace(pk,finalists[1])}</span></div></div>`,
-  bar:`<div class="duel-panel duel-champ"><h3>Champ Betting<button class="duel-q" onclick="duelInfo('Peak')">${denPlain}?</button></h3><p>Successful guess wins: ${uiIcon('gold')} <b>${fmt(R.guessPay)}</b></p><p>Your bet is on: <b>${v.guess===undefined?'—':duelWho(pk,v.guess)}</b></p>
-  ${semis?`<p class="duel-semis">${semis.matches.map(m=>[m.a,m.b].map(k=>m.win===k?'<b>'+duelWho(pk,k)+' ✓</b>':duelWho(pk,k)).join(' vs ')).join('<br>')}</p>`:'<p class="duel-semis">The four group winners of the Peak Game meet here: semi-finals, then the final.</p>'}</div>`,canMatch,champBtn:true};
-}
+// Every page of Star Duel is the arena itself: she and whoever comes next, or the board of the Peak Game.
 function duelRoom(){
  const r=WonderGear,R=r.duelRules;warArtVars();bagArtVars();
  const paid=r.duelSettle(S);if(paid.mail&&r.duelPlace(S)===1&&typeof titleGrant==='function')titleGrant('duel');if(paid.gold||paid.mail){save();if(!paid.mail)toast('Bets paid: +'+fmt(paid.gold)+' gold')}
- const v=r.duelState(S),q=r.duelQualRank(S),st=stats(),place=r.duelPlace(S);
+ const v=r.duelState(S),q=r.duelQualRank(S),power=Math.round(stats().power),d=n=>duelDate(v.start+n*864e5);
  if(!['Qualification','Group','Peak','Ultimate'].includes(duelTab))duelTab='Qualification';
- let panel='',canMatch=false,matchNote='';
- if(duelTab==='Qualification'){
-  canMatch=v.stage==='qual'&&v.n<R.matches;matchNote=v.stage!=='qual'?'Closed':v.n>=R.matches?'Done':'';
-  panel=`<h3>Qualification <small>Top ${R.promote} go on</small><button class="duel-q" onclick="duelInfo('Qualification')">${denPlain}?</button></h3>
-  <div class="duel-stats"><span>Your place:</span><b>${q.rank||'—'}</b><span>Fights left:</span><b>${R.matches-v.n}</b><span>Match Points:</span><b>${v.pts}</b><span>Win Rate:</span><b>${v.n?Math.round(v.w/v.n*100):0}%</b></div>
-  <i class="gld-bar duel-hp"><u style="width:${v.n/R.matches*100}%"></u><em>Matches ${v.n} / ${R.matches}</em></i>
-  <div class="duel-part"><span>Participation Rewards</span>${Object.entries(r.duelPart).map(([id,n])=>`<span class="bag-gain" style="--rarity:${bagHue(r.bagItemById[id].rarity)}">${bagIcon(id)}<b>×${n}</b></span>`).join('')}</div>`;
- }else if(duelTab==='Group'){
-  const g=r.duelGroup(S);
-  if(!g)panel=`<h3>Group Stage<button class="duel-q" onclick="duelInfo('Group')">${denPlain}?</button></h3><p class="duel-note">${v.stage==='qual'?'Opens on '+duelDate(v.start+R.groupDay*864e5)+' for the top '+R.promote+' of the qualification.':'Only the top '+R.promote+' of the qualification play here. Your rank: '+(q.rank||'—')+'.'}</p>`;
-  else{canMatch=v.stage==='group'&&g.next!==null;matchNote=v.stage!=='group'?'Closed':g.next===null?'Done':'';
-   panel=`<h3>Your Group · Round ${Math.min(v.g.length+1,R.groupSize-1)}/${R.groupSize-1}<button class="duel-q" onclick="duelInfo('Group')">${denPlain}?</button></h3><div class="duel-table">${g.standing.map((m,i)=>`<div class="${m.me?'me':''} ${i<2?'up':''}"><b>${i+1}</b><span>${m.me?esc(heroNm()):esc(m.name)+' <small>AI</small>'}</span><em>${m.won}–${m.lost}</em><i>${m.pts}</i></div>`).join('')}</div>
-   <p class="duel-note">${g.next!==null?'Next: '+esc(g.members[g.next].name)+' AI':g.top2?'Top two: you enter the Peak Game!':'The group is over.'}</p>`}
+ const T=duelTab,info=T==='Ultimate'?'Peak':T,now={qual:'Qualification',group:'Group',peak:'Peak'}[v.stage],bg='comp-war-field',
+  row=[['Qualification',4,'Qualify'],['Group',5,'Group'],['Peak',6,'Peak'],['Ultimate',7,'Final']].map(([t,i,n])=>[warIcon(i),n,`duelGo('${t}')`,t===T,t===now&&Marks.duel()===t]);
+ let foe=null,line='',play=['Match','duelMatch()',true],tail=[],html='',cards=null,two=null;
+ const leader=()=>{const a=q.top[0];return {name:a.name,power:Math.round(power*a.pow),sub:a.now+' points'}};
+ if(T==='Qualification'){
+  const open=v.stage==='qual',more=open&&v.n<R.matches;foe=more&&r.duelNext(S)||leader();
+  line=open?`Match <b>${Math.min(v.n+1,R.matches)}/${R.matches}</b> · <b>${v.pts}</b> points${q.rank?` · Place <b>${q.rank}</b>`:''}`:`Next season <b>${d(R.period)}</b>`+(q.rank?` · Your place <b>${q.rank}</b>`:'');
+  play=['Match','duelMatch()',!more];tail=[['cup','Ranking','duelRankPop()']];
+ }else if(T==='Group'){
+  const g=r.duelGroup(S),me=g?.standing.findIndex(m=>m.me);if(g&&g.next!==null){const m=g.members[g.next];foe={name:m.name,power:m.power}}else{const m=g?.standing.find(m=>!m.me);foe=m?{name:m.name,power:m.power,sub:m.pts+' points'}:leader()}
+  line=!g?v.stage==='qual'?`Opens <b>${d(R.groupDay)}</b> for the top <b>${R.promote}</b>`:`Only for the top <b>${R.promote}</b>`+(q.rank?` · Your place <b>${q.rank}</b>`:''):g.next!==null?`Round <b>${v.g.length+1}/${R.groupSize-1}</b> · Place <b>${me+1}</b> · The top two go on`:g.top2?'<b>You are in the Peak Game!</b>':`The group is over · Place <b>${me+1}</b>`;
+  play=['Match','duelMatch()',!g||g.next===null];tail=g?[['cup','Table','duelGroupPop()']]:[['cup','Ranking','duelRankPop()']];
+ }else{
+  const pk=r.duelPeak(S),[label,to]=duelCountdown(v),open=v.day<=R.peakDay&&!pk.rounds[3]?.revealed&&v.guess===undefined,fin=pk.rounds[4]?.matches[0],mine=v.stage==='peak'&&pk.myRound>=0&&(T==='Peak'?pk.myRound<3:pk.myRound>=3);
+  line=`<span class="duel-count" data-to="${to}">${label} <b></b></span>`+(pk.inn?pk.meAlive?` · Health <b>${v.php}%</b>`:' · You are out':'');
+  if(mine){const m=pk.rounds[pk.myRound].matches.find(x=>x.a===0||x.b===0),o=pk.players[m.a===0?m.b:m.a];play=['Match','duelMatch()',false];if(T==='Ultimate')foe={name:o.name,power:o.power}}else play=[v.guess===undefined?'Guess':'Your guess','duelChampPop()',!open&&v.guess===undefined];
+  if(T==='Peak'){if(duelPeakGroup===null)duelPeakGroup=0;html=`<div class="duel-peak"><div class="duel-gr">${[0,1,2,3].map(i=>`<button aria-pressed="${i===duelPeakGroup}" onclick="duelPeakGroup=${i};cityContest()">${denPlain}Group ${i+1}</button>`).join('')}</div>${duelBoard(pk,duelPeakGroup)}</div>`}
+  else if(!foe){const L=[...pk.rounds].reverse().find(x=>x.revealed),alive=(L?L.matches.map(m=>m.win):pk.players.map((_,k)=>k)).filter(k=>k!==null),[a,b]=fin?[fin.a,fin.b]:[...alive].sort((x,y)=>pk.players[y].power-pk.players[x].power),C=pk.champion,W=[a,b??fin?.b??1].map(k=>({k,p:pk.players[k]})),bet=k=>fin&&!fin.win&&C===null&&!pk.players[k].me?` <button class="duel-bt" onclick="duelPick(${k})">${denPlain}Bet</button>`:'';
+   cards=W.map(({k,p})=>arfCard((C===k?wico('crown')+' ':'')+(p.me?esc(heroNm()):esc(p.name)+' <em>AI</em>'),(C===k?'Champion':fin?'⚔ '+gldPower(p.power):'Favourite')+bet(k)));two=W.map(({p})=>p.me?arfMe():arfOf(p.name))}
  }
- const nav=`<div class="satchel-nav well-nav duel-nav"><button data-back aria-label="Back to Sky Contest" onclick="contestLeave()">‹</button>${[['Qualification',4],['Group',5],['Peak',6],['Ultimate',7]].map(([t,i])=>`<button ${t===duelTab?'aria-current="page"':''} onclick="duelGo('${t}')">${denPlain}${warIcon(i)}${t==='Peak'?'Peak Game':t==='Ultimate'?'Ultimate Showdown':t}</button>`).join('')}</div>`;
- const tool=(icon,label,click)=>`<button class="duel-tool" onclick="${click}">${denPlain}${icon}<small>${label}</small></button>`;
- if(duelTab==='Peak'||duelTab==='Ultimate'){
-  const pk=r.duelPeak(S),big=duelBigTabs(pk,v,R),[label,to]=duelCountdown(v);
-  $('#main').innerHTML=`<section class="satchel duel-room duel-big duel-t-${duelTab.toLowerCase()}" style="background-image:url('${artPath('comp-war-field')}')">
-  <div class="duel-time duel-count" data-to="${to}">${label}: <b></b><button class="duel-q" onclick="duelInfo('Peak')">${denPlain}?</button></div>
-  ${big.main}${big.bar}
-  <div class="duel-acts">${tool(warIcon(3),'Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()')}${big.champBtn?`<button class="den-gold duel-match" ${v.day<=R.peakDay&&!pk.rounds[3]?.revealed?'':'disabled'} onclick="duelChampPop()">${denPlain}${v.day<=R.peakDay&&!pk.rounds[3]?.revealed?'Champ Betting':'Bets closed'}</button>`:`<button class="den-gold duel-match" ${big.canMatch?'':'disabled'} onclick="duelMatch()">${denPlain}${big.canMatch?'Match':pk.inn?pk.meAlive?'Wait':'Out':'Watch'}</button>`}${big.champBtn&&big.canMatch?`<button class="den-gold duel-match" onclick="duelMatch()">${denPlain}Match</button>`:tool(bagIcon('chest3'),'Rewards','duelRewardsPop()')}${tool(warIcon(7),'Record','duelRecordPop()')}</div>
-  ${nav}</section>`;duelClockOn();return;
- }
- $('#main').innerHTML=`<section class="satchel duel-room duel-t-${duelTab.toLowerCase()}" style="background-image:url('${artPath('comp-war-field')}')">
-  <div class="duel-time">${duelWindow(v)}</div>
-  <div class="duel-hero"><small>Lv ${level()} ${esc(heroNm())}</small><img src="${reinaLookPath(false)}" alt="Reina"><b>⚔ ${fmt(Math.round(st.power))}</b></div>
-  <div class="duel-panel">${panel}</div>
-  <div class="duel-acts">${tool(warIcon(3),'Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()')}<button class="den-gold duel-match" ${canMatch?'':'disabled'} onclick="duelMatch()">${denPlain}${canMatch?'Match':matchNote||'Match'}</button>${tool(warIcon(7),'Rankings','duelRankPop()')}${tool(bagIcon('chest3'),'Rewards','duelRewardsPop()')}</div>
-  ${nav}</section>`;
+ if(foe){cards=[arfCard(esc(heroNm()),'⚔ '+gldPower(power)),arfCard(esc(foe.name)+' <em>AI</em>',foe.sub||'⚔ '+gldPower(foe.power))];two=[arfMe(),arfOf(foe.name)]}
+ const box=lbyPage({cls:'lby-duel dt-'+T.toLowerCase(),bg,me:cards?.[0],foe:cards?.[1],html,row,line,play,
+  pics:[['star','Inspire '+v.insp+'/'+R.inspMax,'duelInspirePop()'],['gift','Prizes','duelRewardsPop()'],...(tail.length?tail:[['cup','Ranking','duelRankPop()']]),['book','Record','duelRecordPop()'],['scroll','Rules',`duelInfo('${info}')`]]});
+ if(two){const m=$('#main');lbyTwo(box,bg,two[0],two[1],m?.clientWidth<561?m.clientHeight<700?.43:.5:m?.clientHeight<500?.66:.58)}else if(box?.prepend&&T==='Peak')box.classList.add('board');
+ duelClockOn();
 }
+function duelGroupPop(){const g=WonderGear.duelGroup(S);if(!g)return;popup(`<h2>Your Group</h2>${lbyRows(g.standing.map((m,i)=>({me:m.me,n:i+1,name:m.name,sub:m.won+'–'+m.lost,v:m.pts})))}<p>The top two go on.</p>`)}
 
 let petStripReset=false,petPage='Formation',petFocus=null,emblemFilter='All',petBack='',petBackNext='',petPageNext='';
 // Open the Pets room on a page and pet from elsewhere (bag item cards, the home Power Up menu): openScreen reads both.

@@ -1488,8 +1488,8 @@ vm.runInContext(`{
  if(!H.mileDue(v).includes(0)||!H.claim(S,0,t)||H.claim(S,0,t))throw Error('Damage milestone once');
  if(!H.valid(S.hunt)||!valid(S))throw Error('Hunt save valid');
  const mail=S.social?.mail?.length||0,{due}=H.roll(S,2000,t+7*864e5);if(!due||!due.rank||S.hunt.dmg!==0||S.hunt.base!==2000)throw Error('Week settles');
- S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('sb-lobby'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Brawl fight');brawlStop();contestLeave();
- contestGo('Hunt');if(!$('#main').innerHTML.includes('sh-lobby'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Hunt fight');huntSkip();brawlStop();
+ S=defaults();go('cityContest');contestGo('Brawl');if(!$('#main').innerHTML.includes('lby-brawl'))throw Error('Brawl lobby');brawlEnter();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Brawl fight');brawlStop();contestLeave();
+ contestGo('Hunt');if(!$('#main').innerHTML.includes('lby-hunt'))throw Error('Hunt lobby');huntGo();if(!$('#main').innerHTML.includes('crw-box'))throw Error('Hunt fight');huntSkip();brawlStop();
  if(!contestList().includes("contestGo('Brawl')")||!contestList().includes("contestGo('Hunt')"))throw Error('Contest list opens both');
  if(!valid(S))throw Error('Save valid after brawl and hunt');
 }`,context);
@@ -2265,10 +2265,10 @@ vm.runInContext(`
  for(const bad of [{medals:-1},{runs:3},{day:'x'},{best:1.5}])if(valid({...S,contest:{...S.contest,...bad}}))throw Error('Invalid contest accepted '+JSON.stringify(bad));
  // Screens: Gameplay > Sky Contest > Totem War lobby, fight, result, shop, and back.
  S=defaults();openScreen('cityGameplay');playSection=4;cityGameplay();if(!$('#main').innerHTML.includes('Totem War')||!$('#main').innerHTML.includes('gp-banner'))throw Error('Sky Contest list');
- contestGo('War');let html=$('#main').innerHTML;if(!html.includes('Reward Preview')||!html.includes('warPick(2)')||!html.includes('contestEnter()'))throw Error('Lobby');
+ contestGo('War');let html=$('#main').innerHTML;if(!html.includes('lby-war')||!html.includes('warPick(2)')||!html.includes('contestEnter()'))throw Error('Lobby');
  warPick(2);contestEnter();if(contestPage!=='Fight'||warGame.faction!==2||!warPaid||!$('#main').innerHTML.includes('tw-goto'))throw Error('Enter');
  warSend(0);if(r.warHero(warGame).order!==0)throw Error('Send Reina');warSend(-1);if(r.warHero(warGame).order!==null)throw Error('Auto');
- for(let i=0;i<400&&!warGame.over;i++)warTick();if(!warGame.settled||!$('#modalBody').innerHTML.includes('points')||r.contestState(S).runs!==1)throw Error('Fight ends and settles');
+ let warEnd=null;{const was=resultShow;resultShow=o=>{warEnd=o};for(let i=0;i<400&&!warGame.over;i++)warTick();resultShow=was}if(!warGame.settled||!warEnd?.buttons.length||!warEnd.body.includes('lby-list')||r.contestState(S).runs!==1)throw Error('Fight ends and settles');
  contestGo('Shop');if(!$('#main').innerHTML.includes('Badger’s Armory'))throw Error('Shop page');shopAsk(shopWares.findIndex(w=>w.k==='wish'));if(!$('#modalBody').innerHTML.includes('shopBuy('))throw Error('Shop card');
  contestLeave();if(contestPage!=='War')throw Error('Shop returns to the lobby');contestLeave();if(screen!=='cityGameplay'||playSection!==4)throw Error('Lobby returns to Sky Contest');
 }
@@ -2504,8 +2504,8 @@ vm.runInContext(`
  if(r.duelState(S,A+14*D).n!==0)throw Error('New season');
  for(const bad of [{n:99},{w:20},{insp:9},{g:[2]},{p:[1,1,1,1,1,1]},{bets:{9:1}},{guess:40},{done:999}])if(valid({...S,duel:{...S.duel,...bad}}))throw Error('Invalid duel accepted '+JSON.stringify(bad));
  // Screens.
- S=defaults();contestGo('Duel');if(!$('#main').innerHTML.includes('duel-room'))throw Error('Duel room');
- for(const t of ['Qualification','Group','Peak','Ultimate']){duelGo(t);if(!$('#main').innerHTML.includes('duel-t-'+t.toLowerCase()))throw Error('Duel tab '+t)}
+ S=defaults();contestGo('Duel');if(!$('#main').innerHTML.includes('lby-duel'))throw Error('Duel room');
+ for(const t of ['Qualification','Group','Peak','Ultimate']){duelGo(t);if(!$('#main').innerHTML.includes('dt-'+t.toLowerCase()))throw Error('Duel tab '+t)}
  if(!contestList().includes("duelGo('Qualification')"))throw Error('Star Duel open in Sky Contest');
 }
 `,context);
