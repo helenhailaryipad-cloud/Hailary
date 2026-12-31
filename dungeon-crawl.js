@@ -452,7 +452,7 @@ function crawlNumber(c,p){
 function drawPetUlt(c,g,LH,OY){
  const u=g.ult;if(!u)return;const t=g.clock-u.at;if(t<0||t>PET_ULT_S)return;
  const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),slide=motionAllowed()?(1-ease(t/.3))*760:0,fade=t>PET_ULT_S-.35?(PET_ULT_S-t)/.35:1;
- const K=crawlHudK(),cy=K>1.15&&g.mode!=='stage'?crawlSafe().t+8+62*K+74:OY+(LH-OY>900||g.mode==='stage'&&LH-OY>560?478:440),/* where nobody stands (2026-12-30): on the empty floor below the fighters, on a phone (skills and list lie there) between the cards and their heads */rgb=petEvoRgba(u.col,1).slice(5,-3);
+ const K=crawlHudK(),cy=(K>1.15||g.mode==='cloud'&&(document.querySelector('#stage')?.clientWidth||1000)<1000)&&g.mode!=='stage'?crawlSafe().t+8+62*K+74:OY+(LH-OY>900||g.mode==='stage'&&LH-OY>560?478:440),/* where nobody stands (2026-12-30): on the empty floor below the fighters, on a phone (skills and list lie there) between the cards and their heads */rgb=petEvoRgba(u.col,1).slice(5,-3);
  c.save();c.globalAlpha=Math.max(0,fade);c.translate(slide,0);
  // ribbon
  c.beginPath();c.moveTo(-10,cy-30);c.lineTo(740,cy-40);c.lineTo(740,cy+36);c.lineTo(-20,cy+30);c.closePath();
