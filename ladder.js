@@ -213,7 +213,7 @@ function ladderState() {
   }
   return v;
 }
-const ladderHonor = (cls = '') => `<i class="ar-coin ${cls}" aria-hidden="true">✦</i>`;
+const ladderHonor = (cls = '') => `<i class="ar-coin ${cls}" aria-hidden="true"></i>`;
 const ladderFig = (f, cls = '') => `<img class="${cls}${f.fig > Ladder.figs ? ' cl' : ''}" src="${artPath(Ladder.fig(f.fig).src)}" alt="">`;
 function ladderClockText(ms) { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
 function ladderTick() {

@@ -207,7 +207,7 @@ const SHOPS = {
   pact: { name: 'Squirrel Hollow', bar: 'Hollow', art: 'shop-pact', at: 'pactOpen()', ico: () => pcCoinIco(), money: () => [[pcCoinIco(), Pact.read(S).coin || 0]], time: shopWeekly,
     extra: () => { const n = Pact.annDue(S); return Pact.on(S) ? `<button class="shp-do" ${n > 0 ? 'data-mk="1"' : 'disabled'} onclick="pcAnn()">${denPlain}${n > 0 ? 'Anniversary gift' : `Gift in ${Pact.annDays - (Pact.days(S) - 1) % Pact.annDays} days`}</button>` : ''; },
     wares: () => Pact.wares.map(w => { const O = Pact.outfits[w.item], why = Pact.wareWhy(S, w), coins = why === 'Not enough Friendship Coins'; return { ...(w.item === 'mirShard' ? shopItem('mirShard', {}) : { ico: O ? `<img class="shp-fit" src="${artPath(heroPainted() ? heroPainted().art + '-look-' + w.item : 'fit-icon-' + w.item)}" alt="">` : pcIco(w.item), hue: O ? '#ffb54a' : '#ff9ac0', name: O ? O.name : Vow.names[w.item], text: O ? 'One more copy makes this outfit stronger.' : 'A treat for Two Wings.' }), k: w.id, n: w.n || 1, left: Pact.left(S, w), lim: w.limit, price: w.coin, many: true, cur: pcCoinIco(), have: Pact.read(S).coin || 0, lock: why && !coins && Pact.left(S, w) > 0 ? (O ? 'Outfit first' : 'Not yet') : '', no: why, buy: () => { const r = Pact.buy(S, w.id); return r.ok || r.why; } }; }) },
-  furniture: { name: 'Furniture', bar: 'Furniture', at: "yardOpen('shop')", ico: () => `<img src="${artPath('yard-f-armchair')}" alt="">`, open: () => { yardOpen('shop'); if (screen === 'yard') ydShop(); }, screen: 'yard' },
+  furniture: { name: 'Beaver’s Lodge', bar: 'Lodge', at: "yardOpen('shop')", ico: () => `<img src="${artPath('yard-f-armchair')}" alt="">`, open: () => { yardOpen('shop'); if (screen === 'yard') ydShop(); }, screen: 'yard' },
   bazaar: { name: 'Prism Bazaar', bar: 'Prisms', ico: () => uiIcon('prism'), dot: () => !!Topup.festDue?.(S), open: () => { topupTab = 'prisms'; go('topup'); }, screen: 'topup' }
 };
 // not on the bar while its system is closed (home hides closed systems too)
@@ -240,6 +240,9 @@ function shopCell(w, i) {
   return `<button class="shp-c${out ? ' out' : ''}${w.lock ? ' lock' : ''}" style="--rarity:${w.hue}" aria-label="${esc(w.name)}" onclick="${w.act && !out ? w.act : `shopAsk(${i})`}">${denPlain}<i class="shp-t">${w.ico}${w.n > 1 ? `<b>${STORE_SHORT(w.n)}</b>` : ''}${w.off && !out ? `<em>${w.off}</em>` : ''}${w.tick ? '<s></s>' : ''}</i>
     <strong>${esc(w.name)}</strong><small>${w.sub || (w.lim ? `Left <b>${w.left}</b>` : '')}</small><u class="${low ? 'low' : ''}">${out ? 'Sold out' : w.lock ? w.lock : w.cur + (typeof w.price === 'number' ? fmt(w.price) : w.price)}</u></button>`;
 }
+// the golden bar that leads from shop to shop (Furniture stands in it too: yard.js)
+function shopBar(now, ico = storeTry(SHOPS[now].ico, '')) { return `<div class="wing-bar shp-bar">${wingBar()}<div>${shopList().map(id => `<button class="${id === now ? 'on' : ''}" aria-pressed="${id === now}"${id !== now && shopDue(id) ? ' data-mk="1"' : ''} onclick="storeOpen('${id}')">${denPlain}<span class="wb-ic">${id === now ? ico : storeTry(SHOPS[id].ico, '')}</span><small>${SHOPS[id].bar}</small></button>`).join('')}</div></div>`; }
+function shopBarLook(bx = 0) { const b = document.querySelector('.shp-bar>div'), on = b?.querySelector?.('.on'); if (b && on) { b.scrollLeft = bx; if (on.offsetLeft < bx || on.offsetLeft + on.offsetWidth > bx + b.clientWidth) b.scrollLeft = on.offsetLeft - b.clientWidth / 2 + on.offsetWidth / 2; } }
 function showStore() {
   bagArtVars?.(); if (!SHOPS[shopNow] || SHOPS[shopNow].open || shopShut(shopNow)) shopNow = 'market';
   const s = SHOPS[shopNow], tab = shopSel(shopNow), ex = s.extra ? s.extra() : '', tabs = s.tabs?.() || [], key = shopNow + tab, keep = key === shopKey ? document.querySelector('.shp-g')?.scrollTop || 0 : 0, bx = document.querySelector('.shp-bar>div')?.scrollLeft || 0;
@@ -248,9 +251,8 @@ function showStore() {
     <div class="shp-w">${s.money().map(([i, n]) => `<span class="gml-w">${i}<b>${STORE_SHORT(n)}</b></span>`).join('')}</div><button data-back aria-label="Back" onclick="shopLeave()">‹</button>
     <h1>${s.name}</h1><p class="shp-time">${s.time()}</p>
     <div class="shp-f kit-plate">${tabs.length || ex ? `<div class="shp-row">${tabs.map(([id, n]) => `<button class="shp-tab ${id === tab ? 'on' : ''}" aria-pressed="${id === tab}" onclick="shopTabGo('${id}')">${denPlain}${n}</button>`).join('')}<i></i>${ex}</div>` : ''}<div class="shp-g">${shopWares.map(shopCell).join('')}</div></div>
-    <div class="wing-bar shp-bar">${wingBar()}<div>${shopList().map(id => `<button class="${id === shopNow ? 'on' : ''}" aria-pressed="${id === shopNow}"${id !== shopNow && shopDue(id) ? ' data-mk="1"' : ''} onclick="storeOpen('${id}')">${denPlain}<span class="wb-ic">${id === shopNow ? ico : storeTry(SHOPS[id].ico, '')}</span><small>${SHOPS[id].bar}</small></button>`).join('')}</div></div></section>`;
-  const g = document.querySelector('.shp-g'), b = document.querySelector('.shp-bar>div'), on = b?.querySelector?.('.on'); if (g) g.scrollTop = keep;
-  if (b && on) { b.scrollLeft = bx; if (on.offsetLeft < bx || on.offsetLeft + on.offsetWidth > bx + b.clientWidth) b.scrollLeft = on.offsetLeft - b.clientWidth / 2 + on.offsetWidth / 2; }
+    ${shopBar(shopNow, ico)}</section>`;
+  const g = document.querySelector('.shp-g'); if (g) g.scrollTop = keep; shopBarLook(bx);
   if (WonderAdventure.dealLeft(S)) storeTry(energyDealTick);
   clearInterval(shopTimer); shopTimer = setInterval(() => { const e = document.querySelector('.shp-time'); if (screen !== 'shop' || !e) return clearInterval(shopTimer); const t = SHOPS[shopNow].time(); if (e.dataset.t !== t) { e.innerHTML = t; e.dataset.t = t; } }, 15000);
 }
