@@ -178,10 +178,11 @@ function dungeonVictory(g){
  if(p.seals&&typeof denIcon==='function')tiles.push(tile(denIcon('misc',0,4,1),'+'+p.seals,'Seals','#9dffb0',tiles.length));
  if(p.vouchers&&typeof riteVoucherIcon==='function')tiles.push(tile(riteVoucherIcon(),'+'+p.vouchers,'Vouchers','#ffd98a',tiles.length));
  const items={};if(p.chest)items[p.chest[0]]=(items[p.chest[0]]||0)+p.chest[1];for(const [id,n] of loot.bag||[])items[id]=(items[id]||0)+n;for(const r of loot.rare||[])if(r.kind==='item')items[r.id]=(items[r.id]||0)+1;
- for(const [id,n] of Object.entries(items)){const it=WonderGear.bagItemById[id];if(it)tiles.push(tile(bagIcon(id),'×'+n,it.name,bagHue(it.rarity),tiles.length))}
+ for(const [id,n] of Object.entries(items)){const it=WonderGear.bagItemById[id];if(it)tiles.push(tile(bagIcon(id),n>1?'×'+n:'',it.name,bagHue(it.rarity),tiles.length))}
  if(p.card&&typeof Album!=='undefined'){const c=Album.card(p.card.id);if(c)tiles.push(tile(`<img class="bag-ico al-tileimg" src="${artPath(c.art)}" alt="">`,p.card.fresh?'New!':'+1',c.name+' card','#ffb35c',tiles.length))}
  if(loot.synthesis){const m=WonderGear.materialDefs.find(m=>m.id==='synthesis');tiles.push(tile(equipmentIcon(m.icon),'×'+loot.synthesis,m.name,m.color,tiles.length))}
- const gear=(loot.entries||[]).map(e=>equipmentCell(e,{compact:true})).join('');
+ for(const e of loot.entries||[]){const q=WonderGear.gearRanks[WonderGear.gearRank(e)],t=WonderGear.catalog[e.template];if(t)tiles.push(tile(gearArt(t)+(q.stars?`<em class="wr-st">${'<i></i>'.repeat(q.stars)}</em>`:''),'T'+t.tier,t.name+' · '+q.name,q.color,tiles.length))}
+ const gear='';
  const rare=(loot.rare||[]).map(x=>x.kind==='gear'?WonderGear.gearRanks[x.rank].name+' piece':WonderGear.bagItemById[x.id]?.name).filter(Boolean);
  const i=DUNGEONS.indexOf(d),next=DUNGEONS.slice(i+1).find(x=>level()>=x.recommended),again=!WonderGear.bossTryout(d.id),A=WonderAdventure,cost=A.bossEnergy(d.tier);
  const buttons=[];if(next)buttons.push(['Next guardian','gold',`resultClose();lobbyDungeon='${next.id}';launchBattle('dungeon','${next.id}')`]);
@@ -246,7 +247,7 @@ if(won&&g.mode==='dungeon'){
  // The fight no longer cuts to the lobby (user: "it just broke off"): the guardian bursts, the loot flies out of it
  // (drawn by drawCrawlVictory), then the result window lists every reward.
  save();if(g.bgRun){g.bgShow=()=>dungeonVictory(g);return}g.particles=[];if(g.crawl)g.crawl.shots=[];g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();battleHUD();
- setTimeout(()=>{if(game===g)dungeonVictory(g)},DUNGEON_WIN_SHOW);
+ winWait(g,()=>{if(game===g)dungeonVictory(g)});
  return;
 }
 if(!won&&g.mode==='dungeon'&&typeof resultShow==='function'){save();battleHUD();const tile=(icon,n,name,hue,i)=>`<span class="wr-prize" style="--rarity:${hue};--d:${.9+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`,d=g.dungeon,tryout=WonderGear.bossTryout(d.id);

@@ -299,7 +299,7 @@ function matSweepShow(all, cost = {}) {
   const lines = Object.entries(sum).slice(0, 6).map(([id, n], i) => `<span style="--d:${(i * .18).toFixed(2)}s">Obtain ${bagIcon(id)}<b>${esc(WonderGear.bagItemById[id]?.name || id)} ×${fmt(n)}</b></span>`).join('');
   resultShow({ win: true, title: 'Sweep complete', kicker: all.length + ' sweep' + (all.length === 1 ? '' : 's'), stars: 3,
     body: `<div class="md-obtain">${lines}</div><p class="md-got">Items Obtained</p><div class="bag-gains md-strip-gains">${Object.entries(sum).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('')}${bagGain({ kind: 'gold', n: gold })}${typeof cuTile === 'function' ? gear.map(p => cuTile(p)).join('') : ''}</div>
-      <p class="md-exp">${bagIcon('exp1')} Dew of Wisdom gained: <b>${fmt(exp1)}</b></p><p class="md-cost">Cost: <b>${costs}</b></p>`,
+      ${exp1?`<p class="md-exp">${bagIcon('exp1')} Dew of Wisdom gained: <b>${fmt(exp1)}</b></p>`:''}<p class="md-cost">Cost: <b>${costs}</b></p>`,
     buttons: [['Confirm', 'gold', '']] });
 }
 // Number of purchases (user photo): stepper, what her SVIP level allows today, and the next SVIP level that allows more.
