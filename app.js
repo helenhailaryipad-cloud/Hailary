@@ -1166,7 +1166,7 @@ let lastRegisteredCombatImage=null;
 // Reina's real face for the home profile ring: the worn look without wings, cropped to the head (alpha scan), cached
 // per look. Until it is ready the painted avatar shows; img.pf2-face is swapped when the crop is done.
 // Puts the worn look's face into a picture that was drawn with the avatar because the crop was not ready yet.
-function faceWhenReady(sel,scr,k=0){const img=document.querySelector?.(sel);if(!img||screen!==scr||k>10)return;const u=reinaFaceUrl();if(u){if(img.getAttribute('src')!==u)img.src=u;return}setTimeout(()=>faceWhenReady(sel,scr,k+1),400)}
+function faceWhenReady(sel,scr,k=0){const img=document.querySelector?.(sel);if(!img||screen!==scr||k>10)return;const u=reinaFaceUrl();if(u){if(img.tagName==='image')img.setAttribute('href',u);else if(img.getAttribute('src')!==u)img.src=u;return}setTimeout(()=>faceWhenReady(sel,scr,k+1),400)}
 const reinaFaceCache=new Map();
 function reinaFaceUrl(){
  if(typeof heroSaber==='function'&&heroSaber())return artPath(heroArt('face'));
