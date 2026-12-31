@@ -37,6 +37,7 @@ vm.runInContext(fs.readFileSync('src/realms.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/materials.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/compup.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/arenafight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
@@ -1547,7 +1548,7 @@ vm.runInContext(`{
  if(!$('#main').innerHTML.includes('gw-board')||($('#main').innerHTML.match(/class="gw-fort/g)||[]).length!==9)throw Error('War map renders nine strongholds');
  if(!guildNav().includes("guildGo('War')"))throw Error('Guild bar opens Guild War');
  gwFort(4);gwRanking();gwMeritBoard();gwRewards();gwReport();gwRules();gwBuyAsk();
- const w=S.gwar,i=[1,3,5,7].find(n=>GuildWar.reachable(w,0,n));if(i!==undefined){gwAttack(i);if(!$('#main').innerHTML.includes('gw-arena'))throw Error('War fight');gwSkip();gwStop()}
+ const w=S.gwar,i=[1,3,5,7].find(n=>GuildWar.reachable(w,0,n));if(i!==undefined){gwAttack(i);if(!gwPlay?.done)throw Error('War fight');gwStop()}
  gwPlay=null;guildWarRoom();gwHold();
  delete S.guild;guildWarRoom();if(!$('#main').innerHTML.includes('gw-join'))throw Error('No guild: join card');
  if(!valid(S))throw Error('Save valid after the war room');guildPage='Info';

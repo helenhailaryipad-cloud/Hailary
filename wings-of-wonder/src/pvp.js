@@ -232,7 +232,7 @@ const Pvp = {
   // Star Duel: the old duelSim shape ({win, hp, opHp, hits[{mine,dmg,a,b}]}) from a stat fight.
   duel(A, B, seed, hpA = 1) {
     const res = this.sim(A, B, seed, [hpA, 1]);
-    return { win: res.win, hp: res.hp[0], opHp: res.hp[1], hits: res.acts.map(x => ({ mine: x.a === 0, dmg: x.dmg, a: x.hp[0], b: x.hp[1], crit: x.crit, miss: x.miss, procs: x.procs })), st: res.st };
+    return { win: res.win, hp: res.hp[0], opHp: res.hp[1], hits: res.acts.map(x => ({ mine: x.a === 0, dmg: x.dmg, a: x.hp[0], b: x.hp[1], crit: x.crit, miss: x.miss, procs: x.procs })), acts: res.acts, st: res.st };
   }
 };
 if (typeof globalThis !== 'undefined') globalThis.Pvp = Pvp;

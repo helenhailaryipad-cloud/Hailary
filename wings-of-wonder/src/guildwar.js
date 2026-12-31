@@ -161,7 +161,7 @@ const GuildWar = {
     if (me && P) {
       const them = P.ai(foe, Math.floor(rng() * 1e9) + 11, name), res = P.sim(me, them, Math.floor(rng() * 1e9)), M = 1000;
       const ev = res.acts.map(x => ({ me: x.a === 0, dmg: x.dmg, crit: x.crit, miss: x.miss, block: x.block, hp: Math.round(x.hp[x.a === 0 ? 1 : 0] * M) }));
-      return { ev, win: res.win, max: [M, M], left: res.hp.map(h => Math.round(h * M)), me, them, st: res.st };
+      return { ev, win: res.win, max: [M, M], left: res.hp.map(h => Math.round(h * M)), me, them, st: res.st, acts: res.acts };
     }
     const max = [power * 10, foe * 10], hp = [...max], ev = [];
     for (let n = 0; n < this.rounds && hp[0] > 0 && hp[1] > 0; n++) {
@@ -263,7 +263,7 @@ function gwNav() {
 }
 function guildWarRoom() {
   guildArtVars(); bagArtVars(); warArtVars();
-  if (gwPlay && !gwPlay.done && S.guild) { gwFightView(); if (!gwTimer) gwTimer = setInterval(gwTick, 80); return; }
+  if (gwPlay && !gwPlay.done && S.guild) return gwFinish();   // she left in the middle: the result now
   gwStop();
   if (!S.guild) {
     $('#main').innerHTML = `<section class="satchel gw gw-none" style="--gw-map:url('${artPath('gwar-map')}')"><div class="satchel-top"><strong>Guild War</strong></div>
@@ -315,42 +315,11 @@ function gwAttack(i) {
   if (!r) { toast(GuildWar.left(v) < 1 ? 'No attacks left today.' : 'No road leads there yet.'); return; }
   if (typeof trailTick === 'function') trailTick('guildwar');
   save(); $('#modal').close?.();
-  gwPlay = { i, f, o, r, shown: 0, at: Date.now(), hp: [...r.res.max], done: false };
-  gwFightView();
-  gwTimer = setInterval(gwTick, 80);
+  gwPlay = null; const play = { i, f, o, r, done: false };
+  if (!r.res.acts || typeof arfDuel !== 'function') { gwPlay = play; return gwFinish(); }
+  guildWarRoom(); gwPlay = play; const foe = r.foe;
+  arfDuel({ foe: foe.warden ? { cls: 'beast', art: foe.art } : arfOf(foe.name), cards: [arfCard(esc(heroNm()), '⚔ ' + gwN(st.power)), arfCard(esc(foe.name) + (foe.warden ? '' : ' <em>AI</em>'), '⚔ ' + gwN(foe.power))], acts: r.res.acts, win: r.win, bg: 'mat-arena-clouds', ring: .44, done: gwFinish });
 }
-const GW_BEAT = 420;    // ms between blows in the playback
-function gwFightView() {
-  const p = gwPlay, v = S.gwar, foe = p.r.foe;
-  $('#main').innerHTML = `<section class="satchel gw gw-fight" style="--gw-map:url('${artPath('gwar-map')}')">
-  <div class="gw-ftop"><button class="gw-back" data-back aria-label="Back to the war map" onclick="gwSkip()">‹</button><h2>${esc(p.f.name)}</h2><small>Defender ${foe.k + 1} of ${p.f.def} · ${p.o < 0 ? 'Sky Wardens' : gwName(v, p.o)}</small></div>
-  <div class="gw-bars"><div class="gw-hb me"><b>${esc(heroNm())}</b><i><u></u></i><small>Power ${gwN(stats().power)}</small></div><span class="gw-vs">VS</span><div class="gw-hb foe"><b>${esc(foe.name)}${foe.warden ? '' : ' <small class="gw-ai">AI</small>'}</b><i><u></u></i><small>Power ${gwN(foe.power)}</small></div></div>
-  <div class="gw-arena"><img class="gw-bgkeep" src="${artPath('gwar-keep')}" alt=""><img class="gw-hero" src="${reinaWorldLookPath()}" alt="${esc(heroNm())}" draggable="false"><img class="gw-foe ${foe.warden ? 'beast' : ''}" src="${artPath(foe.warden ? foe.art : 'arena-fig-' + foe.fig)}" alt="" draggable="false"><div class="gw-pops"></div></div>
-  <div class="gw-fbot"><span>${p.o < 0 ? 'Sky Wardens' : 'Guild defenders'} · auto battle</span><button class="gw-skip" onclick="gwSkip()">${denPlain}Skip ››</button></div></section>`;
-  gwPaint();
-}
-function gwPaint() {
-  const p = gwPlay; if (!p || typeof document.querySelector !== 'function') return;
-  const bar = (sel, n) => { const u = document.querySelector(sel); if (u) u.style.width = Math.max(0, p.hp[n] / p.r.res.max[n] * 100) + '%'; };
-  bar('.gw-hb.me u', 0); bar('.gw-hb.foe u', 1);
-}
-function gwTick() {
-  const p = gwPlay;
-  if (!p || p.done || screen !== 'cityGuild' || guildPage !== 'War') { gwStop(); return; }
-  const due = Math.floor((Date.now() - p.at) / GW_BEAT), pops = document.querySelector('.gw-pops');
-  while (p.shown < Math.min(due, p.r.res.ev.length)) {
-    const e = p.r.res.ev[p.shown++]; p.hp[e.me ? 1 : 0] = e.hp;
-    if (pops) {
-      const n = document.createElement('i'); n.className = 'gw-pop' + (e.me ? '' : ' hurt') + (e.crit ? ' crit' : '') + (e.miss ? ' miss' : ''); n.textContent = e.miss ? 'MISS' : (e.crit ? 'Crit ' : '') + '-' + gwN(e.dmg) + (e.block ? ' ⛨' : '');
-      n.style.left = (e.me ? 66 + Math.random() * 8 : 24 + Math.random() * 10) + '%'; n.style.top = (18 + Math.random() * 30) + '%'; pops.appendChild(n); setTimeout(() => n.remove(), 1000);
-    }
-    const hit = document.querySelector(e.me ? '.gw-foe' : '.gw-hero'), act = document.querySelector(e.me ? '.gw-hero' : '.gw-foe');
-    for (const [el, c] of [[hit, 'hit'], [act, 'act']]) if (el) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
-  }
-  gwPaint();
-  if (p.shown >= p.r.res.ev.length) { gwStop(); setTimeout(gwFinish, 700); }
-}
-function gwSkip() { const p = gwPlay; if (!p || p.done) { gwPlay = null; guildWarRoom(); return; } gwStop(); p.shown = p.r.res.ev.length; gwFinish(); }
 function gwFinish() {
   const p = gwPlay; if (!p || p.done) return; p.done = true;
   const r = p.r, v = gwState();

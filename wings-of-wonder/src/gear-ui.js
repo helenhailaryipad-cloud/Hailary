@@ -1198,13 +1198,9 @@ function duelBetNow(round,k){if(WonderGear.duelBet(S,round,k)){save();$('#modal'
 function duelGuessNow(k){if(WonderGear.duelGuess(S,k)){save();$('#modal').close();cityContest();toast('Champion guess saved.')}}
 // The fight window: both fighters, HP bars and the blows one by one, then the result.
 function duelShow(f,title,after){
- const me=esc(heroNm()),foe=esc(f.foe.name)+' <small>AI</small>';
- popup(`<h2>${title}</h2><div class="duel-fight"><div class="duel-side me"><img src="${reinaLookPath(false)}" alt=""><b>${me}</b><i class="gld-bar"><u id="duelA" style="width:${(f.hits[0]?.mine===false?1:1)*100}%"></u></i></div><span class="duel-vs">VS</span><div class="duel-side"><img class="duel-foefig" src="${artPath('arena-fig-'+(1+[...String(f.foe.name)].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7)%8))}" alt=""><b>${foe}</b><small>⚔ ${gldPower(f.foe.power)}</small><i class="gld-bar boss"><u id="duelB" style="width:100%"></u></i></div><b class="duel-pop" id="duelPop"></b></div><p class="duel-out" id="duelOut">Fighting…</p><button class="duel-skip" id="duelSkip" onclick="window.duelSkipNow=true;this.remove()">${denPlain}Skip</button>`);
- let i=0;const step=()=>{const box=document.getElementById('duelOut');if(!box)return;const h=f.hits[i++];
-  if(!h){box.innerHTML=(f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>')+(after||'')+(f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):'');document.getElementById('duelSkip')?.remove();return}
-  const a=document.getElementById('duelA'),b=document.getElementById('duelB'),pop=document.getElementById('duelPop');if(a)a.style.width=h.a*100+'%';if(b)b.style.width=h.b*100+'%';
-  if(pop){pop.textContent=(h.miss?'MISS':h.dmg?(h.crit?'CRIT -':'-')+fmt(h.dmg):'')+(h.procs||[]).map(pc=>' · '+pvpProcWord(pc).text).join('');pop.className='duel-pop '+(h.mine?'at-foe':'at-me');void pop.offsetWidth;pop.classList.add('go')}if(!window.duelSkipNow)setTimeout(step,380);else step()};
- window.duelSkipNow=false;setTimeout(step,450);
+ const out=()=>popup(`<h2>${title}</h2><div class="duel-end">${f.win?'<b class="win">Victory!</b>':'<b class="loss">Defeat</b>'}<p>${esc(f.foe.name)} · ⚔ ${gldPower(f.foe.power)}</p><p class="duel-out">${(after||'').replace(/^<br>/,'')}</p></div>${f.st&&f.me&&typeof Pvp!=='undefined'?duelReport(f):''}`);
+ if(!f.acts||typeof arfDuel!=='function')return out();
+ arfDuel({foe:arfOf(f.foe.name),cards:[arfCard(esc(heroNm()),esc(title)),arfCard(esc(f.foe.name)+' <em>AI</em>','⚔ '+gldPower(f.foe.power))],acts:f.acts,win:f.win,bg:'comp-war-field',y:.6,hp:[f.hp0??1,1],done:out});
 }
 function duelReport(f){const lines=Pvp.report(f.me,f.them,{st:f.st}),tip=Pvp.tip(f.me,f.them),b=f.build||Pvp.builds[4];return `<div class="ar-rep duel-rep"><h4>Battle report</h4><p class="ar-rep-foe">${esc(f.foe.name)}: <b>${b.name}</b> · ${b.line}</p><ul>${lines.map(l=>`<li class="${l.ok?'ok':'bad'}">${l.ok?'▲':'▼'} ${esc(l.t)}</li>`).join('')}</ul>${tip.best?`<p class="ar-rep-tip">Best upgrade against such rivals: <b>${tip.best.name}</b> <span class="w">(${esc(tip.best.where)})</span></p>`:''}</div>`}
 function duelMatch(){
