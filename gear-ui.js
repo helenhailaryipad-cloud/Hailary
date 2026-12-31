@@ -820,7 +820,7 @@ function warPaint(){
 function warScene(box,g){
  const r=WonderGear,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),M=f=>[cl(f.x/100,.1,.9),cl(f.y/100,.19,.8)],owner=g.totems.map(t=>t.owner),hp=g.totems.map(()=>1);
  crwPlay(box,{bg:'comp-war-field',pw:1800/2160,size:.122,map:M,sim:()=>warGame||g,spots:g.totems.map(t=>[t.x/100,t.y/100]),
-  ...(g.lobby?{at:()=>g.totems[g.faction].x/100,low:.5,fix:q=>{const V=q.H-44;return g.totems[g.faction].y/100+.03-((V<500?.62:.44)-.5)*V/q.ph}}:{}),
+  ...(g.lobby?{at:()=>g.totems[g.faction].x/100,low:.5,fix:q=>{const V=q.H-44;return g.totems[g.faction].y/100+.03-((V<500?.5:.44)-.5)*V/q.ph}}:{}),
   who:g.fighters.filter(f=>!f.off).map(f=>({i:f.id,hero:f.hero,name:f.hero?heroNm():f.name,male:CRW_MEN.includes(f.name),ring:f.hero?'':r.warFactions[f.faction].color,bar:f.hero?'':r.warFactions[f.faction].color})),
   foeOf:(f,L)=>{let b=null,d=r.warRules.reach*1.7;for(const o of L)if(o.faction!==f.faction&&!(o.dead>0)){const q=Math.hypot(o.x-f.x,o.y-f.y);if(q<d){d=q;b=o.id}}return b},
   goal:f=>{if(g.lobby)return [g.totems[f.faction].x/100+(f.faction===2?0:f.faction?-.4:.4)];const t=(warGame||g).totems[f.target];return t?[t.x/100,t.y/100]:null},

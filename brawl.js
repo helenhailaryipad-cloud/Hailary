@@ -283,7 +283,7 @@ function brawlRoom() {
   if (contestPage === 'BrawlFight' && brawlGame) return brawlFightView();
   contestPage = 'Brawl'; brawlGame = null;
   const v = Brawl.state(S), paid = v.runs < Brawl.daily, g = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), heroNm(), S) : null); g.over = g.lobby = true;   // the twelve stand in the ring and wait, she in front
-  { const W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 1200, ry = Math.min(30, (H * .56 - 100 - Math.max(H, W) * .14) / Math.max(H, W) / .0062 / 2), rx = W < 561 ? 21 : 38; g.fighters.forEach((f, i) => { const a = i / 12 * 6.283 + 1.571; f.x = 50 + Math.cos(a) * rx; f.y = 50 + Math.sin(a) * ry; }); }
+  { const W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 1200, ry = Math.min(30, (H * (H > W ? .56 : .66) - 100 - Math.max(H, W) * .14) / Math.max(H, W) / .0062 / 2), rx = W < 561 ? 21 : 38; g.fighters.forEach((f, i) => { const a = i / 12 * 6.283 + 1.571; f.x = 50 + Math.cos(a) * rx; f.y = 50 + Math.sin(a) * ry; }); }
   const box = lbyPage({ cls: 'lby-brawl', bg: 'brawl-arena', me: arfCard(esc(heroNm()), '⚔ ' + gldPower(Math.round(stats().power))), foe: arfCard('Storm Brawl', 'Last one wins'),
     line: `${paid ? `Rewarded fights <b>${v.runs}/${Brawl.daily}</b>` : '<b>Practice</b> · rewards tomorrow'}${v.top ? ` · Best place <b>No. ${v.top}</b>` : ''}`, play: ['Enter', 'brawlEnter()'],
     pics: [['medal', 'Armory', "contestGo('Shop')"], ['gift', 'Prizes', 'brawlRanks()'], ['scroll', 'Rules', 'brawlRules()']] });
@@ -332,7 +332,7 @@ function brawlScene(box, g) {
     bg: 'brawl-arena', pw: 1, size: .15, map: M, sim: () => brawlGame || g, aim: () => (brawlGame || g).order,
     who: g.fighters.map(f => ({ i: f.i, hero: f.hero, name: f.hero ? heroNm() : f.name, male: f.fig % 2 === 1 })),
     foeOf: (f, L) => { let b = null, d = Brawl.reach * 1.3; for (const o of L) if (o !== f && !o.dead) { const q = near(f, o) * (o.i === g.order && f.hero ? .5 : 1); if (q < d) { d = q; b = o.i; } } return b; },
-    ...(g.lobby ? { goal: () => [.503], low: .4, fix: r => { const V = r.H - 44; return .441 - ((V < 500 ? .5 : .41) - .5) * V / r.ph; } } : {}),   // before the fight all look to the middle
+    ...(g.lobby ? { goal: () => [.503], low: .4, fix: r => { const V = r.H - 44; return .441 - ((V < 500 ? .5 : r.W > V ? .49 : .41) - .5) * V / r.ph; } } : {}),   // before the fight all look to the middle
     tap: i => i !== null && brawlFocus(i),
     under(c, P, r) { const G = brawlGame || g, [x, y] = P(.503, .441); R += (Brawl.radius(G.time) - R) * .04; const rx = R * .0086 * r.pw, ry = R * .0062 * r.ph;
       c.save(); c.beginPath(); c.rect(0, 0, r.W, r.H); c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, 7, true); c.fillStyle = '#35207a'; c.globalAlpha = .4; c.fill('evenodd'); c.restore();

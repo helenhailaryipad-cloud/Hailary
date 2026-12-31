@@ -28637,7 +28637,11 @@ html body #stage#stage#stage#stage #main#main#main#main .lby .duel-node>small{fo
 html body #stage#stage#stage#stage #main#main#main#main .lby .duel-node>small{font-size:11px!important;}
 html body #stage#stage#stage#stage #main#main#main#main .lby .duel-vs>b{font-size:13px!important;}
 }
-@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main .lby-pic{width:50px!important;}
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main .ar-duel2 .ar-hud{top:6px!important;padding:5px 14px!important;gap:3px!important;border-image-width:26px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .ar-duel2 .ar-hud b{font-size:15px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .ar-duel2 .ar-hud small{font-size:12px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .ar-duel2 .ar-hud>i{height:7px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .lby-pic{width:50px!important;}
 html body #stage#stage#stage#stage #main#main#main#main .lby-pic>i:not(.mk),html body #stage#stage#stage#stage #main#main#main#main .lby-pic>i:not(.mk)>*{width:28px!important;height:28px!important;}
 html body #stage#stage#stage#stage #main#main#main#main .lby-pic>small{font-size:11px!important;}
 html body #stage#stage#stage#stage #main#main#main#main .lby-go{gap:8px!important;}
