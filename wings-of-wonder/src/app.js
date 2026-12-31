@@ -94,6 +94,8 @@ function resultShow(o){if(typeof document.createElement!=='function'||typeof ($(
  <div class="wr-buttons">${o.buttons.map(([t,c,js])=>`<button class="wr-btn ${c}" onclick="resultClose();${js}">${denPlain}<span>${t}</span></button>`).join('')}</div></div>`;
  ($('#stage')||document.body).appendChild(el);if(typeof screenChangedAt!=='undefined')screenChangedAt=Date.now();
  resultFitTitle(el);
+ // a prize is a coloured square; a tap says its name (2026-12-31)
+ el.addEventListener?.('click',e=>{const t=e.target?.closest?.('.wr-prize,.bag-gain'),n=t?.querySelector('small')?.textContent?.trim();if(!n||t.closest('button,[onclick]'))return;let s=el.querySelector('.wr-say');if(!s){s=document.createElement('p');s.className='wr-say';el.querySelector('.wr-body').after(s)}s.textContent=n});
  const b=el.querySelector('.wr-score b');if(b){const to=+b.dataset.to,t0=performance.now(),run=now=>{const k=Math.min(1,(now-t0)/1100);b.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1&&el.isConnected)requestAnimationFrame(run)};setTimeout(()=>requestAnimationFrame(run),350)}
  if(o.win)for(let i=0;i<34;i++){const c=document.createElement('i');c.className='wr-confetti';c.style.cssText=`left:${5+Math.random()*90}%;--dx:${(Math.random()-.5)*260}px;--hue:${['#ffd76a','#c07aff','#7ad8ff','#ff7aa8','#8affc0'][i%5]};animation-delay:${.3+Math.random()*.6}s`;el.appendChild(c)}}
 // The title must stay on the ribbon's band (2026-12-17, user: "the result text overlaps"): long titles shrink to RESULT_BAND of the ribbon width.

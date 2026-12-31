@@ -81,7 +81,7 @@ function stgEnd(g, won) {
   const r = g.stageRun; if (!won) { stgLeave(); return; }
   r.pay = r.md ? matPay(r.md.id, r.md.diff) : chPay(r.idx, r.again); if (r.md && r.pay) vowWin(); battleHUD(); g.particles = []; g.crawl.shots = []; g.prize = { loot: null }; g.victoryAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let more = null; if (!r.md && r.pay) { stgSum(r.chain, r.pay); stgCap(r, r.pay); more = stgMore(r); if (more) stgPreload(more.idx); }
-  setTimeout(() => { if (game === g) stgShow(g, true); }, more ? STG_NEXT : DUNGEON_WIN_SHOW);
+  if (more) setTimeout(() => { if (game === g) stgShow(g, true); }, STG_NEXT); else winWait(g, () => { if (game === g) stgShow(g, true); });
 }
 function stgShow(g, on) { const r = g.stageRun; if (r.shown) return; r.shown = true; if (r.md) { stgMatBack(r); if (r.pay) matShow(r.pay.first ? 'Cleared!' : 'Victory!', r.pay, MatDun.get(r.md.id)); return; } const more = on && r.pay && stgMore(r); if (more) { stgStart(more.idx, more.again, more.easy, r.chain); return; } openScreen('cityExplore'); if (r.chain.n) chShow(r); }
 function stgMatBack(r) { matPick = r.md.id; matDiff = r.md.diff; openScreen('cityGameplay'); playSection = 0; cityGameplay(); }

@@ -320,8 +320,70 @@ function autoPilot(g,dt){
 // The guardian's end (endBattle sets g.victoryAt; the frame loop keeps drawing after the fight ends): it shakes and
 // flashes, bursts in rays and a ring, fades out growing, and its loot flies out on arcs and lands on the floor: a chest
 // that pops open, gold coins and a glowing orb per equipment piece in its quality colour. "Victory!" rises over it.
+// THE LOOT LIES IN THE HALL (2026-12-31, two photos of hers from the reference: glowing globes on the floor, a beam over rare ones, the hero gathers them; ours are lilies of light).
+// Every prize of the fight falls out of the boss as a lily in the colour of its quality with its picture inside; rare ones send up a beam. She runs across and each one she passes flies to her, "+ name" beside it.
+// A tap goes straight to the result window. Pure picture: everything was paid before. Fights without a list of prizes keep the chest and the coins.
+const LOOT_SHOW=4700,LOOT_RUN=[1.55,3.7],LOOT_MAX=14;
+function lootDrops(g){
+ if(g.drops)return g.drops;const W=WonderGear,l=[],r=typeof bagHue==='function'?k=>bagHue(k):()=>'#b89cff';
+ const item=(id,n,rare)=>{const it=W.bagItemById[id];if(it&&n)l.push({html:bagIcon(id),col:r(it.rarity),name:it.name,n,rare:!!rare})};
+ const p=g.prize||{},loot=p.loot||{};
+ for(const e of loot.entries||[]){const q=W.gearRanks[W.gearRank(e)]||{},t=W.catalog[e.template];if(t)l.push({html:gearArt(t),col:q.color||'#b89cff',name:t.name,n:1,rare:/red|gold|pink|relic|rainbow|god/.test(q.id||'')})}
+ const bag={};if(p.chest)bag[p.chest[0]]=(bag[p.chest[0]]||0)+p.chest[1];for(const [id,n] of loot.bag||[])bag[id]=(bag[id]||0)+n;for(const [id,n] of Object.entries(bag))item(id,n);
+ for(const x of loot.rare||[])if(x.kind==='item')item(x.id,1,W.bagItemById[x.id]?.rarity==='r');// a beam only over the really rare ones
+ if(p.card&&typeof Album!=='undefined'){const k=Album.card(p.card.id);if(k)l.push({html:`<img src="${artPath(k.art)}">`,col:'#ffb35c',name:k.name+' card',n:1,rare:true})}
+ for(const [id,n] of Object.entries(g.cloudRes?.loot||{}))item(id,n);
+ const m=g.stageRun?.md&&g.stageRun.pay;if(m){item(m.mat,m.n);if(m.exp1)item('exp1',m.exp1);if(m.extra)item(m.extra.id,m.extra.n,true);for(const [id,n] of Object.entries(m.more||{}))item(id,n)}
+ if(l.length&&p.pearls)l.push({html:`<img src="${artPath('ui-pearl')}">`,col:'#c9b8ff',name:'Moon Pearls',n:p.pearls});
+ // rare ones first, then spread in an oval on the floor; from left to right she passes them all
+ l.sort((a,b)=>(b.rare?1:0)-(a.rare?1:0));l.length=Math.min(l.length,LOOT_MAX);
+ const x0=g.crawl.hero.x,N=l.length,cols=Math.ceil(N/3),W0=650-x0-50;l.forEach((d,i)=>{const n=(i*5+2)%N,row=n%3,col=Math.floor(n/3);d.x=Math.max(130,x0+50+W0*(col+.5+(row-1)*.3)/Math.max(1,cols));d.y=[306,366,432][row]+(i*37%15)-7;d.at=.55+i*.05});
+ for(const d of l){d.got=LOOT_RUN[0]+Math.max(0,Math.min(1,(d.x-46-x0)/Math.max(60,600-x0)))*(LOOT_RUN[1]-LOOT_RUN[0])}
+ // two prizes never land in the same moment: the lines stay readable
+ [...l].sort((a,b)=>a.got-b.got).forEach((d,i,s)=>{if(i&&d.got<s[i-1].got+.13)d.got=s[i-1].got+.13;d.no=i});
+ return g.drops=l;
+}
+// one small picture per prize: the thing inside the globe, the tinted lily around it (made once, when both pictures are there)
+function lootSprite(d){
+ if(d.sp)return d.sp;const lily=artBitmap('loot-lily');if(!lily?.complete||!lily.naturalWidth)return null;
+ if(!d.el){const t=document.createElement('div');t.innerHTML=d.html;d.el=t.firstElementChild;if(d.el?.tagName==='IMG'){d.el.loading='eager';d.pic=new Image();d.pic.src=d.el.src}}
+ let im=d.pic,cut=null;if(!im){im=artBitmap('comp-bag-items');const m=/position:\s*([\d.]+)% ([\d.]+)%/.exec(d.html);if(m&&im?.naturalWidth){const w=im.naturalWidth/4,h=im.naturalHeight/4;cut=[Math.round(m[1]/100*3)*w,Math.round(m[2]/100*3)*h,w,h]}}
+ if(!im?.complete||!im.naturalWidth||!d.pic&&!cut)return null;
+ const s=200,cv=document.createElement('canvas'),lv=document.createElement('canvas');cv.width=cv.height=lv.width=lv.height=s;const x=cv.getContext('2d'),y=lv.getContext('2d');x.imageSmoothingQuality=y.imageSmoothingQuality='high';
+ const gl=x.createRadialGradient(s/2,s*.42,4,s/2,s*.42,s*.4);gl.addColorStop(0,'#ffffffd0');gl.addColorStop(.5,d.col+'b0');gl.addColorStop(1,d.col+'20');x.fillStyle=gl;x.beginPath();x.arc(s/2,s*.42,s*.35,0,7);x.fill();
+ const [sx,sy,sw,sh]=cut||[0,0,im.naturalWidth,im.naturalHeight],k=s*.5/Math.max(sw,sh);x.drawImage(im,sx,sy,sw,sh,s/2-sw*k/2,s*.42-sh*k/2,sw*k,sh*k);
+ y.drawImage(lily,0,0,s,s);y.globalCompositeOperation='source-atop';y.globalAlpha=.5;y.fillStyle=d.col;y.fillRect(0,0,s,s);x.drawImage(lv,0,0);x.globalAlpha=.55;x.drawImage(lily,0,0,s,s);
+ return d.sp=cv;
+}
+function drawLoot(c,g,k){
+ const l=lootDrops(g),a=g.crawl,h=a.hero,v=crawlView(),ex=g.lootFrom.ex,ey=a.enemy.y-110;const from=g.lootFrom;
+ // she runs over the floor; her pets go along
+ const t=Math.max(0,Math.min(1,(k-LOOT_RUN[0])/(LOOT_RUN[1]-LOOT_RUN[0]))),q=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,was=h.x;
+ h.x=from.x+(600-from.x)*q;h.y=from.y+(364-from.y)*Math.min(1,t*3)-(t>0&&t<1&&motionAllowed()?Math.abs(Math.sin(k*9))*7:0);for(const p of a.pets||[])if(p&&Number.isFinite(p.x))p.x+=h.x-was;
+ const pop=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),R=88;
+ for(const d of [...l].sort((x,y)=>x.y-y.y)){
+  const u=(k-d.at)/.7;if(u<0)continue;const sp=lootSprite(d);let x=ex+(d.x-ex)*pop(u),y=ey+(d.y-ey)*pop(u)-Math.sin(Math.min(1,u)*Math.PI)*120,s=1,al=1;
+  const w=(k-d.got)/.34;if(w>=1){if(!d.done){d.done=true;if(typeof wowSfx==='function')try{wowSfx('coin')}catch{}}continue}
+  if(w>0){const z=w*w;x+=(h.x-x)*z;y+=(h.y-95-y)*z;s=1-.55*z;al=1-.3*z}
+  // the beam of a rare prize
+  if(d.rare&&u>=1&&w<=0){const top=-v.OY-10,b=.55+.25*Math.sin(k*7+d.x),gr=c.createLinearGradient(0,y-30,0,top);gr.addColorStop(0,d.col);gr.addColorStop(1,d.col+'10');c.save();c.globalAlpha=b;c.fillStyle=gr;c.fillRect(x-9,top,18,y-30-top);c.globalAlpha=Math.min(1,b+.2);c.fillStyle='#ffffffcc';c.fillRect(x-2.5,top,5,y-30-top);c.restore()}
+  if(u>=1){c.save();c.globalAlpha=.3*al;c.fillStyle='#2a1a4a';c.beginPath();c.ellipse(x,y+3,R*.36*s,7*s,0,0,7);c.fill();c.restore()}
+  if(sp){c.save();c.globalAlpha=al;const m=R*(d.rare?1.18:1)*s;c.drawImage(sp,x-m/2,y-m*.95+(u>=1&&w<=0?Math.sin(k*3+d.x)*2:0),m,m);c.restore()}
+  else softLight(c,x,y-R*.5,R*.4*s,'255,240,200',.8*al);
+ }
+ // what she has just gathered: newest below, four at most, above the fighters
+ const lines=l.filter(d=>k>d.got+.3&&k<d.got+2.1).sort((x,y)=>x.no-y.no).slice(-4),K=crawlHudK(),step=30*K,y0=-v.OY+crawlSafe().t+8+96*K;c.textAlign='left';c.lineJoin='round';
+ lines.forEach((d,i)=>{const f=k-d.got-.3,al=Math.min(1,f*6,(1.8-f)*3),fs=Math.round(20*K),tx='+'+(d.n>1?fmt(d.n)+' ':' ')+d.name;c.save();c.globalAlpha=Math.max(0,al);c.font='800 '+fs+'px WonderRound,Arial,sans-serif';const w=c.measureText(tx).width,x=360-w/2,y=y0+i*step;c.lineWidth=5;c.strokeStyle='#3a1f4a';c.strokeText(tx,x,y);c.fillStyle=d.rare?'#ffe08a':'#fff8e6';c.fillText(tx,x,y);c.restore()});
+}
+// the end of a won fight: show the result when the picture has played, or at once on a tap
+function winWait(g,fn,ms){
+ let on=false;const run=()=>{if(on)return;on=true;clearTimeout(t);document.removeEventListener?.('pointerdown',tap,true);fn()},t=setTimeout(run,ms??(motionAllowed()&&typeof document.createElement==='function'&&lootDrops(g).length?LOOT_SHOW:DUNGEON_WIN_SHOW));
+ const tap=e=>{if(e.target?.id==='game'&&game===g&&(performance.now()-g.victoryAt)>900)run()};document.addEventListener?.('pointerdown',tap,true);
+}
 function drawCrawlVictory(c,g){
- const now=typeof performance!=='undefined'?performance.now():Date.now(),k=g.victoryK??(now-g.victoryAt)/1000,e=g.crawl.enemy,ex=e.x,ey=e.y-110;
+ const now=typeof performance!=='undefined'?performance.now():Date.now(),k=g.victoryK??(now-g.victoryAt)/1000,e=g.crawl.enemy;
+ if(!g.lootFrom){g.lootFrom={x:g.crawl.hero.x,y:g.crawl.hero.y,ex:e.x};if(g.foeB)g.foeB.v=0;document.querySelector?.('.crawl-actions')?.classList?.add('won')}
+ const ex=g.lootFrom.ex,ey=e.y-110;if(k>1.15&&motionAllowed())e.x=2000;/* she looks where she runs */
  const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  c.save();
  // the guardian: shake + white flash, then a fade out as it swells
@@ -335,13 +397,15 @@ function drawCrawlVictory(c,g){
   c.restore();c.save();c.globalAlpha=Math.max(0,1-t*1.4);c.strokeStyle='#ffe9a0';c.lineWidth=6*(1-t)+1;c.beginPath();c.ellipse(ex,ey+60,40+380*ease(t),14+120*ease(t),0,0,7);c.stroke();c.restore()}
  // loot on arcs
  const ranks=((g.prize?.loot?.entries)||[]).slice(0,6).map(x=>WonderGear.gearRanks[WonderGear.gearRank(x)]?.color||'#b89cff');
- const items=[{kind:'chest',tx:360,ty:400,at:.55},...Array.from({length:8},(_,i)=>({kind:'coin',tx:250+i*30+(i%2)*9,ty:420+(i%3)*12,at:.6+i*.06})),...ranks.map((col,i)=>({kind:'orb',col,tx:300+i*42-(ranks.length-1)*21+60,ty:356,at:.75+i*.1}))];
+ const real=motionAllowed()&&lootDrops(g).length>0;
+ const items=[...(real?[]:[{kind:'chest',tx:360,ty:400,at:.55}]),...Array.from({length:real?0:8},(_,i)=>({kind:'coin',tx:250+i*30+(i%2)*9,ty:420+(i%3)*12,at:.6+i*.06})),...(real?[]:ranks).map((col,i)=>({kind:'orb',col,tx:300+i*42-(ranks.length-1)*21+60,ty:356,at:.75+i*.1}))];
  for(const it of items){const t=(k-it.at)/.75;if(t<0)continue;const q=ease(t),x=ex+(it.tx-ex)*q,y=ey+(it.ty-ey)*q-Math.sin(Math.min(1,t)*Math.PI)*150,land=t>=1?Math.abs(Math.sin((k-it.at-.75)*9))*Math.max(0,1-(k-it.at-.75)*2)*10:0;
   if(it.kind==='chest'){const im=artBitmap(k>1.6?'trek-chest-open':'trek-chest'),sz=86;if(im?.complete&&im.naturalWidth){if(k>1.6){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,(k-1.6)*2)*.8;const gl=c.createRadialGradient(x,y-30,0,x,y-30,90);gl.addColorStop(0,'#fff3b0');gl.addColorStop(1,'#ffd36a00');c.fillStyle=gl;c.beginPath();c.arc(x,y-30,90,0,7);c.fill();c.restore()}c.drawImage(im,x-sz/2,y-sz-land,sz,sz)}}
   else if(it.kind==='coin'){const r=9;c.save();c.translate(x,y-land);c.scale(Math.abs(Math.cos(k*6+it.tx)),1);const gr=c.createRadialGradient(-3,-3,1,0,0,r);gr.addColorStop(0,'#fff6c0');gr.addColorStop(.6,'#ffcf3e');gr.addColorStop(1,'#b07a10');c.fillStyle=gr;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle='#8a5a08';c.lineWidth=1.4;c.stroke();c.restore()}
   else{const r=13;c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(x,y-land,0,x,y-land,r*2.6);gl.addColorStop(0,'#ffffff');gl.addColorStop(.35,it.col);gl.addColorStop(1,'#0000');c.fillStyle=gl;c.beginPath();c.arc(x,y-land,r*2.6,0,7);c.fill();c.restore()}}
- // banner
- if(k>.5){const t=ease((k-.5)/.5),y=190-18*t;c.save();c.globalAlpha=Math.min(1,(k-.5)*3);c.textAlign='center';c.font='bold 64px WonderDisplay';c.lineWidth=8;c.strokeStyle='#5a3208';c.strokeText('Victory!',360,y);
+ if(real)drawLoot(c,g,k);
+ // banner: with loot on the floor it makes room for the lines after a moment
+ if(k>.5&&!(real&&k>LOOT_RUN[0]+.35)){const t=ease((k-.5)/.5),y=190-18*t;c.save();c.globalAlpha=Math.min(1,(k-.5)*3,real?(LOOT_RUN[0]+.35-k)*4:1);c.textAlign='center';c.font='bold 64px WonderDisplay';c.lineWidth=8;c.strokeStyle='#5a3208';c.strokeText('Victory!',360,y);
   const gr=c.createLinearGradient(0,y-50,0,y);gr.addColorStop(0,'#fffbe0');gr.addColorStop(1,'#ffc23e');c.fillStyle=gr;c.fillText('Victory!',360,y);c.restore()}
  c.restore();
 }
