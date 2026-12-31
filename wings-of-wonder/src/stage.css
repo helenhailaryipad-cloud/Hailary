@@ -28689,6 +28689,30 @@ html body #stage#stage#stage#stage #main#main#main#main .lby .duel-face{width:28
 html body #stage#stage#stage#stage #main#main#main#main .lby .duel-node>small{font-size:10px!important;}
 }
 /* end of the page before a fight */
+/* THE HALL AFTER THE FIGHT (2026-12-31): the list of the next bosses stands in our golden frame like the chat beside it, rows parted by a thin gold line, no boxes in a box; the day's task on the slim wings. */
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list{background:none!important;border:12px solid transparent!important;border-radius:0!important;border-image:var(--kit-frame) 172 fill/30px/5px!important;box-shadow:none!important;padding:0 3px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list:empty{display:none!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free button.cl-go,html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free button.cl-go.off,html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free button.cl-go.beat,html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free button.cl-go.role-boss{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;border:0!important;border-top:1px solid #dcb96a!important;outline:0!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free .cl-head{padding:0 5px 4px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free .cl-en{margin:0!important;padding:5px 5px 0!important;border-top:1px solid #dcb96a!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list .cl-en .en-chip{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:15px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free{width:min(250px,46%)!important;max-height:min(50%,350px)!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-info .ci-task{--ph:34px!important;height:var(--ph)!important;box-sizing:border-box!important;padding:0 calc(var(--ph)*1.05)!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-image:var(--kit-bar) 145 240 145 240 fill/calc(var(--ph)*.62) calc(var(--ph)*1.03)/calc(var(--ph)*.25) 0 0!important;overflow:visible!important;margin-bottom:5px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-info .ci-task em{background:none!important;border:0!important;padding:0!important;font-size:15px!important}
+@media (max-width:560px){html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free{width:min(207px,54%)!important;max-height:44%!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-info .ci-task{--ph:28px!important;font-size:12.5px!important;margin-bottom:3px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-info .ci-task em{font-size:13px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free button.cl-go{min-height:37px!important;padding:2px 5px 2px 2px!important}
+}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list .cl-row:not(.cl-go),html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.cloud-list .cl-row:not(.cl-go){background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid #dcb96a!important;border-radius:0!important;margin:0!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list .cl-row.now:not(.cl-go),html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.cloud-list .cl-row.now:not(.cl-go){background:linear-gradient(90deg,#ffe9a800,#ffe08acc 25% 75%,#ffe9a800)!important}
+@media (max-width:560px){html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main:not(:has(.crawl-list.free)) .crawl-info .ci-task{display:none!important}html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .fight-dock{--dcap:10px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .fight-dock .wd-side.l{padding-left:32px!important;padding-right:25px!important}
+html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .fight-dock .wd-side.r{padding-left:24px!important;padding-right:44px!important}
+}
+@media (min-width:561px) and (max-width:1199px){html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.free,html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main .crawl-list.cloud-list{bottom:var(--clb,182px)!important;margin-bottom:0!important}
+}
+/* end of the hall after the fight */
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}
