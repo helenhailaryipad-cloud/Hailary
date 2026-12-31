@@ -60,6 +60,7 @@ const Marks = {
     ['get', 'ydPraise(', () => !Yard.praised(Yard.look(S))],
     ['get', 'ydSwap(', () => Yard.canSwap(S, Yard.look(S))],
     ['get', /museumOpen\(|mzGift\(/, () => Museum.due(S)],
+    ['up', /sewingOpen\(|sewStart\(/, () => Sewing.due(S)],
     ['get', /'walk'|walkOpen\(/, () => Forage.left(S) > 0],
     ['get', /^(?:event\.stopPropagation\(\);)?wkNext\(/, () => Forage.left(S) > 0 && Forage.done(S.walk)],
     ['up', /dyesOpen\(|dyTab='make'/, () => Dyes.due(S)],

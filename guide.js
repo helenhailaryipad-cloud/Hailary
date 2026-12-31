@@ -60,6 +60,7 @@ const Guide = {
     { id: 'daily', name: 'Daily', pic: 'tool-rewards', line: 'Most rewards renew at 00:00 UTC.', cards: [
       { name: 'Twin Mirage', pic: 'forge-mirShard', u: 'mirage', go: "mirageOpen('run','guide')", text: 'A daily boss with a partner.' },
       { name: 'Home', pic: 'drawer-yard', u: 'yard', go: "yardOpen('guide')", text: 'Your house and four neighbours: build, visit, furnish.' },
+      { name: 'Sewing', pic: 'garden-loom', u: 'garden', go: "sewingOpen('guide')", text: 'Sew your own gowns from found patterns.' },
       { name: 'Museum', pic: 'mz-isle', u: 'yard', go: "museumOpen('guide')", text: 'Your fish, cards and relics on show, at Home.' },
       { name: 'Walk and dyes', pic: 'garden-moonbell', u: 'yard', go: "dyesOpen('guide')", text: 'Gather plants, make dyes, colour your gowns.' },
       { name: 'Friendship', pic: 'drawer-pact', u: 'pact', go: "pactOpen('pact','guide')", text: 'Become friends: outfits and a bonus.' },
