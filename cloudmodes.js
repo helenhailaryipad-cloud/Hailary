@@ -59,8 +59,8 @@ function cloudModesOpenScreen(code){cloudModeView=code??cloudModeNow().code;go('
 // sanctum war the sanctums.
 // two more buttons of the map's bottom bar (they floated over the names of the cities, user photo 2026-12-29)
 function cloudModesFloat(){
- const m=cloudModeNow(),b=(art,name,act,due)=>'<button class="cloud-tool" onclick="'+act+'">'+denPlain+'<i><img src="'+artPath(art)+'" alt=""></i><small>'+name+'</small>'+(due?'<i class="cloud-dot"></i>':'')+'</button>';cloudModeTrack();
- return b('cwm-e-'+m.id,'Modes','cloudModesOpenScreen()',cloudModesDue())+(m.s?b('cwm-sanctum','Sanctums','cloudSanctumsShow()',cloudSanctDue()):'');
+ const m=cloudModeNow(),b=(pic,name,act,due)=>'<button class="cloud-tool" data-pic="'+pic+'" onclick="'+act+'">'+denPlain+'<small>'+name+'</small>'+(due?'<i class="cloud-dot"></i>':'')+'</button>';cloudModeTrack();
+ return b('star','Modes','cloudModesOpenScreen()',cloudModesDue())+(m.s?b('crown','Sanctums','cloudSanctumsShow()',cloudSanctDue()):'');
 }
 const cloudSanctIdx=()=>Array.from({length:cloudSanct},(_,k)=>24+k);
 function cloudSanctDue(){return cloudSanctIdx().some(i=>cloudChestReady(i))}
