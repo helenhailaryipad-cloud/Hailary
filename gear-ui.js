@@ -848,10 +848,10 @@ function cityContest(){
  }
  warGame=null;const g=r.warNew(warFaction,Math.random,typeof Pvp==='object'?Pvp.from(stats(),heroNm(),S):null),paid=v.runs<w.daily;g.over=g.lobby=true;   // the three teams stand around their totems and wait
  const mw=$('#main')?.clientWidth||900,mh=$('#main')?.clientHeight||1200,slim=mw<561,k=slim?.62:1;if(g.faction!==2&&(slim||mw>mh||mh<1000))g.fighters.forEach(f=>{f.off=f.faction===2});g.fighters.forEach(f=>{const T=g.totems[f.faction],n=f.id-g.fighters.find(x=>x.faction===f.faction).id,side=f.faction===0?1:f.faction===1?-1:0,[a,b]=side?[[2,9],[14,6],[25,8],[-9,5],[12,-3]][n]:(g.faction===2?[[2,9],[13,6],[-12,6],[23,3],[-23,3]]:[[2,-12],[13,-15],[-12,-14],[23,-10],[-23,-10]])[n];f.x=T.x+a*(side||1)*k;f.y=T.y+b*(slim?.8:1)})
- const box=lbyPage({cls:'lby-war',bg:'comp-war-field',me:arfCard(esc(heroNm()),'⚔ '+gldPower(Math.round(stats().power))),foe:arfCard('Totem War','Hold the totems'),
+ const box=lbyPage({cls:'lby-war',bg:'comp-war-field',name:'Totem War',
   row:r.warFactions.map((f,i)=>[warIcon(4+i),f.name,'warPick('+i+')',i===warFaction]),line:(paid?`Rewarded fights <b>${v.runs}/${w.daily}</b>`:'<b>Practice</b> · rewards tomorrow')+(v.best?` · Best <b>${v.best}</b> points`:''),
   play:['Enter','contestEnter()'],pics:[['medal','Armory',"contestGo('Shop')"],['gift','Prizes','warRankShow()'],['scroll','Rules','warRulesShow()']]});
- if(box?.prepend&&document.createElement)warScene(box,g);crwBar(0,100);crwBar(1,100);
+ if(box?.prepend&&document.createElement)warScene(box,g);
 }
 
 // ---- Social room: Chat, Friends, Mail, Thank-you Note (rules: WonderGear.social*, chat*, mail*) ---------------------

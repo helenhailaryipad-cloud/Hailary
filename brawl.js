@@ -284,10 +284,10 @@ function brawlRoom() {
   contestPage = 'Brawl'; brawlGame = null;
   const v = Brawl.state(S), paid = v.runs < Brawl.daily, g = Brawl.fresh(Math.random, typeof Pvp === 'object' ? Pvp.from(stats(), heroNm(), S) : null); g.over = g.lobby = true;   // the twelve stand in the ring and wait, she in front
   { const W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 1200, ry = Math.min(30, (H * (H > W ? .56 : .66) - 100 - Math.max(H, W) * .14) / Math.max(H, W) / .0062 / 2), rx = W < 561 ? 21 : 38; g.fighters.forEach((f, i) => { const a = i / 12 * 6.283 + 1.571; f.x = 50 + Math.cos(a) * rx; f.y = 50 + Math.sin(a) * ry; }); }
-  const box = lbyPage({ cls: 'lby-brawl', bg: 'brawl-arena', me: arfCard(esc(heroNm()), '⚔ ' + gldPower(Math.round(stats().power))), foe: arfCard('Storm Brawl', 'Last one wins'),
+  const box = lbyPage({ cls: 'lby-brawl', bg: 'brawl-arena', name: 'Storm Brawl',
     line: `${paid ? `Rewarded fights <b>${v.runs}/${Brawl.daily}</b>` : '<b>Practice</b> · rewards tomorrow'}${v.top ? ` · Best place <b>No. ${v.top}</b>` : ''}`, play: ['Enter', 'brawlEnter()'],
     pics: [['medal', 'Armory', "contestGo('Shop')"], ['gift', 'Prizes', 'brawlRanks()'], ['scroll', 'Rules', 'brawlRules()']] });
-  if (box?.prepend && document.createElement) brawlScene(box, g); crwBar(0, 100); crwBar(1, 100);
+  if (box?.prepend && document.createElement) brawlScene(box, g);
 }
 function brawlRanks() {
   skPop(`<h2>Ranking Rewards</h2><p class="sh-note">For the first ${Brawl.daily} fights of the day</p>${Brawl.ranks.map((r, n) => { const from = n ? Brawl.ranks[n - 1].to + 1 : 1; return `<div class="sb-rank"><b>${from === r.to ? 'No.' + r.to : 'No.' + from + '–' + r.to}</b><span>${sbPrizes(r.medals, r.items)}</span></div>`; }).join('')}`);
