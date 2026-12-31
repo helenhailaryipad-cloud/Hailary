@@ -241,10 +241,10 @@ const YD_PIER = [[398, 1140], [626, 1140]];
 // the guild castle fill the window like the garden and slide under the finger. The painting is PLC_W x PLC_H points; everything on it keeps its old 1024 x 1536 points, which begin at PLC_X (#ydMap).
 const PLC_W = 2304, PLC_H = 1536, PLC_X = 640, plcPos = {};
 const plcScale = (W, H, least, small = .56) => Math.max(W <= 560 || H <= 500 ? small : least, W / PLC_W, (H + 44) / PLC_H);
-function plcRoom({ key, art, cls = '', map, bar, low = '', back, least = .5, small = .56, see = [512, 1100], tap = '' }) {
+function plcRoom({ key, art, cls = '', map, bar, low = '', back, least = .5, small = .56, see = [512, 1100], tap = '', over = '' }) {
   const m = $('#main'), W = document.body?.clientWidth || 1376, H = m.clientHeight || 925, u = plcScale(W, H, least, small), old = document.querySelector?.('.plc-view'); if (old?.dataset?.k) plcPos[old.dataset.k] = [old.scrollLeft, old.scrollTop, W];
   m.innerHTML = `<section class="gfl-room plc-room yd-page ${cls}" style="--u:${u.toFixed(4)}px;--land:url('${art}')"><div class="gfl-view plc-view" data-k="${key}" style="height:${H + 44}px"><div class="plc-map" style="width:${Math.round(u * PLC_W)}px;height:${Math.round(u * PLC_H)}px"><div class="yd-map" id="ydMap" onclick="${tap}">${map}</div></div></div>
-    <div class="gfl-top"><button data-back aria-label="Back" onclick="${back}">‹</button></div><div class="gfl-foot">${low}<div class="gfl-bar">${bar}</div></div></section>`;
+    <div class="gfl-top"><button data-back aria-label="Back" onclick="${back}">‹</button></div><div class="gfl-foot">${low}<div class="gfl-bar">${bar}</div></div>${over}</section>`;
   const q = document.querySelector?.('.plc-view'), p = plcPos[key]; if (q?.style) { q.scrollLeft = p?.[2] === W ? p[0] : (see[0] + PLC_X) * u - W / 2; q.scrollTop = p?.[2] === W ? p[1] : see[1] * u - H * .74; }
 }
 const plcBtn = (on, pic, name, cls = '') => `<button ${cls ? `class="${cls}" ` : ''}onclick="${on}" ${pic[0] === '<' ? 'data-own="1"' : `data-pic="${pic}"`}>${denPlain}${pic[0] === '<' ? pic : ''}<span>${name}</span></button>`;

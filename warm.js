@@ -47,7 +47,7 @@ const WARM = {
  "go('rites')":["comp-rites-bg-star","comp-rites-icons","comp-elf-starcomet","supfx-parts"],
  "go('skyRally')":["room-hall","rally-boss"],
  "go('topup')":["topup-banner","room-hall"],
- "go('worldMap')":["place-map"],
+ "go('worldMap')":["place-map-wide"],
  "homePetPick='d0';go('cityPet')":["room-petgarden"],
  "if(event.target.closest('.city-dish'))gardenTab='cook';go('garden')":["garden-land","garden-plot","garden-can","garden-shelf"],
  "if(ntToday(event))return;cityBagFilter='Common';go('cityBag')":["guardian-t15","mustdo-bag-1","challenge-training"],

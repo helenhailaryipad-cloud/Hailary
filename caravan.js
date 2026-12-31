@@ -90,28 +90,28 @@ function cvnPut(key, x, y) { ydWalker(key, x, y); const w = ydW[key]; clearTimeo
 function cvnClock() { const m = Math.ceil((864e5 - Date.now() % 864e5) / 6e4); return m >= 60 ? Math.floor(m / 60) + 'h ' + m % 60 + 'm' : m + 'm'; }
 function cvnChip(ic, n) { return `<span class="cvn-chip">${ic}+${fmt(n)}</span>`; }
 function cvnPay(g) { return `<div class="cvn-pay">${g.gold ? cvnChip(uiIcon('gold'), g.gold) : ''}${g.pearls ? cvnChip(uiIcon('pearl'), g.pearls) : ''}${g.prisms ? cvnChip(uiIcon('prism'), g.prisms) : ''}${g.coins ? cvnChip(gldIcon(5), g.coins) : ''}</div>`; }
-function cvnTop(name) { return `<div class="yd-top"><button class="yd-back" data-back aria-label="Back to the castle" onclick="guildGo('Castle')">‹</button><div class="yd-rib">${name}</div><button class="yd-q" aria-label="Rules" onclick="cvnRules()">${denPlain}?</button></div>`; }
-function cvnBookBtn(v) { return `<button onclick="cvnBook()">${denPlain}${wico('book')}Travel book ${Caravan.seen(v)}/72</button>`; }
+const cvnBar = v => plcBtn('cvnBook()', 'book', 'Book') + (v.j >= 0 && !v.pot && !cvnMove ? plcBtn(Caravan.potWhy(S, v) ? 'cvnWant()' : 'cvnPot()', `<img src="${gdGood(Caravan.wish(v)[0])}" alt="">`, 'The pot') : '') + plcBtn('cvnRules()', 'scroll', 'Rules');
 function showCaravan() {
   const C = Caravan, v = C.read(S); guildArtVars(); if (v.j < 0 && !cvnMove) return cvnChoose(v); const R = C.road(v), p = cvnCamp(v), k = cvnK(R.at[v.st][1]);
   if (!cvnMove) { cvnPut('cvw', ...p.wagon); cvnPut('cvm', ...p.me); ydW.cvw.left = R.at[v.st][0] > 512 ? 1 : 0;   // the ox looks along the road, not into the camp
     ydW.cvm.left = R.at[v.st][0] > 512 ? 1 : 0; cvnFolk().forEach((_, i) => { cvnPut('cvf' + i, ...p.folk[i]).left = p.folk[i][0] > p.fire[0] ? 1 : 0; }); }
   const people = cvnFolk().map((id, i) => ydWalkFig('cvf' + i, ydFig(id), 'cvn-f')).join('');
   const flags = R.at.map(([x, y], i) => i === v.st ? '' : `<i class="cvn-flag${i < v.st ? ' ok' : ''}" style="${ydPct(x, y)}">${i < v.st ? '✓' : i + 1}</i>`).join('');
-  $('#main').innerHTML = `<section class="yd-page cvn" style="--yd-bg:url('${artPath('cvn-' + R.id)}')">${cvnTop(R.name)}<div class="cvn-view" id="cvnView"><div class="yd-map" id="ydMap" style="--ck:${k.toFixed(3)}">${flags}
-    <div class="yd-b cvn-fire${cvnMove ? ' off' : ''}" style="${ydPct(...p.fire)};width:${8.6 * k}%;z-index:${ydZ(p.fire[1])}"><img src="${artPath('cvn-fire')}" alt=""></div>${people}${ydWalkFig('cvw', artPath('cvn-wagon'), 'cvn-w')}${ydWalkFig('cvm', pcHeroFig(), 'me cvn-me')}</div></div><div class="yd-panel cvn-p" id="cvnPanel">${cvnPanel(v)}</div></section>`;
-  cvnLook(R.at[v.st][1], !cvnMove); ydResume(); if (!cvnT) cvnT = setInterval(() => { if (!cvnOn()) { clearInterval(cvnT); cvnT = 0; return; } const el = document.querySelector?.('#cvnClock'); if (el) { if (Caravan.tellable(Caravan.read(S))) showCaravan(); else el.textContent = cvnClock(); } }, 5000);
+  plcRoom({ key: 'cv', art: artPath('cvn-' + R.id), cls: 'cvn', back: "guildGo('Castle')", least: .86, small: .78, see: R.at[v.st], [cvnUp(R.at[v.st][1]) ? 'over' : 'low']: `<div class="kit-plate cvn-p${cvnUp(R.at[v.st][1]) ? ' up' : ''}" id="cvnPanel">${cvnPanel(v)}</div>`, bar: cvnBar(v),
+    map: `${flags}<div class="yd-b cvn-fire${cvnMove ? ' off' : ''}" style="${ydPct(...p.fire)};width:${8.6 * k}%;z-index:${ydZ(p.fire[1])}"><img src="${artPath('cvn-fire')}" alt=""></div>${people}${ydWalkFig('cvw', artPath('cvn-wagon'), 'cvn-w')}${ydWalkFig('cvm', pcHeroFig(), 'me cvn-me')}` });
+  document.querySelector?.('.cvn .yd-map')?.style?.setProperty('--ck', k.toFixed(3));
+  cvnLook(R.at[v.st], !cvnMove); ydResume(); if (!cvnT) cvnT = setInterval(() => { if (!cvnOn()) { clearInterval(cvnT); cvnT = 0; return; } const el = document.querySelector?.('#cvnClock'); if (el) { if (Caravan.tellable(Caravan.read(S))) showCaravan(); else el.textContent = cvnClock(); } }, 5000);
 }
-function cvnLook(y, now) { const el = $('#cvnView'); if (!el?.scrollTo) return; const m = el.firstElementChild, ph = $('#cvnPanel')?.offsetHeight || 190; el.style.setProperty('--ph', ph + 'px'); el.scrollTo({ top: (m?.offsetHeight || 0) * y / 1536 - (el.clientHeight - ph) * .6, behavior: now ? 'instant' : 'smooth' }); }
+const cvnUp = y => y > 700;   // near the start of the road the story stands above the camp, later below it: never on it
+function cvnLook([x, y], now) { const q = document.querySelector?.('.plc-view'), m = q?.firstElementChild; if (!q?.scrollTo || !m) return; const u = m.offsetHeight / PLC_H, low = (document.querySelector('.cvn .gfl-foot')?.offsetHeight || 260); q.scrollTo({ left: (x + PLC_X) * u - q.clientWidth / 2, top: y * u - (cvnUp(y) ? q.clientHeight - 290 : (q.clientHeight - low) * .56), behavior: now ? 'instant' : 'smooth' }); }
 function cvnPanel(v) {
-  const C = Caravan, H = C.halt(v), R = C.road(v), [g, n] = C.wish(v), few = C.potWhy(S, v); if (cvnMove) return `<div class="cvn-t"><b>On the way</b><p>The wheels creak, somebody sings.</p></div>`;
+  const C = Caravan, H = C.halt(v), R = C.road(v); if (cvnMove) return `<div class="cvn-t"><b>On the way</b><p>The wheels creak, somebody sings.</p></div>`;
   if (v.c >= 0) { const last = v.st === 5; return `<div class="cvn-t"><b>${H[2][v.c][0]}</b><p>${H[2][v.c][1]}</p></div><div class="yd-acts one"><button class="den-gold" onclick="cvnGo()">${denPlain}${last ? 'Finish the journey' : 'Travel on'}</button></div>`; }
-  const pot = v.pot ? '' : `<button onclick="${few ? `cvnWant()` : 'cvnPot()'}">${denPlain}<img src="${gdGood(g)}" alt="">For the pot: ${n} ${Garden.goods[g].name}</button>`;
-  if (C.tellable(v)) { const vote = C.votes(S, v); return `<div class="cvn-t"><small>Halt ${v.st + 1} of 6</small><b>${H[0]}</b><p>${H[1]}</p></div><div class="cvn-ans">${H[2].map((a, c) => `<button onclick="cvnAnswer(${c})">${denPlain}<span>${a[0]}</span><i>${vote.filter(x => x[1] === c).slice(0, 3).map(x => folkFace(x[0])).join('')}</i></button>`).join('')}</div>`; }
-  return `<div class="cvn-t"><small>Halt ${v.st + 1} of 6</small><b>${H[0]}</b><p>The camp is resting. The story comes in <b id="cvnClock">${cvnClock()}</b>.</p></div><div class="yd-acts">${pot}${cvnBookBtn(v)}</div>`;
+  if (C.tellable(v)) { const vote = C.votes(S, v); return `<div class="cvn-t"><small>${R.name} · halt ${v.st + 1} of 6</small><b>${H[0]}</b><p>${H[1]}</p></div><div class="cvn-ans">${H[2].map((a, c) => `<button onclick="cvnAnswer(${c})">${denPlain}<span>${a[0]}</span><i>${vote.filter(x => x[1] === c).slice(0, 3).map(x => folkFace(x[0])).join('')}</i></button>`).join('')}</div>`; }
+  return `<div class="cvn-t"><small>${R.name} · halt ${v.st + 1} of 6</small><b>${H[0]}</b><p>The camp is resting. The story comes in <b id="cvnClock">${cvnClock()}</b>.</p></div>`;
 }
 function cvnChoose(v) {
-  $('#main').innerHTML = `<section class="yd-page cvn cvn-c" style="--yd-bg:url('${artPath('cvn-lantern')}')">${cvnTop('Where shall we go?')}<div class="cvn-roads">${Caravan.roads.map((R, j) => `<button class="cvn-road" onclick="cvnDepart(${j})" aria-label="${R.name}">${denPlain}<i style="background-image:url('${artPath('cvn-' + R.id)}')"></i><img src="${artPath('yard-f-' + R.gift)}" alt=""><span><b>${R.name}</b><small>${R.line}</small></span></button>`).join('')}</div><div class="yd-acts">${cvnBookBtn(v)}</div></section>`;
+  $('#main').innerHTML = `<section class="gfl-room cvn-c" style="--rm:url('${artPath('room-terrace')}')"><div class="gfl-top"><button data-back aria-label="Back to the castle" onclick="guildGo('Castle')">‹</button></div><h1>Where shall we go?</h1><div class="cvn-roads">${Caravan.roads.map((R, j) => `<button class="cvn-road" onclick="cvnDepart(${j})" aria-label="${R.name}">${denPlain}<i style="background-image:url('${artPath('cvn-' + R.id)}')"></i><img src="${artPath('yard-f-' + R.gift)}" alt=""><b>${R.name}</b></button>`).join('')}</div><div class="gfl-foot"><div class="gfl-bar">${cvnBar(v)}</div></div></section>`;
 }
 function cvnDepart(j) {   // the painting first, then the wagon
   if (cvnMove) return; const go = () => { clearTimeout(t); if (!cvnMove) cvnLeave(j); }, t = setTimeout(go, 2500); if (typeof Image === 'undefined' || !Image.prototype?.decode) return go(); const im = new Image(); im.src = artPath('cvn-' + Caravan.roads[j].id); im.decode().then(go, go);
@@ -120,7 +120,7 @@ function cvnLeave(j) { if (!cvnOn() || !Caravan.depart(S, j)) return; save(); co
 // everybody climbs in, the wagon rolls along the road, everybody climbs out
 function cvnRide(way) {
   const v = Caravan.read(S), p = cvnCamp(v); cvnMove = true; ydW.cvw.pace = 7; for (const k of ['cvm', 'cvf0', 'cvf1']) { ydWalker(k, 0, 0); ydW[k].in = 1; } showCaravan(); cvnFolk().forEach((_, i) => ydMoveEl('cvf' + i)); ydMoveEl('cvm');
-  const y0 = ydW.cvw.y; cvnLook(y0, true); setTimeout(() => cvnLook(Caravan.road(v).at[v.st][1]), 500);
+  cvnLook([ydW.cvw.x, ydW.cvw.y], true); setTimeout(() => cvnLook(Caravan.road(v).at[v.st]), 500);
   ydSend('cvw', [...way, p.wagon], () => { cvnMove = false; for (const k of ['cvm', 'cvf0', 'cvf1']) ydW[k].in = 0; if (cvnOn()) showCaravan(); });
 }
 function cvnAnswer(c) {
