@@ -177,10 +177,10 @@ function skfDraw(r) {
 // the picture of a find: a cell of its atlas
 function skfCell(id, art) { const f = SkyFlight.finds[id], [n, of, cols, rows] = art || [f.c, f.of || 'skf-finds', f.cols || 4, f.rows || 3], im = skfPic(of); if (!im) return null; const w = im.naturalWidth / cols, h = im.naturalHeight / rows; return { a: [im, n % cols * w, Math.floor(n / cols) * h, w, h], k: h / w }; }
 function skfFind(r, fi, o, f, sx, sy, T) {
-  if (!fi) return; const c = r.c, u = r.u, g = r.g, n = SkyFlight.finds[o.f[f]].c, k = g.k && g.k.i === o.i && g.k.f === f ? g.k.t / SkyFlight.take : 0, x = sx + SkyFlight.spots[f] * u, y = sy, cw = fi.naturalWidth / 4, ch = fi.naturalHeight / 3, z = 104 * u * (1 + k * .16), h = z * ch / cw, wob = k ? Math.sin(T * 38) * .05 * k : 0;
+  const A = skfCell(o.f[f]); if (!A) return; const c = r.c, u = r.u, g = r.g, k = g.k && g.k.i === o.i && g.k.f === f ? g.k.t / SkyFlight.take : 0, x = sx + SkyFlight.spots[f] * u, y = sy, z = 104 * u * (1 + k * .16), h = z * A.k, wob = k ? Math.sin(T * 38) * .05 * k : 0;
   if (k) { c.lineWidth = 6 * u; c.strokeStyle = 'rgba(122,84,190,.35)'; c.beginPath(); c.ellipse(x, y, 62 * u, 24 * u, 0, 0, 7); c.stroke(); c.lineCap = 'round'; c.strokeStyle = '#8d5bd8'; c.beginPath(); c.ellipse(x, y, 62 * u, 24 * u, 0, Math.PI / 2, Math.PI / 2 + k * 6.283); c.stroke(); const q = Math.PI / 2 + k * 6.283; c.fillStyle = '#fff'; skfStar(c, x + Math.cos(q) * 62 * u, y + Math.sin(q) * 24 * u, 15 * u, 1); c.fillStyle = '#ffd76a'; skfStar(c, x + Math.cos(q) * 62 * u, y + Math.sin(q) * 24 * u, 11 * u, 1); }
   else { c.fillStyle = 'rgba(40,50,30,.22)'; c.beginPath(); c.ellipse(x, y, 40 * u, 12 * u, 0, 0, 7); c.fill(); }
-  c.save(); c.translate(x, y + 6 * u); c.rotate(wob); c.drawImage(fi, n % 4 * cw, (n >> 2) * ch, cw, ch, -z / 2, -h * .93, z, h); c.restore();
+  c.save(); c.translate(x, y + 6 * u); c.rotate(wob); c.drawImage(...A.a, -z / 2, -h * .93, z, h); c.restore();
   if (!k) { const s = (T * .6 + o.i * .37 + f * .5) % 1; c.fillStyle = '#fff'; skfStar(c, x + Math.cos(o.i * 3 + Math.floor(T * .6 + o.i * .37 + f * .5) * 2.4) * 26 * u, y - 50 * u + Math.sin(o.i + Math.floor(T * .6)) * 18 * u, 13 * u * Math.sin(s * 3.14), Math.sin(s * 3.14)); }
 }
 // her: the painted flight where her look has one, else the worn look leaning forward; the wings she wears beat about their root

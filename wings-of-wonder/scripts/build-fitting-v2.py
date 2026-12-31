@@ -339,7 +339,7 @@ def build_hair_cards():
         card.alpha_composite(body2); card.alpha_composite(hi(OUT/f'fit-control-hair-{i}.webp'))
         # Cards are wide: crop to the head so it fills the card, fading out at the neck.
         c = arr(card); c[..., 3] *= np.clip((184*HI-rows)/(16*HI), 0, 1)
-        save(f'fit-icon-hair-{i}', img(c).crop((136*HI, 2*HI, 360*HI, 184*HI)))   # from the frame top: tall hair (buns) is not cut (2026-12-17)
+        if not (OUT/f'fit-icon-hair-{i}.webp').exists(): save(f'fit-icon-hair-{i}', img(c).crop((136*HI, 2*HI, 360*HI, 184*HI)))   # from the frame top: tall hair (buns) is not cut (2026-12-17)
 
 LEAF['grip'] = 'M746 639 Q767 633 784 644 Q798 638 813 647 Q839 655 837 680 Q840 701 820 718 Q800 733 781 721 Q761 712 752 692 Q741 675 746 639 Z'
 def build_leaf_bow():
