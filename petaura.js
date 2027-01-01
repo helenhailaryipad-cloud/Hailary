@@ -46,7 +46,7 @@ const AuraRoom = {
   from: { SSR: 'Aura Sanctum and dungeon guardians', UR: 'Star Rites (every rite)' },
   fromOf(m) { return this.from[m.rar]; },
   // Aura Sanctum pays per run and difficulty 0-3 (`dungeonPay`)
-  hall: { paOcean: [3, 5, 7, 10], paMeteor: [3, 5, 7, 10], paStarglint: [[.05, .08, .12, .16]], paRosebloom: [[.05, .08, .12, .16]] },
+  hall: { paOcean: [3, 5, 7, 10], paMeteor: [3, 5, 7, 10], paStarglintSh: [[.4, .64, .96, 1.28]], paRosebloomSh: [[.4, .64, .96, 1.28]] },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.paura; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
@@ -112,13 +112,13 @@ const AuraRoom = {
     if (!s) return false;
     if (this.level(s) < this.maxLv && this.have(s, this.ess) > 0) return true;
     if (this.souls.some(f => !this.soulWhy(s, f.id))) return true;
-    return this.looks.some(m => !this.ascWhy(s, m.id));
+    return this.looks.some(m => globalThis.WonderGear.lookCan(this, s, m));
   },
   dungeonPay(s, diff, mul, rng) {
     const out = {};
     for (const [id, x] of Object.entries(this.hall)) {
       let n = 0;
-      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) if (rng() < x[0][diff]) n++; } else n = x[diff] * mul;
+      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) n += globalThis.WonderGear.dropRoll(x[0][diff], rng); } else n = x[diff] * mul;
       if (n) { globalThis.WonderGear.bagAdd(s, id, n); out[id] = n; }
     }
     return out;
@@ -167,7 +167,7 @@ function showAuraRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = paTab === 'morph' ? paMorphPanel() : paUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room pa-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Looks${AuraRoom.looks.some(x => !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
+   <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Looks${AuraRoom.looks.some(x => WonderGear.lookCan(AuraRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
 }
 function paUpPanel(lv, v) {
   const now = AuraRoom.growth(S, lv), next = lv < AuraRoom.maxLv ? AuraRoom.growth(S, lv + 1) : null, need = AuraRoom.need(lv), pts = v.pts || 0;
@@ -182,17 +182,17 @@ function paUpPanel(lv, v) {
      ${why ? whyGet(why, AuraRoom.ess) : `<p class="wg-why ok">Each Pawlight Essence: +${AuraRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function paMorphPanel() {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && !AuraRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && WonderGear.lookCan(AuraRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = AuraRoom.getLook(paSel), st = AuraRoom.stars(S, m.id), have = AuraRoom.have(S, m.item), need = AuraRoom.need2(m.id, st);
   const now = AuraRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AuraRoom.starMax;
-  const cards = AuraRoom.looks.filter(x => x.rar === paRar).map(x => { const s2 = AuraRoom.stars(S, x.id); return `<button class="wg-card sf-card pa-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="paSel='${x.id}';showAuraRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AuraRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${paArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Aura Sanctum' : 'Star Rites'}</small>${!AuraRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = AuraRoom.looks.filter(x => x.rar === paRar).map(x => { const s2 = AuraRoom.stars(S, x.id); return `<button class="wg-card sf-card pa-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="paSel='${x.id}';showAuraRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AuraRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${paArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Aura Sanctum' : 'Star Rites'}</small>${WonderGear.lookCan(AuraRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${paStat(k)}</span><b>${st ? paVal(k, now[k]) : '+' + paVal(k, now[k])}</b>${up ? `<em>▲ ${paVal(k, m.stats[k] * AuraRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = AuraRoom.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp pa-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + AuraRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
+     ${lookUp(m, st, have, need, why, 'paAscend')}
+     ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function paHide(on) { AuraRoom.state(S).hide = !!on; save(); toast(on ? 'Aura hidden on the home screen' : 'Aura shown under your pets'); }
 function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); if (!n) return toast(AuraRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAuraRoom(); toast(AuraRoom.level(S) > lv0 ? 'Pawlight Lv.' + AuraRoom.level(S) + '!' : '+' + n * AuraRoom.essPts + ' Glow Points'); }

@@ -95,7 +95,7 @@ const AegisRoom = {
     { id: 'still', name: 'Stillwater Ward', r: 2, fx: { critResistance: .3 } },
     { id: 'bless', name: 'Blessed Bulwark', r: 3, fx: { shieldHealthPercent: 2 } },
     { id: 'warden', name: "Warden's Body", r: 3, fx: { attackPercent: .5, healthPercent: .5 } }],
-  hall: { agSun: [2, 3, 4, 6], agMoon: [2, 3, 4, 6], agBreak: [[.3, .45, .65, .9]], agGlacier: [[.06, .09, .13, .18]], agRose: [[.03, .05, .08, .12]] },
+  hall: { agSun: [2, 3, 4, 6], agMoon: [2, 3, 4, 6], agBreak: [[.3, .45, .65, .9]], agGlacierSh: [[.48, .72, 1.04, 1.44]], agRoseSh: [[.24, .4, .64, .96]] },
   // Sky Cup (daily)
   week0: Date.UTC(2026, 10, 30), weekMs: 7 * 864e5, dayMs: 864e5, rushAi: 20,
   rushNames: ['Brannoc', 'Ysolde', 'Tamsin', 'Halvard', 'Corisande', 'Edric', 'Mireille', 'Oswin', 'Lysander', 'Fenna', 'Gideon', 'Rowena', 'Thibault', 'Elowen', 'Caspian', 'Isolde', 'Aldric', 'Seraphine', 'Bastian', 'Linnea'],
@@ -171,13 +171,13 @@ const AegisRoom = {
     if (!s) return false;
     if (this.gate(s) ? !this.breakWhy(s) : this.level(s) < this.maxLv && rushHave(s, this.ess) > 0) return true;
     if (this.souls.some(f => !this.soulWhy(s, f.id))) return true;
-    return this.looks.some(m => !this.ascWhy(s, m.id)) || this.bskills.some(k => !this.bsWhy(s, k.id));
+    return this.looks.some(m => globalThis.WonderGear.lookCan(this, s, m)) || this.bskills.some(k => !this.bsWhy(s, k.id));
   },
   dungeonPay(s, diff, mul, rng) {
     const out = {};
     for (const [id, x] of Object.entries(this.hall)) {
       let n = 0;
-      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) if (rng() < x[0][diff]) n++; } else n = x[diff] * mul;
+      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) n += globalThis.WonderGear.dropRoll(x[0][diff], rng); } else n = x[diff] * mul;
       if (n) { globalThis.WonderGear.bagAdd(s, id, n); out[id] = n; }
     }
     return out;
@@ -250,7 +250,7 @@ function showAegisRoom() {
     <button class="ag-skill" onclick="agSkills()">${denPlain}${agBsIcon(0)}<span>Skill</span>${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? '<i class="wg-dot"></i>' : ''}</button><div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="agWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AegisRoom.privOn(S) ? 'on' : ''}" onclick="${AegisRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AegisRoom.privPct}%</b><em>${AegisRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = agTab === 'morph' ? agMorphPanel() : agUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room ag-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && rushHave(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Looks${AegisRoom.looks.some(x => !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
+   <div class="wg-tabs"><button class="${agTab === 'up' ? 'on' : ''}" onclick="agTab='up';showAegisRoom()">${denPlain}Upgrade${AegisRoom.level(S) < AegisRoom.maxLv && rushHave(S, AegisRoom.ess) || AegisRoom.souls.some(f => !AegisRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${agTab === 'morph' ? 'on' : ''}" onclick="agTab='morph';showAegisRoom()">${denPlain}Looks${AegisRoom.looks.some(x => WonderGear.lookCan(AegisRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aegis')}</section>`;
 }
 // next level's stats without the breakthrough that the gate still asks for (the row shows what one level gives)
 function agNextLv(lv) { const n = AegisRoom.growth(S, lv + 1); if (AegisRoom.gate(S, lv)) { const m = 1 + AegisRoom.pct(S) / 100; for (const [k, x] of Object.entries(AegisRoom.breakGive)) if (n[k] != null) n[k] -= x * m * (k === 'shieldHealth' ? 1 + AegisRoom.shieldPct(S) / 100 : 1); } return n; }
@@ -268,18 +268,18 @@ function agUpPanel(lv, v) {
      ${gate ? `<p class="wg-why">${agTS(lv)}: break through the barrier to go on.</p>` : why ? whyGet(why, AegisRoom.ess) : `<p class="wg-why ok">+${AegisRoom.essPts} points an essence · this level ~${Math.ceil((need - pts) / AegisRoom.essPts)} more</p>`}</div></div></div>`;
 }
 function agMorphPanel() {
-  const tabs = `<div class="wg-rar">${AegisRoom.rars.map(r => `<button class="${agRar === r ? 'on' : ''}" onclick="agRar='${r}';agSel='';showAegisRoom()">${denPlain}${r}${AegisRoom.looks.some(x => x.rar === r && !AegisRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="wg-rar">${AegisRoom.rars.map(r => `<button class="${agRar === r ? 'on' : ''}" onclick="agRar='${r}';agSel='';showAegisRoom()">${denPlain}${r}${AegisRoom.looks.some(x => x.rar === r && WonderGear.lookCan(AegisRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = AegisRoom.getLook(agSel), st = AegisRoom.stars(S, m.id), have = AegisRoom.have(S, m.item), need = AegisRoom.need2(m.id, st);
   const now = AegisRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AegisRoom.starMax;
   const list = AegisRoom.looks.filter(x => x.rar === agRar);
-  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Sky Cup' : 'Star Rites'}</small>${!AegisRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = list.map(x => { const i = AegisRoom.looks.indexOf(x); const s2 = AegisRoom.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="agSel='${x.id}';showAegisRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AegisRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${agArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Dungeon drop' : x.rar === 'UR' ? 'Rites · Sky Cup' : 'Star Rites'}</small>${WonderGear.lookCan(AegisRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${WG_STAT[k] || k}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, now[k] + m.stats[k])}</em>` : ''}</li>`).join('');
   const why = AegisRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + AegisRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="agAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds all its stats once more' : 'Activates it for good: its full stats')}</p>`}<p class="wg-small ag-conv">HP Conversion: that share of her HP joins her Shield HP.</p></div></div></div>`;
+     ${lookUp(m, st, have, need, why, 'agAscend')}
+     ${why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds all its stats once more' : 'Activates it for good: its full stats')}</p>`}<p class="wg-small ag-conv">HP Conversion: that share of her HP joins her Shield HP.</p></div></div></div>`;
 }
 function agUpgrade() {
   const lv0 = AegisRoom.level(S), p0 = WonderGear.stats(S).power, g0 = AegisRoom.growth(S), n = AegisRoom.upgrade(S);

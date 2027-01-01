@@ -33,7 +33,7 @@ const WingRoom = {
   starMax: 10,
   ascNeed: [1, 1, 2, 2, 3, 4, 6, 8, 12, 18],   // copies for star n -> n+1 (the first one activates)
   // drops: guardian dungeons (gear-data bossRare) and Skyplume Spire (`dungeonPay`, per run and difficulty 0-3)
-  spire: { featherHawk: [2, 3, 4, 6], featherFinch: [2, 3, 4, 6], featherSun: [[.2, .3, .45, .6]], wsDuskmoth: [[.06, .09, .13, .18]], wsPolar: [[.03, .05, .08, .12]] },
+  spire: { featherHawk: [2, 3, 4, 6], featherFinch: [2, 3, 4, 6], featherSun: [[.2, .3, .45, .6]], wsDuskmothSh: [[.72, 1.08, 1.56, 2.16]], wsPolarSh: [[.36, .6, .96, 1.44]] },
 
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
@@ -96,13 +96,13 @@ const WingRoom = {
     if (!s) return false;
     if (this.level(s) < this.maxLv && rushHave(s, this.ess) > 0) return true;
     if (this.feathers.some(f => !this.featherWhy(s, f.id))) return true;
-    return this.morph.some(m => !this.ascWhy(s, m.id));
+    return this.morph.some(m => globalThis.WonderGear.lookCan(this, s, m));
   },
   dungeonPay(s, diff, mul, rng) {
     const out = {};
     for (const [id, x] of Object.entries(this.spire)) {
       let n = 0;
-      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) if (rng() < x[0][diff]) n++; } else n = x[diff] * mul;
+      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) n += globalThis.WonderGear.dropRoll(x[0][diff], rng); } else n = x[diff] * mul;
       if (n) { globalThis.WonderGear.bagAdd(s, id, n); out[id] = n; }
     }
     return out;
@@ -163,7 +163,7 @@ function showWingRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="wingWear('${shown}')">${denPlain}<span>${worn ? 'Worn' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${WingRoom.privOn(S) ? 'on' : ''}" onclick="${WingRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${WingRoom.privPct}%</b><em>${WingRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = wingTab === 'morph' ? wgMorphPanel() : wgUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && rushHave(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Looks${WingRoom.morph.some(x => !WingRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${typeof sfSwitch === 'function' ? sfSwitch('wings') : ''}</section>`;
+   <div class="wg-tabs"><button class="${wingTab === 'up' ? 'on' : ''}" onclick="wingTab='up';showWingRoom()">${denPlain}Upgrade${WingRoom.level(S) < WingRoom.maxLv && rushHave(S, WingRoom.ess) || WingRoom.feathers.some(f => !WingRoom.featherWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${wingTab === 'morph' ? 'on' : ''}" onclick="wingTab='morph';showWingRoom()">${denPlain}Looks${WingRoom.morph.some(x => WonderGear.lookCan(WingRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${typeof sfSwitch === 'function' ? sfSwitch('wings') : ''}</section>`;
 }
 function wgUpPanel(lv, v) {
   const now = WingRoom.growth(S, lv), next = lv < WingRoom.maxLv ? WingRoom.growth(S, lv + 1) : null, need = WingRoom.need(lv), pts = v.pts || 0;
@@ -206,14 +206,14 @@ function wgMorphPanel() {
   }
   const m = WingRoom.getMorph(wingSel), st = WingRoom.stars(S, m.id), have = WingRoom.have(S, m.item), need = st < WingRoom.starMax ? WingRoom.ascNeed[st] : 0;
   const now = WingRoom.morphStats(m.id, Math.max(1, st)), up = st && st < WingRoom.starMax;
-  const cards = WingRoom.morph.map(x => { const s2 = WingRoom.stars(S, x.id); return `<button class="wg-card r-ur ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="wingSel='${x.id}';showWingRoom()">${denPlain}<i class="wg-rr">UR</i>${S.reinaFashion?.wingSkin === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${artPath(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : 'Dungeon drop'}</small>${!WingRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = WingRoom.morph.map(x => { const s2 = WingRoom.stars(S, x.id); return `<button class="wg-card r-ur ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="wingSel='${x.id}';showWingRoom()">${denPlain}<i class="wg-rr">UR</i>${S.reinaFashion?.wingSkin === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${artPath(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : 'Dungeon drop'}</small>${WonderGear.lookCan(WingRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.entries(m.stats).map(([k]) => `<li><span>${WG_STAT[k]}</span><b>${st ? wgVal(k, now[k]) : '+' + wgVal(k, now[k])}</b>${up ? `<em>▲ ${wgVal(k, m.stats[k])}</em>` : ''}</li>`).join('');
   const why = WingRoom.ascWhy(S, m.id);
   return `<div class="wg-panel">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + WingRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="wingAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Next star adds the full stats again' : 'Activates the wings for good (Fashion too)')}</p>`}</div></div></div>`;
+     ${lookUp(m, st, have, need, why, 'wingAscend')}
+     ${why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Next star adds the full stats again' : 'Activates the wings for good (Fashion too)')}</p>`}</div></div></div>`;
 }
 function wingUpgrade() { const lv0 = WingRoom.level(S), n = WingRoom.upgrade(S); if (!n) return toast(WingRoom.upgradeWhy(S) || 'Nothing to do'); save(); showWingRoom(); toast(WingRoom.level(S) > lv0 ? 'Wings Lv.' + WingRoom.level(S) + '!' : '+' + n * WingRoom.essPts + ' Glow Points'); }
 function wingAscend(id) {

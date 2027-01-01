@@ -40,8 +40,8 @@ const Advance = {
   // "Next rank" column: each rank reached adds `step` to the chance of these guardian rare drops (x (1 + step x ranks))
   drops: [
     { id: 'equip', name: 'Equip', items: ['setStar', 'setMoon', 'setSun'], what: 'Star / Moon / Sun Set Stones', icon: 'setMoon', step: .05 },
-    { id: 'wings', name: 'Wings', items: ['wsDuskmoth', 'wsPolar'], what: 'Duskmoth and Polar Plume wings copies', icon: 'wsDuskmoth', step: .05 },
-    { id: 'soul', name: 'Starforge', items: ['sfKey', 'sfTome'], what: 'Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
+    { id: 'wings', name: 'Wings', items: ['wsDuskmoth', 'wsPolar'], what: 'Shards of Duskmoth and Polar Plume', icon: 'wsDuskmoth', step: .05 },
+    { id: 'soul', name: 'Starforge', items: ['sfKey', 'sfTome'], what: 'Shards of Duskwing Key and Verdant Psalm', icon: 'sfKey', step: .05 }
   ],
   // two more "Next rank" lines (user photos at Lv. 122): pet level cap and skill damage
   // systems a rank opens (shown as the last "Next rank" line of that rank; gates in talents.js / mind.js `rankNeed`)
@@ -88,7 +88,7 @@ const Advance = {
     return b;
   },
   cp(o) { return Math.round(((o.attack || 0) * 5 + (o.defense || 0) * 4 + (o.health || 0) / 3 + (o.penetration || 0) * 3 + ((o.accuracy || 0) + (o.dodge || 0)) * 300 + ((o.elementalAttack || 0) + (o.elementalDefense || 0)) * 3)*(globalThis.WonderScale?.mul||1)); },
-  dropMul(s, id) { const d = this.drops.find(x => x.items.includes(id)); return d ? 1 + d.step * this.rank(s) : 1; },
+  dropMul(s, id) { const d = this.drops.find(x => x.items.includes(id.replace(/Sh$/, ''))); return d ? 1 + d.step * this.rank(s) : 1; },
   // ---- Phase 1 ----
   // ctx: {lv, pet, tier, power} measured by the caller (UI / tests)
   rows(s, ctx) {

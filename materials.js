@@ -156,7 +156,7 @@ const MatDun = {
   // Everything a run of this difficulty can pay, for the Auto Sweep rows: [item, count | 0, chance | 0] (no randomness).
   drops(id, diff) {
     const d = this.get(id), l = this.lootOf(id, diff), out = [[d.mat, l.mat, 0]], CU = typeof CompUp !== 'undefined' ? CompUp : null;
-    const table = t => { for (const [k, x] of Object.entries(t || {})) { const v = Array.isArray(x[0]) ? x[0][diff] : x[diff]; if (v) out.push(Array.isArray(x[0]) ? [k, 0, v] : [k, v, 0]); } };
+    const table = t => { for (const [k, x] of Object.entries(t || {})) { const v = Array.isArray(x[0]) ? x[0][diff] : x[diff]; if (v) out.push(Array.isArray(x[0]) && v < 1 ? [k, 0, v] : [k, Math.round(v), 0]); } };
     if (CU && CU.keys.includes(d.comp)) {
       const c = CU, cs = c.charmsOf(d.comp), u = c.dungeon;
       out.push([cs[0].id, u.charms[diff], 0], [cs[1].id, u.charms[diff], 0], [cs[2].id, 0, u.sun[diff]], ['compStone', 0, u.stone[diff]], ['compGearStone', 0, u.gem[diff]]);
@@ -199,7 +199,9 @@ function matDunRoom(tabs) {
   const B = WonderGear.bagItemById, l = MatDun.lootOf(d.id, matDiff), st = MatDun.stars(S, d.id, matDiff), three = st >= 3, left = MatDun.left(S, d.id), need = MatDun.need(d.id, matDiff), strong = power >= need, big = n => n >= 1e4 ? WonderProgress.fmtBig(n) : fmt(n), pct = n => Math.round(n * 100) + '%';
   const foe = k => DUNGEONS.find(x => x.id === matRun(d.id, k).md.boss), now = foe(matDiff), stars = n => `<i class="mdh-st">${[0, 1, 2].map(k => `<u class="${k < n ? 'on' : ''}">★</u>`).join('')}</i>`;
   const it = (id, n) => `<span class="rl-rt" style="--rarity:${bagHue(B[id].rarity)}" title="${esc(B[id].name)}">${bagIcon(id)}<b>${n}</b></span>`, comp = CompUp.keys.includes(d.comp);
-  const prizes = (typeof d.show === 'function' ? d.show(matDiff).replace(/md-loot/g, 'rl-rt') : '') + it(d.mat, l.mat) + `<span class="rl-rt" style="--rarity:#f0c060" title="Gold">${uiIcon('gold')}<b>${big(l.gold)}</b></span>` + (l.exp1 ? it('exp1', l.exp1) : '') + (d.extra ? it(d.extra[0], pct(d.extra[1][matDiff])) : '')
+  // the shards of looks this dungeon gives, each with how many she has (a tap says what they make)
+  const shards = MatDun.drops(d.id, matDiff).map(x => B[x[0]]).filter(x => x?.shard).map(x => `<span role="button" class="rl-rt" style="--rarity:${bagHue(x.rarity)}" aria-label="${esc(x.name)}" onclick="bagOpen('i:${x.id}')">${bagIcon(x.id)}<b>${WonderGear.bagCount(S, x.id)}/${x.parts}</b></span>`).join('');
+  const prizes = (typeof d.show === 'function' ? d.show(matDiff).replace(/md-loot/g, 'rl-rt') : '') + it(d.mat, l.mat) + shards + `<span class="rl-rt" style="--rarity:#f0c060" title="Gold">${uiIcon('gold')}<b>${big(l.gold)}</b></span>` + (l.exp1 ? it('exp1', l.exp1) : '') + (d.extra ? it(d.extra[0], pct(d.extra[1][matDiff])) : '')
     + (comp ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => it(c.id, CompUp.dungeon.charms[matDiff])).join('') + it('compStone', pct(CompUp.dungeon.stone[matDiff])) + `<span class="rl-rt" title="One companion gear piece">${cuGearArt(d.comp, 0)}<b>1</b></span>` : '');
   const cards = MatDun.diffs.map((name, i) => { const open = MatDun.unlocked(d.id, i, lv, S), f = foe(i), n = MatDun.need(d.id, i); return bossCard({ art: stgFoeArt(f.id), name, short: name, on: i === matDiff, off: !open || power < n, dis: !open, act: `matDiff=${i};cityGameplay()`, tag: stars(MatDun.stars(S, d.id, i)), st: open ? [power >= n ? 'ready' : 'far', big(n)] : ['far', 'Lv. ' + d.open[i]] }); }).join('');
   const side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`, free = MatDun.canFight(S, d.id, matDiff, power, lv), fight = `<button class="rl-go" ${free ? '' : 'disabled'} onclick="matFight()">${denPlain}${!MatDun.unlocked(d.id, matDiff, lv, S) ? 'Opens at Lv. ' + d.open[matDiff] : !strong ? 'Too strong yet' : left > 0 || free ? 'Fight' : 'New in ' + matBack()}</button>`;

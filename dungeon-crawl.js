@@ -323,11 +323,11 @@ function autoPilot(g,dt){
 const LOOT_SHOW=4700,LOOT_RUN=[1.55,3.7],LOOT_BACK=[4.4,5.9],LOOT_MAX=14;
 function lootDrops(g){
  if(g.drops)return g.drops;const W=WonderGear,l=[],r=typeof bagHue==='function'?k=>bagHue(k):()=>'#b89cff';
- const item=(id,n,rare)=>{const it=W.bagItemById[id];if(it&&n)l.push({html:bagIcon(id),col:r(it.rarity),name:it.name,n,rare:!!rare})};
+ const item=(id,n,rare)=>{const it=W.bagItemById[id];if(it&&n)l.push({html:bagIcon(id),col:r(it.rarity),name:it.shard?it.name+' '+W.bagCount(S,id)+'/'+it.parts:it.name,n,rare:!!rare})};
  const p=g.prize||{},loot=p.loot||{};
  for(const e of loot.entries||[]){const q=W.gearRanks[W.gearRank(e)]||{},t=W.catalog[e.template];if(t)l.push({html:gearArt(t),col:q.color||'#b89cff',name:t.name,n:1,rare:/red|gold|pink|relic|rainbow|god/.test(q.id||'')})}
  const bag={};if(p.chest)bag[p.chest[0]]=(bag[p.chest[0]]||0)+p.chest[1];for(const [id,n] of loot.bag||[])bag[id]=(bag[id]||0)+n;for(const [id,n] of Object.entries(bag))item(id,n);
- for(const x of loot.rare||[])if(x.kind==='item')item(x.id,1,W.bagItemById[x.id]?.rarity==='r');// a beam only over the really rare ones
+ for(const x of loot.rare||[])if(x.kind==='item')item(x.id,1,W.bagItemById[x.id]?.rarity==='r'&&!W.bagItemById[x.id].shard);// a beam only over the really rare ones
  if(p.card&&typeof Album!=='undefined'){const k=Album.card(p.card.id);if(k)l.push({html:`<img src="${artPath(k.art)}">`,col:'#ffb35c',name:k.name+' card',n:1,rare:true})}
  for(const [id,n] of Object.entries(g.cloudRes?.loot||{}))item(id,n);
  const m=g.stageRun?.md&&g.stageRun.pay;if(m){item(m.mat,m.n);if(m.exp1)item('exp1',m.exp1);if(m.extra)item(m.extra.id,m.extra.n,true);for(const [id,n] of Object.entries(m.more||{}))item(id,n)}
