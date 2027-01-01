@@ -19,7 +19,7 @@ const RankRush = {
     { id: 'cloak', name: 'Cloak Ranking', item: 'matCloak', art: 'forge-capeSeer', open: "companionKeyNext='cloak';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['capeSeer', 6], second: ['capeSeer', 3], mats: [['capeRime', [4, 3, 2, 1]], ['capeTide', [4, 3, 2, 1]], ['matCloak', [25, 15, 10, 5]]] },
     { id: 'soul', name: 'Starforge Ranking', item: 'sfEssence', art: 'soulforge-key', open: "soulRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['sfKey', 2], second: ['sfTome', 1], mats: [['soulHoly', [3, 2, 1, 1]], ['soulKnight', [4, 3, 2, 1]], ['sfEssence', [25, 15, 10, 5]]] },
     { id: 'wings', name: 'Wings Ranking', item: 'wingPlume', art: 'fashion-wing-37', open: "wingRoomOpen('up')", k: 1, task: 7, pp: 1800, top: ['wsDuskmoth', 1], second: ['wsPolar', 1], mats: [['wingQuill', [3, 2, 1, 1]], ['featherSun', [3, 2, 1, 1]], ['wingPlume', [25, 15, 10, 5]]] },
-    { id: 'summon', name: 'Summon Ranking', count: 'summon', unit: 'pet summons', art: 'comp-summon-oracle', open: "go('citySummon')", k: .5, task: 3, give: 'wish', pp: 1500, top: ['petegg', 3], second: ['petegg', 1], mats: [['mythPlume', [2, 1, 1, 0]], ['spiritEmber', [5, 3, 2, 1]], ['wish', [25, 15, 10, 5]]] },
+    { id: 'summon', name: 'Summon Ranking', count: 'summon', unit: 'pet summons', art: 'comp-summon-pet43', open: "go('citySummon')", k: .5, task: 3, give: 'wish', pp: 1500, top: ['petegg', 3], second: ['petegg', 1], mats: [['mythPlume', [2, 1, 1, 0]], ['spiritEmber', [5, 3, 2, 1]], ['wish', [25, 15, 10, 5]]] },
     { id: 'bow', name: 'Hallowed Weapon Ranking', item: 'hwEssence', art: 'holyweapon-verdant', open: "holyRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['hwVerdant', 2], second: ['hwLily', 1], mats: [['hwSeraph', [3, 2, 1, 1]], ['hwSilver', [4, 3, 2, 1]], ['hwEssence', [25, 15, 10, 5]]] },
     { id: 'mount', name: 'Mount Ranking', item: 'matMount', art: 'forge-fruitDrake', open: "companionKeyNext='mount';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['fruitDrake', 6], second: ['fruitDrake', 3], mats: [['fruitWind', [4, 3, 2, 1]], ['fruitDusk', [4, 3, 2, 1]], ['matMount', [25, 15, 10, 5]]] },
     { id: 'shield', name: 'Shield Ranking', item: 'agEssence', art: 'aegis-sunlion', open: "aegisRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['agSunlion', 1], second: ['agAbyss', 1], mats: [['agDual', [2, 1, 1, 0]], ['agTome1', [3, 2, 1, 1]], ['agEssence', [25, 15, 10, 5]]] }],
@@ -163,61 +163,51 @@ if (typeof module !== 'undefined') module.exports = RankRush;
 // ---------------------------------------------------------------------------------------------------- RANKRUSH_UI
 // Screen `rankRush`: light room on the arena painting (`rush-bg`), tabs Ranking / Pearl Pack / Activeness, pop-ups View Ranking,
 // Strategy, Weekly Calendar. Home: the "Rush Rank" promo icon and a small "<Theme> No.1 <name>" card on the right.
-let rrTab = 'rank', rrFrom = 'home';
+let rrTab = 'rank', rrFrom = 'home', rrPlace = 0;
 function rankRushOpen(tab, from) { if (tab) rrTab = tab; if (typeof screen !== 'undefined' && screen !== 'rankRush') rrFrom = from || screen || 'home'; go('rankRush'); }
 function rrBack() { go(['aegisRoom', 'wingRoom', 'soulRoom', 'holyRoom', 'cityCompanion', 'citySummon'].includes(rrFrom) ? rrFrom : 'home'); }
-function rrIco(id, n) { return `<button class="rr-it" onclick="bagOpen('i:${id}')">${denPlain}${bagIcon(id)}${n > 1 ? `<b>${fmt(n)}</b>` : ''}</button>`; }
-function rrItems(it) { return Object.entries(it || {}).map(([id, n]) => rrIco(id, n)).join(''); }
 function rrClock(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(x => String(x).padStart(2, '0')).join(':'); }
 function rrState() { if (typeof RankRush === 'undefined' || !S) return; const had = RankRush.data(S), was = had && had.d !== RankRush.day() && had.n && !had.paid; RankRush.state(S); if (was) { save();  } }
+const rrName = th => th.name.replace(' Ranking', ''), RR_PIC = { expdun: 'exp', carnage: 'carnage', dungeon: 'dungeon', realm: 'realms', matdun: 'mat', contest: 'contest', wheel: 'wheel', cloudhunt: 'cloudhunt', topup: 'golden' };
+function rrGo(t) { rrTab = t; showRankRush(); }
+// Cup (the thing of the day big on its podium, the four places), Packs, Tasks, Week: every page in the one format (2027-01-01).
 function showRankRush() {
   if (typeof bagArtVars === 'function') bagArtVars();
   rrState();
-  const th = RankRush.theme(), r = RankRush.rank(S), unit = RankRush.unitOf(th), lead = r.rank === 1 && r.n ? { name: heroNm(), n: r.n } : r.field[0];
-  const top = `<div class="rr-top"><button class="rr-back" data-back onclick="rrBack()" aria-label="Back">‹</button><span class="rr-wal"><img src="${artPath('ui-pearl')}" alt="">${fmt(S.pearls || 0)}</span></div>`;
-  const nav = `<div class="rr-nav">${[['rank', th.name.replace(' Ranking', '') + ' Ranking', RankRush.canUse(S)], ['pack', 'Pearl Pack', false], ['task', 'Activeness', RankRush.due(S)]].map(([k, l, dot]) => `<button class="${rrTab === k ? 'on' : ''}" onclick="rrTab='${k}';showRankRush()">${denPlain}${l}${dot ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
-  let body = '';
+  const th = RankRush.theme(), r = RankRush.rank(S), unit = RankRush.unitOf(th), lead = r.rank === 1 && r.n ? null : r.field[0], list = rrTab !== 'rank';
+  const keep = document.querySelector('#main .gml-cup .skp-ls')?.scrollTop || 0;
+  let pic = '', frame;
   if (rrTab === 'pack') {
-    const max = RankRush.packMax(S), used = RankRush.packs.reduce((a, _, i) => a + max - RankRush.packLeft(S, i), 0), id = th.give || th.item;
-    body = `<div class="rr-page"><h2 class="rr-title">Pearl Pack</h2><p class="rr-sub">Bought today: <b>${used}/${max * RankRush.packs.length}</b> · a higher SVIP level allows more</p><div class="rr-list">${RankRush.packs.map((d, i) => { const why = RankRush.packWhy(S, i), left = RankRush.packLeft(S, i); return `<div class="rr-pack"><span class="rr-off">-${d}%</span>${rrIco(id, RankRush.packN)}<div><b>Grand ${th.name.replace(' Ranking', '')} Pack</b><small>Remaining: ${left}</small></div>${left < 1 ? '<span class="rr-sold">Sold out</span>' : `<button class="rr-buy" ${why ? 'disabled' : ''} onclick="rrBuy(${i})">${denPlain}<img src="${artPath('ui-pearl')}" alt="">${fmt(RankRush.packPrice(th, i))}</button>`}</div>`; }).join('')}</div><p class="rr-sub">Moon Pearls come with prism packs, Wayfarer tasks and every dungeon guardian.</p></div>`;
+    const id = th.give || th.item;
+    frame = [`<p class="gml-line">Every next pack costs less</p>`, `<div class="skp-ls">${RankRush.packs.map((d, i) => { const why = RankRush.packWhy(S, i), left = RankRush.packLeft(S, i); return `<div class="skp-tk cup-r">${kitItem(id, RankRush.packN)}<div><b>${100 - d}% of the price</b><small>${left ? 'Left ' + left : 'Sold out'}</small></div><span></span><div class="twg-act">${left < 1 ? '<span class="twg-done">✓</span>' : `<button class="twg-b cup-b${why ? ' pale no' : ''}" onclick="rrBuy(${i})">${denPlain}${uiIcon('pearl')}${fmt(RankRush.packPrice(th, i))}</button>`}</div></div>`; }).join('')}</div>`];
   } else if (rrTab === 'task') {
-    body = `<div class="rr-page"><h2 class="rr-title">Sky Cup Activeness</h2><p class="rr-sub">Today's tasks pay ${unit}; they reset at 00:00 UTC.</p><div class="rr-list">${RankRush.tasks.map((t, i) => { const done = Math.min(t[1], RankRush.taskDone(S, i)), got = (RankRush.data(S)?.got || []).includes(i), [id, n] = RankRush.taskGive(th, i), ready = RankRush.taskReady(S, i); const shown = t[0] === 'topup' ? (done / 100).toFixed(2) + '/' + (t[1] / 100).toFixed(2) : fmt(done) + '/' + fmt(t[1]); return `<div class="rr-task"><p>${t[2]} <b class="${done >= t[1] ? 'ok' : ''}">(${shown})</b></p>${rrIco(id, n)}${got ? '<span class="rr-sold">Claimed</span>' : ready ? `<button class="rr-buy go" onclick="rrClaim(${i})">${denPlain}Claim</button>` : `<button class="rr-buy blue" onclick="${t[0] === 'topup' ? "go('topup')" : `go('${t[3]}')`}">${denPlain}Go</button>`}</div>`; }).join('')}</div>${RankRush.tasks.some((_, i) => RankRush.taskReady(S, i)) ? `<button class="rr-gold" onclick="rrClaimAll()">${denPlain}Claim all</button>` : ''}<p class="rr-sub">Top-ups are not connected yet (no real payment), so the top-up task cannot be finished.</p></div>`;
+    const rows = RankRush.tasks.map((t, i) => { const eur = t[0] === 'topup', done = Math.min(t[1], RankRush.taskDone(S, i)), got = (RankRush.data(S)?.got || []).includes(i), [id, n] = RankRush.taskGive(th, i), ready = RankRush.taskReady(S, i), call = `go('${eur ? 'topup' : t[3]}')`, lock = !ready && !got && typeof unlockOfCall === 'function' ? unlockOfCall(call) : null, num = x => eur ? (x / 100).toFixed(2) : fmt(x);
+      return { o: got ? 4 : ready ? 0 : lock ? 3 : eur ? 2 : 1, h: `<div class="skp-tk${ready ? ' ready' : ''}${lock ? ' shut' : ''}${got ? ' old' : ''}">${muPic(RR_PIC[t[0]] || 'realms', t[0] === 'matdun' ? 'matMount' : '')}<div><b>${esc(t[2])}</b><small>${num(done)} / ${num(t[1])}</small></div><span class="gqs-i">${kitItem(id, n)}</span><div class="twg-act">${got ? '<span class="twg-done">✓</span>' : ready ? `<button class="twg-b" data-mk="1" onclick="rrClaim(${i})">${denPlain}Take</button>` : lock ? `<span class="twg-off">Lv. ${lock.lv || '?'}</span>` : `<button class="twg-b pale" onclick="${call}">${denPlain}Go</button>`}</div></div>` }; }).sort((a, b) => a.o - b.o);
+    frame = [`<div class="skp-ls">${rows.map(x => x.h).join('')}</div>`, rows.filter(x => !x.o).length > 1 ? `<div class="twg-two">${skpBtn('Take all', 'rrClaimAll()')}</div>` : ''];
+  } else if (rrTab === 'week') {
+    const d0 = RankRush.day();
+    frame = [`<div class="skp-ls">${Array.from({ length: 7 }, (_, k) => { const t = RankRush.themeOf(d0 + k), dt = new Date(RankRush.anchor + (d0 + k) * RankRush.dayMs); return `<div class="skp-tk cup-r${k ? '' : ' ready'}"><span class="cup-p"><img src="${artPath(t.art)}" alt=""></span><div><b>${esc(rrName(t))}</b><small>${k ? RR_DAYS[(d0 + k) % 7] + ' ' + dt.getUTCDate() + ' ' + dt.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) : 'Today'} · ${esc(RankRush.unitOf(t))}</small></div><span class="gqs-i">${kitItem(...t.top)}</span><div class="twg-act"></div></div>`; }).join('')}</div>`];
   } else {
-    const card = i => { const from = i ? RankRush.tiers[i - 1][0] + 1 : 1, to = RankRush.tiers[i][0]; return `<div class="rr-tier t${i}"><p>No.${from}${to > from ? ' - No.' + to : ''} and uses ${fmt(RankRush.min(th, i))} ${unit}</p><div class="rr-row">${rrItems(RankRush.reward(th, i))}</div></div>`; };
-    body = `<div class="rr-page rr-main"><h2 class="rr-title">Sky Cup</h2><p class="rr-clock">Countdown: <b data-rr-clock>${rrClock(RankRush.ends() - Date.now())}</b></p><p class="rr-final" data-rr-final ${RankRush.last() ? '' : 'hidden'}>⚡ Final minutes: rivals may push until 00:00 UTC!</p>
-     <div class="rr-stage"><img class="rr-hero" src="${artPath(th.art)}" alt=""><div class="rr-side"><button onclick="rrRanking()">${denPlain}<i>${wico('cup')}</i>View Ranking</button><button onclick="rrStrategy()">${denPlain}<i>${wico('scroll')}</i>Strategy</button><button onclick="rrCalendar()">${denPlain}<i>${wico('calendar')}</i>Weekly Calendar</button></div></div>
-     <div class="rr-first"><div class="rr-row">${rrItems(RankRush.reward(th, 0))}</div><p>No.1 and uses ${fmt(RankRush.min(th, 0))} ${unit}</p><b>${lead.name}${lead === r.field[0] ? ' <small>AI</small>' : ''} · ${fmt(lead.n)}</b></div>
-     ${[1, 2, 3].map(card).join('')}
-     <div class="rr-mine"><span>My ${unit} used: <b>${fmt(r.n)}</b></span><span>My Rank: <b>${r.n ? 'No.' + r.rank : '—'}</b></span><button class="rr-gold" onclick="${th.open}">${denPlain}Go &amp; Upgrade</button></div></div>`;
+    const places = RankRush.tiers.map(([to], i) => { const from = i ? RankRush.tiers[i - 1][0] + 1 : 1; return to > from ? from + '-' + to : 'No. 1'; }), need = RankRush.min(th, rrPlace);
+    pic = `<div class="cup-s"><img src="${artPath(th.art)}" alt=""></div>`;
+    frame = [`<h2 class="skp-nm">${th.count ? 'Call pets, climb' : 'Use ' + esc(unit) + ', climb'}</h2>`, gmlTabs(places.map((p, i) => [p, `rrPlace=${i};showRankRush()`, i === rrPlace])), `<div class="skp-all cup-g">${kitItems(RankRush.reward(th, rrPlace))}</div>`,
+      `<p class="gml-line cup-l"><span>You <b>${r.n ? 'No. ' + r.rank + ' · ' : ''}${fmt(r.n)}</b></span><span>Needed <b class="${r.n >= need ? 'ok' : ''}">${fmt(need)}</b></span>${lead ? `<span>${esc(lead.name)} <b>${fmt(lead.n)}</b></span>` : ''}</p>`, `<div class="twg-two">${skpBtn(th.count ? 'Summon' : 'Upgrade', th.open)}</div>`];
   }
-  $('#main').innerHTML = `<section class="rr-room" style="--rr-bg:url('${artPath('rush-bg')}')">${top}${body}${nav}</section>`;
+  gmLobby({ id: 'cup twg gml-side rr-room' + (list ? ' gml-long' + (rrTab === 'task' ? '' : ' gml-fit') : ''), title: 'Sky Cup', rib: 1, bg: 'rush-bg', back: 'rrBack()', top: [[uiIcon('pearl'), fmt(S.pearls || 0)]],
+    pic: `<p class="twg-count">${esc(rrName(th))} · <b data-rr-clock>${rrClock(RankRush.ends() - Date.now())}</b></p><p class="twg-count cup-f" data-rr-final ${RankRush.last() && !list ? '' : 'hidden'}>Last minutes: the others still push!</p>${pic}`, frame,
+    bar: [['cup', 'Cup', "rrGo('rank')", 0, rrTab === 'rank'], ['medal', 'Ranking', 'rrRanking()'], ['casket', 'Packs', "rrGo('pack')", 0, rrTab === 'pack'], ['quest', 'Tasks', "rrGo('task')", RankRush.due(S), rrTab === 'task'], ['calendar', 'Week', "rrGo('week')", 0, rrTab === 'week']],
+    steps: [[`<img src="${artPath(th.art)}" alt="">`, 'Every day one upgrade', `Today: ${rrName(th)}.`], [th.item ? bagIcon(th.item) : uiIcon('star'), 'Use it, climb', th.count ? 'Every pet you call counts.' : `Every ${esc(unit)} you use counts.`], [wico('gift'), 'Gifts by mail', 'Your place, and the number needed for it.']], foot: 'A new Cup at 00:00 UTC. The others are AI adventurers.' });
+  const e = document.querySelector('#main .gml-cup .skp-ls'); if (e && keep) e.scrollTop = keep;
   rrTick();
 }
 let rrTimer = 0;
 function rrTick() { clearInterval(rrTimer); rrTimer = setInterval(() => { if (typeof screen === 'undefined' || screen !== 'rankRush') return clearInterval(rrTimer); const el = document.querySelector('[data-rr-clock]'); if (el) el.textContent = rrClock(RankRush.ends() - Date.now()); if (RankRush.data(S)?.d !== RankRush.day()) return showRankRush(); const fin = document.querySelector('[data-rr-final]'); if (fin) fin.hidden = !RankRush.last(); const was = RankRush.rank(S, Date.now(), false).rank; if (RankRush.watch(S)) { save(); const cur = RankRush.rank(S); if (cur.rank > was && cur.n) { const by = cur.field[cur.rank - 2]; toast('⚡ ' + (by ? by.name : 'A rival') + ' pushed past you! No.' + cur.rank); } if (!document.querySelector('#modal[open]')) showRankRush(); } }, 1000); }
-function rrBuy(i) { const g = RankRush.buy(S, i); if (!g) return toast(RankRush.packWhy(S, i)); save(); showRankRush(); toast('+' + RankRush.packN + ' ' + WonderGear.bagItemById[Object.keys(g)[0]].name); }
-function rrClaim(i) { const g = RankRush.claim(S, i); if (!g) return; save(); showRankRush(); toast('+' + Object.values(g)[0] + ' ' + WonderGear.bagItemById[Object.keys(g)[0]].name); }
-function rrClaimAll() { const sum = {}; RankRush.tasks.forEach((_, i) => { const g = RankRush.claim(S, i); if (g) for (const [k, n] of Object.entries(g)) sum[k] = (sum[k] || 0) + n; }); save(); showRankRush(); resultShow({ title: 'Claimed!', kicker: 'Sky Cup Activeness', body: `<div class="rr-row rr-res">${rrItems(sum)}</div>`, buttons: [['Confirm', 'gold', '']], win: true }); }
-function rrPop(html) { popup(`<div class="rr-pop">${html}</div>`); $('#modal').classList.add('bw-pop', 'rr-mpop'); }
-function rrFace() { try { return typeof reinaFaceUrl === 'function' && reinaFaceUrl() || artPath('reina-avatar'); } catch { return artPath('reina-avatar'); } }
+function rrBuy(i) { const g = RankRush.buy(S, i); if (!g) return toast(RankRush.packWhy(S, i)); save(); showRankRush(); }
+function rrClaim(i) { if (RankRush.claim(S, i)) { save(); showRankRush(); } }
+function rrClaimAll() { RankRush.tasks.forEach((_, i) => RankRush.claim(S, i)); save(); showRankRush(); }
 function rrRanking() {
-  const th = RankRush.theme(), r = RankRush.rank(S), me = { name: heroNm(), n: r.n, me: true }, list = r.field.map(x => ({ ...x }));
-  list.splice(r.rank - 1, 0, me); const face = x => `<img src="${x.me ? rrFace() : artPath('arena-face-' + x.fig)}" alt="">`;
-  const pod = [1, 0, 2].map(i => list[i] ? `<div class="rr-pod p${i + 1}">${face(list[i])}<i>${i + 1}</i><b>${list[i].name}${list[i].me ? '' : ' <small>AI</small>'}</b><span>Used: ${fmt(list[i].n)}</span></div>` : '').join('');
-  const rows = list.slice(3, 20).map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 4}</i>${face(x)}<span>${x.name}${x.me ? '' : ' <small>AI</small>'}${x.push ? ' <em class="rr-push">⚡ last push</em>' : ''}</span><b>Used: ${fmt(x.n)}</b></li>`).join('');
-  rrPop(`<h3>Rankings · ${th.name}</h3><div class="rr-pods">${pod}</div><ol class="rr-rlist">${rows}</ol><p class="rr-myrank">My Rank</p><ol class="rr-rlist"><li class="me"><i>${r.n ? r.rank : '—'}</i>${face(me)}<span>${me.name}</span><b>Used: ${fmt(r.n)}</b></li></ol>`);
-}
-function rrStrategy() {
-  const th = RankRush.theme(), unit = RankRush.unitOf(th);
-  howPop('Ranking Strategy', [
-    [howPic(th.art), "Today's upgrade", th.name.replace(' Ranking', '') + ': a new one every day.'],
-    [th.item ? bagIcon(th.item) : uiIcon('star'), 'Use to climb', th.count ? 'Every pet summon counts.' : 'Every ' + unit + ' used counts.'],
-    [uiIcon('gift'), 'Rewards by mail', 'Place and a minimum used decide.']],
-    'Results at 00:00 UTC · rivals are AI adventurers.');
-}
-function rrCalendar() {
-  const d0 = RankRush.day(), rows = Array.from({ length: 7 }, (_, k) => { const d = d0 + k, th = RankRush.themeOf(d), dt = new Date(RankRush.anchor + d * RankRush.dayMs); return `<div class="rr-cal ${k ? '' : 'now'}"><p><b>${th.name}</b><small>${dt.getUTCMonth() + 1}-${dt.getUTCDate()}${k ? '' : ' · today'}</small></p><div class="rr-row">${rrItems(RankRush.reward(th, 0))}</div></div>`; }).join('');
-  rrPop(`<h3>Event Weekly Calendar</h3><div class="rr-cals">${rows}</div>`);
+  const r = RankRush.rank(S), list = r.field.map(x => ({ ...x })); list.splice(r.rank - 1, 0, { name: heroNm(), n: r.n, me: true });
+  popup(`<h2>Ranking</h2>${lbyRows(list.slice(0, 21).map((x, i) => ({ me: x.me, n: x.me && !r.n ? '·' : i + 1, name: x.name, v: x.n, sub: x.push ? 'just now' : '' })))}`);
 }
 // home card: "<Theme> No.1 <name>" with the countdown
 // In-room hint (user 2026-12-06, photo of the reference's Shield room: "the hint is here at the top"): top right of the

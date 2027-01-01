@@ -120,61 +120,47 @@ const Patron = {
 globalThis.Patron = Patron;
 
 // PATRON_UI ---------------------------------------------------------------------------------------------------------
-let patronTab = 'svip', patronPage = 'vip', patronView = 0;
+let patronTab = 'svip', patronPage = 'vip', patronView = 0;   // patronView: the level whose card is open, 0 = the next one
 function patronBadge(cls = '') {
   const lv = Patron.level(S); if (!lv || S.patron?.hide) return '';
   return `<span class="pt-badge ${cls}" role="button" onclick="event.stopPropagation();go('patron')"><img src="${artPath('patron-badge')}" alt=""><b>${lv}</b><i>SVIP</i></span>`;
 }
-// Level strip 1-10: which level the card shows, the player's own level (crown) and what is done (tick).
-function ptStrip(view, mine, label, done, count = 10) { return `<div class="pt-strip n${count}">${Array.from({ length: count }, (_, i) => i + 1).map(i => `<button class="${i === view ? 'on' : ''} ${i <= mine ? 'got' : ''}" onclick="patronView=${i};showPatron()">${denPlain}${i === mine ? '<i>♛</i>' : done(i) ? '<i>✓</i>' : ''}<small>${label}</small><b>${i}</b></button>`).join('')}</div>`; }
 // Home: the SVIP emblem sits where the Rank icon was, right of the power plate (user circled the spot). Rankings stay
 // in the city drawer and the More menu. With "Hide SVIP badge" the number is not shown.
 function patronHome() {
   const lv = Patron.level(S), hide = S.patron?.hide;
   return `<button class="city-rank pt-home ${lv ? '' : 'zero'}" onclick="go('patron')" aria-label="SVIP ${hide ? '' : lv}"><span class="pt-hemb"><img src="${artPath('patron-badge')}" alt="">${hide ? '' : `<b>${lv}</b>`}</span>${hide ? 'VIP' : 'SVIP' + lv}${Patron.due(S) ? '<i class="tp-dot"></i>' : ''}</button>`;
 }
-function ptTiles(g) { let h = ''; if (g.gold) h += `<span class="tp-tile">${uiIcon('gold')}<b>${fmt(g.gold)}</b></span>`; if (g.pearls) h += `<span class="tp-tile">${pearlIcon()}<b>${fmt(g.pearls)}</b></span>`; for (const [i, n] of Object.entries(g.items || {})) h += `<span class="tp-tile">${bagIcon(i)}<b>${n}</b></span>`; return h; }
+// One page for both ladders (2027-01-01): the priestess, the emblem with the level, below it the levels, what the chosen one gives and its pack.
+const PT_PERK = { exp: ['EXP', '%'], devour: ['Devour EXP', '%'], checkin: ['Daily Blessings', '×'], chests: ['Oak Chests a boss', ''], energy: ['Boss energy', '%'], realmFree: ['Realm runs', '+'], soloPlus: ['Solo Sanctum', '+'], expBuy: ['Forest to buy', '+'], matBuy: ['Material to buy', '+'], realmBuy: ['Realms to buy', '+'], sweep: ['Boss Sweeps', '+'] };
+function ptVal(k, n) { const u = PT_PERK[k][1]; return u === '%' ? n + '%' : u === '×' ? n + '×' : u + n; }
+function ptTiles(g) { return (g.gold ? kitSq(uiIcon('gold'), g.gold, '#f0b43a', 'Gold') : '') + (g.pearls ? kitSq(uiIcon('pearl'), g.pearls, '#7fb4ea', 'Moon Pearls') : '') + kitItems(g.items); }
+function ptSteps(n, view, mine) { return `<div class="svp-l">${Array.from({ length: n }, (_, i) => i + 1).map(i => `<button class="${i === view ? 'on' : ''}${i <= mine ? ' got' : ''}" aria-pressed="${i === view}" onclick="patronView=${i};showPatron()">${denPlain}${i}</button>`).join('')}</div>`; }
+function patronGo(t) { patronTab = t; patronView = 0; showPatron(); }
 function showPatron() {
   if (typeof bagArtVars === 'function') bagArtVars();
-  const lv = Patron.level(S), vlv = Patron.vipLevel(S), p = S.patron || {};
-  let body = '', head = '';
-  if (patronPage === 'vip') {
-    if (patronTab === 'svip') {
-      const view = Math.min(Patron.svipSteps.length, Math.max(1, patronView || Math.max(1, lv))), pk = Patron.packs[view - 1], bought = (p.packs || []).includes(view), next = Patron.next(S);
-      head = `<div class="pt-head"><div class="pt-emb"><img src="${artPath('patron-badge')}" alt=""><b>${lv}</b><i>SVIP</i></div><label class="pt-hide"><input type="checkbox" ${p.hide ? 'checked' : ''} onchange="Patron.raw(S).hide=this.checked;save();showPatron()">Hide SVIP badge</label></div>`;
-      body = `<p class="pt-rule">Every €1 of top-up gives ${Patron.perEur} SVIP points</p>
-       <div class="pt-bar"><i style="width:${next ? Math.min(100, Patron.xp(S) / next * 100) : 100}%"></i><span>${fmt(Patron.xp(S))}/${next ? fmt(next) : 'max'}</span><button class="pt-go" onclick="topupTab='prisms';go('topup')">${denPlain}Top-up</button></div>
-       ${ptStrip(view, lv, 'SVIP', i => (p.packs || []).includes(i), Patron.svipSteps.length)}
-       <div class="pt-card"><button class="pt-arr" ${view > 1 ? '' : 'disabled'} onclick="patronView=${view - 1};showPatron()">${denPlain}‹</button><button class="pt-arr r" ${view < Patron.svipSteps.length ? '' : 'disabled'} onclick="patronView=${view + 1};showPatron()">${denPlain}›</button>
-        <p class="pt-lvl">SVIP ${view}${view === lv ? ' · your level' : view < lv ? ' · reached' : ''}</p><p class="pt-need">${view <= lv ? 'Reached' : 'Needs'} ${fmt(Patron.svipSteps[view - 1])} SVIP points${view > lv ? ` · ${fmt(Math.max(0, Patron.svipSteps[view - 1] - Patron.xp(S)))} to go` : ''}</p><h3>${Patron.svipNames[view - 1]}</h3><ul>${Patron.perkList(view).map(t => `<li class="${t.up ? 'up' : ''}">◆ ${t.text}${t.up ? '<em>NEW</em>' : ''}</li>`).join('')}</ul>
-        <p class="pt-sub">SVIP ${view} Exclusive Benefits</p><div class="tp-ctiles pt-tiles">${ptTiles(pk)}</div>
-        ${bought ? `<b class="pt-stamp">Bought</b>` : `<s>${prismIcon()} ${fmt(pk.was)}</s><button class="pt-buy" ${lv >= view && (S.scales || 0) >= pk.price ? '' : 'disabled'} onclick="patronPack(${view})">${denPlain}${prismIcon()} ${fmt(pk.price)}</button>${lv < view ? `<p class="pt-why">Reach SVIP ${view}</p>` : ''}`}
-        <button class="pt-daily ${Patron.dailyReady(S) ? 'on' : ''}" onclick="patronDaily()">${denPlain}<i>${wico('gift')}</i><span>Daily Pack</span></button></div>`;
-    } else {
-      const view = Math.min(10, Math.max(1, patronView || Math.max(1, vlv))), got = (p.vip || []).includes(view), st = Patron.vipStats(view), next = Patron.vipSteps[vlv];
-      head = `<div class="pt-head"><div class="pt-emb vip"><img src="${artPath('patron-badge')}" alt=""><b>${vlv}</b><i>VIP</i></div></div>`;
-      body = `<p class="pt-rule">VIP rises with Challenge stages cleared${vlv >= 10 ? ' · VIP level maxed' : ''}</p>
-       <div class="pt-bar"><i style="width:${next ? Math.min(100, (S.exploreCleared || 0) / next * 100) : 100}%"></i><span>${fmt(S.exploreCleared || 0)}/${next || Patron.vipSteps[9]}</span><button class="pt-go" onclick="go('cityExplore')">${denPlain}Go challenge</button></div>
-       ${ptStrip(view, vlv, 'VIP', i => (p.vip || []).includes(i))}
-       <div class="pt-card"><button class="pt-arr" ${view > 1 ? '' : 'disabled'} onclick="patronView=${view - 1};showPatron()">${denPlain}‹</button><button class="pt-arr r" ${view < 10 ? '' : 'disabled'} onclick="patronView=${view + 1};showPatron()">${denPlain}›</button>
-        <p class="pt-lvl vip">VIP ${view}${view === vlv ? ' · your level' : view < vlv ? ' · reached' : ''}</p><h3 class="pt-title">${Patron.vipTitles[view - 1]}</h3><ul>${Object.entries(st).map(([k, n]) => `<li>◆ ${WonderGear.labels[k] || k} <b>+${n}${WonderGear.percentKeys.has(k) ? '%' : ''}</b></li>`).join('')}</ul>
-        <p class="pt-sub">VIP ${view} gift</p><div class="tp-ctiles pt-tiles">${ptTiles(Patron.vipGift(view))}</div>
-        ${got ? '<b class="pt-stamp">Claimed</b>' : `<button class="pt-buy" ${view <= vlv ? '' : 'disabled'} onclick="patronVip(${view})">${denPlain}${view <= vlv ? 'Claim' : 'Reach VIP ' + view}</button>`}</div>`;
-    }
-    body += `<div class="pt-seg">${[['vip', 'VIP'], ['svip', 'SVIP']].map(([k, n]) => `<button class="${k === patronTab ? 'on' : ''}" onclick="patronTab='${k}';patronView=0;showPatron()">${denPlain}${n}</button>`).join('')}</div>`;
-  } else if (patronPage === 'must') {
-    const A = WonderAdventure, rows = [
-      ['Sweep Privilege', 'Boss Sweep 10 a day for prisms instead of Moon Pearls', !!S.adventure?.sweepVip, "go('dungeons');sweepVipPop()"],
-      ['Blessing Pass', 'Doubles the marked days of the sign-in calendar', !!S.blessings?.pass, "go('blessings')"],
-      ['Clear Battle Pass', 'The Pass column of the Challenge chapter rewards', !!S.challenge?.pass, "go('cityExplore')"],
-      ['Top-up Fest', 'Rewards on top of every prism pack', false, "go('festTop')"]];
-    body = `<div class="pt-must">${rows.map(([n, t, own, act]) => `<div class="tp-frow"><div class="tp-fbody"><div class="tp-wtier"><b>${n}</b><small>${t}</small></div><div class="tp-fact"><button class="tp-fclaim ${own ? 'done' : 'on'}" onclick="${act}">${denPlain}${own ? 'Active' : 'Open'}</button></div></div></div>`).join('')}</div>`;
+  const sv = patronTab === 'svip', lv = sv ? Patron.level(S) : Patron.vipLevel(S), p = S.patron || {}, top = sv ? Patron.svipSteps.length : 10;
+  const wait = sv ? 0 : Array.from({ length: lv }, (_, i) => i + 1).find(i => !(p.vip || []).includes(i)) || 0, view = Math.min(top, patronView || wait || lv + 1);
+  let frame;
+  if (sv) {
+    const pk = Patron.packs[view - 1], need = Patron.svipSteps[view - 1], bought = (p.packs || []).includes(view), poor = (S.scales || 0) < pk.price;
+    const rows = Object.entries(Patron.perks).filter(([, x]) => x.v[view] !== x.v[0]).map(([k, x]) => [PT_PERK[k][0], view > lv && x.v[lv] !== x.v[view] && x.v[lv] ? `${ptVal(k, x.v[lv])}<i class="tri"></i>` : '', ptVal(k, x.v[view]), view > lv && x.v[lv] !== x.v[view]]).sort((a, b) => b[3] - a[3]);
+    frame = [`<h2 class="skp-nm">SVIP ${view} · ${Patron.svipNames[view - 1]}</h2>`, kitLine('', fmt(Patron.xp(S)), Patron.xp(S), need, view > lv ? `<button class="twg-b" onclick="topupTab='prisms';topupGo()">${denPlain}Top-up</button>` : ''), ptSteps(top, view, lv), ptRows(rows),
+      `<div class="svp-k"><div class="skp-all">${ptTiles(pk)}</div>${bought ? '<span class="twg-done">✓</span>' : lv < view ? `<span class="svp-p"><span>${wico('lock')}</span>${uiIcon('prism')}${fmt(pk.price)}</span>` : `<button class="twg-b cup-b${poor ? ' pale no' : ''}" onclick="patronPack(${view})">${denPlain}${uiIcon('prism')}${fmt(pk.price)}</button>`}</div>`];
+  } else {
+    const got = (p.vip || []).includes(view), st = Patron.vipStats(view), now = Patron.vipStats(lv), need = Patron.vipSteps[view - 1], f = (k, n) => WonderGear.percentKeys.has(k) ? n + '%' : fmt(n);
+    const rows = Object.entries(st).map(([k, n]) => [WonderGear.labels[k] || k, view > lv ? `${f(k, now[k] || 0)}<i class="tri"></i>` : '', f(k, n), view > lv]);
+    frame = [`<h2 class="skp-nm">VIP ${view} · ${Patron.vipTitles[view - 1]}</h2>`, kitLine('', 'Stages', S.exploreCleared || 0, need, view > lv ? `<button class="twg-b" onclick="go('cityExplore')">${denPlain}Challenge</button>` : ''), ptSteps(top, view, lv), ptRows(rows),
+      `<div class="svp-k"><div class="skp-all">${ptTiles(Patron.vipGift(view))}</div>${got ? '<span class="twg-done">✓</span>' : view <= lv ? `<button class="twg-b" data-mk="1" onclick="patronVip(${view})">${denPlain}Take</button>` : `<span class="svp-p"><span>${wico('lock')}</span></span>`}</div>`];
   }
-  $('#main').innerHTML = `<section class="pt-room pt-p-${patronPage}"><div class="tp-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><div class="tp-ribbon">VIP</div>
-    <span class="tp-chip">${uiIcon('gold') + fmt(S.gold)}</span><span class="tp-chip">${pearlIcon()}${fmt(S.pearls || 0)}</span><span class="tp-chip">${prismIcon()}${fmt(S.scales || 0)}</span></div>
-   <div class="pt-banner" style="--ptb:url('${artPath('patron-banner')}')">${head}</div><div class="pt-body">${body}</div>
-   <div class="tp-nav pt-nav">${[['vip', 'VIP', 'rank'], ['must', 'Must-buy', 'quests'], ['shop', 'Star Salon', 'gift']].map(([k, n, ic]) => `<button class="${k === patronPage ? 'on' : ''}" onclick="${k === 'shop' ? "storeOpen('svip')" : `patronPage='${k}';patronView=0;showPatron()`}">${denPlain}${uiIcon(ic)}<span>${n}</span>${k === 'vip' && Patron.due(S) ? '<i class="tp-dot"></i>' : ''}</button>`).join('')}</div></section>`;
+  const day = Patron.dailyReady(S), vip = Array.from({ length: Patron.vipLevel(S) }, (_, i) => i + 1).some(l => !(p.vip || []).includes(l));
+  gmLobby({ id: 'svp twg gml-side pt-room', title: sv ? 'SVIP' : 'VIP', rib: 1, bg: 'patron-banner', back: "go('home')", top: [[uiIcon('prism'), fmt(S.scales || 0)]],
+    pic: `<div class="svp-s"><span class="svp-e"><img src="${artPath('patron-badge')}" alt=""><b>${lv}</b></span>${sv ? `<button class="svp-d" ${day ? 'data-mk="1"' : ''} onclick="patronDaily()">${denPlain}${wico('gift')}<small>${day || !lv ? 'Daily gift' : 'Taken'}</small></button>` : ''}</div>`, frame,
+    bar: [['crown', 'SVIP', "patronGo('svip')", day, sv], ['medal', 'VIP', "patronGo('vip')", vip, !sv], ['purse', 'Salon', "storeOpen('svip')"]],
+    steps: [[uiIcon('prism'), 'SVIP', `Every €1 you top up is ${Patron.perEur} points.`], [wico('swords'), 'VIP is free', 'It grows with every Challenge stage.'], [wico('gift'), 'It stays', 'What a level gives is yours for good.']], foot: 'Settings, Basic: show or hide the number on the main screen.' });
+  const l = document.querySelector('#main .svp-l'), on = l?.querySelector?.('.on'); if (on && l.scrollWidth > l.clientWidth + 4) l.scrollLeft = on.offsetLeft - l.clientWidth / 2;
 }
-function patronPack(lv) { if (Patron.buyPack(S, lv)) { save(); toast('SVIP ' + lv + ' Exclusive Benefits bought.'); } showPatron(); }
-function patronVip(lv) { if (Patron.vipClaim(S, lv)) { save(); toast('VIP ' + lv + ' gift claimed: ' + Patron.vipTitles[lv - 1] + '.'); } showPatron(); }
-function patronDaily() { const g = Patron.dailyClaim(S); if (g) { save(); resultShow({ title: 'Daily Pack', kicker: 'SVIP ' + Patron.level(S), win: true, body: `<div class="bag-gains">${ptTiles(g)}</div>`, buttons: [['Confirm', 'gold', '']] }); } else toast(Patron.level(S) ? 'Claimed today. Back at 00:00 UTC.' : 'SVIP 1 opens the Daily Pack.'); showPatron(); }
+function ptRows(rows) { return `<div class="svp-r">${rows.map(([n, was, now, up]) => `<p><span>${n}</span>${was ? `<b>${was}</b>` : ''}<b class="${up ? 'up' : ''}">${now}</b></p>`).join('')}</div>`; }
+function patronPack(lv) { if (Patron.buyPack(S, lv)) { save(); showPatron(); } else toast('Not enough prisms.'); }
+function patronVip(lv) { if (Patron.vipClaim(S, lv)) { save(); patronView = 0; showPatron(); } }
+function patronDaily() { const g = Patron.dailyClaim(S); if (g) { save(); showPatron(); popup(`<div class="ghl-got gqs-p"><h2>Daily gift</h2><div class="gqs-s">${ptTiles(g)}</div><p>For your bag</p></div>`); } else toast(Patron.level(S) ? 'Taken today. The next one comes at 00:00 UTC.' : 'The daily gift comes with SVIP 1.'); }

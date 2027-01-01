@@ -163,84 +163,49 @@ const GuildQuests = {
 if (typeof globalThis !== 'undefined') globalThis.GuildQuests = GuildQuests;
 
 // GQUESTS_UI -------------------------------------------------------------------------------------------------------
+// Two pages in the one format (2027-01-01): Today (the guild's four chests and today's quests) and Week (the Guild Commission).
 let gqTab = 'daily';
-// Small round pictures for the quests: a guild icon or a crop of existing art.
-const GQ_ART = { guildsign: ['ico', 1], donate: ['ico', 2], guildhit: ['ico', 4], dungeon: ['art', 'guardian-t15'], contest: ['art', 'comp-war-field'],
-  carnage: ['art', 'cloud-war-citadel'], summon: ['art', 'comp-summon-glade'], pull: ['art', 'comp-rites-bg-moon'] };
+const GQ_PIC = { donate: 'golden', guildhit: 'beast' };
 const GQ_GO = { guildwar: "guildGo('War')", guildsign: "guildGo('Info','Info')", donate: "guildGo('Info','Info')", guildhit: "guildGo('Beast')", dungeon: "go('dungeons')",
   contest: "go('cityContest')", carnage: "go('cloudWar')", summon: "go('citySummon')", pull: "go('rites')" };
-const GQ_COMM_ART = { dungeon: 'guardian-t15', carnage: 'cloud-war-citadel', pull: 'comp-rites-bg-moon', summon: 'comp-summon-glade' };
-function gqPic(id) { const a = GQ_ART[id] || ['ico', 0]; return a[0] === 'ico' ? `<span class="gq-pic ico">${gldIcon(a[1])}</span>` : `<span class="gq-pic"><img src="${artPath(a[1])}" alt=""></span>`; }
-function gqGives(r, cls = '') {
-  const cell = (icon, n, name) => `<span class="gq-give ${cls}" title="${name}">${icon}<b>${fmt(n)}</b></span>`;
-  return (r.contrib ? cell(gldIcon(1), r.contrib, 'Contribution') : '') + (r.coins ? cell(gldIcon(5), r.coins, 'Guild coins') : '') + (r.fund ? cell(gldIcon(2), r.fund, 'Guild fund') : '')
-    + Object.entries(r.items || {}).map(([id, n]) => cell(bagIcon(id), n, WonderGear.bagItemById[id]?.name || id)).join('');
-}
-function gqGains(r) {
-  const tile = (icon, n, name, hue) => `<span class="bag-gain" style="--rarity:${hue}">${icon}<b>+${fmt(n)}</b><small>${name}</small></span>`;
-  return (r.contrib ? tile(gldIcon(1), r.contrib, 'Contribution', '#58b7ff') : '') + (r.coins ? tile(gldIcon(5), r.coins, 'Guild coins', '#f0b43a') : '') + (r.fund ? tile(gldIcon(2), r.fund, 'Guild fund', '#e0a040') : '')
-    + Object.entries(r.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
-}
+// what a quest gives: three small pictures with their numbers under its name; a thing for the bag is a square
+function gqGives(r) { return `<small class="gqs-g">${[[1, r.contrib], [5, r.coins], [2, r.fund]].filter(x => x[1]).map(([i, n]) => `<span>${gldIcon(i)}${fmt(n)}</span>`).join('')}</small>`; }
+function gqTiles(r) { return (r.coins ? kitSq(gldIcon(5), r.coins, '#f0b43a', 'Guild coins') : '') + (r.fund ? kitSq(gldIcon(2), r.fund, '#e0a040', 'Guild fund') : '') + kitItems(r.items); }
 function gqLeft(t) { const s = Math.max(0, Math.floor(t / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm'; }
-function gqName(id) { return id === 'me' ? esc(heroNm()) : esc(folk(id)?.name || id) + ' <small>AI</small>'; }
-function gqFace(id) { return id === 'me' ? portrait('reina') : folkFace(id); }
+function gqPage(g, frame, line) {
+  gmLobby({ id: 'gqs twg gml-side gml-long' + (gqTab === 'comm' ? ' gml-fit' : ''), title: 'Guild Quests', rib: 1, bg: 'gquest-board', back: "guildGo('Castle')", top: [[gldIcon(5), fmt(g.coins)], [gldIcon(1), fmt(g.contrib)]], pic: `<p class="twg-count">${line}</p>`, frame,
+    bar: [['quest', 'Today', "gqGo('daily')", GuildQuests.due(S), gqTab !== 'comm'], ['calendar', 'Week', "gqGo('comm')", 0, gqTab === 'comm'], ['friends', 'Members', 'gqBoard()']],
+    steps: [[wico('quest'), 'Nine quests a day', 'You do most of them anyway.'], [bagIcon('chest1'), 'Chests for everybody', `All of you fill them. ${GuildQuests.selfMin} points of your own open them.`], [wico('calendar'), 'One big thing a week', 'The whole guild works on it, all are paid.']], foot: 'A new day at 00:00 UTC, a new week on Monday.' });
+}
+function gqGo(t) { gqTab = t; showGuildQuests(); }
 function showGuildQuests() {
   if (typeof guildArtVars === 'function') guildArtVars(); if (typeof bagArtVars === 'function') bagArtVars();
-  const back = `<button class="gq-back" data-back aria-label="Back to the guild" onclick="guildGo('Castle')">‹</button>`;
-  const g = WonderGear.guildState(S);
-  if (!g) {
-    $('#main').innerHTML = `<section class="gq-room"><div class="gq-banner"><img src="${artPath('gquest-board')}" alt="">${back}<h2>Guild Quests</h2></div>
-      <div class="gq-none"><span class="gq-pic ico">${gldIcon(0)}</span><h3>Join a guild first</h3><p>Guild Quests, the shared activity chests and the weekly Guild Commission open as soon as you belong to a guild. Join an AI guild or found your own.</p>
-      <button class="gq-gold" onclick="guildGo('Info')">${denPlain}Find a guild</button></div></section>`;
-    return;
-  }
-  const paid = GuildQuests.roll(S); if (paid) save();
-  const nav = `<div class="gq-nav">${[['daily', 'Daily Quests', 1], ['comm', 'Commission', 6]].map(([k, n, i]) => `<button class="${gqTab === k ? 'on' : ''}" onclick="gqTab='${k}';showGuildQuests()">${denPlain}${gldIcon(i)}${n}${k === 'daily' && GuildQuests.due(S) ? '<em class="gq-dot"></em>' : ''}</button>`).join('')}</div>`;
-  const wallet = `<span class="gq-chip">${gldIcon(5)}${fmt(g.coins)}</span><span class="gq-chip">${gldIcon(1)}${fmt(g.contrib)}</span>`;
-  const head = (sub, extra = '') => `<div class="gq-banner"><img src="${artPath('gquest-board')}" alt="">${back}<div class="gq-wallet">${wallet}</div><h2>Guild Quests</h2><p>${sub}</p>${extra}</div>`;
-  if (gqTab === 'comm') { $('#main').innerHTML = `<section class="gq-room">${head(esc(g.name) + ' · weekly Guild Commission')}${gqCommission()}${nav}</section>`; return; }
+  const g = WonderGear.guildState(S); if (!g) return guildGo('Info');
+  if (GuildQuests.roll(S)) save();
+  const keep = document.querySelector('#main .gml-gqs .skp-ls')?.scrollTop || 0;
+  if (gqTab === 'comm') { gqWeek(g); return; }
   const a = GuildQuests.activity(S), dayEnd = (Math.floor(Date.now() / 864e5) + 1) * 864e5;
-  const chests = a.boxes.map(b => `<button class="gq-chest ${b.claimed ? 'got' : b.ready ? 'ready' : ''}" style="left:${b.at / a.top * 100}%" onclick="gqBox(${b.k})" aria-label="Activity chest ${b.at}">${denPlain}${bagIcon(b.k < 2 ? 'chest1' : b.k < 3 ? 'chest2' : 'chest3')}<small>${b.at}</small></button>`).join('');
-  const track = `<div class="gq-track"><button class="gq-act" onclick="gqBoard()" aria-label="Guild activity board">${denPlain}<b>${a.total}</b><small>Guild</small></button><div class="gq-bar"><i style="width:${Math.min(100, a.total / a.top * 100)}%"></i>${chests}</div></div>`;
-  const cards = GuildQuests.list(S).sort((x, y) => (x.got ? 1 : 0) - (y.got ? 1 : 0) || (y.done && !y.got ? 1 : 0) - (x.done && !x.got ? 1 : 0)).map(q => `<div class="gq-card ${q.got ? 'got' : q.done ? 'done' : ''}">
-      ${gqPic(q.id)}<div class="gq-txt"><b>${esc(q.name)} <em>+${q.pts}</em></b><span class="gq-prog"><i style="width:${q.n / q.goal * 100}%"></i><u>${fmt(q.n)} / ${fmt(q.goal)}</u></span><span class="gq-gives">${gqGives(q.give)}</span></div>
-      ${q.got ? '<span class="gq-stamp">Claimed</span>' : q.done ? `<button class="gq-gold" onclick="gqClaim('${q.id}')">${denPlain}Claim</button>` : `<button class="gq-go" onclick="${GQ_GO[q.id]}">${denPlain}Go</button>`}</div>`).join('');
-  $('#main').innerHTML = `<section class="gq-room">${head(esc(g.name) + ' · resets in ' + gqLeft(dayEnd - Date.now()), track)}
-    <div class="gq-mine"><span>Your points <b>${a.mine}</b></span><span>Guildmates <b>${a.total - a.mine}</b> <small>AI</small></span><button onclick="gqBoard()">${denPlain}Activity board</button><button class="gq-q" onclick="gqRules()" aria-label="Rules">${denPlain}?</button></div>
-    <div class="gq-list">${cards}</div>${nav}</section>`;
+  const chests = a.boxes.map(b => `<button class="gqs-c${b.claimed ? ' got' : b.ready ? ' ready' : ''}" ${b.ready && !b.claimed ? 'data-mk="1"' : ''} onclick="gqBox(${b.k})" aria-label="Chest at ${b.at}">${denPlain}${bagIcon(b.k < 2 ? 'chest1' : b.k < 3 ? 'chest2' : 'chest3')}<b>${b.claimed ? '✓' : b.at}</b></button>`).join('');
+  const rows = GuildQuests.list(S).sort((x, y) => x.got - y.got || y.done - x.done).map(q => {
+    const lock = !q.done && typeof unlockOfCall === 'function' ? unlockOfCall(GQ_GO[q.id]) : null;
+    return { o: q.got ? 2 : lock ? 1 : 0, h: `<div class="skp-tk${q.done && !q.got ? ' ready' : ''}${lock ? ' shut' : ''}${q.got ? ' old' : ''}">${muPic(GQ_PIC[q.id] || q.id)}<div><b>${esc(q.name)}</b>${q.got ? '' : gqGives(q.give)}</div><span class="gqs-i">${q.got ? '' : kitItems(q.give.items)}</span><div class="twg-act">${q.got ? '<span class="twg-done">✓</span>' : q.done ? `<button class="twg-b" data-mk="1" onclick="gqClaim('${q.id}')">${denPlain}Take</button>` : lock ? `<span class="twg-off">Lv. ${lock.lv || '?'}</span>` : `<small class="gqs-n">${fmt(q.n)}/${fmt(q.goal)}</small><button class="twg-b pale" onclick="${GQ_GO[q.id]}">${denPlain}Go</button>`}</div></div>` };
+  }).sort((x, y) => x.o - y.o).map(x => x.h).join('');
+  gqPage(g, [`<div class="gqs-t">${kitLine(gldIcon(0), 'Guild', a.total, a.top)}<div class="gqs-cs">${chests}</div></div>`, `<div class="skp-ls">${rows}</div>`], `New quests in ${gqLeft(dayEnd - Date.now())}`);
+  const e = document.querySelector('#main .gml-gqs .skp-ls'); if (e && keep) e.scrollTop = keep;
 }
-function gqCommission() {
-  const c = GuildQuests.commission(S), pct = Math.min(100, c.total / c.goal * 100);
-  const marks = c.stages.map(x => `<span class="gq-mark ${x.reached ? 'on' : ''}" style="left:${x.at * 100}%"><i>${Math.round(x.at * 100)}%</i></span>`).join('');
-  const rows = c.stages.map(x => `<div class="gq-stage ${x.reached ? 'on' : ''} ${c.stage === x.k ? 'now' : ''}"><b>${Math.round(x.at * 100)}%<small>${fmt(x.need)}</small></b><span class="gq-gives">${gqGives({ coins: x.coins, fund: x.fund, items: x.items })}</span>${x.reached ? '<em>Reached</em>' : ''}</div>`).join('');
-  const board = [{ id: 'me', n: c.mine }, ...c.ai].sort((x, y) => y.n - x.n).map((m, i) => `<div class="gq-row ${m.id === 'me' ? 'me' : ''}"><b>${i + 1}</b>${gqFace(m.id)}<span>${gqName(m.id)}</span><em>${fmt(m.n)}</em></div>`).join('');
-  return `<div class="gq-list"><div class="gq-comm"><span class="gq-cpic"><img src="${artPath(GQ_COMM_ART[c.key])}" alt=""></span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}: <b>${fmt(c.goal)}</b> ${c.unit} this week</p><small>Ends in ${gqLeft(c.ends - Date.now())} · Monday 00:00 UTC</small></div></div>
-    <div class="gq-cbar"><div class="gq-bar big"><i style="width:${pct}%"></i>${marks}</div><p><b>${fmt(c.total)}</b> / ${fmt(c.goal)} ${c.unit} · your share <b>${fmt(c.mine)}</b></p></div>
-    <div class="gq-sec"><h4>Rewards for every member</h4>${rows}<p class="gq-note">When the week turns, the highest stage reached is paid to every member: guild coins and fund at once, the items by mail.</p></div>
-    <div class="gq-sec"><h4>Contributions</h4>${board}</div></div>`;
+function gqWeek(g) {
+  const c = GuildQuests.commission(S);
+  const rows = c.stages.map(x => `<div class="skp-tk gqs-w${x.reached ? ' ready' : ''}"><em>${fmt(x.need)}</em><span class="gqs-s">${gqTiles({ coins: x.coins, fund: x.fund, items: x.items })}</span><div class="twg-act">${x.reached ? '<span class="twg-done">✓</span>' : ''}</div></div>`).join('');
+  gqPage(g, [`<h2 class="skp-nm">${esc(c.name)}</h2>`, `<p class="gml-line">${esc(c.text)}, all of you together</p>`, kitLine(gldIcon(0), 'Guild', c.total, c.goal), `<div class="skp-ls">${rows}</div>`, `<p class="gml-line">You brought <b>${fmt(c.mine)}</b></p>`, `<div class="twg-two">${skpBtn('Go', GQ_GO[c.key] || "go('home')")}</div>`], `Paid on Monday, in ${gqLeft(c.ends - Date.now())}`);
 }
-function gqClaim(id) {
-  const r = GuildQuests.claim(S, id); if (!r) return toast('Not ready yet');
-  save(); showGuildQuests();
-  resultShow({ win: true, title: 'Quest complete!', kicker: 'Guild Quests', stars: null, body: `<div class="bag-gains">${gqGains(r)}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
-}
+function gqClaim(id) { if (GuildQuests.claim(S, id)) { save(); showGuildQuests(); } }
 function gqBox(k) {
   const a = GuildQuests.activity(S), b = a?.boxes[k]; if (!b) return;
-  if (b.claimed) return toast('Already claimed today');
-  if (!b.ready) return popup(`<div class="gq-pop"><h2>Activity chest ${b.at}</h2><p>${b.reached ? 'Earn at least ' + GuildQuests.selfMin + ' activity points yourself to open it.' : 'Opens when the guild reaches ' + b.at + ' activity today (now ' + a.total + '). Resets at 00:00 UTC.'}</p><div class="bag-gains">${gqGains({ coins: b.coins, items: b.items })}</div></div>`);
-  GuildQuests.boxClaim(S, k); save(); showGuildQuests();
-  resultShow({ win: true, title: 'Activity ' + b.at, kicker: 'Guild Activity', stars: null, body: `<div class="bag-gains">${gqGains({ coins: b.coins, items: b.items })}</div>`, buttons: [['OK', 'gold', 'resultClose()']] });
+  if (b.ready && !b.claimed) { GuildQuests.boxClaim(S, k); save(); showGuildQuests(); }
+  popup(`<div class="ghl-got gqs-p"><h2>${b.ready && !b.claimed ? 'The chest is open' : 'Chest at ' + b.at}</h2><div class="gqs-s">${gqTiles({ coins: b.coins, items: b.items })}</div><p>${b.claimed ? 'Opened today.' : b.ready ? 'For your bag' : b.reached ? `Earn ${GuildQuests.selfMin} points yourself, you have ${a.mine}.` : `The guild has ${a.total} of ${b.at} today.`}</p></div>`);
 }
 function gqBoard() {
-  const a = GuildQuests.activity(S); if (!a) return;
-  const rows = [{ id: 'me', pts: a.mine }, ...a.ai].sort((x, y) => y.pts - x.pts).map((m, i) => `<div class="gq-row ${m.id === 'me' ? 'me' : ''}"><b>${i + 1}</b>${gqFace(m.id)}<span>${gqName(m.id)}</span><em>${m.pts}</em></div>`).join('');
-  popup(`<div class="gq-pop"><h2>Guild Activity</h2><p>Today ${a.total} / ${a.top} · ${a.heads} members</p>${rows}</div>`);
-}
-function gqRules() {
-  const G = GuildQuests;
-  howPop('Guild Quests', [
-    [howPic('gquest-board', 'cover'), 'Daily quests', `${G.quests.length} a day, from what you already do.`],
-    [uiIcon('chest'), 'Activity chests', `Open them with ${G.selfMin} points of your own.`],
-    [uiIcon('laurel'), 'Weekly Commission', 'A whole-guild goal, paid every Monday.']],
-    'Quests and chests reset at 00:00 UTC.');
+  const week = gqTab === 'comm', a = week ? GuildQuests.commission(S) : GuildQuests.activity(S); if (!a) return;
+  const rows = [{ id: 'me', n: a.mine }, ...a.ai.map(m => ({ id: m.id, n: week ? m.n : m.pts }))].sort((x, y) => y.n - x.n).map((m, i) => `<div class="${m.id === 'me' ? 'me' : ''}"><b>${i + 1}</b>${ghFace(m.id)}<span>${ghName(m.id)}</span><em>${fmt(m.n)}</em></div>`).join('');
+  popup(`<h2>${week ? 'This week' : 'Today'}</h2><div class="lby-list ghl-dm">${rows}</div>`);
 }
