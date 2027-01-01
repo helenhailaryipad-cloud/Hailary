@@ -29092,7 +29092,6 @@ html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-mid{paddin
 }
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-side{--tw:min(54px,calc((var(--sh,844px) - 470px)/5))}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-h{font-size:19px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-big{--tw:min(calc(var(--u)*17),44vw)}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gm-orbit{--sk:min(50px,13vw);grid-template-columns:var(--sk) min(calc(var(--u)*14),30vw) var(--sk)!important;gap:8px 7px!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gm-orbit>.frg-big{--tw:min(calc(var(--u)*14),30vw)}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-top>.gml-w:nth-last-child(1){display:none!important}
@@ -29115,6 +29114,14 @@ html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-sc{padding
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-c{gap:7px!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-bag{--tw:46px}
 }
+@media (min-width:561px) and (max-width:1100px) and (min-height:600px){html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-go{gap:6px!important;padding:0 4px!important;box-sizing:border-box!important;width:100%!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-play{width:calc(var(--sw,697px)*.23)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-cost{--tw:calc(var(--sw,697px)*.048)}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-cost>b{font-size:max(13px,calc(var(--sw,697px)*.0165))!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-c{gap:5px!important}
+}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-mid:has(>.frg-big){container-type:size!important;justify-content:center!important;padding-top:calc(var(--u)*2)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-mid>.frg-big{--tw:max(110px,min(84cqh,66cqw,calc(var(--u)*40)))}
 @media (max-height:500px){html body #stage#stage#stage#stage #main#main#main#main .gml-frg .frg-h{font-size:18px!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-rib,html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-top>.gml-w:nth-last-child(-n+2){display:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg .gml-f{padding:2px 8px 4px!important;gap:5px!important;min-height:0!important}
