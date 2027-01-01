@@ -2132,7 +2132,7 @@ const cloudPortalSlots=[
  ['Guard',34,69,8],['Guard',66,69,7]
 ];
 const cloudEnemyScore={Guard:12,Elite:24,Boss:36};// territory points
-const cloudCarnageCost={Guard:33,Elite:66,Boss:99};// Carnage Points a defeat spends from the daily budget (user)
+const cloudCarnageCost={Guard:66,Elite:132,Boss:198},CLOUD_ROLLS=2;// Carnage Points a defeat spends from the daily budget (user)
 const cloudEnemyHealth={Guard:2,Elite:3,Boss:4};
 function cloudScore(index){
  const damage=S.cloudWarHits?.[index]||[];
@@ -2246,8 +2246,8 @@ const cloudClaimable=()=>{const v=WonderGear.cloudState(S);return WonderGear.clo
 // each row [bag item, count, chance] is rolled on its own when the defender falls. Placeholders.
 const cloudLoot={Boss:[['chest3',1,.12],['chest2',1,.45],['gembox',1,.25],['wish',1,.35]],Elite:[['chest2',1,.18],['chest1',1,.5],['shardbag',1,.3],['stonebag',1,.3]],
  Guard:[['chest1',1,.25],['gold1',1,.35],['exp1',1,.35],['stonebag',1,.15]]};
-const cloudLootRoll=(role,rng=Math.random)=>{const got={};for(const [id,n,p] of cloudLoot[role]||[])if(rng()<p)got[id]=(got[id]||0)+n;return got};
-const cloudLootView=role=>{bagArtVars();return (cloudLoot[role]||[]).map(([id,n,p])=>'<span class="bag-gain loot-maybe" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'" title="'+WonderGear.bagItemById[id].name+'">'+bagIcon(id)+'<b>'+Math.round(p*100)+'%</b></span>').join('')};
+const cloudLootRoll=(role,rng=Math.random)=>{const got={};for(const [id,n,p] of cloudLoot[role]||[])for(let k=0;k<CLOUD_ROLLS;k++)if(rng()<p)got[id]=(got[id]||0)+n;return got};
+const cloudLootView=role=>{bagArtVars();return (cloudLoot[role]||[]).map(([id,n,p])=>'<span class="bag-gain loot-maybe" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'" title="'+WonderGear.bagItemById[id].name+'">'+bagIcon(id)+'<b>'+Math.round((1-(1-p)**CLOUD_ROLLS)*100)+'%</b></span>').join('')};
 function cloudItems(items){bagArtVars();return Object.entries(items).map(([id,n])=>'<span class="bag-gain"'+(id==='helpBadge'?' role="button" tabindex="0" onclick="allyBadgeCard()"':'')+' style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b><small>'+WonderGear.bagItemById[id].name+'</small></span>').join('')}
 function cloudPointsShow(){
  const r=WonderGear,v=r.cloudState(S);
@@ -2589,7 +2589,7 @@ function cloudPortalPreview(place,index){
  const need=WonderGear.cloudRules.openAt,rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss',joining=pick>=0&&cloudEcho(index,pick),cw=WonderGear.cloudState(S).rk[role]||0,cap=WonderGear.cloudRewardCap[role],win=WonderGear.cloudWin();
  const hint=index>=24?(mine?'':'Hold your Holy City, '+cloudSectorNames[cloudMine][0]+', to come here.'):mine?'':'First hold a city with a road to this one.';
- const loot=(cloudLoot[role]||[]).map(([id,n,k])=>{const it=WonderGear.bagItemById[id];return `<span class="sum-odd kit-own" title="${it.name}"><i class="twg-t" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}${n>1?'<b>'+n+'</b>':''}</i><b>${Math.round(k*100)}%</b></span>`}).join('');
+ const loot=(cloudLoot[role]||[]).map(([id,n,k])=>{const it=WonderGear.bagItemById[id];return `<span class="sum-odd kit-own" title="${it.name}"><i class="twg-t" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}${n>1?'<b>'+n+'</b>':''}</i><b>${Math.round((1-(1-k)**CLOUD_ROLLS)*100)}%</b></span>`}).join('');
  return `<section class="cwy"><h2>${place.name}</h2><p class="cwy-own">${owner>=0?'Held by '+facEm(owner)+' <b>'+cloudFactions[owner][0]+'</b>':'Nobody holds it'}</p>
   <div class="cwy-map ${place.rank.toLowerCase()}">${defenders}</div>
   <p class="cwy-pts">${rows.map(([f,k,n])=>`<span>${facEm(k)} ${f[0]} <b>${n}</b> / ${need}</span>`).join('')}</p>
@@ -2610,10 +2610,10 @@ function cloudTerritory(index){
 function cloudBrief(){
  const m=cloudModeNow(),open=cloudModesOpen(),next=open[(open.indexOf(m)+1)%open.length],cap=WonderGear.cloudRewardCap;
  if($('#modal').open)$('#modal').close();
- howPop(m.name,[[howPic('cloud-def-guard1'),'Come by the clock','Four windows a day; any one is enough.'],
+ howPop(m.name,[[howPic('cloud-def-guard1'),'One visit a day','Four windows; one is enough for all rewards.'],
   [howPic('cloud-def-boss'),'Rewards a day',cap.Boss+' golden bosses, '+cap.Elite+' elites, '+cap.Guard+' guards.'],
   [howPic(m.art,'cover'),'Take cities',WonderGear.cloudRules.openAt+' points open a city; gold roads lead on.'],
-  [howPic('cloud-def-elite1'),'Nobody takes your boss','Beaten by others? Join in for your own reward.']],
+  [howPic('cloud-def-elite1'),'Want more?','Help your faction in the other windows.']],
   'New war every Monday (00:00 UTC)'+(next!==m?' · next: '+next.name:'')+'.',WonderGear.cloudWindows.map(([h,mm])=>{const d=Math.floor(Date.now()/864e5)*864e5;return [cloudLocal(d+h*36e5),'to '+cloudLocal(d+h*36e5+mm*6e4)]}));
 }
 // where she is (user 2026-12-31: "marked like on a GPS map; if she goes to another location it stands there"): the city she fights in or went to last, before that the island where her ship lands

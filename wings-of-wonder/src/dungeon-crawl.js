@@ -412,15 +412,12 @@ function drawCrawlVictory(c,g){
  const ex=g.lootFrom.ex,ey=e.y-110;if(lootDrops(g).length&&!g.freeHands){if(typeof registeredBareBitmap==='function'&&!(typeof heroSaber==='function'&&heroSaber()))registeredBareBitmap();if(k>1.2)g.freeHands=true}const back=lootSeen(g)?(k-LOOT_BACK[0])/(LOOT_BACK[1]-LOOT_BACK[0]):-1;if(k>1.15&&motionAllowed())e.x=back>0&&back<1?-2000:2000;/* she looks where she runs */
  const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  c.save();
- // the guardian: shake + white flash, then a fade out as it swells
- if(k<1.1){const fade=1-ease((k-.45)/.65),shake=k<.5?Math.sin(k*70)*6*(1-k/.5):0,sc=1+ease((k-.45)/.65)*.25;
-  c.save();c.globalAlpha=fade;c.translate(e.x+shake,e.y);c.scale(.88*sc,.88*sc);c.translate(-520,-290);
-  try{drawDungeonCreature(c,{...g,clock:0,enemy:{...g.enemy,hp:1}})}catch{}c.restore();
-  if(k<.6){c.globalCompositeOperation='lighter';c.globalAlpha=.55*(1-k/.6);const w=c.createRadialGradient(ex,ey,0,ex,ey,170);w.addColorStop(0,'#ffffff');w.addColorStop(1,'#ffffff00');c.fillStyle=w;c.beginPath();c.arc(ex,ey,170,0,7);c.fill();c.globalCompositeOperation='source-over'}}
- // rays and a ring
- if(k>.3&&k<2.2){const t=(k-.3)/1.9;c.save();c.globalCompositeOperation='lighter';c.translate(ex,ey);c.rotate(k*.6);c.globalAlpha=.7*(1-t);
-  for(let i=0;i<14;i++){c.rotate(Math.PI*2/14);const len=120+260*ease(t*1.6);const gr=c.createLinearGradient(0,0,len,0);gr.addColorStop(0,'#fff6c8');gr.addColorStop(1,'#ffd36a00');c.fillStyle=gr;c.beginPath();c.moveTo(0,-7);c.lineTo(len,-24);c.lineTo(len,24);c.lineTo(0,7);c.closePath();c.fill()}
-  c.restore();c.save();c.globalAlpha=Math.max(0,1-t*1.4);c.strokeStyle='#ffe9a0';c.lineWidth=6*(1-t)+1;c.beginPath();c.ellipse(ex,ey+60,40+380*ease(t),14+120*ease(t),0,0,7);c.stroke();c.restore()}
+ // the guardian fades out as it swells
+ if(k<1.1){const fade=1-ease((k-.45)/.65),sc=1+ease((k-.45)/.65)*.25;
+  c.save();c.globalAlpha=fade;c.translate(e.x,e.y);c.scale(.88*sc,.88*sc);c.translate(-520,-290);
+  try{drawDungeonCreature(c,{...g,clock:0,enemy:{...g.enemy,hp:1}})}catch{}c.restore();}
+ // he goes in one soft burst of light: no white flash, no rays
+ if(k>.3&&k<1.1){c.save();c.globalAlpha=1-(k-.3)/.8;hitStar(c,'#ffc95a',ex,ey,200+120*ease((k-.3)/.8),0);c.restore()}
  // loot on arcs
  const ranks=((g.prize?.loot?.entries)||[]).slice(0,6).map(x=>WonderGear.gearRanks[WonderGear.gearRank(x)]?.color||'#b89cff');
  const real=lootSeen(g);
@@ -587,17 +584,15 @@ let hudFaceIm=null;function reinaHudFace(c,x,y,size){if(!hudFaceIm||performance.
  c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.closePath();c.fillStyle='#f3e6c8';c.fill();c.clip();c.drawImage(im,x-size/2,y-size/2,size,size);c.restore();c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.lineWidth=2.5;c.strokeStyle='#e8c46a';c.stroke();c.restore();return true}
 function crawlFoeFace(c,g,x,y,size){const boss=g.enemy.boss,k=size*(boss?1.5/285:1.9/230);c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.closePath();c.fillStyle='#f3e6c8';c.fill();c.clip();const fid=g.mode==='cloud'?'cloud-def-'+cloudDefId(g.cloudRun.slot):g.mode==='wboss'?'rally-boss':boss?g.mode==='exp'?'keeper':g.dungeon?.art||g.source:'',fp=FOE_FACE[fid],fim=fp&&artBitmap(fid);if(fp){if(fim?.complete&&fim.naturalWidth){const w=fim.naturalWidth,s=w*fp[2];c.drawImage(fim,w*fp[0]-s/2,fim.naturalHeight*fp[1]-s/2,s,s,x-size/2,y-size/2,size,size)}}else{c.translate(x,y);c.scale(k,k);const fc=boss?[520,215]:[[463,142],[523,108],[467,140]][g.stageRun?.row??Math.max(0,DUNGEONS.findIndex(d=>d.id===g.source))%3];c.translate(-fc[0],-fc[1]);try{drawDungeonCreature(c,{...g,clock:0,flash:0})}catch(e){}}c.restore();c.save();c.beginPath();c.arc(x,y,size/2,0,Math.PI*2);c.lineWidth=2.5;c.strokeStyle=boss?'#e5485e':'#e8c46a';c.stroke();c.restore()}
 
-// A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): a coloured glow over the hall that fades
-// in SKILL_FLASH_S, a ring and light rays at the enemy. Render only; colour by skill in SKILL_FLASH_COL.
+// A bright moment when a skill fires (user 2026-12-11: "add bright effects, flashes"): one soft painted burst at the foe
+// (2027-01-01: no glow over the hall any more, FX_SOFT). Render only; colour by skill in SKILL_FLASH_COL.
 const SKILL_FLASH_S=.45,SKILL_FLASH_COL={ultCD:'255,170,90',burstCD:'255,214,110',volleyCD:'150,255,140',rainCD:'255,236,150',falconCD:'120,240,200',thornCD:'140,230,90',cometCD:'255,140,70',dodgeCD:'170,235,255'};
 function drawSkillFlash(c,g){
  if(!motionAllowed()||!g.skillAt)return;const a=g.crawl;if(!a)return;
  for(const [k,at] of Object.entries(g.skillAt)){
   const f=(g.clock-at)/SKILL_FLASH_S;if(f<0||f>1)continue;const col=SKILL_FLASH_COL[k]||'255,255,255',fade=1-f;
-  c.save();c.globalCompositeOperation='screen';
+  c.save();
   const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
-  const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.2*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
-  c.fillStyle=glow;c.fillRect(-1200,-1500,3200,3500);
   // no drawn rings and rays any more (user 2027-01-01: "this white circle looks unprofessional"): one painted burst in the colour of the skill
   c.restore();c.save();if(k!=='dodgeCD'){c.globalAlpha=Math.min(1,fade*1.5)*.85;hitStar(c,'#'+col.split(',').map(n=>Math.round(n*.9).toString(16).padStart(2,'0')).join(''),ox,oy,Math.round((110+120*f)/8)*8,at)}
   c.restore();

@@ -86,7 +86,7 @@ function simDaily(now, mode) {
   if (!light && Unlocks.open(S, 'cloud')) simTry('cloud', () => { const G = WonderGear; let k = 0;
     for (const role of ['Guard', 'Guard', 'Elite', 'Boss'].flatMap(r => Array(8).fill(r))) { if (k++ > 40) break; const got = G.cloudGain(S, cloudCarnageCost[role], now); if (!got) break; for (const [id, n] of Object.entries(cloudLootRoll(role, simRand))) G.bagAdd(S, id, n); }
     G.cloudPointRewards.forEach((_, n) => G.cloudClaim(S, n, now));
-    for (let r = 0; r < (half ? 1 : 3); r++) { const t = dayStart + (10 + r * 4) * 36e5; G.cloudNewRound(S, {}, t); [['Capital', 0], ['Fortress', 1], ['Fortress', 2], ['Island', 3], ['Island', 4], ['Island', 5]].forEach(([rank, i]) => G.cloudOwnTake(S, i, rank, t)); }
+    for (let r = 0; r < 1; r++) { const t = dayStart + (10 + r * 4) * 36e5; G.cloudNewRound(S, {}, t); [['Capital', 0], ['Fortress', 1], ['Fortress', 2], ['Island', 3], ['Island', 4], ['Island', 5]].forEach(([rank, i]) => G.cloudOwnTake(S, i, rank, t)); }
     for (const w of G.cloudShop) { let j = 0; while (j++ < 10 && G.buyCloud(S, w.id)); } });
   if (!light && Unlocks.open(S, 'contest')) simTry('contest', () => { const G = WonderGear, pw = simPower();
     for (let i = 0; i < G.warRules.daily; i++) { const paid = G.warStart(S, now), g = G.warNew(0, simRand, typeof Pvp === "object" ? Pvp.from(G.stats(S), S.name, S) : null); let k = 0; while (!g.over && k++ < 2000) { G.warStep(g, simRand); G.warQuestsDue(S, g, paid); } G.warSettle(S, g, paid, now); }

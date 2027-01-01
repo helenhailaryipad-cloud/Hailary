@@ -2282,8 +2282,8 @@ vm.runInContext(`
 {const r=WonderGear,T0=Date.UTC(2026,10,21,21,10),hour=36e5,day=864e5;
  S=defaults();if(S.cloud!==undefined||!valid(S)||r.cloudRound(T0)!=='2026-11-21T19'||r.cloudRoundEnds(T0)!==Date.UTC(2026,10,22,0))throw Error('Round clock (windows)');
  {const w=r.cloudWin(Date.UTC(2026,10,21,19,30));if(!w.open||w.end!==Date.UTC(2026,10,21,20,30)||r.cloudRound(Date.UTC(2026,10,21,19,30))!=='2026-11-21T19'||r.cloudWin(T0).open||r.cloudWin(Date.UTC(2026,10,22,0,40)).last!==Date.UTC(2026,10,22,0))throw Error('Cloud War windows')}
- {const K=defaults();let paid=0;for(let i=0;i<7;i++)paid+=r.cloudKill(K,'Boss',90,T0).gain?1:0;const c=r.cloudKill(K,'Boss',90,T0);if(paid!==r.cloudRewardCap.Boss||!c.capped||c.gain||r.cloudState(K,T0).rk.Boss!==5||!r.cloudKill(K,'Guard',30,T0).gain||r.cloudState(K,T0+day).rk.Boss||!valid(K))throw Error('Daily reward limit per kind of defender');
-  if(valid({...K,cloud:{...K.cloud,rk:{Boss:6}}})||valid({...K,cloud:{...K.cloud,rk:{Dragon:1}}}))throw Error('Invalid reward counts accepted')}
+ {const K=defaults();let paid=0;for(let i=0;i<5;i++)paid+=r.cloudKill(K,'Boss',90,T0).gain?1:0;const c=r.cloudKill(K,'Boss',90,T0);if(paid!==r.cloudRewardCap.Boss||!c.capped||c.gain||r.cloudState(K,T0).rk.Boss!==3||!r.cloudKill(K,'Guard',30,T0).gain||r.cloudState(K,T0+day).rk.Boss||!valid(K))throw Error('Daily reward limit per kind of defender');
+  if(valid({...K,cloud:{...K.cloud,rk:{Boss:13}}})||valid({...K,cloud:{...K.cloud,rk:{Dragon:1}}}))throw Error('Invalid reward counts accepted')}
  WOW_CLOUD_OPEN=true;
  // Carnage Points are capped per UTC day and pay the same number of Cloud Tokens.
  if(r.cloudGain(S,390,T0)!==390||r.cloudGain(S,1000,T0)!==930||r.cloudGain(S,30,T0)!==0||r.cloudState(S,T0).carnage!==1320||r.cloudState(S,T0).tokens!==Math.round(390*MustDo.timedMul('tokens',T0))+Math.round(930*MustDo.timedMul('tokens',T0)))throw Error('Carnage cap (tokens +50% in the Cloud Surge window, T0 is 21:10 UTC)');
@@ -2322,9 +2322,9 @@ vm.runInContext(`
  // A city her faction holds shows a chest above it; the ownership reward pays once a round, by the city's rank.
  S.cloudWarHits={0:[9,9,9,9,9,0,0,0,0,0],1:[9,9,9,9,9,0,0,0,0,0]};S.cloud.got=[];S.cloud.round=WonderGear.cloudRound(Date.now());
  board=cloudFourBoard(cloudTerritories());if((board.match(/cloud-own-chest/g)||[]).length!==2||!cloudChestReady(0)||cloudChestReady(7))throw Error('Chests over held cities');
- const moons=WonderGear.bagCount(S,'chest2');cloudOwnClaim(0);if(WonderGear.bagCount(S,'chest2')!==moons+2||cloudChestReady(0))throw Error('Holy City ownership reward');
+ const moons=WonderGear.bagCount(S,'chest2');cloudOwnClaim(0);if(WonderGear.bagCount(S,'chest2')!==moons+4||cloudChestReady(0))throw Error('Holy City ownership reward');
  if(WonderGear.cloudOwnTake(S,0,'Capital')||(cloudFourBoard(cloudTerritories()).match(/cloud-own-chest/g)||[]).length!==1)throw Error('Once a round');
- S.cloud.round='2026-01-01T00';cloudRoundCheck();if(!cloudChestReady(0)||S.cloud.got.length)throw Error('A held city pays again next round');
+ S.cloud.round='2026-01-01T00';cloudRoundCheck();if(cloudChestReady(0))throw Error('A held city pays once a day, not in every window');S.cloud.round='2026-01-01T00';S.cloud.day='2026-01-01';cloudRoundCheck();if(!cloudChestReady(0))throw Error('A held city pays again the next day');
  cloudTerritory(1);if(!$('#modalBody').innerHTML.includes('cloudOwnClaim(1)'))throw Error('Ownership Reward in the city window');
  cloudPointsShow();if(!$('#modalBody').innerHTML.includes('Point Rewards'))throw Error('Point Rewards window');
  r.cloudGain(S,170);cloudPointsShow();if(!$('#modalBody').innerHTML.includes('cloudTake(0)'))throw Error('Claim button');cloudTake(0);if(!r.cloudState(S).claimed.includes(0))throw Error('Claim');
@@ -3606,6 +3606,7 @@ vm.runInContext(`{
  if(SC.clock(T)!=='12:30'||SC.hm(1290)!=='21:30')throw Error('clock');
  go('schedule');if(!document.querySelector('.sch-room'))throw Error('schedule screen');
 }`,context);
+vm.runInContext(`{const keep=S,T=Date.UTC(2026,10,21,19,30);S=defaults();if(callDone('cloud',T))throw Error('War calls');WonderGear.cloudKill(S,'Guard',66,T);if(!callDone('cloud',T)||callDone('cloud',T+864e5))throw Error('One visit a day: no second call');if(3*198+4*132+5*66<WonderGear.cloudRules.carnageCap)throw Error('One visit brings the whole day');S=keep}`,context);
 console.log('PASS: Schedule: the day by server time (Cloud War x4, Sky Rally x3, bonus hours, Forgotten Realm on its days), week, rotations, mini games every 2 days.');
 // Rude-word filter: names, chat, guild texts; tricks undone, ordinary words pass.
 vm.runInContext(`{
@@ -3915,7 +3916,7 @@ vm.runInContext(`{
  if(cloudNextTarget(idx)!==-1||!cloudEcho(idx,boss)||cloudNextPick(idx)<0)throw Error('A defender beaten by others can be joined');
  cloudPick={index:idx,slot:boss};cloudTerritory(idx);let h=$('#modalBody').innerHTML;if(!h.includes('<em>Join')||!h.includes('Join in')||/cloudGo\\(3\\)" disabled/.test(h))throw Error('Join in the city window');
  const pts=cloudFactionScores(idx).join();cloudGo(idx);if(!game?.cloudRun?.echo||game.cloudRun.frac!==CLOUD_ECHO)throw Error('Joining starts at half health');
- game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==99||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
+ game.enemy.hp=0;endBattle(true);if(r.cloudState(S).rk.Boss!==1||r.cloudState(S).carnage!==198||cloudFactionScores(idx).join()!==pts)throw Error('Own reward, no territory points');
  if(cloudEcho(idx,boss)||cloudDefeat(idx,boss,true)!==null||!valid(JSON.parse(JSON.stringify(S))))throw Error('Joined once a window');
  stopGame();game=null;go('cloudWar');cloudFightStop(false);
  // the shared goal of the faction
