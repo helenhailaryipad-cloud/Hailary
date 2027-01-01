@@ -822,7 +822,7 @@ vm.runInContext(`{
  if(!valid(S))throw Error('Material save valid');S.matdun.stars={mount:[4,0,0,0]};if(valid(S))throw Error('5 stars refused');
  S=defaults();
  if(r.companionMatCost({level:5},false)!==0||r.companionMatCost({level:10},false)!==1||r.companionMatCost({tier:2},true)!==20)throw Error('Companion material cost');
- playSection=0;matPick='mount';go('cityGameplay');if(!$('#main').innerHTML.includes('md-room'))throw Error('Gameplay Material shows the dungeons');
+ playSection=0;matPick='mount';go('cityGameplay');if(!$('#main').innerHTML.includes('md-hall'))throw Error('Gameplay Material shows the dungeons');
 }`,context);
 vm.runInContext(`{
  const W=WingUp,M=MatDun,g=WonderGear,t=Date.UTC(2026,11,2,12);S=defaults();

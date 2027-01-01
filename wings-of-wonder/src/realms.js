@@ -370,8 +370,3 @@ function realmRunEnd(gen) {
   resultShow({ title: out.cleared ? (gear ? 'Tier cleared!' : 'Floor cleared!') : gear ? 'Victory!' : 'Realm run done', kicker: `${Realms.get(id).name} · ${rlF(id, f)} · ${out.kills.length} ${out.kills.length === 1 ? 'boss' : 'bosses'} defeated${out.merge > 1 ? ' · Merge ×' + out.merge : ''}${!gear && out.cleared && f < Realms.floors ? ' · ' + (f + 1) + 'F opened' : ''}`,
     stars: Math.min(3, out.kills.length >= 4 ? 3 : out.kills.length >= 2 ? 2 : 1), win: true, body: `<div class="bag-gains">${rlGains(out.reward)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
-
-// Gameplay -> Material page: the realms as a compact grid that opens the realm room
-function realmsList() {
-  return `<div class="rl-mini">${Realms.list.filter(r => !r.gear).map(r => `<button class="rl-card sm" style="--art:url('${rlArt(r.id)}')" onclick="rlPick('${r.id}');realmFrom='cityGameplay';go('realms')">${denPlain}<span class="rl-shade"></span><b>${r.name}</b><small>${r.gives}</small><i class="rl-left ${Realms.left(S, r.id) ? '' : 'none'}">${Realms.left(S, r.id)}</i></button>`).join('')}</div>`;
-}
