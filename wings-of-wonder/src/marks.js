@@ -487,11 +487,18 @@ function footTone() {
     const g = cs.backgroundImage.match(/rgba?\([^)]*\)/g), c = g ? g[g.length - 1] : cs.backgroundColor, a = /rgba\(.*,\s*([\d.]+)\)/.exec(c);
     if (!c || c === 'transparent' || a && +a[1] < .7) continue; tone = c.replace(/rgba\((.*),[^,]*\)/, 'rgb($1)'); break;
   }
-  const key = [home, under, tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom), pic ? 'pic' + getComputedStyle(pic).backgroundImage : ''].join('|'); if (key === footSeen) return; footSeen = key;
+  const map = !home && m.querySelector('.gfl-map,.plc-map'), land = map && getComputedStyle(map).backgroundImage, go = land && /url\(/.test(land) ? land : '';   // a place that slides: the strip shows the very next piece of its painting (user photo, 2027-01-01: a brown stripe under the floor)
+  const key = [home, under, tone, Math.round(r.left), Math.round(r.width), Math.round(r.bottom), pic ? 'pic' + getComputedStyle(pic).backgroundImage : '', go].join('|'); if (key === footSeen) { if (go) footLand(); return; } footSeen = key;
   let f = document.getElementById('pageFoot'); if (!f) { f = document.createElement('div'); f.id = 'pageFoot'; f.setAttribute('aria-hidden', 'true'); document.body.append(f); }
   if (under) document.body.insertBefore(f, st); else document.body.append(f);
   f.style.cssText = `position:fixed;z-index:1;pointer-events:none;left:${r.left}px;width:${r.width}px;top:${Math.floor(r.bottom)}px;height:60px;overflow:hidden;background:${tone || 'none'}`; f.innerHTML = ''; if (home) sc.foot = '';
   if (pic) { const p = pic.getBoundingClientRect(), c = getComputedStyle(pic), d = document.createElement('div'); d.style.cssText = `position:absolute;left:${p.left - r.left}px;top:${r.bottom - p.bottom}px;width:${p.width}px;height:${p.height}px;transform:scaleY(-1)`; for (const k of ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) d.style[k] = c[k]; f.append(d); const v = getComputedStyle(pic, '::before'), g = v.content !== 'none' && v.position === 'absolute' && (v.backgroundImage.match(/rgba?\([^)]*\)/g) || [v.backgroundColor]); if (g) { const o = document.createElement('div'); o.style.cssText = `position:absolute;inset:0;background:${g[g.length - 1]}`; f.append(o); } }   // the painting itself goes on, mirrored
+  if (go) { const d = document.createElement('div'); d.className = 'land'; d.style.cssText = `position:absolute;left:0;top:0;background:${go} 0 0/100% 100% no-repeat;will-change:transform`; f.append(d); footLand(); }
+}
+function footLand() {
+  const d = document.querySelector('#pageFoot>.land'), map = document.querySelector('#main .gfl-map,#main .plc-map'); if (!d || !map) return; const v = map.parentElement; if (v && !v.footOn) { v.footOn = true; v.addEventListener?.('scroll', () => footLand(), { passive: true }); }
+  const p = map.getBoundingClientRect(), f = d.parentElement.getBoundingClientRect(), w = p.width + 'px', h = p.height + 'px', go = `translate(${(p.left - f.left).toFixed(1)}px,${(p.top - f.top).toFixed(1)}px)`;
+  if (d.style.width !== w) d.style.width = w; if (d.style.height !== h) d.style.height = h; if (d.style.transform !== go) d.style.transform = go;
 }
 let footTm = 0; function footSoon() { if (!footTm) footTm = setTimeout(() => { footTm = 0; footTone(); }, 160); }
 if (typeof window !== 'undefined') { window.addEventListener?.('resize', () => footSoon()); document.addEventListener?.('close', () => footSoon(), true); }

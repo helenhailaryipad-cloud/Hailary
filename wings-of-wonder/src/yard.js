@@ -414,7 +414,7 @@ function ydPetPick(id) { if (!S.owned.includes(id)) return; ydState().pt = id; y
 function ydFree(x) { const c = ydRest ? ydRest[1] * 1.024 : 0; return !ydRest || Math.abs(x - c) > 260 ? x : c < 512 ? Math.round(700 + (x % 9) * 14) : Math.round(210 + (x % 9) * 14); }
 // a free place for the guest: beside her and the pet, not on top of them
 function ydClear(R) { const at = k => { const w = ydW[k]; return !w || w.in ? -999 : (w.path.at(-1) || w.to || [w.x])[0]; }, me = at('in'), pet = at('p'); let x = 500; for (let i = 0; i < 14; i++) { x = ydFree(Math.round(R(190, 830))); if (Math.abs(x - me) > 210 && Math.abs(x - pet) > 150) break; } return x; }
-function ydAside() { const g = ydW.g; if (!g || ydGuestBye || !document.querySelector?.('[data-w="g"]')) return; const to = g.path.at(-1) || g.to || [g.x, g.y], x = ydFree(to[0]); if (x !== to[0]) ydSend('g', [[x, 1250]], () => { g.next = Date.now() + 12e3; }); }
+function ydAside() { const g = ydW.g; if (!g || ydGuestBye || !document.querySelector?.('[data-w="g"]')) return; const to = g.path.at(-1) || g.to || [g.x, g.y], x = ydFree(to[0]); if (x !== to[0]) ydSend('g', [[x, 1100]], () => { g.next = Date.now() + 12e3; }); }
 function ydGetUp() {
   const f = ydRest, w = ydW.in; ydRest = null; ydTuneStop(); if (!w) return; if (f) [w.x, w.y] = ydFront(f); if (w.in) { w.in = 0; ydMoveEl('in'); } document.querySelectorAll?.('#ydMap .yd-rest,#ydMap .yd-air').forEach(x => x.remove());
 }
@@ -429,9 +429,9 @@ function ydTune() {
 }
 function ydTuneStop() { if (!ydTuneT) return; clearInterval(ydTuneT); ydTuneT = 0; if (typeof WowAudio !== 'undefined') WowAudio.apply(); }
 function ydHomeView(v) {
-  if (ydNest && !v.f.includes(ydNest)) ydPetOut(); ydWalker('p', 770, 1240);
+  if (ydNest && !v.f.includes(ydNest)) ydPetOut(); ydWalker('p', 770, 1150);
   if (ydRest && (!v.f.includes(ydRest) || !ydCanRest(ydRest[0]))) ydGetUp();
-  ydWalker('in', 610, 1190); ydWalker('g', 380, 1250); for (const [w, x, y] of [[ydW.in, 610, 1190], [ydW.g, 380, 1250]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
+  ydWalker('in', 610, 1120); ydWalker('g', 380, 1100); for (const [w, x, y] of [[ydW.in, 610, 1120], [ydW.g, 380, 1100]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
   if (Yard.guestDue(v) && !ydGuestOn && !ydGuestGone) ydGuestCome();
   const g = ydGuestOn ? Yard.guest(v) : -1;
   plcRoom({ key: 'my', art: ydRoomArt(Yard.roomOf(v)), cls: 'in', back: 'ydLeave()', tap: 'ydWalk(event)', see: [512, 1130], low: '<div class="plc-tools" id="ydTools"></div>',
@@ -488,7 +488,7 @@ function ydMake(id) { if (!Yard.make(S, id)) return; $('#modal').close(); ydPut(
 // The guest (user: "why is Pip always there when Reina is at home alone?"): one neighbour a day comes in at the door, is greeted, gives the present and goes home; not greeted = goes after
 // a while and looks in again the next time. After that the home is hers.
 let ydGuestOn = 0, ydGuestGone = false, ydGuestBye = false; const YD_ROOMDOOR = [925, 800];
-function ydGuestCome() { ydGuestOn = Date.now() + 80e3; ydGuestBye = false; ydWalker('g', ...YD_ROOMDOOR); const w = ydW.g; clearTimeout(w.tm); Object.assign(w, { x: YD_ROOMDOOR[0], y: YD_ROOMDOOR[1], to: null, path: [], in: 0, left: 1 }); setTimeout(() => { if (ydGuestOn && !ydGuestBye && screen === 'yard' && ydIn && !ydView) ydSend('g', [[ydClear((a, b) => a + Math.random() * (b - a)), 1235]], () => { w.next = Date.now() + 9e3; }); }, 700); }
+function ydGuestCome() { ydGuestOn = Date.now() + 80e3; ydGuestBye = false; ydWalker('g', ...YD_ROOMDOOR); const w = ydW.g; clearTimeout(w.tm); Object.assign(w, { x: YD_ROOMDOOR[0], y: YD_ROOMDOOR[1], to: null, path: [], in: 0, left: 1 }); setTimeout(() => { if (ydGuestOn && !ydGuestBye && screen === 'yard' && ydIn && !ydView) ydSend('g', [[ydClear((a, b) => a + Math.random() * (b - a)), 1100]], () => { w.next = Date.now() + 9e3; }); }, 700); }
 function ydGuestLeave() {
   if (!ydGuestOn || ydGuestBye) return; const w = ydW.g, off = () => { ydGuestOn = 0; ydGuestGone = true; ydGuestBye = false; document.querySelector?.('.yd-guest')?.remove?.(); };
   if (screen !== 'yard' || !ydIn || ydView || typeof motionAllowed === 'function' && !motionAllowed()) return off(); ydGuestBye = true; ydSend('g', [YD_ROOMDOOR.slice()], () => { w.in = 1; ydMoveEl('g'); setTimeout(off, 500); });
