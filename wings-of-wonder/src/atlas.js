@@ -170,104 +170,51 @@ if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.atlas = 'atlas';
 
 
 // ---------------------------------------------------------------------------------------------------- ATLAS_UI
-// Screen `atlasRoom`: six constellation tabs (fixed row), the sky dome with the chosen constellation (SVG lines, star buttons, the
-// spirit figure fading in once awakened, the comet star), a light panel (stats, Brightness, one hint line) and a bottom bar
-// Sky / Spirits / Starwatch Observatory. A tap on a star opens a small light card with its stats, price and Light.
-let catTab = 'sky', catSel = 0, catFrom = 'home', catFade = -1;
-const CAT_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', penetration: 'ARP', health: 'HP', attack: 'ATK', defense: 'DEF', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus', attackPercent: 'ATK Bonus', penetrationPercent: 'ARP Bonus', elementalAttackPercent: 'Element ATK Bonus', crit: 'Crit Rate', damageBonus: 'DMG Bonus', finalPercent: 'All Stats Bonus' };
-const CAT_PCT = new Set(['healthPercent', 'defensePercent', 'attackPercent', 'penetrationPercent', 'elementalAttackPercent', 'crit', 'damageBonus', 'finalPercent']);
-function catLine(o) { const e = Object.entries(o); return e.length ? e.map(([k, n]) => `${CAT_STAT[k] || k} +${CAT_PCT.has(k) ? (+n.toFixed(2)) + '%' : fmt(Math.round(n))}`).join(' · ') : '—'; }
+// Screen `atlasRoom` (2027-01-01, kitRoom), two pages. Stars: the chosen constellation stands big in the painted sky, one star is always chosen
+// (the comet's or the next one), below it what it gives and one button. Spirits: six rows.
+let catTab = 'sky', catSel = 0, catStar = -1, catFrom = 'home', catFade = -1;
 function catLv() { return typeof level === 'function' ? level() : Atlas.heroLv(S); }
-function atlasOpen(from, c) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'atlasRoom') catFrom = from || here || 'home'; if (Number.isInteger(c)) catSel = c; catTab = 'sky'; go('atlasRoom'); }
+function atlasOpen(from, c) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'atlasRoom') catFrom = from || here || 'home'; if (Number.isInteger(c)) catSel = c; catTab = 'sky'; catStar = -1; go('atlasRoom'); }
 function catBack() { go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo'].includes(catFrom) ? catFrom : 'home'); }
 function catFig(c, cls = '') { return `<img class="cat-fig ${cls}" src="${artPath('atlas-' + Atlas.cons[c].id)}" alt="">`; }
 function catStarDue(c, lv, now) { return Atlas.open(c, lv) && (Atlas.reachable(S, c).some(i => !Atlas.lightWhy(S, c, i, now, lv)) || !Atlas.brightWhy(S, c, lv)); }
-function catHint(c, lv, now) {
-  const x = Atlas.cons[c], A = Atlas;
-  if (!A.open(c, lv)) return `${x.name} opens at Lv. ${x.lv}.`;
-  const k = A.comet(S, now);
-  if (k && k[0] === c) return '☄ A comet crosses this sky tonight: light the comet star for free!';
-  if (!A.lit(S, c, 0)) return 'Tap the first star: it is free.';
-  if (!A.awake(S, c)) {
-    const p = A.price(S), d = A.have(S, 'caDust');
-    if (k) return `Tonight's comet star is in the ${A.cons[k[0]].name}: light it for free.`;
-    return d >= p ? `Tap a white star next to a lit one to light it (${p} Starglow Dust).` : `Next star: ${p} Starglow Dust (you have ${fmt(d)}). Starwatch Observatory gives more.`;
-  }
-  const b = A.bright(S, c);
-  if (b >= A.BRIGHT_MAX) { const o = A.cons.findIndex((q, j) => A.open(j, lv) && !A.awake(S, j)); return o >= 0 ? `${x.name} shines its brightest. Next: the ${A.cons[o].name}.` : `${x.name} shines its brightest.`; }
-  const need = A.lensNeed(b), have = A.have(S, 'caLens');
-  return have >= need ? `Spirit awake! Brighten it with ${need} Starglass Lens${need > 1 ? 'es' : ''}.` : `Spirit awake! Brightness ${b + 1} needs ${need} Starglass Lens${need > 1 ? 'es' : ''} (you have ${have}).`;
-}
 function catSky(c, lv, now) {
-  const A = Atlas, x = A.cons[c], open = A.open(c, lv), awake = A.awake(S, c), k = A.comet(S, now);
-  const lines = x.links.map(([a, b]) => { const la = A.lit(S, c, a), lb = A.lit(S, c, b), cls = la && lb ? 'on' : la || lb ? 'near' : ''; const p = x.stars[a], q = x.stars[b]; return `<line class="${cls}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('');
-  const stars = x.stars.map((st, i) => {
-    const lit = A.lit(S, c, i), can = open && A.reach(S, c, i), cm = k && k[0] === c && k[1] === i, why = can && A.lightWhy(S, c, i, now, lv);
-    const cls = lit ? 'lit' : can ? (why ? 'can short' : 'can') : 'dim';
-    return `<button class="cat-star ${cls}${st[2] ? ' big' : ''}${cm ? ' comet' : ''}" style="left:${st[0]}%;top:${st[1]}%" onclick="catStarTap(${c},${i})" aria-label="Star ${i + 1}">${denPlain}<i></i>${cm ? '<u class="cat-comet"></u><em>Free</em>' : i === 0 && !lit && open ? '<em>Free</em>' : ''}</button>`;
-  }).join('');
-  return `<div class="cat-box${awake ? ' awake' : ''}${open ? '' : ' locked'}" style="--cc:${x.col}">${catFig(c, awake ? (catFade === c ? 'fade' : 'on') : '')}<svg class="cat-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${stars}${open ? '' : `<span class="cat-lock">${wico('lock')} Lv. ${x.lv}</span>`}</div>`;
+  const A = Atlas, x = A.cons[c], open = A.open(c, lv), awake = A.awake(S, c);
+  const lines = x.links.map(([a, b]) => { const la = A.lit(S, c, a), lb = A.lit(S, c, b), p = x.stars[a], q = x.stars[b]; return `<line class="${la && lb ? 'on' : la || lb ? 'near' : ''}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }).join('');
+  const stars = x.stars.map((st, i) => { const lit = A.lit(S, c, i), can = open && A.reach(S, c, i);
+    return `<button class="cat-star ${lit ? 'lit' : can ? 'can' : 'dim'}${st[2] ? ' big' : ''}${A.isComet(S, c, i, now) ? ' comet' : ''}${i === catStar ? ' on' : ''}" style="left:${st[0]}%;top:${st[1]}%" onclick="catStarTap(${c},${i})" aria-label="Star ${i + 1}">${denPlain}<i></i></button>`; }).join('');
+  return `<div class="cat-box${awake ? ' awake' : ''}${open ? '' : ' locked'}" style="--cc:${x.col}">${catFig(c, awake ? (catFade === c ? 'fade' : 'on') : '')}<svg class="cat-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${stars}</div>`;
 }
 function showAtlasRoom() {
-  const A = Atlas, now = Date.now(), lv = catLv(); A.state(S, now, lv);
-  if (!A.cons[catSel]) catSel = 0;
-  const c = catSel, x = A.cons[c], all = typeof wgCP === 'function' ? wgCP(A.bonus(S)) : 0, dust = A.have(S, 'caDust'), lens = A.have(S, 'caLens'), keeper = A.awakeN(S) === A.cons.length;
-  const top = `<div class="cat-top"><button class="cat-back" data-back onclick="catBack()" aria-label="Back">‹</button><b class="cat-ribbon">Celestial Atlas</b>
-    <button class="cat-wal" onclick="bagOpen('i:caDust')">${denPlain}<img src="${artPath('forge-caDust')}" alt="">${fmt(dust)}</button><button class="cat-wal" onclick="bagOpen('i:caLens')">${denPlain}<img src="${artPath('forge-caLens')}" alt="">${fmt(lens)}</button><button class="cat-help" onclick="catRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  let body;
-  if (catTab === 'spirits') body = catSpiritsHtml(lv);
-  else {
-    const tabs = `<div class="cat-tabs">${A.cons.map((q, j) => { const o = A.open(j, lv); return `<button class="${j === c ? 'on' : ''}${o ? '' : ' lk'}${A.awake(S, j) ? ' aw' : ''}" onclick="catSel=${j};showAtlasRoom()" aria-label="${q.name}">${denPlain}${catFig(j, 'mini')}<span>${o ? q.name.replace(/^(Dawn|Sky|Moon|Star|Winged) /, '') : wico('lock') + ' ' + q.lv}</span>${o && catStarDue(j, lv, now) ? '<em></em>' : ''}</button>`; }).join('')}</div>`;
-    const stage = `<div class="cat-stage" style="background-image:url('${artPath('atlas-bg')}')"><b class="cat-cp">⚔ ${fmt(all)}</b><span class="cat-cnt">✦ ${A.count(S, c)}/${A.size(c)}</span>${keeper ? '<span class="cat-keeper">✦ Keeper of the Atlas ✦</span>' : ''}${catSky(c, lv, now)}</div>`;
-    const b = A.bright(S, c), aw = A.awake(S, c), bw = A.brightWhy(S, c, lv), need = A.lensNeed(b);
-    const status = !A.open(c, lv) ? `Opens at Lv. ${x.lv}` : aw ? `✦ Spirit awake · Brightness ${b}/${A.BRIGHT_MAX}` : `${A.count(S, c)} of ${A.size(c)} stars lit`;
-    const bri = `<button class="cat-gold" ${aw && !bw ? '' : 'disabled'} onclick="catBrighten(${c})">${denPlain}${!aw ? 'Brighten · awaken first' : b >= A.BRIGHT_MAX ? 'Brightness MAX' : `Brighten · ${need} <img src="${artPath('forge-caLens')}" alt="">`}</button>`;
-    body = `${tabs}${stage}<div class="cat-panel"><div class="cat-ph"><b>${x.name}</b><small>${status} · raises ${x.theme}</small></div>
-      <p class="cat-st"><span>Stars</span><b>${catLine(A.starsStats(S, c))}</b></p><p class="cat-st ${aw ? 'on' : ''}"><span>Spirit</span><b>${catLine(A.spiritStats(c, b))}${aw ? '' : ' <i>(all stars)</i>'}</b></p>
-      <div class="cat-acts">${bri}</div>
-      <p class="cat-hint">${catHint(c, lv, now)}</p></div>`;
+  const A = Atlas, now = Date.now(), lv = catLv(); A.state(S, now, lv); if (!A.cons[catSel]) catSel = 0;
+  const c = catSel, x = A.cons[c], open = A.open(c, lv), aw = A.awake(S, c), n = A.count(S, c), size = A.size(c);
+  if (!x.stars[catStar] || A.lit(S, c, catStar)) { const r = A.reachable(S, c), cm = A.comet(S, now); catStar = aw ? -1 : cm && cm[0] === c ? cm[1] : r.find(i => x.stars[i][2]) ?? r[0] ?? 0; }
+  let frame, pic = '', cls = '';
+  if (catTab === 'spirits') {
+    cls = 'gml-long gml-fit';
+    frame = [`<p class="gml-line">All six awake: <b>${kitFx(A.ALL_SET)}</b></p>`, `<div class="skp-ls">${A.cons.map((q, j) => { const o = A.open(j, lv), w = A.awake(S, j), b = A.bright(S, j);
+      return `<div class="skp-tk${w ? ' ready' : ''}${o ? '' : ' shut'}"><span class="cup-p spr-fig">${gmlImg('atlas-' + q.id)}</span><div><b>${q.name}</b><small>${kitFx(A.spiritStats(j, b))}</small></div><span class="skp-f">${o ? w ? 'Bright ' + b : A.count(S, j) + '/' + A.size(j) : ''}</span><div class="twg-act">${o ? `<button class="twg-b pale" ${catStarDue(j, lv, now) ? 'data-mk="1"' : ''} onclick="catPick(${j})">${denPlain}Go</button>` : `<span class="twg-off">Lv. ${q.lv}</span>`}</div></div>`; }).join('')}</div>`];
+  } else {
+    pic = catSky(c, lv, now);
+    const pick = `<div class="gly-ks">${A.cons.map((q, j) => `<button class="twg-t kit-sq gly-k${j === c ? ' on' : ''}${A.open(j, lv) ? '' : ' shut'}" style="--rarity:${A.awake(S, j) ? '#e0a33a' : '#6a5cc4'}" ${catStarDue(j, lv, now) ? 'data-mk="1"' : ''} aria-label="${q.name}" onclick="catPick(${j})">${denPlain}${gmlImg('atlas-' + q.id)}<b>${A.open(j, lv) ? A.awake(S, j) ? A.bright(S, j) : A.count(S, j) + '/' + A.size(j) : q.lv}</b></button>`).join('')}</div>`;
+    const sum = b => { const o = { ...A.starsStats(S, c, b) }; for (const [k, v] of Object.entries(A.spiritStats(c, b))) o[k] = (o[k] || 0) + v; return o; };
+    if (!open) frame = [kitHead(x.name), pick, `<div class="svp-r"><p><span>All ${size} stars</span><b>${kitFx(A.spiritStats(c, 0))}</b></p></div>`, `<p class="gml-line">Opens at Lv. ${x.lv}</p>`];
+    else if (aw) { const b = A.bright(S, c), max = b >= A.BRIGHT_MAX; frame = [max ? kitHead(x.name, 'brightness ' + b) : kitHead(x.name, 'brightness ' + b, b + 1), pick, kitStats(sum(b), max ? null : sum(b + 1)), max ? '<p class="gml-line">It cannot shine brighter</p>' : kitPay('caLens', A.lensNeed(b), 'Brighten', `catBrighten(${c})`)]; }
+    else { const i = catStar, k = A.cost(S, c, i, now), can = A.reach(S, c, i), why = can ? '' : 'Light a star beside it first.';
+      frame = [kitHead(x.name, n, n + 1 + ' of ' + size), pick, `<div class="svp-r"><p><span>${x.stars[i][2] ? 'Bright star' : 'This star'}</span><b class="up">${kitFx(A.starStats(c, i, 0))}</b></p><p><span>All ${size} stars</span><b>${kitFx(A.spiritStats(c, 0))}</b></p></div>`, kitPay('caDust', k, k ? 'Light' : 'Light, free', `catLight(${c},${i})`, '', why)]; }
   }
-  const obsDot = typeof MatDun !== 'undefined' && lv >= MatDun.get('atlas').open[0] && MatDun.left(S, 'atlas') > 0 ? '<em></em>' : '';
-  const bar = `<div class="cat-bar"><button class="${catTab === 'sky' ? 'on' : ''}" onclick="catTab='sky';showAtlasRoom()">${denPlain}<img src="${artPath('forge-caDust')}" alt=""><span>Sky</span></button><button class="${catTab === 'spirits' ? 'on' : ''}" onclick="catTab='spirits';showAtlasRoom()">${denPlain}${catFig(0, 'mini')}<span>Spirits</span></button><button onclick="catObs()">${denPlain}<img src="${artPath('forge-caLens')}" alt=""><span>Starwatch</span>${obsDot}</button></div>`;
-  $('#main').innerHTML = `<section class="cat-room ${catTab === 'spirits' ? 'cat-sp' : ''}" style="--cat-bg:url('${artPath('atlas-bg')}')">${top}${body}${bar}</section>`;
+  kitRoom({ id: 'sky', cls, title: 'Celestial Atlas', bg: 'atlas-bg', back: 'catBack()', mats: ['caDust', 'caLens'], pic, frame,
+    bar: [['star', 'Stars', "catTab='sky';showAtlasRoom()", 0, catTab === 'sky'], ['orb', 'Spirits', "catTab='spirits';showAtlasRoom()", 0, catTab === 'spirits'], kitDun('atlas', 'Starwatch')],
+    steps: [[bagIcon('caDust'), 'Light the stars', 'Always beside a lit one.'], [`<span class="spr-fig">${gmlImg('atlas-swan')}</span>`, 'Wake the spirit', 'When all its stars are lit.'], [wico('star'), 'Comet', 'One star a day is free.']], foot: 'Starglass Lenses make an awake one brighter.' });
   catFade = -1;
 }
-function catObs() { if (typeof skinDunGo === 'function') skinDunGo('atlas'); else go('cityGameplay'); }
-function catStarTap(c, i) {
-  const A = Atlas, now = Date.now(), lv = catLv(), x = A.cons[c], st = x.stars[i], lit = A.lit(S, c, i), why = A.lightWhy(S, c, i, now, lv), k = A.cost(S, c, i, now), cm = A.isComet(S, c, i, now), b = A.bright(S, c);
-  const tag = lit ? 'Lit' : cm ? 'Comet star · free tonight' : i === 0 ? 'First star · free' : A.reach(S, c, i) ? 'Can be lit' : 'Needs a line from a lit star';
-  const cost = lit ? '' : `<div class="cat-cost"><span class="cat-tile${!k ? ' free' : A.have(S, 'caDust') < k ? ' short' : ''}"><img src="${artPath('forge-caDust')}" alt=""><b>${k ? fmt(A.have(S, 'caDust')) + '/' + k : 'Free'}</b></span><button class="cat-gold" ${why ? 'disabled' : ''} onclick="catLight(${c},${i})">${denPlain}Light</button></div>`;
-  popup(`<div class="cat-pop"><div class="cat-pstar" style="--cc:${x.col}"><i class="${lit ? 'lit' : ''}${st[2] ? ' big' : ''}"></i><div><b>${x.name} · ${st[2] ? 'Bright star' : 'Star'} ${i + 1}</b><small>${tag}</small></div></div>
-    <p>${lit ? 'Gives now' : 'Gives'}: <b>${catLine(A.starStats(c, i, b))}</b>${st[2] ? ' <span class="cat-small">(a bright star gives twice)</span>' : ''}</p>${cost}${!lit && why ? `<p class="cat-why">${why}</p>` : ''}</div>`);
-}
-function catBurst(c, i, big) {
-  const box = document.querySelector('.cat-box'), st = Atlas.cons[c].stars[i]; if (!box || typeof document.createElement !== 'function') return;
-  const el = document.createElement('i'); el.className = 'cat-burst' + (big ? ' big' : ''); el.style.left = st[0] + '%'; el.style.top = st[1] + '%'; box.appendChild(el); setTimeout(() => el.remove(), 900);
-}
+function catPick(c) { catSel = c; catStar = -1; catTab = 'sky'; showAtlasRoom(); }
+function catStarTap(c, i) { if (Atlas.lit(S, c, i)) return; catStar = i; showAtlasRoom(); }
 function catLight(c, i) {
-  const r = Atlas.light(S, c, i, Date.now(), catLv()); if (!r) return toast(Atlas.lightWhy(S, c, i));
-  save(); if (typeof trailTick === 'function') trailTick('atlas');
-  $('#modal').close(); if (r.awake) catFade = c; showAtlasRoom(); catBurst(c, i, r.awake);
-  if (r.awake) { const x = Atlas.cons[c]; setTimeout(() => resultShow({ title: 'Spirit awakened!', kicker: x.name, win: true, body: `<div class="cat-win">${catFig(c, 'on')}</div><p class="wr-note">${catLine(Atlas.spiritStats(c, 0))}${r.all ? ' · All six: ' + catLine(Atlas.ALL_SET) : ''}</p>`, buttons: [['Collect', 'gold', '']] }), 1300); }
+  const r = kitUp(() => { const q = Atlas.light(S, c, i, Date.now(), catLv()); if (q?.awake) catFade = c; return q; }, showAtlasRoom); if (!r) return toast(Atlas.lightWhy(S, c, i));
+  if (typeof trailTick === 'function') trailTick('atlas');
+  const box = document.querySelector('.cat-box'), st = Atlas.cons[c].stars[i];
+  if (box && typeof box.appendChild === 'function') { const el = document.createElement('i'); el.className = 'spr-flash'; el.style.left = st[0] + '%'; el.style.top = st[1] + '%'; el.style.backgroundImage = `url('${artPath('forge-strike')}')`; box.appendChild(el); setTimeout(() => el.remove(), 800); }
+  if (r.awake) setTimeout(() => resultShow({ title: 'Spirit awake!', kicker: Atlas.cons[c].name, win: true, body: `<div class="spr-won spr-fig">${gmlImg('atlas-' + Atlas.cons[c].id)}</div><p class="wr-note">${kitFx(Atlas.spiritStats(c, 0))}${r.all ? '<br>All six: ' + kitFx(Atlas.ALL_SET) : ''}</p>`, buttons: [['OK', 'gold', '']] }), 1300);
 }
-function catBrighten(c) {
-  if (!Atlas.brighten(S, c, Date.now(), catLv())) return toast(Atlas.brightWhy(S, c));
-  save(); showAtlasRoom(); const box = document.querySelector('.cat-box'); if (box) { box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 900); }
-}
-function catSpiritsHtml(lv) {
-  const A = Atlas, all = typeof wgCP === 'function' ? wgCP(A.bonus(S)) : 0, n = A.awakeN(S), full = n === A.cons.length;
-  const rows = A.cons.map((x, c) => {
-    const o = A.open(c, lv), aw = A.awake(S, c), b = A.bright(S, c);
-    return `<button class="cat-row${aw ? ' aw' : ''}${o ? '' : ' lk'}" style="--cc:${x.col}" onclick="catSel=${c};catTab='sky';showAtlasRoom()">${denPlain}<span class="cat-rf">${catFig(c, aw ? 'on' : '')}</span><span class="cat-rt"><b>${x.name}</b><small>${!o ? 'Opens at Lv. ' + x.lv : aw ? '✦ Awake · Brightness ' + b + '/' + A.BRIGHT_MAX : A.count(S, c) + ' of ' + A.size(c) + ' stars'}</small><small class="cat-rs">${catLine(A.spiritStats(c, b))}${aw ? '' : ' when awake'}</small></span></button>`;
-  }).join('');
-  return `<div class="cat-spirits"><div class="cat-vh"><b>Constellation spirits</b><span>${n}/${A.cons.length} awake · ⚔ ${fmt(all)}</span></div>
-    <p class="cat-small">Every lit star adds its stats for good. A whole constellation wakes its spirit; Brightness (Starglass Lenses) makes its stars and spirit stronger.</p>
-    ${rows}<p class="cat-all ${full ? 'on' : ''}">${full ? '✦ Keeper of the Atlas: ' : 'All six spirits awake: '}${catLine(A.ALL_SET)}</p></div>`;
-}
-function catRules() {
-  howPop('Celestial Atlas', [
-    [howPic('forge-caDust'), 'Light the stars', 'Each new star joins a lit one.'],
-    [`<span style="display:flex;border-radius:12px;background:radial-gradient(#34488e,#141c40)"><img class="hw-img" style="width:84px;height:62px;object-fit:contain" src="${artPath('atlas-swan')}" alt=""></span>`, 'Wake the spirit', 'All stars lit: a lasting bonus.'],
-    [uiIcon('star'), 'Comet star', 'One star a day is free.']],
-    'Lenses raise Brightness · Starwatch Observatory gives dust and lenses.');
-}
+function catBrighten(c) { if (!kitUp(() => Atlas.brighten(S, c, Date.now(), catLv()), showAtlasRoom)) toast(Atlas.brightWhy(S, c)); }

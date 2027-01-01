@@ -30,12 +30,12 @@ function kitBar(nav) {
 const KIT_ONE = [['.comp-room', '.comp-top,.comp-stage,.cu-eq', '.comp-modes'], ['.wg-room', '.wg-top,.wg-stage', '.wg-tabs'],
   ['.satchel.vault', 0, '.satchel-scroll', '.vault-hint', '.satchel-tabs', '.satchel-tabs~.satchel-scroll', '.satchel-foot'], ['.satchel.maw-room', 0, '.satchel-scroll', '.satchel-foot'], ['.satchel.loom', 0, '.satchel-tabs', '.loom-body'],
   ['.satchel:has(>.satchel-stage)', 0, '.satchel-tabs', '.satchel-scroll', '.satchel-foot'], ['.sch-room', 0, '.sch-tabs', '.sch-body'], ['.lr-room', 0, '.lr-me', '.lr-list'],
-  ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], ['.zc-room', 0, '.zc-panel', '.sd2-bar'], ['.rbw-room', '.rbw-top,.rbw-stage', '.rbw-tiles'],
-  ['.sup-room', 0, '.sup-hd', '.sup-stats', '.sup-sets'], ['.ssv-room', '.ssv-top,.ssv-stage', '.ssv-panel'],
+  ['.yd-page.dy', 0, '.yd-tabs', '.dy-lv', '.dy-list', '.yd-acts'], ['.ah-room', 0, '.ah-tabs', '.ah-body'], ['.gs-room', 0, '.gs-tabs', '.gs-body'], ['.bl-room', 0, '.bl-sheet', '.bl-total'], 
+  ['.sup-room', 0, '.sup-hd', '.sup-stats', '.sup-sets'], 
   ['.fx-room', 0, '.fx-tabs', '.fx-panel', '.fx-grid'], ['.tt2', 0, '.tt2-chips', '.tt2-grid'], ['.gd2-room', 0, '.gd2-body'],
   ['.satchel.ga-room', 0, '.ga-tabs', '.gv-bar', '.ga-list'], ['.satchel.gw', 0, '.gw-side', '.gw-panel'], ['.satchel.gld:not(.ga-room)', 0, '.gld-tabs', '.gi-panel', '.gld-card', '.gld-acdetail'], ['.gq-room', 0, '.gq-nav', '.gq-mine', '.gq-list'],
   ['.den-body:has(>.den-modes)', 0, '.den-modes', '.den-plate', '.den-lineup'], ['.den-body:has(>.den-strip)', 0, '.den-plate', '.den-strip', '.den-filters'], ['.den-body:has(>.den-wares)', 0, '.den-slots', '.den-wares'], ['.den-body:has(>.den-primary)', 0, '.den-grow'], ['.den-body:has(>.den-synth)', 0, '.den-tiers', '.den-plate'], ['.ph-room', 0, '.ph-grid'],
-  ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room:has(>.rc-panel)', '.rc-top', '.rc-panel'], ['.sl-room', '.sl-top,.sl-mid', '.sl-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], ['.cat-room', '.cat-top,.cat-stage', '.cat-tabs'],
+  ['.rr-main', '.rr-stage,.rr-title,.rr-clock,.rr-final', '.rr-first'], ['.rc-room:has(>.rc-panel)', '.rc-top', '.rc-panel'], ['.mbl-room', '.mbl-top,.mbl-stage', '.mbl-panel'], 
   ['.gl-altar', '.gl-top,.gl-lock,.gl-stage', '.gl-bagwrap'], ['.pc-pact', '.pc-top,.pc-stage', '.pc-sel'], ['.mu-room:has(>.mu-swfoot)', 0, '.mu-list', '.mu-swfoot'], ['.mu-room:has(>.mu-bags)', 0, '.mu-wkbar', '.mu-bags'], ['.bw-room', 0, '.bw-spinbar', '.bw-result', '.bw-head', '.bw-list', '.bw-note'], ['.rr-page:not(.rr-main)', '.rr-title', '.rr-sub'], ['.pc-room:has(>.pc-panel)', 0, '.pc-panel'], ['.tw-lobby', '.satchel-top,.tw-stage,.satchel-nav', '.tw-preview']];
 function kitFrame(room, out, first, parts) {
   if (room.querySelector(':scope>.kit-one')) return; const kids = [...room.children];
@@ -87,6 +87,33 @@ function kitLine(ico, text, n, of, more = '') { return `<div class="skp-lv">${ic
 // a tall painting (2:3) as a map behind the frame: things stand on it in %, the finger slides it, `see` = the height (share) that is looked at first
 function kitMap(art, inner, see) { return `<div class="kmap${see === undefined ? ' still' : ''}" ${see === undefined ? '' : `data-see="${see}"`}><div><img src="${artPath(art)}" alt="">${inner}</div>${see === undefined ? '' : `<i style="background-image:url('${artPath(art)}')"></i>`}</div>`; }
 function kitMapLook(keep) { const m = document.querySelector('#main .kmap[data-see]'), f = document.querySelector('#main .gml-f'); if (!m?.clientHeight || !m.firstElementChild) return; const h = m.firstElementChild.clientHeight, side = m.clientWidth < m.parentNode.clientWidth * .7, free = side ? m.clientHeight : f.getBoundingClientRect().top - m.getBoundingClientRect().top; m.scrollTop = keep ?? Math.max(0, m.dataset.see * h - free * .55); }
+// ONE PAGE FOR THE SKY ROOMS (2027-01-01: Starlight Grace, Skyship, Rainbow Bridge, Atlas, Loom, Zephyr Choir): the painting whole, the things
+// stand on it, below ONE low frame: what is raised (now > next), what it gives, one button. After a press the gain rises over the painting.
+let kitUps = [];
+function kitUp(act, view) {
+  const p = stats().power, r = act(); if (!r || r.n === 0 && !r.br) return 0;
+  save(); const up = Math.round(stats().power - p); kitUps = up > 0 ? ['Power +' + fgShort(up)] : []; if (typeof WowAudio !== 'undefined') WowAudio.sfx('prism'); view(); return r;
+}
+function kitRise() { const h = kitUps.map((t, i) => `<b class="spr-up" style="--d:${i * .35}s">${t}</b>`).join(''); kitUps = []; return h; }
+function kitNum(k, n) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k) ? (Math.round(n * 100) / 100) + '%' : fmt(Math.round(n || 0)); }
+function kitFx(o) { return Object.entries(o).map(([k, n]) => (WonderGear.labels[k] || k) + ' +' + kitNum(k, n)).join(', '); }
+function kitStats(now, next) { return `<div class="svp-r">${next ? fgRows(now, next) : Object.entries(now).map(([k, n]) => `<p><span>${WonderGear.labels[k] || k}</span><b>${kitNum(k, n)}</b></p>`).join('')}</div>`; }
+function kitOff(why) { return `toast('${esc(why).replace(/'/g, '’')}')`; }
+// the row with the button: what it costs (a tap says where it comes from) | the button | one small picture; too little = the button itself leads on
+function kitPay(id, need, text, act, side = '', why = '') {
+  const have = WonderGear.bagCount(S, id), low = have < need;
+  return `<div class="gml-go frg-go">${need ? `<span class="frg-c" role="button" onclick="bagOpen('i:${id}')">${fgCost(bagIcon(id), have, need)}</span>` : '<i></i>'}<button class="gml-play${why && !low ? ' off' : ''}" ${low || why ? '' : 'data-mk="1"'} onclick="${low ? `bagOpen('i:${id}')` : why ? kitOff(why) : act}">${denPlain}<b>${low ? 'Get more' : text}</b></button>${side || '<i></i>'}</div>`;
+}
+function kitDun(id, word) { const d = typeof MatDun !== 'undefined' && MatDun.get(id); return [d ? bagIcon(d.mat) : 'flag', word, `skinDunGo('${id}')`, d && level() >= d.open[0] && MatDun.left(S, id) > 0]; }
+function kitHead(what, a, b) { return `<h2 class="skp-nm">${what}${a === undefined ? '' : ` <span>${a}</span>`}${b === undefined ? '' : ` <i class="tri"></i> <span class="up">${b}</span>`}</h2>`; }
+function kitThing(pic, name, sub, x, y, act, o = {}) { return `<button class="spr-n ${o.cls || ''}${o.on ? ' on' : ''}${o.dim ? ' dim' : ''}" style="left:${x}%;top:${y}%" ${o.mk ? 'data-mk="1"' : ''} onclick="${act}" aria-label="${name}">${denPlain}${pic}<b>${name}</b>${sub ? `<small ${o.sub || ''}>${sub}</small>` : ''}</button>`; }
+function kitRoom(o) {
+  const keep = document.querySelector(`#main .spr-${o.id} .kmap`)?.scrollTop;
+  gmLobby({ id: `spr twg gml-side spr-${o.id} ${o.cls || ''}`, title: o.title, rib: 1, bg: o.bg, back: o.back, wide: o.wide, top: (o.mats || []).map(id => [bagIcon(id), fgBank(WonderGear.bagCount(S, id)), `bagOpen('i:${id}')`]),
+    pic: `<div class="spr-s">${o.pic || ''}${kitRise()}</div>`, frame: o.frame.filter(Boolean), bar: o.bar, steps: o.steps, foot: o.foot });
+  if (o.wide) kitMapLook(o.look ? undefined : keep);
+}
+// end of the sky rooms
 function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
 // one cell of an atlas as a picture of the step size
 function gmlCell(id, c, r, n, cls = '') { return `<i class="gm-s ${cls}" style="background-image:url('${artPath(id)}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}%"></i>`; }

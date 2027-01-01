@@ -194,83 +194,55 @@ if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'loom')) Ma
 
 
 // ---------------------------------------------------------------------------------------------------- STARLIT_LOOM_UI
-// Screen `loomRoom`: light sky atelier, the loom with nine cells (lit lines as gold strokes), patterns list with a hint, the spool bag
-// with colour filters, Spin / Spin all / Auto weave / Weaver's Spire. Tap a thread, then a cell; tap a placed thread to take it off.
+// Screen `loomRoom` (2027-01-01, kitRoom): the loom with its nine cells big in the atelier, a lit line is a golden thread; below the threads as
+// enamel squares and one button that weaves the best picture by itself. Tap a thread, then a cell; a tap on a placed one takes it off.
 // Cell centres measured on sl-loom.webp by scripts/build-loom-art.py: [x %, y %, hollow diameter %].
 const LOOM_CELLS = [[30.4, 33.1, 12.9], [49.8, 33.1, 13.8], [69.1, 33.3, 14.1], [30.7, 52.3, 13.7], [49.9, 52.4, 13.8], [69.2, 52.5, 14.1], [30.6, 71.8, 13.8], [50.0, 71.6, 13.7], [69.1, 71.5, 14.0]];
 const SL_CELL = 17.5; // drawn thread size, % of the loom
-let loomFrom = 'home', slSel = '', slFilter = '';
+let loomFrom = 'home', slSel = '';
 function loomOpen(from) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'loomRoom') loomFrom = from || here || 'home'; slSel = ''; go('loomRoom'); }
 function loomBack() { go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo', 'citySkin'].includes(loomFrom) ? loomFrom : 'home'); }
-function slThreadImg(key, cls = '') { return `<img class="sl-ti ${cls}" src="${artPath('sl-th-' + key)}" alt="">`; }
-function slStat(k) { return (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || ({ elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF' })[k] || k; }
-function slVal(k, n) { return /Percent$/.test(k) ? '+' + (+n.toFixed(2)) + '%' : '+' + fmt(Math.round(n)); }
-function slFx(o, m = 1) { return Object.entries(o).map(([k, n]) => slStat(k) + ' ' + slVal(k, n * m)).join(', '); }
-function slPower() { try { const c = { ...S }; delete c.loom; return Math.max(0, WonderGear.stats(S).power - WonderGear.stats(c).power); } catch { return 0; } }
+function slThreadImg(key) { return `<img class="sl-ti" src="${artPath('sl-th-' + key)}" alt="">`; }
+function slMul(o, m) { return Object.fromEntries(Object.entries(o).map(([k, n]) => [k, n * m])); }
+function slSquare(key, n, cls, act) { const p = Loom.parse(key); return `<button class="twg-t kit-sq gly-q ${cls}" style="--rarity:${p.c.hex}" aria-label="${Loom.name(key)}" ${act ? `onclick="${act}"` : ''}>${denPlain}${slThreadImg(key)}<small>${Loom.grades[p.g - 1]}</small>${n ? `<b>${n}</b>` : ''}</button>`; }
 function showLoomRoom() {
   Loom.state(S);
-  const cells = Loom.cells(S), lit = Loom.lit(cells), woven = Loom.isWoven(cells), radiant = Loom.isRadiant(cells), sel = Loom.parse(slSel) && Loom.count(S, slSel) > 0 ? slSel : '';
-  if (!sel) slSel = '';
-  const top = `<div class="sl-top"><button class="sl-back" data-back onclick="loomBack()" aria-label="Back">‹</button><b class="sl-ribbon">Starlit Loom</b>
-    <button class="sl-wal" onclick="bagOpen('i:slSpool')">${denPlain}${bagIcon('slSpool')}<b>${fmt(Loom.spools(S))}</b></button><button class="sl-help" onclick="loomHelp()" aria-label="Rules">${denPlain}?</button></div>`;
-  const lineSvg = lit.map(l => { const ln = Loom.lines[l.i], a = LOOM_CELLS[ln[0]], b = LOOM_CELLS[ln[2]], dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12;
-    return `<line class="sl-lg" x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/><line class="sl-lc" style="stroke:${Loom.colour(l.k).hex}" x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/>`; }).join('');
-  const lineFront = lit.map(l => { const ln = Loom.lines[l.i], a = LOOM_CELLS[ln[0]], b = LOOM_CELLS[ln[2]], dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12; return `<line class="sl-lf" x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/>`; }).join('');
-  const cellBtns = cells.map((key, i) => { const [x, y] = LOOM_CELLS[i], p = Loom.parse(key), inLit = lit.some(l => Loom.lines[l.i].includes(i));
-    return `<button class="sl-cell${p ? ' on' : ''}${!p && sel ? ' aim' : ''}${inLit ? ' lit' : ''}" style="left:${x}%;top:${y}%;width:${SL_CELL}%" onclick="loomCell(${i})" aria-label="${p ? Loom.name(key) : 'Empty cell'}">${denPlain}${p ? slThreadImg(key) + `<i class="sl-gr">${Loom.grades[p.g - 1]}</i>` : '<i class="sl-plus">+</i>'}</button>`; }).join('');
-  const stage = `<div class="sl-stage"><b class="sl-cp">⚔ +${fmt(slPower())}</b>${radiant ? '<b class="sl-badge rad">Radiant Tapestry</b>' : woven ? '<b class="sl-badge">Woven</b>' : ''}
-    <div class="sl-loom"><img class="sl-frame" src="${artPath('sl-loom')}" alt=""><svg class="sl-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lineSvg}</svg>${cellBtns}<svg class="sl-lines front" viewBox="0 0 100 100" preserveAspectRatio="none">${lineFront}</svg></div></div>`;
-  // one row per colour: its lit lines and their bonus together
-  const litRows = Loom.colours.map(c => { const ls = lit.filter(l => l.k === c.k); if (!ls.length) return '';
-    const m = ls.reduce((t, l) => t + Loom.lineMul[l.g - 1], 0), what = ls.length === 1 ? Loom.lineNames[ls[0].i] + ' <small>' + Loom.grades[ls[0].g - 1] + '</small>' : ls.length + ' lines';
-    return `<li><i class="sl-dot" style="background:${c.hex}"></i><span>${c.name} · ${what}</span><b>${slFx(c.line, m)}</b></li>`; }).join('');
-  const m = Loom.lineMul[Loom.minGrade(cells) - 1];
-  const pats = `<div class="sl-pat"><p class="sl-ph"><span>Lines lit</span><b>${lit.length}/8</b></p><ul class="sl-list">${litRows || '<li class="none"><span>No line yet: three threads of one colour in a row, column or diagonal.</span></li>'}
-     <li class="${woven ? 'ok' : 'off'}"><i class="sl-dot w"></i><span>Woven · all nine cells</span><b>${woven ? slFx(Loom.woven, m) : (cells.filter(Boolean).length + '/9')}</b></li>
-     <li class="${radiant ? 'ok' : 'off'}"><i class="sl-dot r"></i><span>Radiant · one colour</span><b>${radiant ? slFx(Loom.radiant, m) : slFx(Loom.radiant)}</b></li></ul>
-     <p class="sl-hint">✦ ${esc(Loom.hint(S))}</p></div>`;
-  const sp = sel ? Loom.parse(sel) : null;
-  const selBar = sp ? `<div class="sl-sel">${slThreadImg(sel)}<span><b>${Loom.name(sel)}</b><small>${slFx(sp.c.stat, Loom.gradeMul[sp.g - 1])} · Tap a cell to place it</small></span><button class="sl-mini" onclick="loomCard('${sel}')">${denPlain}Details</button></div>`
-    : `<div class="sl-sel none"><span><b>Tap a thread, then a cell</b></span></div>`;
-  const list = Loom.threads(S, slFilter);
-  const chips = `<button class="sl-chip${slFilter ? '' : ' on'}" onclick="slFilter='';showLoomRoom()">${denPlain}All</button>` + Loom.colours.map(c => `<button class="sl-chip${slFilter === c.k ? ' on' : ''}" onclick="slFilter='${c.k}';showLoomRoom()">${denPlain}<i class="sl-dot" style="background:${c.hex}"></i>${c.name}</button>`).join('');
-  const tiles = list.map(t => `<button class="sl-tile${t.key === sel ? ' sel' : ''} g${t.g}" onclick="loomPick('${t.key}')" aria-label="${Loom.name(t.key)}">${denPlain}${slThreadImg(t.key)}<i class="sl-gr">${Loom.grades[t.g - 1]}</i><b>×${t.n}</b>${!Loom.spinWhy(S, t.key) ? '<em class="sl-up">▲</em>' : ''}</button>`).join('');
-  const bag = `<div class="sl-bag"><div class="sl-bh"><b>Spool bag <span>${Loom.bagTotal(S)}</span></b><div class="sl-chips">${chips}</div></div>
-    <div class="sl-grid">${tiles || `<p class="sl-empty">${slFilter ? 'No ' + Loom.colour(slFilter).name + ' threads.' : 'No threads yet. Weaver\'s Spire gives 3-5 a run.'}</p>`}</div></div>`;
-  const d = typeof MatDun !== 'undefined' && MatDun.get('loom'), left = d ? Math.max(0, MatDun.left(S, 'loom')) : 0;
-  const acts = `<div class="sl-acts"><button class="sl-btn" ${sel && !Loom.spinWhy(S, sel) ? '' : 'disabled'} onclick="loomSpin()">${denPlain}Spin</button><button class="sl-btn" ${Loom.canSpin(S) ? '' : 'disabled'} onclick="loomSpinAll()">${denPlain}Spin all</button>
-    <button class="sl-btn gold" ${list.length || cells.some(Boolean) ? '' : 'disabled'} onclick="loomAuto()">${denPlain}Auto weave</button><button class="sl-btn sky" onclick="loomSpire()">${denPlain}Weaver's Spire<small>${left}/${d ? MatDun.free : 2} today</small>${left > 0 ? '<i class="sl-red"></i>' : ''}</button></div>`;
-  $('#main').innerHTML = `<section class="sl-room" style="--sl-bg:url('${artPath('sl-bg')}')">${top}<div class="sl-mid">${stage}${pats}</div><div class="sl-panel">${selBar}${bag}${acts}</div></section>`;
+  const cells = Loom.cells(S), lit = Loom.lit(cells), radiant = Loom.isRadiant(cells), woven = Loom.isWoven(cells); if (!(Loom.parse(slSel) && Loom.count(S, slSel) > 0)) slSel = '';
+  const sel = slSel, sp = sel && Loom.parse(sel);
+  const line = (l, cls, col) => { const ln = Loom.lines[l.i], a = LOOM_CELLS[ln[0]], b = LOOM_CELLS[ln[2]], dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12; return `<line class="${cls}" ${col ? `style="stroke:${col}"` : ''} x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/>`; };
+  const svg = (cls, inner) => `<svg class="sl-lines ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none">${inner}</svg>`;
+  const btns = cells.map((key, i) => { const [x, y] = LOOM_CELLS[i], p = Loom.parse(key); return `<button class="sl-cell${p ? ' on' : sel ? ' aim' : ''}${lit.some(l => Loom.lines[l.i].includes(i)) ? ' lit' : ''}" style="left:${x}%;top:${y}%;width:${SL_CELL}%" onclick="loomCell(${i})" aria-label="${p ? Loom.name(key) : 'Empty cell'}">${denPlain}${p ? slThreadImg(key) + `<i class="sl-gr">${Loom.grades[p.g - 1]}</i>` : ''}</button>`; }).join('');
+  const pic = `<div class="sl-loom"><img class="sl-frame" src="${artPath('sl-loom')}" alt="">${svg('', lit.map(l => line(l, 'sl-lg') + line(l, 'sl-lc', Loom.colour(l.k).hex)).join(''))}${btns}${svg('front', lit.map(l => line(l, 'sl-lf')).join(''))}</div>`;
+  const list = Loom.threads(S), ups = list.filter(t => !Loom.spinWhy(S, t.key)).reduce((n, t) => n + Math.floor(t.n / Loom.spinNeed), 0);
+  kitRoom({ id: 'loom', title: 'Starlit Loom', bg: 'sl-bg', back: 'loomBack()', mats: ['slSpool'], pic,
+    frame: [kitHead(radiant ? 'Radiant Tapestry' : woven ? 'Woven' : 'Lines lit', lit.length + '/8'),
+      `<p class="gml-line">${sp ? `${Loom.name(sel)}: <b>${kitFx(slMul(sp.c.stat, Loom.gradeMul[sp.g - 1]))}</b>` : esc(Loom.hint(S))}</p>`,
+      list.length ? `<div class="gly-bag">${moreTiles(list.map(t => slSquare(t.key, t.n, t.key === sel ? 'on' : '', `loomPick('${t.key}')`)), 'loom')}</div>` : '',
+      list.length || cells.some(Boolean) ? `<div class="gml-go">${ups ? gmlSide(wico('renew'), 'Spin ' + ups, 'loomSpinAll()') : '<i></i>'}<button class="gml-play" onclick="loomAuto()">${denPlain}<b>Auto weave</b></button><i></i></div>` : `<div class="twg-two">${skpBtn('Get threads', "skinDunGo('loom')")}</div>`],
+    bar: [[slThreadImg('g5'), 'Loom', 'showLoomRoom()', 0, 1], ['star', 'Lines', 'loomLines()'], kitDun('loom', 'Spire')],
+    steps: [[slThreadImg('g3'), 'Place threads', 'Tap a thread, then a cell.'], [slThreadImg('r2'), 'Light a line', 'Three of one colour in a row.'], [wico('renew'), 'Spin', 'Three of a kind make a better one.']], foot: 'All nine of one colour: Radiant Tapestry.' });
 }
 function loomPick(key) { if (slSel === key) return loomCard(key); slSel = key; showLoomRoom(); }
 function loomCell(i) {
   const cells = Loom.cells(S);
-  if (slSel && Loom.count(S, slSel) > 0) { if (Loom.place(S, i, slSel)) { if (Loom.count(S, slSel) < 1) slSel = ''; save(); } showLoomRoom(); return; }
+  if (slSel && Loom.count(S, slSel) > 0) { kitUp(() => Loom.place(S, i, slSel), () => { if (Loom.count(S, slSel) < 1) slSel = ''; showLoomRoom(); }); return; }
   if (cells[i]) { Loom.take(S, i); save(); showLoomRoom(); return; }
-  toast(Loom.bagTotal(S) ? 'Choose a thread in the spool bag first' : "No threads yet: Weaver's Spire gives them");
+  toast(Loom.bagTotal(S) ? 'Choose a thread first' : "Weaver's Spire gives threads");
 }
 function loomSpin() { const n = Loom.spin(S, slSel); if (!n) return toast(Loom.spinWhy(S, slSel)); const p = Loom.parse(slSel); slSel = p.k + (p.g + 1); save(); showLoomRoom(); }
-function loomSpinAll() { const n = Loom.spinAll(S); if (!n) return toast('Nothing to spin'); save(); showLoomRoom(); toast('Spun ' + n + ' new thread' + (n === 1 ? '' : 's')); }
-function loomAuto() { const p0 = slPower(); Loom.autoWeave(S); slSel = ''; save(); showLoomRoom(); const p1 = slPower(); if (p1 > p0) toast('Power +' + fmt(p1 - p0)); }
-function loomSpire() { if (typeof skinDunGo === 'function') skinDunGo('loom'); else { matPick = 'loom'; matDiff = -1; go('cityGameplay'); } }
+function loomSpinAll() { if (!Loom.spinAll(S)) return toast('Three threads of one kind and grade are needed'); save(); if (typeof WowAudio !== 'undefined') WowAudio.sfx('prism'); showLoomRoom(); }
+function loomAuto() { const was = Loom.cells(S).join(); kitUp(() => { Loom.autoWeave(S); slSel = ''; return 1; }, showLoomRoom); if (Loom.cells(S).join() === was) toast('It is the best picture already'); }
+function loomLines() {
+  const cells = Loom.cells(S), lit = Loom.lit(cells), m = Loom.lineMul[Loom.minGrade(cells) - 1], row = (pic, t, v, on) => `<p class="${on ? '' : 'dim'}"><span>${pic}${t}</span><b class="${on ? 'up' : ''}">${v}</b></p>`;
+  popup(`<h2>Lines ${lit.length}/8</h2><div class="svp-r spr-ln">${Loom.colours.map(c => { const ls = lit.filter(l => l.k === c.k); return row(slThreadImg(c.k + '3'), c.name + (ls.length ? ' ×' + ls.length : ''), kitFx(slMul(c.line, ls.length ? ls.reduce((t, l) => t + Loom.lineMul[l.g - 1], 0) : 1)), ls.length); }).join('')}
+    ${row(wico('quest'), 'All nine cells', kitFx(slMul(Loom.woven, m)), Loom.isWoven(cells))}${row(wico('crown'), 'All of one colour', kitFx(slMul(Loom.radiant, m)), Loom.isRadiant(cells))}</div>`);
+}
 function loomCard(key) {
   const p = Loom.parse(key); if (!p) return;
-  const n = Loom.count(S, key), why = Loom.spinWhy(S, key), cost = Loom.recolourCost[p.g - 1], sp = Loom.spools(S);
-  const recol = Loom.colours.filter(c => c.k !== p.k).map(c => `<button class="sl-rc" ${Loom.recolourWhy(S, key, c.k) ? 'disabled' : ''} onclick="loomRecolour('${key}','${c.k}')">${denPlain}${slThreadImg(c.k + p.g)}<span>${c.name}</span></button>`).join('');
-  popup(`<div class="sl-pop"><div class="sl-pophead g${p.g}">${slThreadImg(key, 'big')}<div><b>${Loom.name(key)}</b><small>Spun ${Loom.grades[p.g - 1]} · In the spool bag: ${n}</small></div></div>
-    <p class="sl-pl">On the loom: <b>${slFx(p.c.stat, Loom.gradeMul[p.g - 1])}</b></p>
-    <p class="sl-pl">A full line of ${p.c.name}: <b>${slFx(p.c.line, Loom.lineMul[p.g - 1])}</b> <small>(the weakest grade in the line counts)</small></p>
-    <div class="sl-pact"><button class="sl-btn gold" ${why ? 'disabled' : ''} onclick="slSel='${key}';$('#modal').close();loomSpin()">${denPlain}Spin 3 → ${p.g < 5 ? Loom.grades[p.g] : 'MAX'}</button></div>${why ? `<p class="sl-why">${why}</p>` : ''}
-    <p class="sl-ph2">Recolour · ${cost} Stardust Spool${cost === 1 ? '' : 's'} <span>(you have ${fmt(sp)})</span></p><div class="sl-rcs">${recol}</div></div>`);
+  const n = Loom.count(S, key), why = Loom.spinWhy(S, key), cost = Loom.recolourCost[p.g - 1];
+  popup(`<div class="ghl-got gqs-p spr-w"><h2>${Loom.name(key)}</h2><div class="gqs-s">${slSquare(key, n, '')}</div>
+    <div class="svp-r"><p><span>On the loom</span><b>${kitFx(slMul(p.c.stat, Loom.gradeMul[p.g - 1]))}</b></p><p><span>A whole line</span><b>${kitFx(slMul(p.c.line, Loom.lineMul[p.g - 1]))}</b></p></div>
+    <div class="twg-two"><button class="twg-b${why ? ' pale' : ''}" onclick="${why ? kitOff(why) : `slSel='${key}';$('#modal').close();loomSpin()`}">${denPlain}${p.g < 5 ? '3 into one ' + Loom.grades[p.g] : 'The best grade'}</button></div>
+    <p>Recolour for ${cost} Stardust Spool${cost === 1 ? '' : 's'}, you have ${fmt(Loom.spools(S))}</p><div class="gqs-s spr-rc">${Loom.colours.filter(c => c.k !== p.k).map(c => { const no = Loom.recolourWhy(S, key, c.k); return slSquare(c.k + p.g, 0, no ? 'dim' : '', no ? kitOff(no) : `loomRecolour('${key}','${c.k}')`); }).join('')}</div></div>`);
 }
 function loomRecolour(key, to) { if (!Loom.recolour(S, key, to)) return toast(Loom.recolourWhy(S, key, to)); slSel = to + key[1]; save(); $('#modal').close(); showLoomRoom(); }
-function loomHelp() {
-  const th = (c, w = 30) => `<img class="hw-img" style="width:${w}px;height:62px;max-width:none;object-fit:cover" src="${artPath('sl-th-' + c)}" alt="">`;
-  howPop('Starlit Loom', [
-    [th('g3', 70), 'Place threads', 'Tap a thread, then a cell.'],
-    [th('r2') + th('r2') + th('r2'), 'Light a line', 'Three of one colour in a row.'],
-    [th('s1', 26) + '<i>×3→</i>' + th('s3', 26), 'Spin up', 'Three of a grade make the next.']],
-    'All nine of one colour: Radiant Tapestry.',
-    Loom.colours.map(c => [c.name, c.k === 'm' ? 'ELEM' : Object.keys(c.stat).map(slStat).join(' / ')]));
-  const m = $('#modal .hw-modes'); if (m) m.style.gridTemplateColumns = 'repeat(5,1fr)';
-}

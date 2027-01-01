@@ -130,105 +130,63 @@ if (typeof SKIN_DUN !== 'undefined') SKIN_DUN.rainbow = 'rainbow';   // the dail
 
 
 // ---------------------------------------------------------------------------------------------------- RAINBOW_UI
-// Screen `bridgeRoom`: the bridge painting on top (seven arches laid on a path, lit = coloured, unlit = pale, the hero's face on the
-// last lit arch), the bloom line and the hint line; seven arch tiles in a row; the chosen arch's panel (stats now -> next, glow steps,
-// Feed / Feed max / Breakthrough / Light Trial); the Rainbow Walker line; the Prism Falls daily line.
+// Screen `bridgeRoom` (2027-01-01, kitRoom): the painting is the page: seven arches climb from the island to the castle (lit = coloured, unlit =
+// pale), her face stands where the bridge ends now; below only the chosen arch: its next level or the power its light needs.
 let rbwFrom = 'home', rbwSel = -1, rbwBusy = false;
 // the path the bridge follows on the 2:3 painting (% of its width / height): island landing ... the castle gate
 const RBW_PATH = [[49, 82], [21, 72.5], [50, 64], [78, 55.5], [54, 46.5], [29, 38], [47, 29.5], [62, 20]];
-const RBW_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', penetration: 'ARP', health: 'HP', attack: 'ATK', defense: 'DEF', crit: 'Crit Rate', critDamage: 'Crit DMG', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus', attackPercent: 'ATK Bonus', penetrationPercent: 'ARP Bonus', elementalAttackPercent: 'ELEM. ATK Bonus', elementalDefensePercent: 'ELEM. DEF Bonus', finalPercent: 'All Stats Bonus' };
-function rbwPct(k) { return !(typeof WonderScale !== 'undefined' && WonderScale.FLAT.has(k)); }
-function rbwVal(k, n) { return rbwPct(k) ? (+n.toFixed(2)) + '%' : fmt(Math.round(n)); }
-function rbwLine(o) { return Object.entries(o).map(([k, n]) => `${RBW_STAT[k] || k} +${rbwVal(k, n)}`).join(' · '); }
-function rainbowOpen(from) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'bridgeRoom') rbwFrom = from || here || 'home'; go('bridgeRoom'); }
+function rainbowOpen(from) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'bridgeRoom') rbwFrom = from || here || 'home'; rbwSel = -1; go('bridgeRoom'); }
 function rbwBack() { go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo'].includes(rbwFrom) ? rbwFrom : 'home'); }
-function rbwBig(n) { return typeof WonderProgress !== 'undefined' && WonderProgress.fmtBig ? WonderProgress.fmtBig(n) : fmt(n); }
 function rbwPower() { try { return stats().power; } catch { return 0; } }
-function rbwEmblem(i, cls = '') { return `<i class="rbw-em ${cls}" style="background-image:url('${artPath('rbw-emblems')}');background-position:${i / 6 * 100}% 0"></i>`; }
-function rbwFace() { const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; return u || artPath('reina-avatar'); }
-function rbwFaceRetry(k = 0) { if (screen !== 'bridgeRoom' || k > 8) return; const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; const img = document.querySelector?.('.rbw-me img'); if (u && img) { if (img.src !== u) img.src = u; return; } setTimeout(() => rbwFaceRetry(k + 1), 500); }
+function rbwEmblem(i) { return gmlCell('rbw-emblems', 7, 1, i); }
 // one arch laid between two path points: half the slope is a turn, half a shear (skewY), so it climbs gently with its pillars only a little tilted
 function rbwArchGeo(i) {
   const [x1, y1] = RBW_PATH[i], [x2, y2] = RBW_PATH[i + 1], dx = x2 - x1, dy = (y2 - y1) * 1.5, a = Math.atan(dy / dx), len = Math.hypot(dx, dy);
-  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, w: len * Math.cos(a / 2) * 1.12, ang: a / 2 * 180 / Math.PI, flip: dx < 0 };
+  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, w: len * Math.cos(a / 2) * 1.12, ang: a / 2 * 180 / Math.PI };
 }
-function rbwArchHtml(i, o, bl, sel) {
-  const a = Rainbow.arches[i], g = rbwArchGeo(i), lit = i < o, next = i === o;
-  const pic = lit ? 'rbw-arch-' + a.id : 'rbw-arch-pale';
-  return `<button class="rbw-arch ${lit ? 'lit' : 'off'}${next ? ' next' : ''}${i === bl && lit ? ' bloom' : ''}${i === sel ? ' on' : ''}" data-rbw="${i}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;--a:${g.ang}deg;--c:${a.col}" onclick="rbwPick(${i})" aria-label="${a.name}">${denPlain}<img src="${artPath(pic)}" alt="">${i === bl && lit ? '<span class="rbw-btag">✿</span>' : ''}${next ? '<span class="rbw-ntag">Light trial</span>' : ''}</button>`;
+function rbwArchHtml(i, o, sel) {
+  const a = Rainbow.arches[i], g = rbwArchGeo(i), lit = i < o;
+  return `<button class="rbw-arch ${lit ? 'lit' : 'off'}${i === sel ? ' on' : ''}" data-rbw="${i}" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;--a:${g.ang}deg;--c:${a.col}" onclick="rbwPick(${i})" aria-label="${a.name}">${denPlain}<img src="${artPath(lit ? 'rbw-arch-' + a.id : 'rbw-arch-pale')}" alt=""></button>`;
 }
 function showBridgeRoom() {
-  const R = Rainbow, now = Date.now(), o = R.lit(S), bl = R.bloomOf(now), pw = rbwPower(), hint = R.hint(S, pw, now);
-  if (rbwSel < 0 || rbwSel > 6) rbwSel = hint.i >= 0 ? hint.i : Math.min(o, 6);
-  const sel = rbwSel, a = R.arches[sel], sh = R.have(S, 'rbwShard'), dew = R.have(S, 'rbwDew');
-  let cp = 0; try { const keep = S.rainbow; if (keep) { delete S.rainbow; const p0 = stats().power; S.rainbow = keep; cp = Math.max(0, pw - p0); } } catch {}
-  const top = `<div class="wg-top rbw-top"><button class="wg-back" data-back onclick="rbwBack()" aria-label="Back">‹</button><b class="wg-ribbon rbw-ribbon">Rainbow Bridge</b>
-    <button class="rbw-wal" onclick="bagOpen('i:rbwShard')">${denPlain}${bagIcon('rbwShard')}${fmt(sh)}</button><button class="rbw-wal" onclick="bagOpen('i:rbwDew')">${denPlain}${bagIcon('rbwDew')}${fmt(dew)}</button><button class="rbw-help" onclick="rainbowRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const me = RBW_PATH[o], arches = R.arches.map((x, i) => rbwArchHtml(i, o, bl, sel)).join('');
-  const tm = (bl + 1) % 7, bloomTxt = `✿ Today the <b style="color:${R.arches[bl].col}">${R.arches[bl].name}</b> blooms · feeding it costs half · Tomorrow: ${R.arches[tm].name}`;
-  // side cards beside the painting (wide stages); a narrow stage shows the bloom as a pill on top instead
-  const left = `<div class="rbw-side l"><b class="rbw-cp">⚔ ${fmt(cp)}</b><div class="rbw-card bl" style="--c:${R.arches[bl].col}"><small>✿ Blooms today</small>${rbwEmblem(bl, bl < o ? '' : 'dim')}<b>${R.arches[bl].name}</b><span>½ price${bl < o ? '' : '<br>(not lit yet)'}</span><em>Tomorrow: ${rbwEmblem(tm, 'sm')} ${R.arches[tm].name}</em></div></div>`;
-  const nextCard = o < 7 ? `<div class="rbw-card nx" style="--c:${R.arches[o].col}"><small>Next arch</small>${rbwEmblem(o, 'dim')}<b>${R.arches[o].name}</b><span class="rbw-bar"><i style="width:${Math.min(100, pw / R.trialPower(o) * 100)}%"></i></span><span>⚔ ${rbwBig(pw)} / ${rbwBig(R.trialPower(o))}</span></div>`
-    : `<div class="rbw-card nx"><small>Rainbow Walker</small><b>${R.walkerAt(S) >= R.gate ? '✦ Active' : 'All at Lv. ' + R.gate}</b><span>Lowest arch Lv. ${R.walkerAt(S)}</span></div>`;
-  const right = `<div class="rbw-side r"><span class="rbw-count">${o}/7 arches lit</span>${nextCard}</div>`;
-  const stage = `<div class="rbw-stage" style="--rbw-bg:url('${artPath('rbw-bg')}')"><div class="rbw-pic" style="background-image:url('${artPath('rbw-bg')}')">${arches}
-    <span class="rbw-me" style="left:${me[0]}%;top:${me[1]}%"><img src="${rbwFace()}" alt=""></span></div>
-    ${left}${right}<p class="rbw-bloom">${bloomTxt}</p><p class="rbw-hint">${hint.text}</p></div>`;
-  const tiles = R.arches.map((x, i) => { const lit = i < o, due = lit ? !R.stepWhy(S, i, now) : i === o && R.trialReady(S, pw);
-    return `<button class="rbw-tile${lit ? '' : ' off'}${i === sel ? ' on' : ''}${i === bl ? ' bl' : ''}" style="--c:${x.col}" onclick="rbwPick(${i})" aria-label="${x.name}">${denPlain}${rbwEmblem(i, lit ? '' : 'dim')}<small>${lit ? 'Lv. ' + R.level(S, i) : i === o ? 'Trial' : wico('lock')}</small>${i === bl ? '<u>✿</u>' : ''}${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  $('#main').innerHTML = `<section class="rbw-room" style="--rbw-bg:url('${artPath('rbw-bg')}')">${top}${stage}<div class="rbw-tiles">${tiles}</div>${rbwPanel(sel, o, bl, pw, now)}${typeof skinDunBar === 'function' ? skinDunBar('rainbow') : ''}</section>`;
-  rbwFaceRetry();
-}
-function rbwPanel(sel, o, bl, pw, now) {
-  const R = Rainbow, a = R.arches[sel], lit = sel < o, lv = R.level(S, sel), sh = R.have(S, 'rbwShard'), dew = R.have(S, 'rbwDew'), bloom = sel === bl;
-  const walk = R.walkerAt(S), wTxt = walk >= R.maxLv ? '✦ Rainbow Walker · whole bridge at Lv. 100: ' + rbwLine(R.walkerStats(S)) : walk >= R.gate ? `✦ Rainbow Walker: ${rbwLine(R.walkerStats(S))} · all at Lv. 100: +${R.walker[1][1].finalPercent}% more` : `Rainbow Walker: all seven arches Lv. ${R.gate} → All Stats +${R.walker[0][1].finalPercent}% (${R.arches.filter((x, i) => R.level(S, i) >= R.gate).length}/7)`;
-  const head = `<div class="rbw-head">${rbwEmblem(sel, lit ? '' : 'dim')}<div><b>${a.name}</b><small>${lit ? `Lv. ${lv} / ${R.cap(S, sel)}` : sel === o ? 'Not lit yet · Light Trial' : 'Not lit yet'} · raises ${a.kind} · blooms on ${R.days[sel]}${bloom ? ' <em>✿ today</em>' : ''}</small></div></div>`;
+  const R = Rainbow, now = Date.now(), o = R.lit(S), bl = R.bloomOf(now), pw = rbwPower(), look = rbwSel < 0 || rbwSel > 6;
+  if (look) { const h = R.hint(S, pw, now); rbwSel = h.i >= 0 ? h.i : Math.min(o, 6); }
+  const sel = rbwSel, a = R.arches[sel], lit = sel < o, lv = R.level(S, sel), full = lv >= R.maxLv, gate = R.gateDue(S, sel), me = RBW_PATH[o], walk = R.walkerAt(S), big = WonderProgress.fmtBig;
+  const pick = `<div class="gly-ks">${R.arches.map((x, i) => `<button class="twg-t kit-sq gly-k${i === sel ? ' on' : ''}${i < o ? '' : ' shut'}" style="--rarity:${i < o ? x.col : '#a99cc4'}" ${i < o && !R.stepWhy(S, i, now) || i === o && R.trialReady(S, pw) ? 'data-mk="1"' : ''} aria-label="${x.name}" onclick="rbwPick(${i})">${denPlain}${rbwEmblem(i)}${i < o ? `<b>${R.level(S, i)}</b>` : ''}</button>`).join('')}</div>`;
+  const all = walk >= R.maxLv ? '' : `<p class="gml-line">All seven at Lv. ${walk >= R.gate ? R.maxLv : R.gate}: <b>All Stats +${R.walker[walk >= R.gate ? 1 : 0][1].finalPercent}%</b></p>`;
+  let frame;
   if (!lit) {
-    const need = R.trialPower(sel), why = R.trialWhy(S, sel, pw), first = R.archStats(sel, 1, false);
-    const btn = sel === o ? `<button class="wg-gold rbw-go" ${why ? 'disabled' : ''} onclick="rbwTrial()">${denPlain}Light Trial</button>` : '';
-    return `<div class="rbw-panel">${head}<div class="rbw-trial"><span class="rbw-need${pw >= need ? ' ok' : ''}">Power ⚔ ${rbwBig(pw)} / ${rbwBig(need)}</span>${btn}</div>
-      <p class="rbw-small">Lit, it gives from Lv. 1: <b>${rbwLine(first)}</b> and grows to Lv. 100.</p>${why && sel === o ? `<p class="wg-why">${why} Raise your power anywhere, then come back.</p>` : sel > o ? `<p class="wg-why ok">Light the ${R.arches[o].name} first.</p>` : ''}<p class="rbw-walk${walk >= R.gate ? ' on' : ''}">${wTxt}</p></div>`;
+    const need = R.trialPower(sel), ok = sel === o && pw >= need;
+    frame = [kitHead(a.name), pick, kitStats(R.archStats(sel, 0, false), R.archStats(sel, 1, false)), sel > o ? '' : `<div class="skp-lv">${wico('swords')}<b>Power</b><span><i style="width:${Math.min(100, pw / need * 100)}%"></i></span><em>${big(pw)}/${big(need)}</em></div>`,
+      `<div class="twg-two">${sel > o ? skpBtn('Light the ' + R.arches[o].name, `rbwPick(${o})`) : ok ? `<button class="gml-play" data-mk="1" onclick="rbwTrial()">${denPlain}<b>Light it</b></button>` : skpBtn('Upgrade', "go('powerHall')")}</div>`];
+  } else {
+    const cost = R.cost(S, sel, now), bloom = sel === bl;
+    frame = [full ? kitHead(a.name, 'Lv. ' + lv) : gate ? kitHead(a.name, 'Lv. ' + lv, 'up to ' + R.maxLv) : kitHead(a.name, 'Lv. ' + lv, lv + 1), pick, full || gate ? kitStats(R.archStats(sel, lv, false)) : kitStats(R.archStats(sel, lv, false), R.archStats(sel, lv + 1, false)), bloom && !full && !gate ? '<p class="gml-line"><b>Half price today</b></p>' : all,
+      full ? '' : gate ? kitPay('rbwDew', R.gateCost, 'Break through', 'rbwStep()') : kitPay('rbwShard', cost, 'Raise', 'rbwStep()', R.stepWhy(S, sel, now) ? '' : gmlSide(wico('renew'), 'Max', 'rbwMax()'))];
   }
-  const now0 = R.archStats(sel, lv, bloom && lv > 0), nxLv = lv < R.maxLv && !R.gateDue(S, sel) ? lv + 1 : 0, nx = nxLv ? R.archStats(sel, nxLv, bloom) : null;
-  const keys = [...new Set([...Object.keys(a.per), ...Object.keys(a.lin || {}), ...Object.keys(a.glow)])];
-  const rows = keys.map(k => { const isG = k in a.glow, v = now0[k] || 0, d = nx ? (nx[k] || 0) - v : 0; return `<li class="${isG ? 'wg-pc' : ''}"><span>${RBW_STAT[k] || k}</span><b>${rbwVal(k, v)}</b><em>${d > 0 ? '▲ ' + rbwVal(k, d) : ''}</em></li>`; }).join('');
-  const g = R.glows(lv), pips = [1, 2, 3, 4, 5].map(n => `<i class="${n <= g ? 'on' : ''}" title="Lv. ${n * R.glowStep}">✦</i>`).join('');
-  const why = R.stepWhy(S, sel, now), gate = R.gateDue(S, sel), cost = R.cost(S, sel, now);
-  const act = lv >= R.maxLv ? '<p class="rbw-max">MAX</p>' : gate
-    ? `<div class="rbw-cost"><span class="rbw-tile2${dew < R.gateCost ? ' short' : ''}">${bagIcon('rbwDew')}<b>${fmt(dew)}/${R.gateCost}</b></span><button class="wg-gold rbw-go" ${why ? 'disabled' : ''} onclick="rbwStep()">${denPlain}Breakthrough</button></div>`
-    : `<div class="rbw-cost"><span class="rbw-tile2${sh < cost ? ' short' : ''}">${bagIcon('rbwShard')}<b>${fmt(sh)}/${cost}</b>${bloom ? '<s>½</s>' : ''}</span><button class="wg-gold rbw-go" ${why ? 'disabled' : ''} onclick="rbwStep()">${denPlain}Feed</button><button class="wg-gold rbw-go v" ${why ? 'disabled' : ''} onclick="rbwMax()">${denPlain}Feed max</button></div>`;
-  const whyTxt = why && lv < R.maxLv ? whyGet(why, gate ? 'rbwDew' : 'rbwShard') : gate ? `<p class="wg-why ok">Breakthrough: ${R.gateCost} Prism Dew opens Lv. ${R.gate + 1}-${R.maxLv}</p>` : `<p class="wg-why ok">Next glow at Lv. ${Math.min(R.maxLv, (g + 1) * R.glowStep)}: ${rbwLine(a.glow)}${bloom ? '' : ' · blooms on ' + R.days[sel]}</p>`;
-  return `<div class="rbw-panel">${head}<div class="rbw-body"><ul class="wg-stats rbw-stats">${rows}</ul><div class="rbw-glow"><small>Glow</small><span>${pips}</span></div></div>${act}${whyTxt}<p class="rbw-walk${walk >= R.gate ? ' on' : ''}">${wTxt}</p></div>`;
+  kitRoom({ id: 'bow', title: 'Rainbow Bridge', bg: 'rbw-bg', back: 'rbwBack()', mats: ['rbwShard', 'rbwDew'], look, frame,
+    wide: kitMap('rbw-bg', `${R.arches.map((x, i) => rbwArchHtml(i, o, sel)).join('')}<img class="lrs-f me" style="left:${me[0]}%;top:${me[1] - 1}%" src="${lrFace()}" alt="">`, rbwArchGeo(sel).y / 100 - .05),
+    bar: [[rbwEmblem(4), 'Bridge', 'showBridgeRoom()', 0, 1], ['calendar', 'Bloom', 'rbwBloom()'], kitDun('rainbow', 'Falls')],
+    steps: [[gmlImg('rbw-arch-red'), 'Light the arches', 'One after another, with enough power.'], [bagIcon('rbwShard'), 'Raise them', `Up to Lv. ${R.maxLv}, every ${R.glowStep} levels a glow.`], [rbwEmblem(bl), 'Arch of the day', 'It costs half today.']], foot: `All seven at Lv. ${R.gate}: All Stats +${R.walker[0][1].finalPercent}%.` });
+  if (typeof faceWhenReady === 'function') faceWhenReady('#main .lrs-f.me', 'bridgeRoom');
+}
+function rbwBloom() {
+  const R = Rainbow, bl = R.bloomOf();
+  popup(`<h2>Arch of the day</h2><p>It costs half the shards.</p><div class="lby-list">${R.arches.map((a, i) => `<div><span class="cup-p">${rbwEmblem(i)}</span><span>${R.days[i]}</span><em>${i === bl ? 'Today' : a.name.replace(' Arch', '')}</em></div>`).join('')}</div>`);
 }
 function rbwPick(i) { rbwSel = i; showBridgeRoom(); }
-function rbwStep() {
-  const lv0 = Rainbow.level(S, rbwSel), r = Rainbow.step(S, rbwSel); if (!r) return toast(Rainbow.stepWhy(S, rbwSel) || 'Nothing to do');
-  save(); showBridgeRoom(); rbwFloat(r === 'break' ? 'Breakthrough!' : 'Lv. ' + (lv0 + 1));
-}
-function rbwMax() {
-  const lv0 = Rainbow.level(S, rbwSel), r = Rainbow.feedMax(S, rbwSel); if (!r.n && !r.br) return toast(Rainbow.stepWhy(S, rbwSel) || 'Nothing to do');
-  save(); showBridgeRoom(); rbwFloat('Lv. ' + lv0 + ' → ' + Rainbow.level(S, rbwSel));
-}
-// a short word that rises over the bridge (render only)
-function rbwFloat(text) { try { const st = document.querySelector?.('.rbw-stage'); if (!st || typeof st.appendChild !== 'function') return; const e = document.createElement('b'); e.className = 'rbw-float'; e.textContent = text; e.style.color = Rainbow.arches[rbwSel]?.col || '#fff'; st.appendChild(e); setTimeout(() => e.remove(), 1500); } catch {} }
-// Light Trial: the arch lights up with a beam of its colour, then the result window
+function rbwStep() { if (!kitUp(() => Rainbow.step(S, rbwSel), showBridgeRoom)) toast(Rainbow.stepWhy(S, rbwSel) || 'Nothing to do'); }
+function rbwMax() { if (!kitUp(() => Rainbow.feedMax(S, rbwSel), showBridgeRoom)) toast(Rainbow.stepWhy(S, rbwSel) || 'Nothing to do'); }
+// the arch lights up with a beam of its colour, then the result window
 function rbwTrial() {
   if (rbwBusy) return; const pw = rbwPower(), k = Rainbow.trial(S, pw); if (k < 0) return toast(Rainbow.trialWhy(S, Rainbow.lit(S), pw));
   save(); rbwSel = k; if (typeof trailTick === 'function') trailTick('rainbow');
-  const a = Rainbow.arches[k], done = () => { rbwBusy = false; if (screen !== 'bridgeRoom') return; showBridgeRoom(); resultShow({ title: 'Arch lit!', kicker: a.name, win: true, body: `<div class="rbw-win">${rbwEmblem(k)}<p>${a.name} shines over the bridge.<br>Feed it Rainbow Shards: <b>${rbwLine(Rainbow.archStats(k, 1, false))}</b> from Lv. 1.</p></div>`, buttons: [['Collect', 'gold', '']] }); };
+  const a = Rainbow.arches[k], done = () => { rbwBusy = false; if (screen !== 'bridgeRoom') return; showBridgeRoom(); resultShow({ title: 'Arch lit!', kicker: a.name, win: true, body: `<div class="spr-won">${rbwEmblem(k)}<p>${kitFx(Rainbow.archStats(k, 1, false))} from Lv. 1</p></div>`, buttons: [['OK', 'gold', '']] }); };
   try {
-    const el = document.querySelector?.(`.rbw-arch[data-rbw="${k}"]`), pic = document.querySelector?.('.rbw-pic');
+    const el = document.querySelector?.(`.rbw-arch[data-rbw="${k}"]`), pic = document.querySelector?.('.spr-bow .kmap>div');
     if (!el || !pic || typeof pic.appendChild !== 'function') return done();
     rbwBusy = true; const img = el.querySelector('img'); if (img) img.src = artPath('rbw-arch-' + a.id);
     el.classList.add('lighting'); const g = rbwArchGeo(k), fx = document.createElement('i'); fx.className = 'rbw-rays'; fx.style.cssText = `left:${g.x}%;top:${g.y}%;--c:${a.col}`; pic.appendChild(fx);
     setTimeout(done, 1400);
   } catch { done(); }
-}
-function rainbowRules() {
-  const em = i => `<span style="display:block;width:60px;height:60px;background:url('${artPath('rbw-emblems')}') ${i / 6 * 100}% 0/700% 100% no-repeat"></span>`;
-  howPop('Rainbow Bridge', [
-    [howPic('rbw-arch-red'), 'Light the arches', 'In order, with a Light Trial.'],
-    [howPic('forge-rbwShard'), 'Feed shards', `Up to Lv. ${Rainbow.maxLv}, a glow every ${Rainbow.glowStep} levels.`],
-    [em(Rainbow.bloomOf()), 'Bloom of the day', 'One arch costs half today.']],
-    `Lv. ${Rainbow.gate} needs ${Rainbow.gateCost} Prism Dew · all seven at Lv. ${Rainbow.gate}: All Stats +${Rainbow.walker[0][1].finalPercent}%`);
 }

@@ -231,7 +231,7 @@ const fgName = t => t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'Empty slot'
 function fgBig(piece, t) { const r = WonderGear, q = piece ? r.gearRanks[r.gearRank(piece)] : null; return `<span class="twg-t frg-big" style="--rarity:${q ? q.color : '#a9b3c4'}">${t ? gearArt(t) + `<b>T${t.tier}</b>` + starPips(q.stars) : ''}</span>`; }
 function fgRows(now, next) {
   const r = WonderGear, keys = [...new Set([...Object.keys(now), ...Object.keys(next)])];
-  const v = (k, n) => r.percentKeys.has(k) ? (Math.round(n * 100) / 100) + '%' : fmt(Math.round(n || 0));
+  const v = (k, n) => r.percentKeys.has(k) || /Percent$/.test(k) ? (Math.round(n * 100) / 100) + '%' : fmt(Math.round(n || 0));
   const grow = keys.filter(k => v(k, now[k] || 0) !== v(k, next[k] || 0));   // a line that does not change says nothing
   return (grow.length ? grow : keys).map(k => `<p><span>${r.labels[k] || k}</span><b>${v(k, now[k] || 0)}</b><i class="tri"></i><b class="up">${v(k, next[k] || 0)}</b></p>`).join('');
 }

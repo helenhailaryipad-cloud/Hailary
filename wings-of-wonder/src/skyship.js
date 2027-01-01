@@ -188,186 +188,82 @@ if (typeof MatDun !== 'undefined' && !MatDun.list.some(d => d.id === 'skyship'))
 
 
 // ---------------------------------------------------------------------------------------------------- SKYSHIP_UI
-// Screen `shipRoom`: the harbour painting with the ship in the middle and the five part tiles around it, a light panel for the chosen
-// part, the berths with live timers (patched every second), one hint line; the Sky Chart tab; the Shipyard button opens the dungeon.
-let svTab = 'ship', svFrom = 'home', svSel = -1, svTimer = 0, svBusy = false;
-// part tiles on the stage (% left / top of their centre): sails, hull, figurehead, lantern, compass
-const SV_SPOTS = [[32, 15], [50, 74], [88, 46], [12, 46], [68, 15]];
-// islands on the chart painting (% of its width / height): Breezeway at the bottom, Sunset Shoals in the middle, Starlit Reach on top; the chart fills its box (cover), so they spread with it
-const SV_ISLES = [[14, 85], [38, 75], [62, 85], [86, 75], [14, 57], [38, 47], [62, 57], [86, 47], [14, 29], [38, 19], [62, 29], [86, 19]];
-const SV_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', penetration: 'ARP', health: 'HP', attack: 'ATK', defense: 'DEF', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus', attackPercent: 'ATK Bonus', penetrationPercent: 'ARP Bonus', finalPercent: 'All Stats Bonus' };
-const SV_PCT = new Set(['healthPercent', 'defensePercent', 'attackPercent', 'penetrationPercent', 'finalPercent']);
-function svStatLine(o) { return Object.entries(o).map(([k, n]) => `${SV_STAT[k] || k} +${SV_PCT.has(k) ? (+n.toFixed(2)) + '%' : fmt(Math.round(n))}`).join(' · '); }
-function skyshipOpen(from, tab) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'shipRoom') svFrom = from || here || 'home'; if (tab) svTab = tab; go('shipRoom'); }
+// Screen `shipRoom` (2027-01-01, kitRoom), two pages. Ship: the ship at her harbour, her five parts around her, below only the chosen part.
+// Voyages (`svTab` 'chart'): the painted sky chart is the page, twelve islands stand on it; below the three crews and the chosen island.
+let svTab = 'ship', svFrom = 'home', svSel = -1, svIsl = -1, svTimer = 0;
+const SV_AT = [[17, 24], [50, 84], [86, 62], [14, 62], [83, 24]];   // sails, hull, figurehead, lantern, compass
+// islands on the chart painting (% of its width / height): Breezeway at the bottom, Sunset Shoals in the middle, Starlit Reach on top
+const SV_ISLES = [[17, 88], [39, 80], [62, 89], [83, 80], [17, 63], [39, 54], [62, 64], [83, 54], [17, 37], [39, 28], [62, 38], [83, 28]];
+function skyshipOpen(from, tab) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'shipRoom') svFrom = from || here || 'home'; if (tab) svTab = tab; svIsl = -1; go('shipRoom'); }
 function svBack() { clearInterval(svTimer); svTimer = 0; go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo'].includes(svFrom) ? svFrom : 'home'); }
 function svClock(ms) { const m = Math.ceil(ms / 60e3); if (m >= 60) { const h = Math.floor(m / 60); return h + 'h ' + String(m % 60).padStart(2, '0') + 'm'; } if (ms >= 60e3) return m + 'm'; return Math.max(1, Math.ceil(ms / 1e3)) + 's'; }
-function svIsle(i, cls = '') { return `<i class="ssv-isl ${cls}" style="background-image:url('${artPath('skyship-isles')}');background-position:${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%"></i>`; }
-function svPart(i, cls = '') { return `<i class="ssv-pic ${cls}" style="background-image:url('${artPath('skyship-parts')}');background-position:${i / 4 * 100}% 0"></i>`; }
+function svIsle(i) { return gmlCell('skyship-isles', 4, 3, i); }
+function svPart(i) { return gmlCell('skyship-parts', 5, 1, i); }
 function svHeroLv() { return typeof level === 'function' ? level() : Skyship.heroLv(S); }
-function svLootTiles(o, chance) {
-  const pic = k => k === 'gold' ? uiIcon('gold') : k === 'pearls' ? uiIcon('pearl') : bagIcon(k);
-  return Object.entries(o).map(([k, n]) => `<span class="ssv-lt">${pic(k)}<b>${chance ? Math.round(n * 100) + '%' : fmt(n)}</b></span>`).join('');
-}
-function svHint(lv, now) {
-  const K = Skyship, back = K.back(S, now), free = K.freeBerth(S, lv);
-  if (back) return `${back === 1 ? 'A crew is' : back + ' crews are'} back: tap Collect.`;
-  if (free >= 0) { const i = K.suggest(S); return i < 0 ? 'Every open island has a crew on the way.' : !K.charted(S, i) ? `A berth is free: sail to <b>${K.islands[i].name}</b> to chart it.` : `A berth is free: send the crew to an island (tap the berth).`; }
-  const w = K.weakest(S);
-  if (!K.stepWhy(S, w) || K.parts.some((_, i) => !K.stepWhy(S, i))) { const nx = (K.rank(S) + 1) * K.rankStep; return K.low(S) >= K.maxLv ? 'Your skyship is complete.' : `Raise the <b>${K.parts[w].name}</b>: rank ${K.rank(S) + 1} when every part reaches Lv. ${nx}.`; }
-  const n = K.nextIn(S, now); return n ? `Next crew back in <b data-svn>${svClock(n)}</b>. Cloudreach Shipyard gives Sky Timber every day.` : 'Cloudreach Shipyard gives Sky Timber every day.';
-}
-function svBerthHtml(k, lv, now) {
-  const K = Skyship, open = k < K.berths(lv), v = K.voy(S, k);
-  if (!open) return `<button class="ssv-berth lk" onclick="toast('The third berth opens at Lv. ${K.BERTH_LV[k]}.')">${denPlain}<span class="ssv-bi lock">${wico('lock')}</span><span class="ssv-bt"><b>Berth ${k + 1}</b><small>Lv. ${K.BERTH_LV[k]}</small></span></button>`;
-  if (!v) return `<button class="ssv-berth empty" onclick="svSendPick(${k})">${denPlain}<span class="ssv-bi plus">+</span><span class="ssv-bt"><b>Berth ${k + 1}</b><small>Send the crew</small></span><i class="ssv-dot"></i></button>`;
-  const x = K.islands[v.i], l = K.left(v, now);
-  return `<button class="ssv-berth ${l <= 0 ? 'back' : 'sea'}" onclick="svBerthTap(${k})">${denPlain}${svIsle(v.i, 'ssv-bi')}<span class="ssv-bt"><b>${x.name}</b><small data-svt="${k}" class="${l <= 0 ? 'ok' : ''}">${l <= 0 ? 'Collect!' : svClock(l)}</small></span>${l <= 0 ? '<i class="ssv-dot"></i>' : ''}</button>`;
+function svGo(t) { svTab = t; svIsl = -1; showShipRoom(); }
+function svLoot(i) {
+  const x = Skyship.islands[i], one = (k, n) => k === 'gold' ? kitSq(uiIcon('gold'), n, '#f0b43a', 'Gold') : k === 'pearls' ? kitSq(uiIcon('pearl'), n, '#7fb4ea', 'Moon Pearls') : kitItem(k, n);
+  return Object.entries(Skyship.loot(S, i)).map(([k, n]) => one(k, n)).join('') + Object.entries(x.odds).map(([k, p]) => kitItem(k, 2).replace('<b>2</b>', `<b>${Math.round(p * 100)}%</b>`)).join('');
 }
 function showShipRoom() {
   Skyship.state(S);
-  const K = Skyship, now = Date.now(), lv = svHeroLv(), all = typeof wgCP === 'function' ? wgCP(K.bonus(S)) : 0, r = K.rank(S);
-  const top = `<div class="ssv-top"><button class="ssv-back" data-back onclick="svBack()" aria-label="Back">‹</button><b class="ssv-ribbon">Skyship Voyage</b>
-    ${['svTimber', 'svSilk', 'svShard'].map(id => `<button class="ssv-wal" onclick="bagOpen('i:${id}')">${denPlain}<img src="${artPath('forge-' + id)}" alt="">${fmt(K.have(S, id))}</button>`).join('')}<button class="ssv-help" onclick="svRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  let body;
-  if (svTab === 'chart') body = svChartHtml();
-  else {
-    if (svSel < 0 || svSel > 4) svSel = K.weakest(S);
-    const w = K.weakest(S), low = K.low(S);
-    const tiles = K.parts.map((p, i) => { const [x, y] = SV_SPOTS[i], n = K.level(S, i), due = !K.stepWhy(S, i);
-      return `<button class="ssv-part${i === 1 ? ' hull' : ''}${i === svSel ? ' on' : ''}${i === w && low < K.maxLv ? ' weak' : ''}" style="left:${x}%;top:${y}%" onclick="svPick(${i})" aria-label="${p.name}">${denPlain}${svPart(i)}<span class="ssv-chip"><b>${p.name}</b><s>Lv. ${n}</s></span>${due ? '<i class="ssv-dot"></i>' : ''}</button>`; }).join('');
-    const stage = `<div class="ssv-stage"><img class="ssv-ship" src="${artPath('skyship-ship')}" alt=""><b class="ssv-cp">⚔ ${fmt(all)}</b>
-      <button class="ssv-rank" onclick="svRankPop()">${denPlain}<small>Ship rank</small><b>${r}</b><span>${low >= K.maxLv ? 'complete' : 'next at Lv. ' + (r + 1) * K.rankStep}</span></button>${tiles}</div>`;
-    const sel = svSel, p = K.parts[sel], plv = K.level(S, sel), g = K.gate(S, sel), why = K.stepWhy(S, sel), tim = K.have(S, 'svTimber'), silk = K.have(S, 'svSilk');
-    const nowS = K.partStats(sel, plv), nx = plv < K.maxLv && !g ? K.partStats(sel, plv + 1) : null, cap = K.cap(K.breaks(S, sel));
-    const rows = Object.keys(p.per).map(k => `<li><span>${SV_STAT[k] || k}</span><b>${fmt(nowS[k] || 0)}</b>${nx ? `<em>▲ ${fmt((nx[k] || 0) - (nowS[k] || 0))}</em>` : ''}</li>`).join('');
-    const cost = plv >= K.maxLv ? '<b class="ssv-max">MAX</b>' : g
-      ? `<span class="ssv-tile${silk < g ? ' short' : ''}">${bagIcon('svSilk')}<b>${fmt(silk)}/${g}</b></span><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svStep()">${denPlain}Breakthrough</button>`
-      : `<span class="ssv-tile${tim < K.need(plv) ? ' short' : ''}">${bagIcon('svTimber')}<b>${fmt(tim)}/${K.need(plv)}</b></span><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svStep()">${denPlain}Upgrade</button>`;
-    const panel = `<div class="ssv-panel"><div class="ssv-ph">${svPart(sel)}<div><b>${p.name}</b><small>Lv. ${plv} / ${cap} · raises ${p.kind}${g ? ` · <u class="${silk < g ? 'no' : 'go'}">Breakthrough: ${g} Cloud Silk opens Lv. ${K.cap(K.breaks(S, sel) + 1)}</u>` : cap < K.maxLv ? ' · breakthrough at ' + cap : ''}</small></div><ul class="ssv-stats">${rows}</ul></div>
-      <div class="ssv-cost">${cost}<button class="ssv-soft" ${K.parts.some((_, i) => !K.stepWhy(S, i)) ? '' : 'disabled'} onclick="svEven()">${denPlain}Level up all evenly</button></div></div>`;
-    const back = K.back(S, now);
-    const voy = `<div class="ssv-voy"><p class="ssv-vh"><b>Voyages</b><button class="ssv-coll" ${back ? '' : 'disabled'} onclick="svCollectAll()">${denPlain}Collect all${back ? ' · ' + back : ''}</button></p><div class="ssv-berths">${[0, 1, 2].map(k => svBerthHtml(k, lv, now)).join('')}</div></div>`;
-    body = `${stage}${panel}${voy}<p class="ssv-hint" data-svh>${svHint(lv, now)}</p>`;
-  }
-  const dunOn = typeof MatDun !== 'undefined' && lv >= MatDun.get('skyship').open[0] && MatDun.left(S, 'skyship') > 0;
-  const bar = `<div class="ssv-bar"><button class="${svTab === 'ship' ? 'on' : ''}" onclick="svTab='ship';showShipRoom()">${denPlain}${svPart(0, 'mini')}<span>Skyship</span></button><button class="${svTab === 'chart' ? 'on' : ''}" onclick="svTab='chart';showShipRoom()">${denPlain}${svIsle(3, 'mini')}<span>Sky Chart</span></button><button onclick="svYard()">${denPlain}<img src="${artPath('forge-svTimber')}" alt=""><span>Shipyard</span>${dunOn ? '<em></em>' : ''}</button></div>`;
-  $('#main').innerHTML = `<section class="ssv-room ${svTab === 'chart' ? 'ssv-c' : ''}" style="--ssv-bg:url('${artPath('skyship-bg')}')">${top}${body}${bar}</section>`;
+  const now = Date.now(), lv = svHeroLv(), o = svTab === 'chart' ? svVoyages(lv, now) : svShip(), K = Skyship;
+  kitRoom({ id: 'ship', title: 'Skyship Voyage', back: 'svBack()', mats: ['svTimber', 'svSilk', 'svShard'], ...o,
+    bar: [[svPart(0), 'Ship', "svGo('ship')", K.parts.some((_, i) => !K.stepWhy(S, i)), svTab !== 'chart'], [svIsle(3), 'Voyages', "svGo('chart')", K.back(S, now) > 0 || K.freeBerth(S, lv) >= 0, svTab === 'chart'], kitDun('skyship', 'Shipyard')],
+    steps: [[bagIcon('svTimber'), 'Build the ship', 'Five parts, each with its own stats.'], [gmlImg('skyship-ship'), 'Send the crews', 'They sail 2, 4 or 8 hours.'], [svIsle(1), 'Find islands', 'The first visit gives a stat for good.']], foot: 'The weakest part decides the rank of the ship.' });
   svTick();
 }
-// every second: patch the berth timers and the hint; redraw only when a crew comes back
+function svShip() {
+  const K = Skyship, r = K.rank(S), low = K.low(S); if (svSel < 0 || svSel > 4) svSel = K.weakest(S);
+  const sel = svSel, p = K.parts[sel], lv = K.level(S, sel), g = K.gate(S, sel), full = lv >= K.maxLv;
+  return { bg: 'skyship-bg', pic: `<img class="spr-ship" src="${artPath('skyship-ship')}" alt="">` + K.parts.map((x, i) => kitThing(svPart(i), x.name, 'Lv. ' + K.level(S, i), ...SV_AT[i], `svPick(${i})`, { on: i === sel, mk: !K.stepWhy(S, i) })).join(''),
+    frame: [full ? kitHead(p.name, 'Lv. ' + lv) : g ? kitHead(p.name, 'Lv. ' + lv, 'up to ' + K.cap(K.breaks(S, sel) + 1)) : kitHead(p.name, 'Lv. ' + lv, lv + 1), g || full ? kitStats(K.partStats(sel, lv)) : kitStats(K.partStats(sel, lv), K.partStats(sel, lv + 1)),
+      `<div role="button" onclick="svRankPop()">${low >= K.maxLv ? kitLine(wico('flag'), 'Ship rank ' + r, 0, 0) : kitLine(wico('flag'), 'Ship rank ' + r, low - r * K.rankStep, K.rankStep)}</div>`,
+      full ? '<p class="gml-line">The highest level</p>' : kitPay(g ? 'svSilk' : 'svTimber', g || K.need(lv), g ? 'Break through' : 'Raise', 'svStep()', K.parts.some((_, i) => !K.stepWhy(S, i)) ? gmlSide(wico('hammer'), 'Raise all', 'svEven()') : '')] };
+}
+function svVoyages(lv, now) {
+  const K = Skyship, back = K.back(S, now), look = svIsl < 0; if (look) { const at = (K.data(S).v || []).find(v => v && K.left(v, now) <= 0); svIsl = at ? at.i : K.freeBerth(S, lv) >= 0 && K.suggest(S) >= 0 ? K.suggest(S) : (K.data(S).v || []).find(Boolean)?.i ?? 0; }
+  const i = svIsl, x = K.islands[i], k = (K.data(S).v || []).findIndex(v => v && v.i === i), v = k >= 0 ? K.voy(S, k) : null, free = K.freeBerth(S, lv), open = K.islandOpen(S, i), ch = K.charted(S, i);
+  const isles = K.islands.map((q, j) => kitThing(svIsle(j), q.name, K.islandOpen(S, j) ? K.charted(S, j) ? '✓' : '' : `${wico('lock')} Rank ${q.rank}`, ...SV_ISLES[j], `svPickIsle(${j})`, { cls: 'isle', on: j === i, dim: !K.islandOpen(S, j), mk: free >= 0 && K.islandOpen(S, j) && !K.charted(S, j) && !K.atSea(S, j) })).join('');
+  const crews = [0, 1, 2].map(b => { const q = K.voy(S, b), l = q ? K.left(q, now) : 0, on = b < K.berths(lv);
+    return `<button class="spr-crew${q && q.i === i ? ' on' : ''}${on ? '' : ' dim'}" ${on && (!q || l <= 0) ? 'data-mk="1"' : ''} onclick="${on ? `svBerthTap(${b})` : kitOff('The third crew comes at Lv. ' + K.BERTH_LV[b])}">${denPlain}${q ? svIsle(q.i) : `<i class="gm-s">${gmlImg('skyship-ship')}</i>`}<b ${q ? `data-svt="${b}" class="${l <= 0 ? 'ok' : ''}"` : ''}>${!on ? 'Lv. ' + K.BERTH_LV[b] : !q ? 'Free' : l <= 0 ? 'Back' : svClock(l)}</b></button>`; }).join('');
+  const act = back ? `<div class="gml-go frg-go"><i></i><button class="gml-play" data-mk="1" onclick="svCollectAll()">${denPlain}<b>Collect</b></button><i></i></div>`
+    : v ? kitPay('svShard', 1, 'One hour faster', `svWind(${k},1)`)
+      : `<div class="gml-go frg-go"><span class="gly-w">Away <b>${x.h} h</b></span><button class="gml-play${open && free >= 0 ? '' : ' off'}" ${open && free >= 0 ? 'data-mk="1"' : ''} onclick="${open && free >= 0 ? `svSend(${free},${i})` : kitOff(!open ? `${x.name} opens at ship rank ${x.rank}` : 'Every crew is away')}">${denPlain}<b>Sail</b></button><i></i></div>`;
+  return { bg: 'skyship-chart', cls: 'voy', look, wide: kitMap('skyship-chart', isles, SV_ISLES[i][1] / 100 - .03),
+    frame: [`<div class="spr-crews">${crews}</div>`, kitHead(x.name), `<div class="skp-all spr-l">${svLoot(i)}</div>`, `<p class="gml-line">${ch ? '✓ For good' : 'First visit, for good'}: <b>${kitFx(x.chart)}</b></p>`, `<p class="gml-line">${K.regions[x.r].name} ${K.islands.filter((q, a) => q.r === x.r && K.charted(S, a)).length}/4: <b>${kitFx(K.regions[x.r].bonus)}</b></p>`, act] };
+}
+// every second: only the clocks; the page is drawn again when a crew comes back
 function svTick() {
   clearInterval(svTimer);
   svTimer = setInterval(() => {
     if (typeof screen !== 'undefined' && screen !== 'shipRoom') { clearInterval(svTimer); svTimer = 0; return; }
-    if (typeof document === 'undefined' || document.hidden || svBusy) return;
+    if (typeof document === 'undefined' || document.hidden) return;
     const now = Date.now();
     for (const el of document.querySelectorAll('[data-svt]')) {
       const v = Skyship.voy(S, +el.dataset.svt); if (!v) continue; const l = Skyship.left(v, now);
       if (l <= 0 && !el.classList.contains('ok')) { if (!document.querySelector('#modal')?.open && !document.getElementById('resultCard')) showShipRoom(); return; }
-      if (l > 0) el.textContent = svClock(l);
+      if (l > 0 && el.textContent !== svClock(l)) el.textContent = svClock(l);
     }
-    const n = document.querySelector('[data-svn]'); if (n) { const x = Skyship.nextIn(S, now); if (x) n.textContent = svClock(x); }
   }, 1000);
 }
-function svYard() { clearInterval(svTimer); svTimer = 0; if (typeof skinDunGo === 'function') skinDunGo('skyship'); else go('cityGameplay'); }
 function svPick(i) { svSel = i; showShipRoom(); }
-function svStep() {
-  const lv0 = Skyship.level(S, svSel), r0 = Skyship.rank(S), r = Skyship.step(S, svSel); if (!r) return toast(Skyship.stepWhy(S, svSel) || 'Nothing to do');
-  save(); showShipRoom(); svFloat(Skyship.rank(S) > r0 ? 'Ship rank ' + Skyship.rank(S) + '!' : r === 'break' ? 'Breakthrough!' : 'Lv. ' + (lv0 + 1));
-}
-function svEven() {
-  const r0 = Skyship.rank(S), r = Skyship.even(S); if (!r.n && !r.br) return toast(Skyship.stepWhy(S, Skyship.weakest(S)) || 'Nothing to do');
-  save(); showShipRoom(); svFloat(Skyship.rank(S) > r0 ? 'Ship rank ' + Skyship.rank(S) + '!' : '+' + r.n + ' levels');
-}
-// a short word that rises over the stage (render only)
-function svFloat(text) { try { const st = document.querySelector?.('.ssv-stage'); if (!st || typeof st.appendChild !== 'function') return; const e = document.createElement('b'); e.className = 'ssv-float'; e.textContent = text; st.appendChild(e); setTimeout(() => e.remove(), 1500); } catch {} }
+function svPickIsle(i) { svIsl = i; showShipRoom(); }
+function svStep() { if (!kitUp(() => Skyship.step(S, svSel), showShipRoom)) toast(Skyship.stepWhy(S, svSel) || 'Nothing to do'); }
+function svEven() { if (!kitUp(() => Skyship.even(S), showShipRoom)) toast(Skyship.stepWhy(S, Skyship.weakest(S)) || 'Nothing to do'); }
 function svRankPop() {
-  const K = Skyship, r = K.rank(S), low = K.low(S);
-  popup(`<div class="ssv-pop"><h3>Ship rank ${r}</h3><p class="ssv-small">The rank is the lowest part level ÷ ${K.rankStep}. Lowest part now: <b>${K.parts[K.weakest(S)].name} Lv. ${low}</b>.</p>
-   <p>Now: <b>${r ? svStatLine(K.rankStats(r)) : 'nothing yet'}</b> · voyage loot +${Math.round(r * K.RANK_LOOT * 100)}%</p>
-   ${low < K.maxLv ? `<p>Rank ${r + 1} at Lv. ${(r + 1) * K.rankStep}: <b>${svStatLine(K.rankStats(r + 1))}</b> · loot +${Math.round((r + 1) * K.RANK_LOOT * 100)}%</p>` : ''}
-   <p class="ssv-small">${K.islands.filter(x => x.rank > r).length ? 'Farther islands open with the rank: ' + K.islands.filter(x => x.rank > r).map(x => x.name + ' (rank ' + x.rank + ')').join(', ') + '.' : 'Every island is open.'}</p></div>`);
+  const K = Skyship, r = K.rank(S), low = K.low(S), zero = Object.fromEntries(Object.keys(K.rankPer).map(k => [k, 0])), next = K.islands.filter(x => x.rank === r + 1).map(x => x.name);
+  popup(`<div class="ghl-got gqs-p spr-w"><h2>Ship rank ${r}</h2>${low < K.maxLv ? kitStats({ ...zero, ...K.rankStats(r) }, K.rankStats(r + 1)) : kitStats(K.rankStats(r))}<p>${low < K.maxLv ? `When every part has Lv. ${(r + 1) * K.rankStep}. The weakest now: <b>${K.parts[K.weakest(S)].name} Lv. ${low}</b>` : 'The ship is complete.'}</p>${next.length ? `<p>It opens ${next.join(' and ')}.</p>` : ''}</div>`);
 }
-// ---- voyages
-function svIsleRow(i, k) {
-  const K = Skyship, x = K.islands[i], open = K.islandOpen(S, i), sea = K.atSea(S, i), ch = K.charted(S, i);
-  const why = !open ? 'Ship rank ' + x.rank : sea ? 'At sea' : '';
-  return `<li class="${open ? '' : 'lk'}">${svIsle(i)}<span><b>${x.name}${ch ? ' <u class="ssv-ok">✓</u>' : open ? ' <u class="ssv-new">New chart</u>' : ''}</b><small>${x.h}h · ${K.regions[x.r].name}</small><span class="ssv-lts">${svLootTiles(K.loot(S, i))}${svLootTiles(x.odds, true)}</span></span>
-    ${k >= 0 ? `<button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svSend(${k},${i})">${denPlain}${why || 'Sail'}</button>` : ''}</li>`;
-}
-function svSendPick(k) {
-  const K = Skyship, rk = i => !K.islandOpen(S, i) ? 2 : K.atSea(S, i) ? 1 : 0, order = K.islands.map((x, i) => i).sort((a, b) => rk(a) - rk(b) || (K.charted(S, a) - K.charted(S, b)) || a - b);
-  popup(`<div class="ssv-pop"><h3>Send the crew</h3><p class="ssv-small">Berth ${k + 1} · the voyage runs on the real clock, even while you are away. The first return from an island charts it for good.</p><ul class="ssv-list">${order.map(i => svIsleRow(i, k)).join('')}</ul></div>`);
-}
-function svSend(k, i) { if (!Skyship.send(S, k, i, Date.now(), svHeroLv())) return toast(Skyship.sendWhy(S, k, i, svHeroLv())); save(); $('#modal').close(); svTab = 'ship'; showShipRoom(); }
-function svBerthTap(k) {
-  const now = Date.now(), v = Skyship.voy(S, k); if (!v) return svSendPick(k);
-  if (Skyship.left(v, now) <= 0) return svCollect(k);
-  svWindPop(k);
-}
-function svWindPop(k) {
-  const K = Skyship, now = Date.now(), v = K.voy(S, k), x = K.islands[v.i], have = K.have(S, 'svShard'), need = K.shardsToBack(v, now), why = K.windWhy(S, k, now);
-  popup(`<div class="ssv-pop"><div class="ssv-pph">${svIsle(v.i)}<div><b>Sailing to ${x.name}</b><small>${x.h}h voyage · ${K.regions[x.r].name}</small></div></div>
-   <p>Back in <b>${svClock(K.left(v, now))}</b>. Brings: <span class="ssv-lts">${svLootTiles(K.loot(S, v.i))}${svLootTiles(x.odds, true)}</span></p>
-   <p class="ssv-small">Tailwind: each Compass Shard takes up to an hour off. You have ${fmt(have)} · ${need} bring the crew back now.</p>
-   <div class="ssv-pb"><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svWind(${k},1)">${denPlain}Tailwind · 1</button><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svWind(${k},${need})">${denPlain}${have >= need ? 'Back now · ' + need : 'Tailwind ×' + Math.max(1, have)}</button></div>${why ? `<p class="ssv-why">${why}</p>` : ''}</div>`);
-}
-function svWind(k, n) { const c = Skyship.wind(S, k, n, Date.now()); if (!c) return toast(Skyship.windWhy(S, k)); save(); $('#modal').close(); showShipRoom(); }
-// the rewards fly up from the berth to the wallet (render only)
-function svFly(rs) {
-  try {
-    const room = document.querySelector('.ssv-room'); if (!room || typeof room.appendChild !== 'function') return;
-    const rb = room.getBoundingClientRect();
-    rs.forEach(r => {
-      const b = document.querySelectorAll('.ssv-berth')[r.berth]; const bb = b ? b.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.top + rb.height * .7, width: 0, height: 0 };
-      Object.entries(r.got).forEach(([id, n], j) => {
-        const e = document.createElement('span'); e.className = 'ssv-fly'; e.innerHTML = `${id === 'gold' ? uiIcon('gold') : id === 'pearls' ? uiIcon('pearl') : bagIcon(id)}<b>+${fmt(n)}</b>`;
-        e.style.left = (bb.left - rb.left + bb.width / 2) + 'px'; e.style.top = (bb.top - rb.top + bb.height / 2 - j * 36) + 'px'; e.style.animationDelay = j * 90 + 'ms';
-        room.appendChild(e); setTimeout(() => e.remove(), 1500 + j * 90);
-      });
-    });
-  } catch {}
-}
-function svChartedShow(rs) {
-  const K = Skyship, nw = rs.filter(r => r.isNew); if (!nw.length) return;
-  const body = nw.map(r => { const x = K.islands[r.island]; return `<div class="ssv-win">${svIsle(r.island)}<b>${x.name}</b><small>${svStatLine(x.chart)}</small></div>`; }).join('');
-  const reg = nw.filter(r => r.region >= 0).map(r => `<p class="wr-note">✦ ${K.regions[r.region].name} complete: ${svStatLine(K.regions[r.region].bonus)}</p>`).join('');
-  resultShow({ title: 'Island charted!', kicker: K.chartCount(S) + ' / ' + K.islands.length + ' on the Sky Chart', win: true, body: `<div class="ssv-wins">${body}</div>${reg}`, buttons: [['Sky Chart', 'violet', "svTab='chart';showShipRoom()"], ['Collect', 'gold', '']] });
-}
-function svCollect(k) {
-  const r = Skyship.collect(S, k, Date.now()); if (!r) return; save();
-  if (typeof trailTick === 'function') trailTick('skyship');
-  svFly([r]); setTimeout(() => { showShipRoom(); svChartedShow([r]); }, r.isNew ? 700 : 450);
-}
+function svSend(k, i) { if (!Skyship.send(S, k, i, Date.now(), svHeroLv())) return toast(Skyship.sendWhy(S, k, i, svHeroLv())); save(); svTab = 'chart'; svIsl = Skyship.freeBerth(S, svHeroLv()) >= 0 ? -1 : i; showShipRoom(); }
+function svBerthTap(k) { const v = Skyship.voy(S, k); if (v && Skyship.left(v) <= 0) return svCollectAll(); svIsl = v ? v.i : -1; showShipRoom(); }
+function svWind(k, n) { const c = Skyship.wind(S, k, n, Date.now()); if (!c) return toast(Skyship.windWhy(S, k)); save(); showShipRoom(); }
 function svCollectAll() {
-  const rs = Skyship.collectAll(S, Date.now()); if (!rs.length) return; save();
+  const K = Skyship, rs = K.collectAll(S, Date.now()); if (!rs.length) return; save();
   if (typeof trailTick === 'function') trailTick('skyship', rs.length);
-  svFly(rs); setTimeout(() => { showShipRoom(); svChartedShow(rs); }, rs.some(r => r.isNew) ? 700 : 450);
-}
-// ---- the Sky Chart
-function svChartHtml() {
-  const K = Skyship, n = K.chartCount(S);
-  const isles = K.islands.map((x, i) => { const [l, t] = SV_ISLES[i], open = K.islandOpen(S, i), ch = K.charted(S, i), sea = K.atSea(S, i);
-    const tag = !open ? `${wico('lock')} Rank ${x.rank}` : sea ? '⛵ At sea' : ch ? '✓ ' + x.name : x.name;
-    return `<button class="ssv-ci ${open ? '' : 'lk'} ${ch ? 'ch' : open ? 'nw' : ''}" style="left:${l}%;top:${t}%" onclick="svIslePop(${i})" aria-label="${x.name}">${denPlain}${svIsle(i)}<span class="ssv-ct">${tag}</span>${open && !ch && !sea ? '<i class="ssv-dot"></i>' : ''}</button>`; }).join('');
-  const regs = K.regions.map((r, ri) => { const got = K.islands.filter((x, i) => x.r === ri && K.charted(S, i)).length, on = K.regionDone(S, ri);
-    return `<li class="${on ? 'on' : ''}"><b>${r.name}</b><span>${got}/4 · ${on ? '✓ ' : ''}${svStatLine(r.bonus)}</span></li>`; }).join('');
-  return `<div class="ssv-chart"><div class="ssv-mapbox"><div class="ssv-map" style="background-image:url('${artPath('skyship-chart')}')">${isles}</div><span class="ssv-cn">Sky Chart · charted ${n}/${K.islands.length}</span></div>
-    <ul class="ssv-regs">${regs}</ul></div>`;
-}
-function svIslePop(i) {
-  const K = Skyship, x = K.islands[i], open = K.islandOpen(S, i), ch = K.charted(S, i), sea = K.atSea(S, i), k = K.freeBerth(S, svHeroLv());
-  const why = !open ? 'Opens at ship rank ' + x.rank + ' (every part Lv. ' + x.rank * K.rankStep + ').' : sea ? 'A crew is already sailing there.' : k < 0 ? 'Every berth is busy.' : '';
-  popup(`<div class="ssv-pop"><div class="ssv-pph big">${svIsle(i)}<div><b>${x.name}</b><small>${K.regions[x.r].name} · ${x.h}h voyage</small></div></div>
-   <p>Brings: <span class="ssv-lts">${svLootTiles(K.loot(S, i))}${svLootTiles(x.odds, true)}</span></p>
-   <p>${ch ? '✓ Charted, for good: ' : 'First return charts it: '}<b>${svStatLine(x.chart)}</b></p>
-   <div class="ssv-pb"><button class="ssv-gold" ${why ? 'disabled' : ''} onclick="svSend(${k},${i})">${denPlain}Sail${k >= 0 ? ' · berth ' + (k + 1) : ''}</button></div>${why ? `<p class="ssv-why">${why}</p>` : ''}</div>`);
-}
-function svRules() {
-  const isle = i => `<span style="display:block;width:66px;height:66px;background:url('${artPath('skyship-isles')}') ${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%/400% 300% no-repeat"></span>`;
-  howPop('Skyship Voyage', [
-    [howPic('forge-svTimber'), 'Build the ship', 'Five parts, each with its own stats.'],
-    [howPic('skyship-ship'), 'Send the crew', 'Voyages take 2, 4 or 8 hours.'],
-    [isle(1), 'Chart islands', 'First return: a lasting stat.']],
-    'Rank follows your weakest part · Compass Shards speed a voyage.');
+  svIsl = -1; showShipRoom();
+  const all = {}, nw = rs.filter(r => r.isNew); for (const r of rs) for (const [id, n] of Object.entries(r.got)) all[id] = (all[id] || 0) + n;
+  const sq = Object.entries(all).map(([k, n]) => k === 'gold' ? kitSq(uiIcon('gold'), n, '#f0b43a', 'Gold') : k === 'pearls' ? kitSq(uiIcon('pearl'), n, '#7fb4ea', 'Moon Pearls') : kitItem(k, n)).join('');
+  resultShow({ title: nw.length ? 'New island!' : 'The crew is back', kicker: nw.map(r => K.islands[r.island].name).join(', '), win: nw.length > 0,
+    body: `<div class="gl-won">${sq}</div>${nw.map(r => `<p class="wr-note">${K.islands[r.island].name}: ${kitFx(K.islands[r.island].chart)}${r.region >= 0 ? `<br>${K.regions[r.region].name} complete: ${kitFx(K.regions[r.region].bonus)}` : ''}</p>`).join('')}`, buttons: [['OK', 'gold', '']] });
 }
