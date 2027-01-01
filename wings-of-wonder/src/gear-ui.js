@@ -50,7 +50,7 @@ function openEquipment(uid, view='summary', page=0){
   const [action,label]=options[page],price=rules.cost(item,action);
   const locked=false;
   const available=price&&!locked&&S.gold>=(price.gold||0)&&rules.materialDefs.every(m=>eq.materials[m.id]>=(price[m.id]||0));
-  content=action==='tierup'?`<strong>Tier-up</strong><p>Orange (2★) and finer pieces move to the next tier in Gear Crafting · Tier-up. They keep quality, enhancement and gems.</p>
+  content=action==='tierup'?`<strong>Tier-up</strong><p>Orange (2★) and finer pieces move to the next tier in the Forge · Tier-up. They keep quality, enhancement and gems.</p>
    <button onclick="$('#modal').close();tierUpGo(${uid})">Open Tier-up</button>`:action==='star'?`<strong>Quality · ${quality.name}</strong><p>Finer pieces are made in Gear Crafting out of spare pieces of the quality below.</p>
    <button onclick="equipmentAction(${uid},'star','${stamp}')">Gear Crafting</button>`:`<strong>${label}</strong><p>${locked?'Requires Lv. '+rules.requiredLevel(template.tier+1):priceText(price)}</p>
    <button ${!available?'disabled':''} onclick="equipmentAction(${uid},'${action}','${stamp}')">${label}</button>`;
@@ -201,10 +201,10 @@ function characterSheet(){
 }
 let forgeUid=null,forgeMode='tier',forgeDonors=[];
 function setForgeMode(mode){forgeMode='tier';forgeDonors=[];gearWorkspace()}
-// The old v301 Forge page only lists pieces; a tap opens Gear Crafting · Tier-up on that piece (QA 2026-12-03: it did nothing).
+// The old v301 Forge page only lists pieces; a tap opens Forge · Tier-up on that piece (QA 2026-12-03: it did nothing).
 function selectForgePiece(uid){forgeUid=uid;forgeDonors=[];if(typeof tierUpGo==='function')tierUpGo(uid);else gearWorkspace()}
 function buyForgeStone(){if(!eqRules().buyStone(S))return;save();wallet();gearWorkspace();toast('Synthesis stone +1')}
-function forgeRecipe(){return `<section class="forge-recipe"><h2>Tier-up</h2><p>Raising a piece's tier now lives in Gear Crafting · Tier-up: the piece keeps its quality, enhancement and gems.</p><button onclick="tierUpGo()">Open Tier-up</button></section>`}
+function forgeRecipe(){return `<section class="forge-recipe"><h2>Tier-up</h2><p>Raising a piece's tier is in the Forge · Tier-up: the piece keeps its quality, enhancement and gems.</p><button onclick="tierUpGo()">Open Tier-up</button></section>`}
 function gearWorkspace(){
  const r=eqRules(),eq=r.state(S);
  const titles={inventory:'Bag',forge:'Gear Crafting',warehouse:'Warehouse'};
@@ -589,7 +589,6 @@ const STAR_PATH='M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3 5.6 20.9l1.5-7.1L
 // An SVG column, always five star heights tall, so it scales with the tile on every browser (iPad Safari kept the old size).
 function starPips(n){if(!n)return '';let g='';for(let i=0;i<n;i++)g+='<path transform="translate(0 '+(i*24)+')" d="'+STAR_PATH+'"/>';return '<small class="pips" aria-hidden="true"><svg class="pips-svg" viewBox="0 -1 24 122" preserveAspectRatio="xMinYMin meet">'+g+'</svg></small>'}
 function cityCraft(){
- if(typeof tierUpShown==='function'&&tierUpShown())return tierUpView();
  const r=eqRules(),eq=r.state(S);
  if(!r.craftRecipe(craftRank))craftRank=r.gearCraftFrom;
  const rank=r.gearRanks[craftRank],prev=r.gearRanks[craftRank-1];
@@ -1813,7 +1812,7 @@ function citySkin(){
 }
 
 const smithPages={
- Forge:['Enhance'],
+ Forge:['Enhance','Tier-up'],
  Gem:['Embed','Synthesize'],
  Set:['Aurora Set','Star Set','Moon Set','Sun Set'],
  Awaken:['Awaken','Gear Evolution','Enchant','Deify'],
@@ -1824,7 +1823,7 @@ function smithTab(page,mode){
 }
 function cityForge(){
  if(smithPage==='Gem'&&typeof Gems!=='undefined'&&typeof Forge!=='undefined'){gemsView();return}
- if(typeof Forge!=='undefined'){if(smithPage==='Forge'&&typeof forgeEnhanceView==='function'){forgeEnhanceView();return}if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'){if(smithMode==='Awaken'){forgeAwakenView();return}if(smithMode==='Gear Evolution'){forgeEvoView();return}if(smithMode==='Enchant'){forgeEnchantView();return}if(smithMode==='Deify'){forgeDeifyView();return}}}
+ if(typeof Forge!=='undefined'){if(smithPage==='Forge'&&typeof forgeEnhanceView==='function'){if(smithMode==='Tier-up')forgeTierView();else forgeEnhanceView();return}if(smithPage==='Set'){fgSet=Math.max(0,Forge.sets.findIndex(x=>x.name+' Set'===smithMode));forgeSetView();return}if(smithPage==='Awaken'){if(smithMode==='Awaken'){forgeAwakenView();return}if(smithMode==='Gear Evolution'){forgeEvoView();return}if(smithMode==='Enchant'){forgeEnchantView();return}if(smithMode==='Deify'){forgeDeifyView();return}}}
  const r=eqRules(),eq=r.state(S),pieces=eq.items.filter(e=>!e.stored);
  const e=pieces.find(x=>x.uid===smithUid)||pieces.find(x=>x.uid===eq.equipped.bow)||pieces[0];
  const sub=smithMode,page=smithPage;

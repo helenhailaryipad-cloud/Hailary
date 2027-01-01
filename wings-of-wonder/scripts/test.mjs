@@ -2726,10 +2726,9 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save valid after tier-up');
  const top=mk('bow',r.maxTier,3);if(r.tierUpCost(top)!==null||!r.tierUpWhy(S,top.uid).includes('highest'))throw Error('Max tier');
  if(!r.contestShop.some(w=>w.id==='ascendShard')||!Ladder.shop.some(w=>w[0]==='ascendShard')||!r.bossRare.some(x=>x.id==='ascendShard'))throw Error('Ascension Shard sources');
- go('cityCraft');if($('#main').innerHTML.includes('tu-card')||$('#main').innerHTML.includes('tu-tab'))throw Error('Gear Crafting has no Tier-up tab');
- tierUpOpen();if(!$('#main').innerHTML.includes('tu-card')||!$('#main').innerHTML.includes('tu-list'))throw Error('Tier-up page renders');
- tierUpKind('Rings');if(!$('#main').innerHTML.includes('tu-empty'))throw Error('Tier-up empty family');tierUpKind('Equipment');
- tierUpLeave(3);if($('#main').innerHTML.includes('tu-card'))throw Error('Back to crafting');
+ tierUpGo();if(smithMode!=='Tier-up'||!$('#main').innerHTML.includes('frg-pair'))throw Error('Tier-up is a page of the Forge');
+ {const spare=mk('boots',u-2,3);r.bagAdd(S,'ascendShard',99);eq.materials.stone=5000;S.gold=1e6;tierUpGo(spare.uid);fgTierUp();if(spare.template!=='boots-t'+(u-1)||!$('#main').innerHTML.includes('frg-fx'))throw Error('A piece that is not worn climbs too, and one sees it');forgeTierView();if(tierUpHeld!==null)throw Error('A tap on a worn piece goes back to the worn ones')}
+ {fgSlot='bow';r.bagAdd(S,'enchantScroll',3);Forge.enchant(S,'bow',()=>.999);if(Forge.lines(S,'bow').some(l=>Forge.enchantShare(S,'bow',l)<97))throw Error('The best roll reads near 100%')}
 }`,context);
 console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost once.');
 // QA sweep (2026-12-03): a stored save must survive the page load. valid() runs at the top of app.js, before ARCADE and
