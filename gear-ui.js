@@ -319,7 +319,7 @@ function bagSpareGo(id){const r=Spares.dismantle(S,id);if(!r)return;save();$('#m
 // ---- Where to get it (2026-12-25): every item card names the places that really give the item, read from their own drop and
 // shop lists, and a tap goes there. `whyGet` = the short reason under a grey upgrade button with a "Get more" beside it.
 // items whose only door is a room, not a drop list
-const ITEM_FROM=[[/^chest1$/,'Guardian Hunt',"go('dungeons')"],[/^sdJade$/,'Star Rites',"go('rites')"],[/^mirShard$/,'Twin Mirage',"go('mirage')"],[/^(mindEssence|mindFlame|mindPrism)$/,'Dreamlight',"mindOpen('cityBag')"],[/^svShard$/,'Skyship Voyage',"skyshipOpen('cityBag')"],[/^gl(Shard|Ess)/,'Elder Glyphs',"glyphsOpen('cityBag')"],
+const ITEM_FROM=[[/^chest1$/,'Guardian Hunt',"go('dungeons')"],[/^sdJade$/,'Star Rites',"go('rites')"],[/^mirShard$/,'Twin Mirage',"go('mirage')"],[/^mind(Essence|Chest)$/,'Ram’s Cloud',"storeOpen('dream')"],[/^svShard$/,'Skyship Voyage',"skyshipOpen('cityBag')"],[/^gl(Shard|Ess)/,'Elder Glyphs',"glyphsOpen('cityBag')"],
  [/^wonderCard$/,'Wonder Album',"go('album')"],[/^museCard/,'SVIP',"go('patron')"],[/^helpBadge$/,'Ally Help',"allyHelpOpen()"],[/^titanCard$/,'Forgotten Realm',"titanOpen('realm','cityBag')"],[/^dragonPearl$/,'Star Rites',"go('rites')"],
  [/^(huntKey|supremeKey|keyPack)$/,'Sky Cup',"go('rankRush')"],[/^expPot/,'Maple’s Stall',"go('shop');storeGo('mats')"],[/^superTicket$/,'Day Plan',"go('mustdo')"],[/^td(Ticket|Recruit|Reshuffle|Insight|Rally)$/,'Castle Defense',"go('defense')"]];
 function itemSources(id){

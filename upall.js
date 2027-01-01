@@ -19,6 +19,7 @@ const UpAll = {
     ['Starform', 'levels', () => UpAll.gain(() => S.starform?.lv || 0, () => { StarForm.improve(S, true); for (const f of StarForm.crystals || []) StarForm.useCrystal(S, f.id, 9999); })],
     ['Wonder Bloom', 'levels', () => UpAll.gain(() => S.lvine?.lv || 0, () => { Lumenvine.improve(S, true); for (const f of Lumenvine.crystals || []) Lumenvine.useCrystal(S, f.id, 9999); })],
     ['Rainbow Bridge', 'levels', () => S.rainbow ? UpAll.low(Array.from({ length: Rainbow.lit(S) }, (_, i) => i), i => Rainbow.level(S, i), i => !Rainbow.stepWhy(S, i, Date.now()) && Rainbow.step(S, i, Date.now())) : 0],
+    ['Dreamlight', 'steps', () => Mind.all(S)],
     ['Relics', 'stars', () => UpAll.slots(r => Relics.can(S, r) && Relics.act(S, r), Relics.list.map(r => r.id))],
     ['Starlight Grace', 'levels', () => UpAll.again(() => { const f = Grace.first(S); return f && Grace.up(S, f); })],
     ['Guild Academy', 'levels', () => S.guild ? UpAll.low(WonderGear.guildAcademy.map(a => a.key), k => WonderGear.guildState(S).academy?.[k] || 0, k => WonderGear.guildLearn(S, k)) : 0],

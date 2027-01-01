@@ -915,11 +915,9 @@ const bagItems=[
  {id:'dragonPearl',name:'Dragon Pearl',kind:'Dragon Pearl',rarity:'r',mat:true,art:true,rite:true,text:'Light seven on the stone dragon (Dragon Hoard, Resonance) for a blessing. Dragon Hoard pulls and exchange.'},
  {id:'relicDust',name:'Relic Dust',kind:'Relic Material',rarity:'o',mat:true,art:true,relic:true,text:'Unlocks relics and lights their stars (Relics room). One from every guardian; Shadow Hunt and shops.'},
  {id:'relicChest',name:'Relic Chest',kind:'Chest',rarity:'r',art:true,relic:true,text:'15 Relic Dust and a 20% chance at a random relic copy: a new relic unlocks, an owned one gains a star.',give:{item:{relicDust:15},relic:true}},
- {id:'mindEssence',name:'Dreamlight Essence',kind:'Dreamlight Material',rarity:'p',mat:true,art:true,mind:true,text:'Enhances a Dream slot (Dreamlight room). Smelting spare dream pieces gives it.'},
- {id:'mindFlame',name:'Soulfire Stone',kind:'Dreamlight Material',rarity:'o',mat:true,art:true,mind:true,text:'Tempers a Dream slot: +5% of the worn piece\'s base and Star Line a level.'},
- {id:'mindPrism',name:'Dream Prism',kind:'Dreamlight Material',rarity:'r',mat:true,art:true,mind:true,text:'Advances a worn dream piece to the next tier (up to the dream tier of your hero level).'},
+ {id:'mindEssence',name:'Dreamlight Essence',kind:'Dreamlight Material',rarity:'p',mat:true,art:true,mind:true,text:'Raises the nine things of Dreamlight. Spare dream pieces turn into it.'},
  {id:'advSigil',name:'Ascent Sigil',kind:'Material',rarity:'p',art:true,mat:true,adv:true,text:'Lights the marks of Rank Advance (Phase 2). Guardians drop it; every rank-up gives more.'},
- {id:'mindChest',name:'Dream Reliquary',kind:'Chest',rarity:'o',art:true,mind:true,text:'Holds one dream piece of your dream tier: Orange, 12% a 2-Star Red.',give:{mind:true}},
+ {id:'mindChest',name:'Dream Reliquary',kind:'Chest',rarity:'o',art:true,mind:true,text:'Holds one of the nine things of Dreamlight, now and then a red one.',give:{mind:true}},
  // Ancient Titans (2026-12-02, src/titans.js): a key for the Tomb Chamber, a casket with one rune stone, the summon-slot card.
  {id:'titanKey',name:"Seeker's Compass",kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Opens the lit chamber\'s chest in Tomb Searching (Ancient Titans). Guardians, Forgotten Realm, Stone Trader.'},
  {id:'titanTorch',name:'Ember Torch',kind:'Tomb Searching Item',rarity:'p',mat:true,art:true,titan:'tomb',text:'Lights the way to the Grand Hall in Tomb Searching instead of prisms. Stone Trader, Forgotten Realm.'},
@@ -953,9 +951,9 @@ const bagOf=s=>s.bag||{...bagStarter},vaultOf=s=>s.vault||{};
 function bagCount(s,id){const n=bagOf(s)[id];return Number.isInteger(n)&&n>0?n:0}
 function bagTake(s,id,n){if(!(n>0))return true;const bag=bagOf(s);if((bag[id]||0)<n)return false;bag[id]-=n;if(!bag[id])delete bag[id];s.bag=bag;if(typeof RankRush!=='undefined')try{RankRush.spend(s,id,n)}catch{}return true}
 // Evolution Ore and Divine Spark went into the one crystal of Awaken (2027-01-01): whatever still brings them (old letters, lots) pays crystals
-const bagGone={evoOre:1,divineSpark:5};
-function bagMerge(s){for(const [id,k] of Object.entries(bagGone)){if(s.bag?.[id]){const n=s.bag[id];delete s.bag[id];bagAdd(s,'awakenCore',n*k)}const v=s.vault;if(v?.['i:'+id]){v['i:awakenCore']=Math.min(bagStackMax,(v['i:awakenCore']||0)+v['i:'+id]*k);delete v['i:'+id]}}return s}
-function bagAdd(s,id,n=1){if(bagGone[id]){n*=bagGone[id];id='awakenCore'}if(!Object.hasOwn(bagItemById,id)||!(n>0))return 0;const bag=bagOf(s);bag[id]=Math.min(bagStackMax,(bag[id]||0)+Math.round(n));s.bag=bag;return bag[id]}
+const bagGone={evoOre:['awakenCore',1],divineSpark:['awakenCore',5],mindFlame:['mindEssence',60],mindPrism:['mindEssence',80]};   // an old stone -> the one that took its place
+function bagMerge(s){for(const [id,[to,k]] of Object.entries(bagGone)){if(s.bag?.[id]){const n=s.bag[id];delete s.bag[id];bagAdd(s,to,n*k)}const v=s.vault;if(v?.['i:'+id]){v['i:'+to]=Math.min(bagStackMax,(v['i:'+to]||0)+v['i:'+id]*k);delete v['i:'+id]}}return s}
+function bagAdd(s,id,n=1){if(bagGone[id])[id,n]=[bagGone[id][0],n*bagGone[id][1]];if(!Object.hasOwn(bagItemById,id)||!(n>0))return 0;const bag=bagOf(s);bag[id]=Math.min(bagStackMax,(bag[id]||0)+Math.round(n));s.bag=bag;return bag[id]}
 function bagStacks(s){const bag=bagOf(s);return bagItems.filter(i=>bag[i.id]>0).map(i=>({id:i.id,n:bag[i.id],item:i}))}
 // Places taken in the bag: every stack and every piece of equipment that is not in the warehouse.
 function vaultCount(s,key){const n=vaultOf(s)[key];return Number.isInteger(n)&&n>0?n:0}
