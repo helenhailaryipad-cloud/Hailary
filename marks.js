@@ -83,6 +83,9 @@ const Marks = {
     // --- attempts of the day: a fight, a run or an entry that still pays today ---
     ['get', /(?:^|[;{ ])go\('(dungeons)'\)/, () => Marks.wheel() || Marks.today('hunt') || Realms.halls().some(r => Realms.hallOpen(S, r.id) && Realms.left(S, r.id) > 0)],
     ['get', /^go\('(cityGameplay)'\)/, () => ['material', 'challenge', 'team', 'arena', 'contest'].some(k => Marks.today(k))],
+    ['get', /^(go\('expLobby'\))/, () => { const e = WonderProgress.entries(S); return e.left > 0; }],
+    ['get', /^(mirageOpen)\(/, () => Marks.isOpen('mirage') && Mirage.due(S)],
+    ['get', /^contestGo\('(War|Brawl|Hunt)'\)/, k => contestDue(k === 'War' || k)],
     ['get', /^playSection=(\d);cityGameplay/, i => Marks.today(['material', 'challenge', 'team', 'arena', 'contest'][i])],
     ['get', /^matPick='([\w-]+)'/, id => id === 'realms' ? Marks.today('realms') : (MatDun.get(id)?.open[0] ?? 1e9) <= level() && (MatDun.left(S, id) > 0 || !!S.matdun?.gw?.[id] || MatDun.fresh(S, id, stats().power, level()))],
     ['get', /^matDiff=(\d)/, i => !MatDun.stars(S, matPick, +i) && MatDun.canFight(S, matPick, +i, stats().power, level())],
@@ -100,7 +103,7 @@ const Marks = {
     ['get', /^matGiftPop\(/, () => true],
     ['get', /^matSweepOne\(/, () => MatDun.stars(S, matPick, matDiff) >= 3 && MatDun.left(S, matPick) > 0],
     ['get', 'startExpDungeon(', () => WonderProgress.entries(S).left > 0],
-    ['get', 'mirAsk(', () => Mirage.left(S) > 0],
+    ['get', 'mirEnter(', () => Mirage.left(S) > 0],
     ['get', /^skyFlightOpen\(/, () => Marks.isOpen('skyflight') && SkyFlight.due(S)],
     ['get', /^(?:gallopOpen|tglStart|tglBoss|tglLast)\(/, () => Marks.isOpen('gallop') && Gallop.due(S)],
     ['get', 'ladderGo(', () => Marks.today('arena')],
@@ -200,7 +203,7 @@ const Marks = {
     ['get', "guildGo('Beast')", () => Marks.beast()],
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
-  actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|fgTierUp|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
+  actUp: /^(syMake|syAll|\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|fgTierUp|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
   actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|blessLevel|claimQuest|claimContract|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   // empty open beds she can plant something in
   // friends' gardens still to water today; pulls paid by tickets or free pulls in hand
@@ -212,7 +215,7 @@ const Marks = {
   today(k) {
     const row = id => { const r = MustDo.list(S, level()).find(x => x.id === id); return !!r && !r.lock && !r.done; };
     if (k === 'material') return MatDun.due(S, level(), Date.now()) || MatDun.list.some(d => MatDun.fresh(S, d.id, stats().power, level())) || Marks.today('realms');
-    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.today('arcade') || Marks.isOpen('gallop') && Gallop.due(S); }
+    if (k === 'challenge') { const d = Challenge.due(S); return d.idle || d.pass || d.obj || d.task || Marks.stage() || Marks.isOpen('gallop') && Gallop.due(S); }
     if (k === 'team') return WonderProgress.entries(S).left > 0 || Marks.isOpen('mirage') && Mirage.due(S);
     if (k === 'arena') return Ladder.state(S, Date.now()).att > 0;
     if (k === 'contest') return Marks.isOpen('contest') && (contestDue(true) || contestDue('Brawl') || contestDue('Hunt') || !!Marks.duel());
@@ -322,7 +325,7 @@ const Marks = {
   awaken() { return Marks.slots(x => !Forge.awakenWhy(S, x) || !Forge.lines(S, x).length && !Forge.enchantWhy(S, x)); },
   forge() { return cityDue('upgrade') || Gems.anyBetter(S) || Marks.gemSynth() || Marks.awaken() || Marks.slots(x => !Forge.setWhy(S, x, Math.min(3, Forge.level(S, x)))); },
   fashion() { return Apparel.due(S) || Marks.isOpen('relics') && Relics.due(S) || Marks.isOpen('wings') && WingUp.due(S); },
-  synth() { return synthHubRows().some(r => r[3]); },
+  synth() { return SynthHub.due(S); },
   academy() { const W = WonderGear, g = W.guildState(S); return !!g && W.guildAcademy.some(a => (g.academy[a.key] || 0) < W.guildAcademyCap(g.lv) && g.contrib >= W.guildAcademyCost(g.academy[a.key] || 0)); },
   // On home the answers are kept until the save changes (`save()` calls `stale`) or for half a minute: home redraws its clocks every second and asking
   // every system each time cost ~50 ms on a late save.
