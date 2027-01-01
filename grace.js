@@ -175,7 +175,7 @@ function graceThankShow(got, eur) {
   if (!got || !Object.keys(got).length) return;
   resultShow({ title: 'Thank You!', kicker: 'Starlight Grace' + (eur ? ' · top-up ' + euroG(eur) : ''), win: true,
     body: `<p class="gr-thanks">Every top-up brings Grace Sigils. Raise the emblems of the guardian with them.</p><div class="gr-gains">${graceGainTiles(got)}</div>`,
-    buttons: [['Starlight Grace', 'gold', "graceOpen('" + (screen === 'cityBag' ? 'bag' : screen === 'topup' ? 'topup' : 'home') + "')"], ['Confirm', 'violet', '']] });
+    buttons: [['Starlight Grace', 'gold', "graceOpen('" + (screen === 'cityBag' ? 'bag' : screen === 'shop' && shopNow === 'bazaar' ? 'topup' : 'home') + "')"], ['Confirm', 'violet', '']] });
 }
 // ?debug=1 only: a test top-up of `eur` that pays the sigils (payment is not connected)
 function graceDebugTopup(eur = 25) {
