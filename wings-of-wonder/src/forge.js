@@ -158,7 +158,7 @@ function fgRoom(o) {
   const rail = o.rail, half = rail ? Math.ceil(rail.length / 2) : 0;
   gmLobby({ id: 'frg twg gml-side' + (o.id ? ' ' + o.id : ''), title: o.title, rib: 1, bg: o.bg, back: o.back || "go('home')", top: [[uiIcon('gold'), fgBank(S.gold)], [uiIcon('pearl'), fgBank(S.pearls || 0)], [uiIcon('prism'), fgBank(S.scales || 0)]],
     pic: `<div class="frg-sc">${rail ? `<div class="frg-side">${rail.slice(0, half).join('')}</div>` : ''}<div class="frg-mid${fgPop ? ' pop' : ''}">${o.mid}${fgFxHtml()}</div>${rail ? `<div class="frg-side">${rail.slice(half).join('')}</div>` : ''}</div>`,
-    frame: o.frame, barHtml: `<div class="fg-nav">${o.bar}</div>` }); fgPop = 0; fgFx = null;
+    frame: o.frame, barHtml: o.bar ? `<div class="fg-nav">${o.bar}</div>` : '' }); fgPop = 0; fgFx = null;
 }
 function fgFrame(page, mode, o, rail = null) {
   const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'], tabs = smithPages[page];

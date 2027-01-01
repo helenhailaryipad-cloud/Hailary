@@ -42,6 +42,7 @@ vm.runInContext(fs.readFileSync('src/crowdfight.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/guildhall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
@@ -1549,12 +1550,13 @@ vm.runInContext(`{
  if(G.roll(S,gwCtx(),t+7*864e5+36e5).due||S.social.mail.length!==mail+1)throw Error('Week pays once');
  if(!valid(S))throw Error('Save valid after the week');
  S=defaults();WonderGear.guildJoin(S,WonderGear.guildList[1].id);guildPage='War';go('cityGuild');
- if(!$('#main').innerHTML.includes('gw-board')||($('#main').innerHTML.match(/class="gw-fort/g)||[]).length!==9)throw Error('War map renders nine strongholds');
- if(!guildNav().includes("guildGo('War')"))throw Error('Guild bar opens Guild War');
- gwFort(4);gwRanking();gwMeritBoard();gwRewards();gwReport();gwRules();gwBuyAsk();
+ if(!$('#main').innerHTML.includes('gwar-land')||($('#main').innerHTML.match(/class="yl-tap gwl-f/g)||[]).length!==9||$('#main').innerHTML.includes('undefined')||$('#main').innerHTML.includes('NaN'))throw Error('War map renders nine strongholds');
+ if(!GYP_HOUSE.some(h=>h[7]==="guildGo('War')"))throw Error('The castle gate opens Guild War');if(GW_LAND.length!==9||GW_LAND.some(q=>q[2]<-640||q[2]+q[4]>1664||q[3]<0||q[3]+q[5]>1300))throw Error('Every stronghold above the golden bar');
+ {const o=S.gwar.own.slice();S.gwar.own=[S.gwar.own[0],0,S.gwar.own[2],2,-1,1,S.gwar.own[6],3,S.gwar.own[8]];guildWarRoom();const h=$('#main').innerHTML;if(!h.includes('gwl-s')||!h.includes('<path'))throw Error('Swords and roads');S.gwar.own=o}
+ for(let i=0;i<9;i++){gwFort(i);if($('#modalBody').innerHTML.includes('undefined'))throw Error('Stronghold '+i)}gwRanking();gwMeritBoard();gwReport();if($('#modalBody').innerHTML.includes('undefined'))throw Error('War windows');gwRules();gwBuyAsk();
  const w=S.gwar,i=[1,3,5,7].find(n=>GuildWar.reachable(w,0,n));if(i!==undefined){gwAttack(i);if(!gwPlay?.done)throw Error('War fight');gwStop()}
  gwPlay=null;guildWarRoom();gwHold();
- delete S.guild;guildWarRoom();if(!$('#main').innerHTML.includes('gw-join'))throw Error('No guild: join card');
+ delete S.guild;guildWarRoom();if(!$('#main').innerHTML.includes('guildFound()'))throw Error('No guild: join page');
  if(!valid(S))throw Error('Save valid after the war room');guildPage='Info';
 }`,context);
 vm.runInContext(`{
@@ -1592,7 +1594,7 @@ vm.runInContext(`{
  const bad=[{...v,pend:-1},{...v,claim:'x'},{...v,lots:[{...v.lots[0],item:'nope'}]},{...v,lots:[v.lots[0],v.lots[0]]},{...v,lots:[{...v.lots[0],lead:'kael',my:5}]},{...v,keys:'b'},[]];
  for(const x of bad)if(A.valid(x)||valid({...S,gauction:x}))throw Error('Bad auction save refused');
  // The room.
- S=defaults();r.guildJoin(S,r.guildList[0].id);if(!guildNav().includes("guildGo('Auction')"))throw Error('Guild bar opens the auction');
+ S=defaults();r.guildJoin(S,r.guildList[0].id);if(!String(showGuildYard).includes("guildGo('Auction')"))throw Error('The castle opens the auction');
  guildPage='Auction';go('cityGuild');if(!$('#main').innerHTML.includes('ga-empty'))throw Error('Empty auction');
  {const T0=JSON.stringify(S);S.guild.day=A.day();S.guild.dmg=r.guildBossHp(S);const x0=S.xp;guildClaimBoss();const R=r.guildRules;if(S.xp<=x0||!$('#modalBody').innerHTML.includes('EXP'))throw Error('Guild Beast gives hero EXP');const x1=S.xp;guildClaimBoss();if(S.xp!==x1)throw Error('Beast EXP once a day');S=JSON.parse(T0);modal('')}
  S.guild.day=A.day();S.guild.dmg=r.guildBossHp(S);r.guildBossClaim(S);guildAuctionRoom();
@@ -1637,7 +1639,7 @@ vm.runInContext(`{
  const g=n,bad=[{...g,took:V.withdrawDaily+1},{...g,day:'x'},{...g,items:[{...g.items[0],r:4}]},{...g,items:[{...g.items[0],tp:'nope'}]},{...g,items:[g.items[0],g.items[0]]},{...g,items:[{...g.items[0],e:21}]},{...g,log:[{t:1,who:'me',k:'gone',tp:'bow-t1',r:1}]},{...g,gid:''},[]];
  for(const b of bad)if(V.valid(b)||valid({...D,gvault:b}))throw Error('Bad warehouse save refused');
  // The room.
- S=defaults();r.guildJoin(S,r.guildList[0].id);if(!guildNav().includes("guildGo('Warehouse')"))throw Error('Guild bar opens the warehouse');
+ S=defaults();r.guildJoin(S,r.guildList[0].id);if(!GYP_HOUSE.some(h=>h[7]==="guildGo('Warehouse')"))throw Error('The castle opens the warehouse');
  guildPage='Warehouse';go('cityGuild');if(!$('#main').innerHTML.includes('gv-room')||!$('#main').innerHTML.includes('gvOpen('))throw Error('Warehouse page');
  const id=S.gvault.items[0].id;S.guild.contrib=1e5;gvOpen(id);if(!$('#modalBody').innerHTML.includes('Withdraw'))throw Error('Withdraw card');gvTake(id);if(S.gvault.items.some(i=>i.id===id))throw Error('Withdraw from the card');
  const p=r.addDrop(S,1,'bow',1);gvGo('give');if(!$('#main').innerHTML.includes('gvGive('+p.uid+')'))throw Error('Donate tab');gvGive(p.uid);if(!$('#modalBody').innerHTML.includes('Donate'))throw Error('Donate card');gvDonate(p.uid);
@@ -1678,7 +1680,7 @@ vm.runInContext(`{
   r.guildJoin(S,r.guildList[0].id);go('gathering');h=$('#main').innerHTML;if(!h.includes('gg-room')||!h.includes('gg-stage')||!h.includes('gg-fig me')||!h.includes('ggCheer()')||!h.includes('data-back'))throw Error('Live room');
   const xp=S.xp;ggCheer();if(S.gather.cheers!==1||!(S.xp>xp))throw Error('Cheer from the room');ggRules();if(!$('#modalBody').innerHTML.includes('Evening Gathering'))throw Error('Rules');$('#modal').close();
   Date.now=()=>d0+12*36e5;showGathering();h=$('#main').innerHTML;if(!h.includes('The guild gathers soon')||!h.includes('ggWait'))throw Error('Closed card');
-  Date.now=()=>t;guildPage='Info';go('cityGuild');h=$('#main').innerHTML;if(!h.includes('gg-banner')||!h.includes('ah-gbtn'))throw Error('Guild Info banner and Ally Help button');
+  Date.now=()=>t;guildPage='Info';go('cityGuild');h=$('#main').innerHTML;if(!h.includes('ghl-info')||!h.includes('guildSignNow()'))throw Error('Guild hall');
   if(!cityDue('clan'))throw Error('Home Guild dot while due');
  }finally{Date.now=RN;ggStop();go('home')}
 }`,context);
@@ -1801,7 +1803,7 @@ vm.runInContext(`{
  if(!Q.due(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Guild Quests due and save valid');
  go('guildQuests');if(!$('#main').innerHTML.includes('gq-card')||!$('#main').innerHTML.includes('Claim'))throw Error('Guild Quests room');
  gqTab='comm';showGuildQuests();if(!$('#main').innerHTML.includes('gq-comm'))throw Error('Guild Commission page');gqTab='daily';
- guildPage='Info';go('cityGuild');if(!$('#main').innerHTML.includes("go('guildQuests')"))throw Error('Guild nav opens Quests');
+ if(!String(showGuildYard).includes("go('guildQuests')"))throw Error('The castle opens Quests');
  const T=defaults(),t=Date.UTC(2026,11,2,23,30),e=Date.UTC(2026,11,2,0,10);W.guildJoin(T,'dawn');
  if(Q.boxClaim(T,0,e))throw Error('Chest needs guild activity');
  Q.tick(T,'dungeon',3,t);Q.tick(T,'pull',10,t);Q.tick(T,'summon',5,t);const a=Q.activity(T,t);
@@ -2467,14 +2469,14 @@ vm.runInContext(`
  for(const bad of [{id:'x'},{name:'<b>'},{role:5},{gold:9},{hits:4},{members:['nope']},{bought:{chest3:9}},{academy:{attack:999}},{academy:{nope:1}},{lv:99},{note:'<script>'},{box:9},{envSent:9},{skills:{atk:99}}])if(valid({...S,guild:{...S.guild,...bad}}))throw Error('Invalid guild accepted '+JSON.stringify(bad));
  // Screens: join list, Found window, the four pages, the Info tabs and leaving.
  S=defaults();openScreen('cityGuild');if(!$('#main').innerHTML.includes("guildJoinPick('dawn')")||!$('#main').innerHTML.includes('guildFound()'))throw Error('Join page');
- guildJoinPick('dawn');for(const p of ['Info','Academy','Beast']){guildGo(p);if(!$('#main').innerHTML.includes('gld-p-'+p.toLowerCase()))throw Error('Guild page '+p)}
- for(const t of ['Info','Member','Ranking','Envelope']){guildGo('Info',t);if(!$('#main').innerHTML.includes('gld-t-'+t.toLowerCase()))throw Error('Guild tab '+t)}
- guildGo('Info','Info');guildSignNow();if(!r.guildState(S).signed||!$('#main').innerHTML.includes('Guild Announcement'))throw Error('Sign in from Info');
- guildGo('Beast');guildStrike();if(r.guildState(S).hits!==1||!$('#main').innerHTML.includes('Divine Beast Drop'))throw Error('Challenge from the beast page');
+ guildJoinPick('dawn');for(const [p,c] of [['Info','ghl-info'],['Academy','gac'],['Beast','lby-gb']]){guildGo(p);if(!$('#main').innerHTML.includes(c)||$('#main').innerHTML.includes('undefined')||$('#main').innerHTML.includes('NaN'))throw Error('Guild page '+p)}guildGo('Info');
+ for(const t of ['Info','Member','Ranking','Envelope']){guildGo('Info',t);if(!$('#main').innerHTML.includes('ghl-'+t.toLowerCase())||$('#main').innerHTML.includes('undefined'))throw Error('Guild tab '+t)}
+ guildGo('Info','Info');guildSignNow();if(!r.guildState(S).signed||!$('#main').innerHTML.includes('Signed'))throw Error('Sign in from Info');
+ guildGo('Beast');guildStrike();if(r.guildState(S).hits!==1||!$('#main').innerHTML.includes('crw-box')||!gbPlay?.ev.some(e=>e.by==='foe'))throw Error('A challenge is a fight');gbEnd();if(!$('#main').innerHTML.includes('lby-gb'))throw Error('Back on the beast page');guildBeastPreview();guildBeastBoard();
  guildGo('Academy');guildPick='health';S.guild.contrib=1000;guildLearnNow();if(r.guildState(S).academy.health!==1)throw Error('Academy upgrade');
  guildGo('Info','Envelope');guildEnvOpen(r.guildEnvelopes(S)[0].id);if(!r.guildEnvelopes(S)[0].claimed)throw Error('Open envelope');
  if(!cityDrawerItems.some(x=>x[1]==='Guild'&&x[2]==='cityGuild'))throw Error('Home Guild icon');
- WonderGear.guildLeave(S);cityGuild();if(!$('#main').innerHTML.includes('Join a Guild'))throw Error('Leave');
+ WonderGear.guildLeave(S);cityGuild();if(!$('#main').innerHTML.includes('Join a guild'))throw Error('Leave');
 }
 `,context);
 console.log('PASS: Guild: join and found, old saves, fund and levels, sign-in chests, ranking, red envelopes, Guild Beast booking and gear, shop, academy, screens.');
@@ -4009,7 +4011,7 @@ vm.runInContext(`{
  while(G.project(v)){v.at=0;G.open(S,t)}if(v.b!==6||G.canBring(S,t)||!ok())throw Error('All built');
  for(const [x,y] of GYP_WAY)if(!GYP_NODE[x]||!GYP_NODE[y])throw Error('Way '+x+y);for(const x in GYP_NODE)if(gypPath('P',x).length<1||gypPath('P',x).at(-1)!==GYP_NODE[x])throw Error('Every place is reached: '+x);
  screen='home';guildPage='Castle';go('cityGuild');let h=$('#main').innerHTML;if(!h.includes('gyp')||!h.includes("guildGo('Academy')")||!h.includes('gypAbout()')||!h.includes('plc-map')||h.includes('undefined'))throw Error('Castle page');gypAbout();gypTalePop();gypRules();{const M=GYP_MASTER,b0=screen;if(Object.keys(M).join()!=='smith,tailor,cook'||Object.values(M).some(m=>!GYP_NODE[m[3]]||m[5].length<3||m[6].length!==3)||!h.includes("gypMaster('cook')"))throw Error('Masters of the castle');for(const [k,i,to] of [['smith',0,'cityForge'],['smith',2,'cityCraft'],['tailor',0,'sewing'],['tailor',2,'fashion'],['cook',0,'garden']]){go('cityGuild');gypDo(k,i);if(screen!==to||gypRet!==to)throw Error('Master '+k+' opens '+screen)}gypRet='';go('cityGuild');guildPage='Castle';cityGuild()}
- guildGo('Academy');if(!guildNav().includes("guildGo('Castle')"))throw Error('Every page leads back to the castle');
+ guildGo('Academy');if(!$('#main').innerHTML.includes("guildGo('Castle')")||!guildNav().includes("guildGo('Castle')"))throw Error('Every page leads back to the castle');
  r.guildLeave(S);if(!S.gyard)throw Error('An AI guild keeps the castle');r.guildJoin(S,'star',t);if(G.state(S,t).b!==1)throw Error('Another guild, another castle');
  if(G.valid({id:'x',at:1,b:9,c:0,cart:0,d:0,n:0})||!G.valid(undefined))throw Error('Validation');
  guildPage='Castle';S=JSON.parse(T0);go('home');

@@ -42,6 +42,7 @@ vm.runInContext(fs.readFileSync('src/ladder.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/brawl.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildquests.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildwar.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/guildhall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildauction.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/guildvault.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/gathering.js','utf8'),context);
