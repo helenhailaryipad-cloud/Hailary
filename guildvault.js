@@ -167,9 +167,9 @@ function guildVaultRoom() {
   save();
   if (!['store', 'give', 'log'].includes(gvTab)) gvTab = 'store';
   const sc = document.querySelector('.gv-list'), keep = sc ? sc.scrollTop : 0;
-  const tabs = `<div class="ga-tabs">${[['store', 'Warehouse'], ['give', 'Donate'], ['log', 'Log']].map(([k, n]) => `<button ${k === gvTab ? 'aria-current="page"' : ''} onclick="gvGo('${k}')">${denPlain}${n}</button>`).join('')}</div>`;
+const nav = guildNav([['casket', 'Store', "gvGo('store')", gvTab === 'store'], ['friends', 'Give', "gvGo('give')", gvTab === 'give'], ['report', 'Log', "gvGo('log')", gvTab === 'log'], ['book', 'Rules', 'gvRules()']]);
   const fam = R.gearGroups.includes(gvFam) ? gvFam : '', inFam = tp => !fam || R.gearGroup(tp) === fam;
-  const filter = `<div class="gv-fams">${[['', 'All'], ...R.gearGroups.map(g => [g, g])].map(([k, n]) => `<button ${k === fam ? 'aria-pressed="true"' : ''} onclick="gvFamPick('${k}')">${denPlain}${n}</button>`).join('')}</div>`;
+  const filter = `<div class="gv-fams">${[['', 'All'], ...R.gearGroups.map(g => [g, g.replace(' & Amulet', 's')])].map(([k, n]) => `<button ${k === fam ? 'aria-pressed="true"' : ''} onclick="gvFamPick('${k}')">${denPlain}${n}</button>`).join('')}</div>`;
   let bar, body;
   if (gvTab === 'store') {
     const list = v.items.filter(x => inFam(x.tp)).sort((a, b) => b.r - a.r || G.tierOf(b.tp) - G.tierOf(a.tp) || b.at - a.at);
@@ -187,8 +187,8 @@ function guildVaultRoom() {
       : '<p class="ga-note">Nothing yet.</p>';
   }
   $('#main').innerHTML = `<section class="satchel gld ga-room gv-room">
-  <div class="satchel-top"><strong>Guild Warehouse</strong>${sumChip(gvContrib(), S.guild.contrib || 0, 'Contribution')}<button class="ga-q" aria-label="Rules" onclick="gvRules()">${denPlain}?</button></div>
-  ${tabs}<div class="gv-bar">${bar}</div><div class="ga-list gv-list">${body}</div>${guildNav()}</section>`;
+  <div class="satchel-top"><strong>Guild Warehouse</strong>${sumChip(gvContrib(), S.guild.contrib || 0, 'Contribution')}</div>
+  <div class="gv-bar">${bar}</div><div class="ga-list gv-list">${body}</div>${nav}</section>`;
   const list = document.querySelector('.gv-list'); if (list && keep) list.scrollTop = keep;
 }
 function gvCard(entry, head, lines, why, btn) {

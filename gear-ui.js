@@ -1043,7 +1043,7 @@ function guildFoundNow(){
  const name=document.getElementById('guildName')?.value||'';
  if(typeof Profanity!=='undefined'&&Profanity.bad(name)){toast('This guild name is not allowed. Choose another one.');return}
  if(!WonderGear.guildCreate(S,name,guildCrestPick)){toast(S.gold<WonderGear.guildRules.createGold?'Not enough gold.':'Name: 3–16 letters or numbers.');return}
- WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Castle';guildTab='Info';cityGuild();toast('Guild founded!');
+ WonderGear.socialNote(S,'Founded the guild '+S.guild.name+'.');save();$('#modal').close();guildPage='Castle';guildTab='Info';cityGuild();
 }
 function guildLeaveAsk(){const g=S.guild,own=g.id==='own'&&g.role===0,name=esc(g.name);
  const lost=powerWithout({guild:undefined}),war=S.gwar?.merit||0;
@@ -1052,16 +1052,16 @@ function guildLeaveAsk(){const g=S.guild,own=g.id==='own'&&g.role===0,name=esc(g
   ['keep','Everything on your hero. Prisms from open auction bids come back.'],['know','No waiting: you can join another guild at once.'+(!own&&g.role===0?' '+folk(g.members[0]).name+' (AI) becomes Guild Master.':'')]],own?'Disband':'Leave',()=>guildLeaveNow(own?1:0),{no:own?'Keep it':'Stay'})}
 function guildLeaveNow(dis){const name=S.guild.name;WonderGear.guildLeave(S);WonderGear.socialNote(S,(dis?'Disbanded the guild ':'Left the guild ')+name+'.');save();$('#modal').close();cityGuild()}
 const gldClock=ms=>{const t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-function guildClaimNow(){if(WonderGear.guildClaimLead(S)){WonderGear.socialNote(S,'Became Guild Master of '+S.guild.name+'.');save();cityGuild();toast('You are the Guild Master now.')}}
+function guildClaimNow(){if(WonderGear.guildClaimLead(S)){WonderGear.socialNote(S,'Became Guild Master of '+S.guild.name+'.');save();cityGuild()}}
 setInterval(()=>{const el=document.querySelector('[data-gvac]');if(!el)return;const left=+el.dataset.gvac-Date.now();if(left<=0){if(screen==='cityGuild')cityGuild()}else el.textContent=gldClock(left)},1000);
-function guildSignNow(){if(WonderGear.guildSign(S)){save();cityGuild();toast('Signed in: +'+WonderGear.guildRules.signFund+' guild fund')}else toast('Already signed in today.')}
-function guildGive(kind){if(WonderGear.guildDonate(S,kind)){save();cityGuild();toast('Thank you for the donation!')}else toast(kind==='gold'?'No gold donations left today, or not enough gold.':'Already donated prisms today, or not enough prisms.')}
+function guildSignNow(){if(WonderGear.guildSign(S)){save();cityGuild()}}
+function guildGive(kind){if(WonderGear.guildDonate(S,kind)){save();cityGuild()}else toast(kind==='gold'?'No gold donations left today, or not enough gold.':'Already donated prisms today, or not enough prisms.')}
 function guildUpPop(){
  const r=WonderGear,g=r.guildState(S),R=r.guildRules,max=g.lv>=R.maxLevel,cost=r.guildUpFund(g.lv),can=g.role<=1;
  gldPop(`<h2>Guild Level ${g.lv}${max?'':' → '+(g.lv+1)}</h2>${max?'<p>The guild has reached the highest level.</p>':`<p>Members: ${r.guildCap(g.lv)} → <b>${r.guildCap(g.lv+1)}</b><br>Academy cap: Lv. ${r.guildAcademyCap(g.lv)} → <b>${r.guildAcademyCap(g.lv+1)}</b></p><p>Guild fund: <b>${fmt(g.fund)} / ${fmt(cost)}</b></p>
  ${can?`<div class="den-actions"><button class="den-gold" ${g.fund>=cost?'':'disabled'} onclick="guildUpNow()">${denPlain}Upgrade</button></div>`:'<p>Only the leader or an elder can upgrade. The AI leader upgrades as soon as the fund is full.</p>'}`}`);
 }
-function guildUpNow(){if(WonderGear.guildUpgrade(S)){save();$('#modal').close();cityGuild();toast('Guild level '+S.guild.lv+'!')}}
+function guildUpNow(){if(WonderGear.guildUpgrade(S)){save();$('#modal').close();cityGuild()}}
 function guildEditPop(kind){
  const g=WonderGear.guildState(S),R=WonderGear.guildRules,max=kind==='note'?R.noteMax:R.speakerMax;
  gldPop(`<h2>${kind==='note'?'Guild Announcement':'Edit Speaker'}</h2><p>${kind==='note'?'Every member sees it on the Info page.':'The line members see when someone signs in.'}</p><textarea id="guildText" maxlength="${max}" class="gld-name" rows="3">${esc(g[kind])}</textarea><div class="den-actions"><button class="den-gold" onclick="guildEditNow('${kind}')">${denPlain}Save</button></div>`);
@@ -1070,23 +1070,13 @@ function guildEditNow(kind){const t=document.getElementById('guildText')?.value|
 function guildBoxNow(i){const items=WonderGear.guildBoxClaim(S,i);if(!items){const b=WonderGear.guildActivity(S).boxes[i];toast(b.claimed?'Already opened today.':'Needs '+b.at+' sign-in activity.');return}save();cityGuild();bagArtVars();gldPop('<h2>Sign-in Chest</h2><div class="bag-gains">'+cloudItems(items)+'</div>')}
 function guildEnvOpen(id){
  const r=WonderGear,e=r.guildEnvelopes(S).find(x=>x.id===id);if(!e)return;
- if(!e.claimed&&!e.own){const got=r.guildEnvClaim(S,id);if(got){save();cityGuild();e.takers.push({id:'me',amount:got.amount});e.claimed=true;e.best=[...e.takers].sort((a,b)=>b.amount-a.amount)[0].id}}
- const unit=e.kind==='gold'?uiIcon('gold'):e.kind==='pearls'||e.kind==='wishes'?uiIcon('pearl'):gldIcon(3),who=t=>t.id==='me'?esc(heroNm()):folk(t.id).name+' <small>AI</small>';
- const sender=e.from==='me'?esc(heroNm()):folk(e.from).name+' <small>AI</small>';
- gldPop(`<div class="gld-env-pop"><div class="gld-env big"><i></i></div><h2>${sender}</h2><p>“${esc(e.note)}”</p>${e.claimed&&!e.own?`<p class="gld-env-got">You received <b>${unit} ${e.takers.find(t=>t.id==='me').amount}</b> ${e.kind}</p>`:''}
- <h3>Check Others' Luck · ${e.takers.length}/${e.shares}</h3><div class="gld-board">${e.takers.map(t=>`<div class="${t.id==='me'?'me':''}"><b>${t.id===e.best?'★':''}</b><span>${who(t)}</span><em>${unit} ${t.amount}</em></div>`).join('')}</div></div>`);
+ if(!e.claimed&&!e.own){const got=r.guildEnvClaim(S,id);if(got){save();cityGuild();e.takers.push({id:'me',amount:got.amount});e.claimed=true}}
+ const unit=ghCoin[e.kind](),mine=e.takers.find(t=>t.id==='me'),list=[...e.takers].sort((a,b)=>b.amount-a.amount);
+ popup(`<h2>${e.own?'Your gift':'Gift of '+folk(e.from).name}</h2><div class="ghl-got">${ghPouch(1)}${mine?`<b>${unit} +${fmt(mine.amount)}</b>`:''}<p>“${esc(e.note)}”</p></div><div class="lby-list ghl-dm">${list.map((t,i)=>`<div class="${t.id==='me'?'me':''}"><b>${i?'':wico('crown')}</b>${ghFace(t.id)}<span>${ghName(t.id)}</span><em>${fmt(t.amount)}</em></div>`).join('')}</div>`);
 }
-function guildEnvRecords(){
- const r=WonderGear,list=r.guildEnvelopes(S),mine=list.filter(e=>e.claimed&&!e.own),sent=list.filter(e=>e.own);
- gldPop(`<h2>Surprise Bag Records</h2><div class="gld-board">${mine.map(e=>`<div><b>⬇</b><span>From ${folk(e.from).name} <small>AI</small></span><em>${e.takers.find(t=>t.id==='me').amount} ${e.kind}</em></div>`).join('')}${sent.map(e=>`<div class="me"><b>⬆</b><span>You sent a Surprise Bag</span><em>${e.total} prisms</em></div>`).join('')||''}${mine.length+sent.length?'':'<p>No bags opened or sent today.</p>'}</div>`);
-}
-function guildEnvSendAsk(){const R=WonderGear.guildRules,g=WonderGear.guildState(S);gldPop(`<h2>Send Surprise Bag</h2><p>${R.envCost} prisms shared out among ${R.envShares} guild members. You gain +${R.envGain} contribution and the guild fund +${R.envCost}.</p><p>Sent today: ${g.envSent}/${R.envSendMax}</p><div class="den-actions"><button class="den-gold" ${g.envSent<R.envSendMax&&S.scales>=R.envCost?'':'disabled'} onclick="guildEnvSendNow()">${denPlain}Send · ${R.envCost} prisms</button></div>`)}
-function guildEnvSendNow(){if(WonderGear.guildEnvSend(S)){save();$('#modal').close();cityGuild();toast('Surprise Bag sent!')}else toast('Not enough prisms, or three bags sent today.')}
-function guildStrike(){
- const dmg=WonderGear.guildHit(S);if(dmg===null){toast(WonderGear.guildState(S).reserved?'No challenges left today, or the beast is down.':'Book the beast first.');return}
- save();cityGuild();const stage=document.querySelector('.gld-boss-art');if(stage?.insertAdjacentHTML){stage.classList.add('hit');stage.insertAdjacentHTML('beforeend',`<b class="gld-dmg">-${fmt(dmg)}</b>`)}
-}
-function guildReserveNow(){if(WonderGear.guildReserve(S)){save();cityGuild();toast('The Guild Beast is booked for today!')}else toast('Only the leader books the beast, for '+WonderGear.guildRules.reserveFund+' guild fund.')}
+function guildEnvSendAsk(){const R=WonderGear.guildRules;popup(`<h2>Send a gift</h2><div class="ghl-got">${ghPouch(0)}<p>${R.envShares} members share it. Your guild gets +${R.envCost} fund, you +${R.envGain} contribution.</p></div><div class="den-actions"><button class="den-gold" onclick="guildEnvSendNow()">${denPlain}${R.envCost} ${uiIcon('prism')}</button></div>`)}
+function guildEnvSendNow(){if(WonderGear.guildEnvSend(S)){save();$('#modal').close();cityGuild()}else toast(S.scales<WonderGear.guildRules.envCost?'Not enough prisms.':'Three gifts sent today. More after 00:00 UTC.')}
+function guildReserveNow(){if(WonderGear.guildReserve(S)){save();cityGuild()}else toast('Only the leader books the beast, for '+WonderGear.guildRules.reserveFund+' guild fund.')}
 function guildClaimBoss(){
  const r=WonderGear.guildBossClaim(S);if(!r)return;if(r.extra){save();cityGuild();bagArtVars();resultShow({win:true,title:r.levels[r.levels.length-1]+' Beast beaten!',kicker:'Guild Beast · won together',stars:null,body:`<div class="bag-gains"><span class="bag-gain" style="--rarity:#ffcf5a">${gldIcon(5)}<b>+${r.coins}</b><small>Guild coins</small></span>${cloudItems(r.items)}</div>`,buttons:[['Collect','gold','']]});return}
  const R=WonderGear.guildRules,xp=gain(0,0,Math.round(R.bossXp+R.bossXpPerLv*level())).xp;save();cityGuild();bagArtVars();const q=WonderGear.gearRanks[r.quality];
@@ -1094,82 +1084,24 @@ function guildClaimBoss(){
 }
 function guildBeastRules(){const R=WonderGear.guildRules;howPop('Guild Beast',[[howPic(guildBossArt),'One beast a day','Of the tier you have reached.'],[(guildArtVars(),gldIcon(4).replace('style="','style="width:56px;')),R.bossHits+' challenges each','The whole guild brings it down.'],[uiIcon('gift'),'Same reward for all','Strike once and it is yours, with hero EXP.'],[`<img class="hw-img" src="${artPath('garden-d-feast')}" alt="">`,'It rises again','Calm, Fierce, Ancient: more gifts. A full Guild Feast helps.']],'Your own guild books it for '+fmt(R.reserveFund)+' fund · resets 00:00 UTC.')}
 function guildBeastPreview(){
- const r=WonderGear,t=r.guildBeastTier(S);bagArtVars();
- gldPop(`<h2>Reward Preview</h2><div class="gld-board gld-prev">${r.guildBossRank.map(x=>{const q=r.gearRanks[x.rank];return `<div><b>All</b><span><i style="color:${q.color}">T${t} ${q.name} gear</i> · ${Object.entries(x.items).map(([id,n])=>r.bagItemById[id].name+' ×'+n).join(', ')} · ${r.guildRules.bossCoins} coins</span></div>`}).join('')}${r.guildBeastLevels.slice(1).map(x=>`<div><b>${x.name}</b><span>${Object.entries(x.items).map(([id,n])=>r.bagItemById[id].name+' ×'+n).join(', ')} · ${x.coins} coins</span></div>`).join('')}</div><p>Everyone who struck once gets every level the guild reaches.</p>`);
+ const r=WonderGear,t=r.guildBeastTier(S),q=r.gearRanks[r.guildBossRank[0].rank],its=(x,c)=>Object.entries(x).map(([id,n])=>bagGain({kind:'item',id,n})).join('')+`<span class="bag-gain" style="--rarity:#ffcf5a">${gldIcon(5)}<b>+${c}</b></span>`;bagArtVars();
+ popup(`<h2>Gifts</h2>${gwGoals([['Calm',`<span class="bag-gain" style="--rarity:${q.color}">${gearArt({slot:'bow',tier:t})}<b>T${t}</b></span>`+its(r.guildBossRank[0].items,r.guildRules.bossCoins)],...r.guildBeastLevels.slice(1).map(x=>[x.name,its(x.items,x.coins)])])}<p>Strike once: everything the guild beats is yours too. The gear is one ${q.name} piece and hero EXP comes with it.</p>`);
 }
 function guildLearnNow(){if(WonderGear.guildLearn(S,guildPick)){save();cityGuild()}else toast('Not enough contribution, or the guild level caps this stat.')}
 function guildAcademyValue(a,n){const v=Math.round(n*a.step*100)/100;return '+'+fmt(v)+(WonderGear.percentKeys.has(a.key)?'%':'')}
-// Bottom bar of the guild room; Guild War (guildwar.js) draws it too.
-function guildNav(){return `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to the castle" onclick="guildGo('Castle')">‹</button>${[['Info','Info',0],['Academy','Academy',6],['Beast','Guild Beast',4],['War','Guild War',-1],['Auction','Auction',-2],['Warehouse','Warehouse',-3],['Shop','Shop',7]].map(([p,n,i])=>`<button ${p===guildPage?'aria-current="page"':''} onclick="guildGo('${p}')">${denPlain}${i===-1?`<img class="gld-ico gw-navico" src="${artPath('gwar-keep')}" alt="">`:i===-2?`<span class="gld-ico ga-navico">${bagIcon('chest3')}</span>`:i===-3?`<span class="gld-ico ga-navico gv-navico">${bagIcon('gearbox')}</span>`:gldIcon(i)}${n}${p==='War'&&typeof GuildWar!=='undefined'&&GuildWar.due(S)||p==='Auction'&&typeof GuildAuction!=='undefined'&&GuildAuction.due(S)?'<i class="gld-dot gw-dot"></i>':''}</button>`).join('')}<button class="gld-quests" onclick="gqTab='daily';go('guildQuests')">${denPlain}<span class="gld-ico ga-navico">${wico('quest')}</span>Quests${typeof GuildQuests!=='undefined'&&GuildQuests.due(S)?'<i class="gld-dot"></i>':''}</button></div>`}
+// The guild's pages: castle (guildyard.js), journey, war, auction, warehouse have files of their own; hall, academy and beast are in guildhall.js
 function cityGuild(){
  if(S.guild&&WonderGear.guildVisit(S))save();
- const r=WonderGear,g=r.guildState(S),R=r.guildRules;guildArtVars();bagArtVars();
- const wallet=g?sumChip(gldIcon(5),g.coins,'Guild coins')+sumChip(gldIcon(1),g.contrib,'Contribution'):sumChip(uiIcon('gold'),S.gold,'Gold');
- if(!g){
-  const rows=r.guildList.map(t=>{const lv=r.guildLevel(t.exp).lv;return `<div class="gld-row">${gldCrest(t.crest)}<div><b>${t.name}</b><small>Lv. ${lv} · ${t.members.length+1}/${r.guildCap(lv)} members · AI guild${t.away?'<br><b style="color:#b06a00">Guild Master away: the seat is free</b>':''}</small></div><button class="den-gold" onclick="guildJoinPick('${t.id}')">${denPlain}Join</button></div>`}).join('');
-  $('#main').innerHTML=`<section class="satchel gld gld-p-join" style="background-image:url('${artPath('comp-guild-hall')}')"><div class="satchel-top"><strong>Guild</strong>${wallet}</div>
-  <div class="gld-card"><h2>Join a Guild</h2><p>Guild members sign in, donate, study at the Academy and fight the Guild Beast together. Everyone else here is an AI adventurer.</p>${rows}<button class="den-gold gld-found" onclick="guildFound()">${denPlain}${gldCrest(guildCrestPick)}Found a Guild</button></div>
-  <div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button></div></section>`;
-  return;
- }
- if(guildPage==='Castle'&&typeof showGuildYard==='function')return showGuildYard();
- if(guildPage==='Journey'&&typeof showCaravan==='function')return showCaravan();
- if(guildPage==='War'&&typeof guildWarRoom==='function')return guildWarRoom();
- if(guildPage==='Auction'&&typeof guildAuctionRoom==='function')return guildAuctionRoom();
- if(guildPage==='Warehouse'&&typeof guildVaultRoom==='function')return guildVaultRoom();
- if(!['Info','Academy','Beast'].includes(guildPage))guildPage='Info';
- if(!['Info','Member','Ranking','Envelope'].includes(guildTab))guildTab='Info';
- const vacIn=r.guildClaimIn(S),vac=vacIn!==null,leader=g.role===0?esc(heroNm()):vac?'No active Guild Master':folk(g.members[0]).name+' <small>AI</small>',cap=r.guildCap(g.lv);
- let body='',tabs='';
- if(guildPage==='Info'){
-  tabs=`<div class="gld-tabs">${[['Info','Info'],['Member','Member'],['Ranking','Ranking'],['Envelope','Red Envelope']].map(([k,n])=>`<button ${k===guildTab?'aria-current="page"':''} onclick="guildGo('Info','${k}')">${denPlain}${n}${k==='Envelope'&&r.guildEnvelopes(S).some(e=>!e.claimed&&!e.own)?'<i class="gld-dot"></i>':''}</button>`).join('')}</div>`;
-  if(guildTab==='Info'){
-   const act=r.guildActivity(S),up=g.lv<R.maxLevel?r.guildUpFund(g.lv):0;
-   const box=(b,i)=>`<button class="gld-box ${b.claimed?'open':b.ready?'ready':''}" onclick="guildBoxNow(${i})">${denPlain}${bagIcon(i?'chest2':'chest1')}<small>${b.claimed?'✓':b.at}</small></button>`;
-   const card=(name,val,icon)=>`<div class="gi-card">${icon}<small>${name}</small><b>${val}</b></div>`;
-   body=`<div class="gi-body"><div class="gi-stage"><div class="gi-banner">${gldCrest(g.crest)}<b>${esc(g.name)}</b></div>
-    <div class="gi-sign"><button class="gi-signbtn ${g.signed?'done':''}" onclick="guildSignNow()">${denPlain}${gldIcon(1)}<b>${g.signed?'Signed':'Sign-in'}</b></button><i class="gld-bar"><u style="width:${Math.min(100,act.points/r.guildSignBoxes[1].at*100)}%"></u><em>${act.points}</em></i>${act.boxes.map(box).join('')}</div></div>
-    <div class="gi-panel"><div class="gi-lead"><span>${warIcon(7)}<b>${leader}</b></span><button class="gi-up" onclick="guildUpPop()">${denPlain}Guild Level: <b>${g.lv}</b>${g.lv<R.maxLevel?'<i>↑</i>':''}</button></div>
-    ${vac?`<div class="gi-vac"><span>${wico('crown')} The Guild Master has been away for ${R.awayDays}+ days. The seat is free.</span>${vacIn?`<button disabled>${denPlain}Take the lead in <b data-gvac="${Date.now()+vacIn}">${gldClock(vacIn)}</b></button>`:`<button class="den-gold" onclick="guildClaimNow()">${denPlain}Become Guild Master</button>`}</div>`:''}
-    ${typeof gatherBanner==='function'?`<div class="gi-extra">${gatherBanner()}${typeof allyHelpButton==='function'?allyHelpButton():''}${typeof glfButtons==='function'?glfButtons():''}</div>`:''}
-    <div class="gi-note"><h3>Guild Announcement${g.role<=1?`<button class="gi-edit" onclick="guildEditPop('note')">${denPlain}✎</button>`:''}</h3><p>${esc(g.note)}</p></div>
-    <div class="gi-cards">${card('Guild Fund',fmt(g.fund),gldIcon(2))}${card('Guild Members',(g.members.length+1)+'/'+cap,gldIcon(1))}${card('Guild Power',gldPower(r.guildPower(S)),gldIcon(4))}${card('Upgrade Funds',up?gldPower(g.fund)+'/'+gldPower(up):'Max',gldIcon(0))}</div>
-    <div class="gi-speak"><span>${wico('horn')}</span><p>${esc(g.speaker)}</p>${g.role<=1?`<button onclick="guildEditPop('speaker')">${denPlain}Edit Speaker</button>`:''}</div>
-    <div class="gi-give"><button onclick="guildGive('gold')" ${g.gold<R.goldTimes&&S.gold>=R.goldDonate?'':'disabled'}>${denPlain}${gldIcon(2)}Donate ${fmt(R.goldDonate)} gold <small>${R.goldTimes-g.gold}/${R.goldTimes}</small></button><button onclick="guildGive('gems')" ${g.gems<R.gemTimes&&S.scales>=R.gemDonate?'':'disabled'}>${denPlain}${gldIcon(3)}Donate ${R.gemDonate} prisms <small>${R.gemTimes-g.gems}/${R.gemTimes}</small></button></div>
-    <p class="gld-foot"><button class="gld-leave" onclick="guildLeaveAsk()">${denPlain}${g.id==='own'&&g.role===0?'Disband guild':'Leave guild'}</button>Guild chat: Home → chat → Guild</p></div></div>`;
-  }else if(guildTab==='Member'){
-   const today=id=>[...(g.id+id+g.day)].reduce((h,c)=>(h*31+c.charCodeAt(0))%997,7)%120;
-   const rows=[{id:'me',role:g.role},...g.members.map((id,i)=>({id,role:g.role===0||vac&&g.id==='own'?(i===0?1:2):(i===0?0:i===1?1:2)}))].map(m=>m.id==='me'
-    ?`<div class="gld-row me">${portrait('reina')}<div><b>${esc(heroNm())}</b><small>Lv. ${level()} · ${r.guildRoles[m.role]} · Power ${gldPower(stats().power)} · Online</small></div><em>${g.contrib}</em></div>`
-    :`<div class="gld-row">${folkFace(m.id)}<div><b>${folk(m.id).name} <small>AI</small></b><small>Lv. ${folkLevel(m.id)} · ${r.guildRoles[m.role]} · Power ${gldPower(r.guildFolkPower(m.id,g.lv))} · ${m.role===0&&vac?'Away '+(r.guildList.find(t=>t.id===g.id)?.away||R.awayDays)+'+ days':folkStatus(m.id).text}</small></div><em>${today(m.id)}</em></div>`).join('');
-   body=`<div class="gld-card"><h2>Members <small>${g.members.length+1}/${cap}</small></h2><p class="gld-cols"><span>Member</span><span>Contribution today</span></p>${rows}</div>`;
-  }else if(guildTab==='Ranking'){
-   body=`<div class="gld-card"><h2>Guild Ranking <small>by Guild Power</small></h2>${r.guildRanking(S).map(x=>`<div class="gld-row gld-rank ${x.mine?'me':''}"><b class="gld-no">${x.rank}</b>${gldCrest(x.crest)}<div><b>${esc(x.name)}${x.mine?'':' <small>AI</small>'}</b><small>Lv. ${x.lv} · ${x.members} members</small></div><em>${gldPower(x.power)}</em></div>`).join('')}</div>`;
-  }else{
-   const envs=r.guildEnvelopes(S);
-   body=`<div class="gld-card gld-envs"><h2>Red Envelope<button class="gi-rec" onclick="guildEnvRecords()">${denPlain}Surprise Bag Records</button></h2><div class="gld-env-grid">${envs.map(e=>{const from=e.from==='me'?esc(heroNm()):folk(e.from).name;
-    return `<button class="gld-envc ${e.claimed?'claimed':''}" onclick="guildEnvOpen('${e.id}')">${denPlain}<div class="gld-env"><i></i></div><b>${from}${e.from==='me'?'':' <small>AI</small>'}</b><small>“${esc(e.note)}”</small><em>${e.own?'Sent by you':e.claimed?'Claimed · Check Others\' Luck':'Open · '+e.left+' left'}</em></button>`}).join('')}</div>
-    <button class="den-gold gld-found" onclick="guildEnvSendAsk()">${denPlain}${gldIcon(3)}Send Surprise Bag</button></div>`;
-  }
- }else if(guildPage==='Academy'){
-  const acCap=r.guildAcademyCap(g.lv),a=r.guildAcademy.find(x=>x.key===guildPick)||r.guildAcademy[0],lv=g.academy[a.key]||0,cost=r.guildAcademyCost(lv),top=lv>=acCap;
-  body=`<div class="gld-card gld-acad"><h2>Guild Academy <small>Cap Lv. ${acCap} at guild Lv. ${g.lv}</small></h2><div class="gld-acgrid">${r.guildAcademy.map(x=>`<button class="${x.key===a.key?'on':''}" onclick="guildPick='${x.key}';cityGuild()">${denPlain}${statIcon(x.key,'gld-stat')}<b>${x.name}</b><small>Lv.${g.academy[x.key]||0}</small></button>`).join('')}</div></div>
-  <div class="gld-acdetail">${statIcon(a.key,'gld-stat')}<div><b>${a.name} Lv.${lv}</b><small>Basic ${a.name} ${guildAcademyValue(a,lv)}</small><small>${top?'Raise the guild level to study further':'Next Level: '+guildAcademyValue(a,lv+1)}</small></div><div class="gld-accost"><span>${gldIcon(1)}<b class="${g.contrib>=cost?'':'low'}">${gldPower(g.contrib)}</b>/${gldPower(cost)}</span>${!top&&g.contrib<cost?`<button class="den-gold" onclick="guildGo('Info','Info')">${denPlain}Donate</button>`:`<button class="den-gold" ${top?'disabled':''} onclick="guildLearnNow()">${denPlain}${top?'Max for now':'Upgrade'}</button>`}</div></div>`;
- }else if(guildPage==='Beast'){
-  const b=r.guildBoss(S),name=m=>m.id==='me'?esc(heroNm()):folk(m.id).name+' <small>AI</small>',red=r.gearRanks[3];
-  const drop=['bow','armor','crown','necklace','boots'].map(slot=>`<span class="gld-drop" style="--rarity:${red.color}">${gearArt({slot,tier:b.tier})}<small>T${b.tier}</small></span>`).join('');
-  const reserve=b.reserved?`<button class="den-gold" disabled>${denPlain}Booked ✓</button>`:`<button class="den-gold" ${g.role===0&&g.fund>=R.reserveFund?'':'disabled'} onclick="guildReserveNow()">${denPlain}Reservation Open · ${R.reserveFund} fund</button>`;
-  body=`<div class="gld-card gld-bossroom"><h2>T${b.tier} Guild Beast<button class="gi-rec" onclick="guildBeastRules()">${denPlain}?</button></h2><div class="gld-boss-art">${artImage(guildBossArt,'Guild Beast')}</div>
-  <div class="glf-lv">${r.guildBeastLevels.map((x,i)=>`<span class="${b.level>i?'won':b.level===i?'on':''}">${b.level>i?'✓ ':''}${x.name}</span>`).join('')}</div>
-  <i class="gld-bar boss"><u style="width:${b.barLeft/b.barHp*100}%"></u><em>${!b.reserved?'Not booked yet':b.all?'All three beaten!':gldPower(b.barLeft)+' / '+gldPower(b.barHp)}</em></i>
-  <div class="gld-dropbox"><h3>Divine Beast Drop</h3><div>${drop}</div><p>Strike once: the same reward for everyone</p></div>
-  <div class="den-actions gld-beastbtns">${reserve}${b.pays?`<button class="den-gold" onclick="guildClaimBoss()">${denPlain}Claim reward</button>`:''}${b.all?(b.pays?'':`<button class="den-gold" disabled>${denPlain}${g.dmg?'All rewards claimed':'You did not attack'}</button>`):`<button class="den-gold" ${!b.reserved||b.hits>=R.bossHits?'disabled':''} onclick="guildStrike()">${denPlain}Conduct challenge · ${R.bossHits-b.hits}/${R.bossHits}</button>`}</div>
-  <p class="gld-when">${typeof GuildLife!=='undefined'?`<button class="gi-rec" onclick="guildFeastPop()">${denPlain}Feast: damage +${Math.round((GuildLife.mul(S)-1)*100)}%</button> `:''}<button class="gi-rec" onclick="guildBeastPreview()">${denPlain}Reward Preview</button></p>
-  <div class="gld-board">${b.board.map((m,i)=>`<div class="${m.id==='me'?'me':''}"><b>${m.dmg>0?'✓':'·'}</b><span>${name(m)}</span><em>${gldPower(m.dmg)}</em></div>`).join('')}</div></div>`;
- }
- warArtVars();
- const nav=guildNav();
- $('#main').innerHTML=`<section class="satchel gld gld-p-${guildPage.toLowerCase()} ${tabs?'gld-tabbed':''} gld-t-${guildTab.toLowerCase()}" style="background-image:url('${artPath('comp-guild-hall')}')"><div class="satchel-top"><strong>Guild</strong>${wallet}</div>${body}${tabs}${nav}</section>`;
+ const g=WonderGear.guildState(S);guildArtVars();bagArtVars();warArtVars();
+ if(!g)return guildJoinPage();
+ if(guildPage==='Castle')return showGuildYard();
+ if(guildPage==='Journey')return showCaravan();
+ if(guildPage==='War')return guildWarRoom();
+ if(guildPage==='Auction')return guildAuctionRoom();
+ if(guildPage==='Warehouse')return guildVaultRoom();
+ if(guildPage==='Academy')return guildAcademy(g);
+ if(guildPage==='Beast')return guildBeastPage(g);
+ guildPage='Info';if(!['Info','Member','Ranking','Envelope'].includes(guildTab))guildTab='Info';guildHall(g);
 }
 
 // ---- Star Duel (rules: WonderGear.duel*). Sky Contest -> Star Duel; contestPage 'Duel', tab in duelTab. -------------

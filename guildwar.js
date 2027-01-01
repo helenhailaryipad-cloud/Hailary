@@ -226,10 +226,11 @@ const GuildWar = {
 // ==== GUILDWAR_UI =======================================================================================================
 // Shown inside the Guild room as guildPage 'War' (screen cityGuild). Fight playback in gwPlay.
 let gwPlay = null, gwTimer = 0;
-// Island tops on gwar-map (x / y % of the picture, measured on the painting); the board shows rows GW_CROP of it.
-const GW_SPOTS = [[16, 17], [48, 23], [84, 18], [15, 42], [49, 45], [84, 42], [15, 64], [49, 72], [82, 64]];
-const GW_CROP = { top: 7, height: 80 };
-const gwY = y => (y - GW_CROP.top) / GW_CROP.height * 100;
+// The land of the war (2027-01-01): one painting that fills the window like every place (plcRoom, yard.js). Every stronghold in points of #ydMap (1024 x 1536, x may lie below 0 or above 1024):
+// [name x, y, tap box x, y, w, h, where the swords stand x, y]
+const gwPt = (x, y) => [Math.round((x * .86 + 100.5) * 1.6 - 640), Math.round(y * .86 * 1.6)];   // measured on the land as first painted (1440 x 960); it stands a little smaller in more sky now
+const GW_LAND = [[235, 246, 85, 85, 295, 190, 235, 96], [714, 232, 560, 8, 305, 235, 604, 92], [1198, 246, 1048, 85, 298, 190, 1198, 96], [236, 556, 48, 306, 376, 265, 332, 322], [715, 566, 440, 238, 552, 348, 560, 282],
+  [1216, 556, 1044, 288, 344, 285, 1134, 330], [236, 806, 88, 645, 298, 185, 236, 652], [716, 838, 462, 618, 505, 245, 640, 640], [1198, 806, 1050, 645, 308, 185, 1198, 652]].map(f => [...gwPt(f[0], f[1]), ...gwPt(f[2], f[3]), f[4] * 1.376, f[5] * 1.376, ...gwPt(f[6], f[7])]);
 const gwN = n => (typeof fmt === 'function' ? fmt(n) : String(n));
 function gwStop() { if (gwTimer) { clearInterval(gwTimer); gwTimer = 0; } }
 function gwPop(html) { popup(`<div class="gw-pc">${html}</div>`); $('#modal').classList.add('bw-pop', 'sk-pop'); }
@@ -250,7 +251,7 @@ function gwGuild(v, g) {
   return { name: t ? t.name : 'Wandering Host', crest: t ? t.crest : 0, col: GuildWar.cols[g], ai: true };
 }
 const gwName = (v, g) => { const x = gwGuild(v, g); return esc(x.name) + (x.ai ? ' <small class="gw-ai">AI</small>' : ''); };
-const gwCrest = (v, g) => { const x = gwGuild(v, g); return x.crest === null ? '<i class="gw-wild">☁</i>' : gldCrest(x.crest); };
+const gwCrest = (v, g) => { const x = gwGuild(v, g); return x.crest === null ? '<i class="gw-wild">☁</i>' : `<i class="gwl-c" style="--c:${x.col}">${gldCrest(x.crest)}</i>`; };
 function gwLeft(t) { const s = Math.max(0, Math.floor(t / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm'; }
 const gwMerit = n => `<span class="gw-merit"><i>⚔</i>${n === undefined ? '' : '<b>' + gwN(n) + '</b>'}</span>`;
 function gwPrizes(coins, items) {
@@ -258,56 +259,38 @@ function gwPrizes(coins, items) {
   return (coins ? `<span class="bag-gain" style="--rarity:#ffd86b">${gldIcon(5)}<b>+${gwN(coins)}</b></span>` : '') + warPrizes(items || {});
 }
 function gwFace(d) { return d.warden ? `<img class="gw-face beast" src="${artPath(d.art)}" alt="">` : `<img class="gw-face" src="${artPath('arena-face-' + d.fig)}" alt="">`; }
-function gwNav() {
-  return typeof guildNav === 'function' ? guildNav() : `<div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to the guild" onclick="guildGo('Info')">‹</button></div>`;
-}
+function gwClock() { return gwLeft(GuildWar.weekEnds() - Date.now()); }
 function guildWarRoom() {
   guildArtVars(); bagArtVars(); warArtVars();
   if (gwPlay && !gwPlay.done && S.guild) return gwFinish();   // she left in the middle: the result now
   gwStop();
-  if (!S.guild) {
-    $('#main').innerHTML = `<section class="satchel gw gw-none" style="--gw-map:url('${artPath('gwar-map')}')"><div class="satchel-top"><strong>Guild War</strong></div>
-    <div class="gw-join"><img src="${artPath('gwar-keep')}" alt=""><h2>Guild War</h2><p>Every week the guilds fight for nine strongholds in the sky. Join a guild or found your own to take part.</p>
-    <button class="den-gold" onclick="guildGo('Info')">${denPlain}Find a guild</button></div>
-    <div class="satchel-nav well-nav gld-nav"><button data-back aria-label="Back to the guild" onclick="guildGo('Info')">‹</button></div></section>`;
-    return;
-  }
-  const v = gwState(), F = GuildWar.forts, order = GuildWar.guildOrder(v), rank = order.indexOf(0) + 1, left = GuildWar.left(v), held = GuildWar.points(v, 0);
-  const at = i => ({ x: GW_SPOTS[i][0], y: gwY(GW_SPOTS[i][1]) });
+  if (!S.guild) { guildPage = 'Info'; return cityGuild(); }
+  const v = gwState(), F = GuildWar.forts, left = GuildWar.left(v), gift = v.claim !== GuildWar.day(), hold = GuildWar.holdReward(v);
+  // roads: golden where both ends are hers, white where she can go on
   const roads = GuildWar.links.map(([a, b]) => {
-    const p = at(a), q = at(b), same = v.own[a] === v.own[b] && v.own[a] >= 0, push = GuildWar.reachable(v, 0, a) && v.own[b] === 0 || GuildWar.reachable(v, 0, b) && v.own[a] === 0;
-    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${same ? 'lit' : push ? 'push' : ''}" style="--c:${same ? gwGuild(v, v.own[a]).col : '#fff'}"/>`;
+    const own = v.own[a] === 0 && v.own[b] === 0, push = v.own[b] === 0 && GuildWar.reachable(v, 0, a) || v.own[a] === 0 && GuildWar.reachable(v, 0, b); if (!own && !push) return '';
+    const p = GW_LAND[a], q = GW_LAND[b], across = Math.abs(p[1] - q[1]) < 200, X = (f, o) => across ? (f[0] < o[0] ? f[2] + f[4] : f[2]) : f[0], Y = (f, o) => across ? f[1] - 90 : f[1] < o[1] ? f[1] + 44 : f[3] + 20;
+    const x1 = X(p, q), y1 = Y(p, q), x2 = X(q, p), y2 = Y(q, p); return `<path class="${own ? 'own' : ''}" d="M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + (across ? 34 : 0)} ${x2} ${y2}"/>`;
   }).join('');
   const forts = F.map((f, i) => {
-    const o = v.own[i], g = gwGuild(v, o), p = at(i), can = GuildWar.reachable(v, 0, i), pips = f.gate === undefined && o !== 0 ? Array.from({ length: f.def }, (_, k) => `<i class="${k < v.fell[i] ? 'down' : ''}"></i>`).join('') : '';
-    return `<button class="gw-fort ${f.gate !== undefined ? 'gate' : ''} ${i === 4 ? 'heart' : ''} ${o === 0 ? 'mine' : ''} ${can ? 'reach' : ''}" style="left:${p.x}%;top:${p.y}%;--c:${g.col}" aria-label="${esc(f.name)}" onclick="gwFort(${i})">${denPlain}
-     <i class="gw-glow"></i><img src="${artPath('gwar-keep')}" alt="" draggable="false"><i class="gw-flag"></i>${can ? '<em class="gw-sword">⚔</em>' : ''}
-     <b class="gw-tag">${gwCrest(v, o)}<span>${esc(f.name)}</span></b><small class="gw-val">+${f.val}/h${pips ? `<span class="gw-pips">${pips}</span>` : ''}</small></button>`;
+    const q = GW_LAND[i], o = v.own[i], can = GuildWar.canAttack(v, i);
+    return `<button class="yl-tap gwl-f" style="${ydPct(q[2], q[3])};width:${(q[4] / 10.24).toFixed(2)}%;height:${(q[5] / 15.36).toFixed(2)}%" aria-label="${esc(f.name)}" onclick="event.stopPropagation();gwFort(${i})">${denPlain}</button>
+     <button class="yl-rb go gwl-n${o === 0 ? ' mine' : ''}" style="${ydPct(q[0], q[1])};z-index:1900" onclick="event.stopPropagation();gwFort(${i})">${denPlain}<b>${gwCrest(v, o)}${esc(f.name)}</b></button>${can ? `<button class="gfl-sign gwl-s" style="${ydPct(q[6], q[7])};z-index:2000" onclick="event.stopPropagation();gwFort(${i})" aria-label="Attack ${esc(f.name)}">${denPlain}<i class="gfl-bub">${wico('swords')}${v.fell[i] ? `<em>${v.fell[i]}/${f.def}</em>` : ''}</i></button>` : ''}`;
   }).join('');
-  const hold = GuildWar.holdReward(v), claimed = v.claim === GuildWar.day();
-  $('#main').innerHTML = `<section class="satchel gw gw-room" style="--gw-map:url('${artPath('gwar-map')}')">
-  <div class="satchel-top"><strong>Guild War</strong>${sumChip(gldIcon(5), S.guild.coins || 0, 'Guild coins')}${sumChip(`<img class="sk-prism" src="${artPath('ui-prism')}" alt="">`, S.scales, 'Prisms')}</div>
-  <div class="gw-head"><span class="gw-mine">${gldCrest(S.guild.crest)}<span><b>${esc(S.guild.name)}</b><small>No.${rank} · ${gwN(v.score[0])} war points</small></span></span>
-   <span class="gw-ends"><small>War ends in</small><b>${gwLeft(GuildWar.weekEnds() - Date.now())}</b></span><button class="gw-q" aria-label="Rules" onclick="gwRules()">${denPlain}?</button></div>
-  <div class="gw-map"><div class="gw-board"><svg class="gw-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${forts}</div></div>
-   <div class="gw-side"><button onclick="gwRanking()">${denPlain}${warIcon(7)}<span>Guild<br>Ranking</span></button><button onclick="gwMeritBoard()">${denPlain}<b class="gw-disc">⚔</b><span>Merit<br>Ranking</span></button><button onclick="gwReport()">${denPlain}<b class="gw-disc">${wico('report')}</b><span>War<br>Report</span></button><button onclick="gwRewards()">${denPlain}${gldIcon(5)}<span>War<br>Rewards</span></button></div>
-  <div class="gw-panel"><span class="gw-att">Attacks <b>${left} / ${GuildWar.daily + v.bought}</b><button class="gw-plus" aria-label="Buy an attack" onclick="gwBuyAsk()">${denPlain}+</button></span>
-   <span class="gw-mymerit">Merit ${gwMerit(v.merit)}</span>
-   <button class="gw-hold ${claimed ? 'done' : ''}" onclick="gwHold()">${denPlain}${bagIcon(hold.items.chest2 ? 'chest2' : 'chest1')}<span><b>${claimed ? 'Claimed today' : 'Holding Reward'}</b><small>${gldIcon(5)} ${gwN(hold.coins)} · ${held} pts held</small></span>${claimed ? '' : '<i class="gw-dot"></i>'}</button>
-   <p class="gw-hint">${!GuildWar.targets(v).length ? 'Every stronghold is yours! Come back when one is lost.' : left > 0 ? 'Tap a stronghold with ⚔ to attack it.' : 'No attacks left today: they return at 00:00 UTC.'}</p></div>
-  ${gwNav()}</section>`;
+  const home = GW_LAND[GuildWar.gateOf(0)];
+  plcRoom({ key: 'gw', art: artPath('gwar-land'), cls: 'gwl', back: "guildGo('Castle')", least: .5, small: .58, see: [home[0] + 300, home[1]],
+    map: `<svg class="gwl-r" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${forts}`,
+    low: `<div class="plc-tools gwl-t"><span class="kit-tag">${wico('swords')}<b>${left}/${GuildWar.daily + v.bought}</b>${left < 1 && v.bought < GuildWar.buyMax ? `<span class="gwl-p" role="button" aria-label="One more attack" onclick="gwBuyAsk()">+</span>` : ''}</span><span class="kit-tag">${wico('time')}<b>${gwClock()}</b></span></div>`,
+    bar: plcBtn('gwHold()', gift ? bagIcon(hold.items.chest2 ? 'chest2' : 'chest1') : 'gift', gift ? 'Gift' : 'Tomorrow', gift ? '' : 'off') + plcBtn('gwRanking()', 'cup', 'Guilds') + plcBtn('gwMeritBoard()', 'medal', 'Merit') + plcBtn('gwReport()', 'report', 'Report') + plcBtn('gwRules()', 'book', 'Rules') });
 }
+// one stronghold: whose it is, who stands there, one button
 function gwFort(i) {
-  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], g = gwGuild(v, o), list = GuildWar.defenders(v, i), can = GuildWar.canAttack(v, i);
-  let foot;
-  if (f.gate !== undefined) foot = `<p class="sh-note">${o === 0 ? 'Your guild\'s Home Gate: it can never be lost. Attack the strongholds its roads lead to.' : 'A Home Gate cannot be taken. Its roads lead to the strongholds around it.'}</p>`;
-  else if (o === 0) foot = '<p class="sh-note">Held by your guild. Every hour it adds its war points to your score.</p>';
-  else if (!GuildWar.reachable(v, 0, i)) foot = '<p class="sh-note">No road from your guild leads here yet. Take a stronghold next to it first.</p>';
-  else foot = `<div class="den-actions"><button class="den-gold" ${can ? '' : 'disabled'} onclick="gwAttack(${i})">${denPlain}${can ? 'Attack · ' + GuildWar.left(v) + ' left' : 'No attacks left today'}</button></div>`;
-  const rows = list.map((d, k) => `<div class="gw-def ${k < v.fell[i] ? 'down' : k === v.fell[i] ? 'next' : ''}">${gwFace(d)}<span><b>${esc(d.name)}${d.warden ? '' : ' <small class="gw-ai">AI</small>'}</b><small>${d.lead ? 'Commander · ' : ''}Power ${gwN(d.power)}</small></span><em>${k < v.fell[i] ? 'Defeated' : k === v.fell[i] ? 'Next' : ''}</em></div>`).join('');
-  gwPop(`<div class="gw-phead" style="--c:${g.col}">${gwCrest(v, o)}<div><h2>${esc(f.name)}</h2><p>${o < 0 ? 'Unclaimed · guarded by Sky Wardens' : 'Held by ' + gwName(v, o)}</p></div></div>
-   <p class="sh-note">+${f.val} war points an hour for its holder${f.gate === undefined ? ` · ${f.def} defenders, they regroup at 00:00 UTC` : ''}</p>
-   ${rows ? `<div class="gw-defs">${rows}</div>` : ''}${foot}`);
+  const v = gwState(), f = GuildWar.forts[i], o = v.own[i], list = GuildWar.defenders(v, i), can = GuildWar.canAttack(v, i), near = GuildWar.reachable(v, 0, i);
+  const line = f.gate !== undefined ? (o === 0 ? 'Your gate. Nobody can take it.' : 'Their gate. Nobody can take it.') : o === 0 ? 'Yours. Points come in every hour.' : !near ? 'Too far: take a stronghold next to it first.' : can ? '' : 'No attacks left. New ones at 00:00 UTC.';
+  const rows = o === 0 ? '' : list.map((d, k) => ({ n: k < v.fell[i] ? '✓' : k + 1, name: d.name, warden: d.warden, art: d.art, fig: d.fig, v: gldPower(d.power), on: k === v.fell[i], off: k < v.fell[i] }));
+  gwPop(`<h2>${esc(f.name)}</h2><p class="gwl-who">${gwCrest(v, o)}<b>${o < 0 ? 'Sky Wardens' : gwName(v, o)}</b><em>+${f.val} point${f.val > 1 ? 's' : ''} an hour</em></p>
+   ${rows ? `<div class="lby-list gwl-l">${rows.map(d => `<div class="${d.on ? 'me' : ''}${d.off ? ' off' : ''}"><b>${d.n}</b>${d.warden ? foeFace(d.art) : `<img src="${artPath('arena-face-' + d.fig)}" alt="">`}<span>${esc(d.name)}${d.warden ? '' : ' <small>AI</small>'}</span><em>⚔ ${d.v}</em></div>`).join('')}</div>` : ''}
+   ${line ? `<p>${line}</p>` : ''}${can ? `<div class="den-actions"><button class="den-gold" onclick="gwAttack(${i})">${denPlain}Attack</button></div>` : ''}`);
 }
 function gwAttack(i) {
   gwStop();
@@ -328,52 +311,41 @@ function gwFinish() {
   resultShow({ title: r.cap ? 'Stronghold taken!' : r.win ? 'Victory!' : 'Repelled', kicker: esc(p.f.name) + (r.cap ? ' flies your guild\'s banner' : ' · defender ' + (r.foe.k + 1) + ' of ' + r.def),
     stars: r.cap ? 3 : r.win ? 2 : 0, score: r.merit, label: 'Merit', win: r.win,
     body: (r.coins || r.contrib ? `<div class="bag-gains gw-wr">${gwPrizes(r.coins, {})}${r.contrib ? `<span class="bag-gain" style="--rarity:#b9e6a8">${gldIcon(1)}<b>+${r.contrib}</b></span>` : ''}</div>` : '') + (r.win ? next : `<p class="gw-note">${esc(r.foe.name)} held the line. Grow stronger, or try a stronghold with weaker defenders.</p>`) + (r.res.them && typeof pvpReport === 'function' ? pvpReport(r.res.me, r.res.them, r.res.st, r.foe.name, null, 'gw-rep') : ''),
-    buttons: [...(GuildWar.canAttack(v, p.i) ? [['Attack again', 'gold', 'gwAttack(' + p.i + ')']] : []), ['War map', 'violet', 'gwPlay=null;guildWarRoom()']] });
+    buttons: [...(GuildWar.canAttack(v, p.i) ? [['Next defender', 'gold', 'gwAttack(' + p.i + ')']] : []), ['Map', 'violet', 'gwPlay=null;guildWarRoom()']] });
 }
 function gwHold() {
   const r = GuildWar.claimHold(S);
-  if (!r) { toast('Already claimed today: back at 00:00 UTC.'); return; }
+  if (!r) { const h = GuildWar.holdReward(gwState()); return gwPop(`<h2>Gift of the day</h2><p>Taken. The next one at 00:00 UTC.</p><div class="bag-gains">${gwPrizes(h.coins, h.items)}</div><p>The more your guild holds, the bigger it is.</p>`); }
   save(); guildWarRoom();
-  gwPop(`<h2>Holding Reward</h2><p class="sh-note">Your guild holds ${r.points} war points of strongholds.</p><div class="bag-gains">${gwPrizes(r.coins, r.items)}</div>`);
+  gwPop(`<h2>Gift of the day</h2><div class="bag-gains">${gwPrizes(r.coins, r.items)}</div><p>Your guild holds ${GuildWar.held(S.gwar, 0).length} of 9 strongholds.</p>`);
 }
 function gwBuyAsk() {
-  const v = gwState();
-  if (v.bought >= GuildWar.buyMax) { toast('No more attacks to buy today.'); return; }
-  gwPop(`<h2>One more attack</h2><p class="sh-note">Buy an attack for <b>${GuildWar.buyPrice}</b> prisms? (${v.bought} / ${GuildWar.buyMax} bought today)</p><div class="den-actions"><button class="den-gold" onclick="gwBuy()">${denPlain}Buy · ${GuildWar.buyPrice} prisms</button></div>`);
+  const v = gwState(); if (v.bought >= GuildWar.buyMax) { toast('New attacks at 00:00 UTC.'); return; }
+  gwPop(`<h2>One more attack</h2><p>${GuildWar.buyMax - v.bought} more today</p><div class="den-actions"><button class="den-gold" onclick="gwBuy()">${denPlain}${GuildWar.buyPrice} ${uiIcon('prism')}</button></div>`);
 }
-function gwBuy() { if (!GuildWar.buy(S)) { toast('Not enough prisms.'); return; } save(); $('#modal').close(); guildWarRoom(); toast('+1 attack'); }
+function gwBuy() { if (!GuildWar.buy(S)) { toast('Not enough prisms.'); return; } save(); $('#modal').close(); guildWarRoom(); }
+const gwGoals = (list, at) => `<div class="gwl-g">${list.map(([t, h, ok]) => `<div class="${ok ? 'ok' : ''}"><b>${t}</b><span class="bag-gains">${h}</span></div>`).join('')}</div>`;
 function gwRanking() {
   const v = gwState(), order = GuildWar.guildOrder(v);
-  gwPop(`<h2>Guild Ranking</h2><p class="sh-note">War points this week · settled in ${gwLeft(GuildWar.weekEnds() - Date.now())}</p>
-  <div class="gw-ranks">${order.map((g, n) => `<div class="${g === 0 ? 'me' : ''}" style="--c:${GuildWar.cols[g]}"><b>${n + 1}</b>${gwCrest(v, g)}<span><i>${gwName(v, g)}</i><small>${GuildWar.held(v, g).length} strongholds · +${GuildWar.points(v, g)}/h</small></span><em>${gwN(v.score[g])}</em></div>`).join('')}</div>
-  <h3>Guild rewards</h3>${GuildWar.guildRanks.map((r, n) => `<div class="sb-rank"><b>No.${n + 1}</b><span>${gwPrizes(r.coins, r.items)}</span></div>`).join('')}
-  <p class="sh-note">Paid to members who fought this week (merit above 0).</p>`);
+  gwPop(`<h2>Guilds of the week</h2><div class="lby-list">${order.map((g, n) => `<div class="${g === 0 ? 'me' : ''}"><b>${n + 1}</b>${gwCrest(v, g)}<span>${gwName(v, g)}</span><i>+${GuildWar.points(v, g)}/h</i><em>${gwN(v.score[g])}</em></div>`).join('')}</div>
+  <h3>Gifts in ${gwClock()}</h3>${gwGoals(GuildWar.guildRanks.map((r, n) => ['No.' + (n + 1), gwPrizes(r.coins, r.items), order.indexOf(0) === n]))}<p>For everybody who fought this week.</p>`);
 }
 function gwMeritBoard() {
-  const v = gwState(), list = GuildWar.board(v), mine = list.findIndex(a => a.me);
-  const row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b>${a.me ? portrait('reina') : `<img class="sb-fig" src="${artPath('arena-face-' + a.fig)}" alt="">`}<span><i>${a.me ? esc(heroNm()) : esc(a.name) + ' <small class="gw-ai">AI</small>'}</i><small class="gw-of" style="color:${GuildWar.cols[a.g]}">${esc(gwGuild(v, a.g).name)}</small></span><em>${gwN(a.merit)}</em></div>`;
-  gwPop(`<h2>Your merit: ${gwN(v.merit)}</h2><p class="sh-note">Your own merit counts, not your place.</p>${GuildWar.meritGoals.map(r => `<div class="sb-rank"><b>${v.merit >= r.at ? '✓ ' : ''}${gwN(r.at)}</b><span>${gwPrizes(0, r.items)}</span></div>`).join('')}
-  <p class="sh-note">Paid by mail when the week turns.</p><h3>Warriors this week</h3><div class="war-board sh-board gw-merits">${list.map(row).join('')}</div><div class="war-board sh-mine gw-merits">${row(list[mine], mine)}</div>`);
-}
-function gwRewards() {
-  const v = gwState(), G = GuildWar, h = G.holdReward(v);
-  gwPop(`<h2>War Rewards</h2><h3>Every fight</h3><p>A victory: ${gwMerit(G.winMerit)} + ${G.valMerit} × the stronghold's points and ${G.winCoins} guild coins. A defeat: ${G.lossMerit} merit.</p>
-  <h3>Taking a stronghold</h3><p>${G.capMerit} merit, ${G.capCoins} guild coins and ${G.capContrib} contribution for every war point it is worth.</p>
-  <h3>Holding Reward · once a UTC day</h3><p>${G.holdBase} guild coins + ${G.holdPer} for every war point your guild holds; an Oak Chest, or a Moon Chest while it holds Skyheart Citadel.</p><div class="bag-gains">${gwPrizes(h.coins, h.items)}</div>
-  <h3>When the week turns</h3><p>The guild ranking and your merit goal are paid by mail (guild coins go straight to your guild).</p>`);
+  const v = gwState(), G = GuildWar, list = G.board(v), at = list.findIndex(a => a.me), row = (a, n) => `<div class="${a.me ? 'me' : ''}"><b>${n + 1}</b><img src="${a.me ? (reinaFaceUrl?.() || artPath('reina-avatar')) : artPath('arena-face-' + a.fig)}" alt=""><span>${a.me ? esc(heroNm()) : esc(a.name) + ' <small>AI</small>'}</span>${gwCrest(v, a.g)}<em>${gwN(a.merit)}</em></div>`;
+  gwPop(`<h2>Your merit: ${gwN(v.merit)}</h2>${gwGoals([...G.meritGoals].reverse().map(r => [gwN(r.at), gwPrizes(0, r.items), v.merit >= r.at]))}<p>Win +${G.winMerit + G.valMerit} and more, lose +${G.lossMerit}. The goal you reach pays in ${gwClock()}.</p>
+  <h3>Warriors</h3><div class="lby-list">${list.slice(0, 8).map(row).join('')}${at > 7 ? row(list[at], at) : ''}</div>`);
 }
 function gwReport() {
   const v = gwState(), F = GuildWar.forts, when = h => { const t = new Date(GuildWar.weekStart(v.week) + h * 36e5); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(t.getUTCDay() + 6) % 7] + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':00'; };
-  const news = v.news.map(x => `<div class="${x.g === 0 ? 'me' : ''}"><b>${when(x.h)}</b><span>${x.me ? esc(heroNm()) + ' took' : gwName(v, x.g) + ' took'} ${esc(F[x.f].name)}${x.from >= 0 ? ' from ' + esc(gwGuild(v, x.from).name) : ''}</span></div>`).join('');
-  const mine = v.log.map(x => `<div class="${x.w ? 'me' : ''}"><b>${new Date(x.t).toISOString().slice(5, 16).replace('T', ' ')}</b><span>${esc(F[x.f].name)} · ${x.c ? 'taken!' : x.w ? 'victory' : 'repelled'}</span><em>+${x.m}</em></div>`).join('');
-  gwPop(`<h2>War Report</h2><h3>Strongholds that changed hands</h3>${news ? `<div class="war-board gw-news">${news}</div>` : '<p class="sh-note">All quiet so far.</p>'}
-  <h3>Your fights</h3>${mine ? `<div class="war-board gw-news">${mine}</div>` : '<p class="sh-note">No attacks this week yet.</p>'}`);
+  const news = v.news.map(x => `<div class="${x.g === 0 ? 'me' : ''}"><b class="gwl-d">${when(x.h)}</b>${gwCrest(v, x.g)}<span>${esc(F[x.f].name)}</span><i>${x.me ? 'You' : x.g === 0 ? 'Your guild' : ''}</i></div>`).join('');
+  const mine = v.log.map(x => `<div><b class="gwl-d">${new Date(x.t).toISOString().slice(11, 16)}</b><span>${esc(F[x.f].name)}</span><i>${x.c ? 'Taken!' : x.w ? 'Won' : 'Lost'}</i><em>+${x.m}</em></div>`).join('');
+  gwPop(`<h2>Report</h2><h3>Taken this week</h3>${news ? `<div class="lby-list">${news}</div>` : '<p>Nothing yet.</p>'}<h3>Your fights</h3>${mine ? `<div class="lby-list">${mine}</div>` : '<p>No fights this week yet.</p>'}`);
 }
 function gwRules() {
   const G = GuildWar;
   howPop('Guild War', [
-    [howPic('gwar-map', 'cover'), 'Four guilds, one week', 'A new war every Monday 00:00 UTC.'],
-    [howPic('gwar-keep'), 'Take strongholds', 'Attack along roads; beat every defender.'],
-    [uiIcon('ranking'), 'Hold to score', 'Points every hour; rewards when the week ends.']],
-    `${G.daily} attacks a day, +${G.buyMax} for ${G.buyPrice} prisms each.`);
+    [wico('swords'), 'Tap the swords', `${G.daily} attacks a day. Beat everybody there and it is yours.`],
+    [howPic('gwar-keep'), 'Hold it', 'Every stronghold brings points each hour.'],
+    [wico('gift'), 'Gifts', 'One every day, more on Monday.']],
+    'New war every Monday 00:00 UTC.');
 }

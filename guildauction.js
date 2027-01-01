@@ -210,12 +210,11 @@ function guildAuctionRoom() {
   if (gaTab === 'mine') G.seenOutbid(S, now);
   if (S.gauction) save();
   const sc = document.querySelector('.ga-list'), keep = sc ? sc.scrollTop : 0;
-  const dot = on => on ? '<i class="ga-dot"></i>' : '';
-  const tabs = `<div class="ga-tabs">${[['lots', 'Guild Auction', 0], ['mine', 'My Bids', v.ob > 0], ['div', 'Dividends', G.canClaim(v, now)]].map(([k, n, d]) => `<button ${k === gaTab ? 'aria-current="page"' : ''} onclick="gaGo('${k}')">${denPlain}${n}${dot(d)}</button>`).join('')}</div>`;
+  const nav = guildNav([['hammer', 'Lots', "gaGo('lots')", gaTab === 'lots'], ['purse', 'My bids', "gaGo('mine')", gaTab === 'mine', v.ob > 0], ['gift', 'Shares', "gaGo('div')", gaTab === 'div', G.canClaim(v, now)], ['book', 'Rules', 'gaRules()']]);
   let body;
   if (gaTab === 'lots') {
     const list = v.lots.filter(l => G.open(l, now)).sort((a, b) => a.end - b.end), shut = v.lots.filter(l => !G.open(l, now)).sort((a, b) => b.end - a.end).slice(0, 6);
-    body = list.length ? list.map(l => gaCard(l, now)).join('') : `<div class="ga-empty">${bagIcon('chest3')}<h3>No lots right now</h3><p>The guild treasury puts finds up for auction when your guild defeats the Guild Beast (claim its reward) and when a Guild War week you fought in ends.</p></div>`;
+    body = list.length ? list.map(l => gaCard(l, now)).join('') : `<div class="ga-empty">${bagIcon('chest3')}<h3>No lots right now</h3><p>New ones come when the Guild Beast falls and after every Guild War.</p></div>`;
     if (shut.length) body += `<h3 class="ga-sub">Recently closed</h3>${shut.map(l => gaCard(l, now)).join('')}`;
   } else if (gaTab === 'mine') {
     const mine = v.lots.filter(l => l.me).sort((a, b) => (G.open(b, now) - G.open(a, now)) || b.end - a.end);
@@ -224,7 +223,7 @@ function guildAuctionRoom() {
       return `<div class="ga-lot ga-my ${st[0]}">${gaTile(l)}<div class="ga-info"><b class="ga-name">${esc(G.nameOf(l.item))}</b><small class="ga-src">${gaSrc(l)}${open ? ` · <span data-ga-end="${l.end}">${gaLeft(l.end - now)}</span> left` : ''}</small>
        <span class="ga-price">${open ? 'Current bid' : 'Final price'} ${gaPrism()}<b>${gaN(l.bid)}</b></span><span class="ga-lead">${open ? 'Leader: ' : 'Winner: '}${gaWho(l.lead || l.win)}</span></div>
        <div class="ga-side"><span class="ga-stamp ${st[0]}">${st[1]}</span>${open && l.lead !== 'me' ? `<div class="ga-btns"><button class="ga-bid" ${G.why(S, l.id, now) ? 'disabled' : ''} onclick="gaBidAsk('${l.id}')">${denPlain}Bid again · ${gaN(G.next(l))}</button></div>` : ''}</div></div>`;
-    }).join('') : `<div class="ga-empty">${bagIcon('petegg')}<h3>No bids yet</h3><p>Lots you bid on show here: leading, outbid, won or lost. When someone outbids you, your prisms come back at once.</p></div>`;
+    }).join('') : `<div class="ga-empty">${bagIcon('petegg')}<h3>No bids yet</h3><p>If somebody bids more, your prisms come back at once.</p></div>`;
   } else {
     const t = G.today(v, now), can = G.canClaim(v, now), claimed = v.claim === G.day(now);
     body = `<div class="ga-div"><div class="ga-divtop">${uiIcon('pearl')}<span><small>Dividend waiting</small><b>${gaN(v.pend)}</b></span>
@@ -235,8 +234,8 @@ function guildAuctionRoom() {
      ${v.log.length ? `<h3 class="ga-sub">Claimed</h3>${v.log.map(x => `<div class="ga-row ga-log"><span><b>${new Date(x.t).toISOString().slice(0, 10)}</b></span><em>+${gaN(x.n)}</em></div>`).join('')}` : ''}`;
   }
   $('#main').innerHTML = `<section class="satchel gld ga-room">
-  <div class="satchel-top"><strong>Guild Auction</strong>${sumChip(gaPrism(), S.scales, 'Prisms')}<button class="ga-q" aria-label="Rules" onclick="gaRules()">${denPlain}?</button></div>
-  ${tabs}<div class="ga-list">${body}</div>${guildNav()}</section>`;
+  <div class="satchel-top"><strong>Guild Auction</strong>${sumChip(gaPrism(), S.scales, 'Prisms')}</div>
+  <div class="ga-list">${body}</div>${nav}</section>`;
   const list = document.querySelector('.ga-list'); if (list && keep) list.scrollTop = keep;
   gaNext = G.nextAt(v);
   gaTimer = setInterval(gaTick, 1000);
