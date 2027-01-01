@@ -207,7 +207,7 @@ function drawPetFx(c,f){
  else if(f.k==='stomp'){c.globalAlpha=(1-t)*.85;c.strokeStyle=col;c.lineWidth=4*(1-t)+1;c.beginPath();c.ellipse(f.x,f.y,20+60*e,6+14*e,0,0,Math.PI*2);c.stroke();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.ellipse(f.x,f.y,14+44*e,4+10*e,0,0,Math.PI*2);c.stroke()}
  else if(f.k==='rune'){c.globalAlpha=Math.sin(Math.PI*t)*.85;c.strokeStyle=col;c.lineWidth=2.5;c.translate(f.x,f.y);c.scale(1,.32);c.rotate(t*3);const r=42*sz;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(0,0,r*.72,0,Math.PI*2);c.stroke();
   c.lineWidth=1.6;c.beginPath();for(let k=0;k<6;k++){const an=k*2.094*1.5;c.lineTo(Math.cos(an)*r*.72,Math.sin(an)*r*.72)}c.closePath();c.stroke()}
- else if(f.k==='boom'){const R=(14+30*e)*sz;petGlowDot(c,f.x,f.y,R*.8,col,(1-t)*.55);petGlowDot(c,f.x,f.y,R*.35,'#ffffff',Math.max(0,1-t*3)*.8);
+ else if(f.k==='boom'){const R=(14+30*e)*sz;petGlowDot(c,f.x,f.y,R*.8,col,(1-t)*.55);petGlowDot(c,f.x,f.y,R*.25,'#ffffff',Math.max(0,1-t*3)*.5);
   c.globalAlpha=(1-t)*.5;c.strokeStyle='rgba(40,20,60,.7)';c.lineWidth=6*(1-t)+2;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
   c.globalAlpha=(1-t);c.strokeStyle=col;c.lineWidth=4*(1-t)+1.5;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
   const n=f.ult?14:f.crit?11:8;c.lineCap='round';for(let k=0;k<n;k++){const an=f.rot+k*6.283/n,r1=R*(.45+.5*e),r2=r1+(f.crit||f.ult?16:9)*sz*(1-t);c.strokeStyle=k%2?'#ffffff':col;c.lineWidth=(f.crit?3.2:2.4)*(1-t)+.6;c.beginPath();c.moveTo(f.x+Math.cos(an)*r1,f.y+Math.sin(an)*r1);c.lineTo(f.x+Math.cos(an)*r2,f.y+Math.sin(an)*r2);c.stroke()}
@@ -472,7 +472,10 @@ function crawlInfo(g){
 // Figures stand out in the halls: a white rim (shadowBlur, which iPad Safari draws) and a soft coloured light pool on
 // the floor under each of them.
 const CRAWL_RIM=10;
+// a soft light on the floor (chests, gates)
 function crawlSpot(c,x,y,r,rgb){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+',.45)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill();c.restore()}
+// A shadow right under the soles (user 2027-01-01 circled the pool of light that lay in front of her feet: she and the foe seemed to hover over a white puddle).
+function crawlShade(c,x,y,r){c.save();c.translate(x,y);c.scale(1,.2);const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(26,20,44,.62)');g.addColorStop(.55,'rgba(26,20,44,.36)');g.addColorStop(1,'rgba(26,20,44,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.restore()}
 // Full-screen halls (user 2026-12-11, photo of the reference's fight: "Бой"): the canvas is 720 wide and as tall as the
 // screen (canvas.dataset.fit 'crawl', see gameLoop); a tall painting of the hall fills it and the 720 x 520 floor of the
 // fight is drawn CRAWL_FLOOR of the way down (OY). The HUD cards stay at the top, the skill wheel and the Boss List below.
@@ -496,12 +499,12 @@ if(g.mode!=='dungeon'&&g.mode!=='exp'&&g.mode!=='cloud'&&g.mode!=='wboss'&&g.mod
 c.restore();
 
 if(g.mode==='chest'){chhGate(c,g);chhChests(c,g)}
-if(g.enemy.hp>0){crawlSpot(c,e.x,e.y+4,g.enemy.boss?120:86,g.enemy.boss?'255,120,90':'255,210,140');c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss'&&typeof drawRallyAllies==='function')drawRallyAllies(c,g,e);
+if(g.enemy.hp>0){crawlShade(c,e.x,e.y-2,g.enemy.boss?112:82);c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss'&&typeof drawRallyAllies==='function')drawRallyAllies(c,g,e);
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='stomp'||f.k==='rune')drawPetFx(c,f);
 const crew=crawlPets(g);if(g.expRun)expAllies(c,g,h,false);for(const p of crew)if(p.y<=h.y)drawCrawlPet(c,g,p);
-crawlSpot(c,h.x,h.y+6,70,'150,235,255');
+crawlShade(c,h.x-2,h.y+2,46);
 c.save();
 c.shadowColor='rgba(255,252,240,.95)';
 c.shadowBlur=CRAWL_RIM;
@@ -512,7 +515,7 @@ for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawP
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='boom'||f.k==='muzzle')drawPetFx(c,f);
 if(g.expRun)expAllies(c,g,h,true);else if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
-const beam=g.effects.findLast?.(f=>f.type==='beam');/* only the newest hit light: several on one spot added up to a white ball that swallowed the foe */for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge'||fx.type==='beam'&&beam&&fx!==beam)continue;c.save();c.globalAlpha=Math.min(1,fx.life*2)*(fx.type==='beam'?.5:1);if(fx.type==='beam'){drawRasterFX(c,'impact',e.x,e.y-60,100);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
+const beam=g.effects.findLast?.(f=>f.type==='beam');/* only the newest hit light: several on one spot added up to a white ball that swallowed the foe */for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge'||fx.type==='beam'&&beam&&fx!==beam)continue;c.save();c.globalAlpha=Math.min(1,fx.life*2)*(fx.type==='beam'?.5:1);if(fx.type==='beam'){hitStar(c,'#ffb43a',e.x,e.y-60,110,g.clock*.7);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
 for(const p of g.particles){
  if(p.text==='EVADED'||p.text==='DODGED')continue;
  if(p.dmg){/* the stack walks with the foe, so rows never run into each other */c.save();c.translate(p.ex!==undefined?e.x-p.ex:0,p.ey!==undefined?e.y-p.ey:0);crawlNumber(c,p);c.restore();continue}
@@ -600,10 +603,10 @@ function drawSkillFlash(c,g){
   const f=(g.clock-at)/SKILL_FLASH_S;if(f<0||f>1)continue;const col=SKILL_FLASH_COL[k]||'255,255,255',fade=1-f;
   c.save();c.globalCompositeOperation='screen';
   const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
-  const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.55*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
+  const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.2*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
   c.fillStyle=glow;c.fillRect(-1200,-1500,3200,3500);
   c.strokeStyle='rgba('+col+','+(.9*fade).toFixed(3)+')';c.lineWidth=6*fade+1;c.beginPath();c.arc(ox,oy,30+160*f,0,Math.PI*2);c.stroke();
-  if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba(255,255,255,'+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
+  if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba('+col+','+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
   c.restore();
  }
 }
