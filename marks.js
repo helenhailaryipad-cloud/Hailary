@@ -67,7 +67,7 @@ const Marks = {
     ['get', /^(?:event\.stopPropagation\(\);)?wkNext\(/, () => Forage.left(S) > 0 && Forage.done(S.walk)],
     ['get', 'ydBasket(', () => !!Yard.basket(Yard.look(S))],
     ['get', /ydEnter\(|ydGreet\(/, () => Yard.guestDue(Yard.look(S))],
-    ['get', /allyTab='mentor'/, () => Mentor.due(S, level())],
+    ['get', /allyTab='mentor'|allyGo\('mentor'\)/, () => Mentor.due(S, level())],
     ['get', 'hunterPickPop(', () => HunterPick.ready(S) > 0],
     ['get', /quizOpen\(|go\('quiz'\)/, () => Quiz.due(S)],
     ['get', 'pcGiftCollect(', () => pcGifts().length > 0],

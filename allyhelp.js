@@ -155,55 +155,55 @@ const AllyHelp = {
 if (typeof globalThis !== 'undefined') globalThis.AllyHelp = AllyHelp;
 
 // ALLYHELP_UI ------------------------------------------------------------------------------------------------------
-// Light full-screen room: top bar (Back, title, Help Badges), tabs Help Board / Otter’s Shed. Board: one card per
-// request (the ally's face, AI tag, the guardian picture, tier, recommended level, win chance, Help / Helped). The help
-// fight: a light arena with the guardian on the right and the team of three on the left, HP bars, numbers, Skip; then
-// the shared result window (Victory, 3 stars, "Obtain ..." lines, Items Obtained, auto exit).
-let allyTab = 'board', allyFrom = '', allyPlay = null, allyTimer = 0;
-function allyHelpOpen(tab, from) { if (tab === 'shop') return storeOpen('helper'); allyTab = tab || 'board'; if (from !== undefined) allyFrom = from; else if (screen !== 'allyHelp') allyFrom = ['dungeons', 'shop', 'mustdo', 'cityGuild', 'citySocial', 'cityBag'].includes(screen) ? screen : 'home'; if (screen === 'allyHelp') showAllyHelp(); else go('allyHelp'); }
-function allyBack() { allyStop(); allyPlay = null; const f = allyFrom || 'home'; allyFrom = ''; if (f === 'cityGuild') guildGo('Info'); else go(f); }
+// One style with the other pages before a fight (2027-01-01, lbyPage of crowdfight.js): the page IS the place of that fight. She, the ally who asks and a third one
+// (a newcomer where one is brought) stand before the guardian; below them the faces of everybody who asks today, one line, one button. Help starts the fight right there.
+let allyTab = 'board', allyFrom = '', allyPlay = null, allyTimer = 0, allySel = -1;
+function allyHelpOpen(tab, from) { if (tab === 'shop') return storeOpen('helper'); allyTab = tab || 'board'; allySel = -1; if (from !== undefined) allyFrom = from; else if (screen !== 'allyHelp') allyFrom = ['dungeons', 'shop', 'mustdo', 'cityGuild', 'citySocial', 'cityBag'].includes(screen) ? screen : 'home'; if (screen === 'allyHelp') showAllyHelp(); else go('allyHelp'); }
+function allyBack() { allyStop(); allyPlay = null; if (allyTab === 'mentor' && allyIn) { allyIn = false; allyGo('board'); return; } allyIn = false; const f = allyFrom || 'home'; allyFrom = ''; allySel = -1; if (f === 'cityGuild') guildGo('Info'); else go(f); }
+let allyIn = false;   // the mentor's garden was opened from the board: the cross leads back there
+function allyGo(tab) { allyIn = tab === 'mentor'; allyTab = tab; showAllyHelp(); }
 function allyStop() { if (allyTimer) { clearInterval(allyTimer); allyTimer = 0; } }
 function allyBadgeIcon(cls = '') { return `<img class="ah-badge ${cls}" src="${artPath('forge-helpBadge')}" alt="Help Badges">`; }
-function allyFace(id) { return id === 'me' ? portrait('reina') : folkFace(id); }
-function allyPop(html) { popup(html); $('#modal')?.classList?.add('bw-pop', 'ah-mpop'); }
 // The Help Badge card (tapping a badge in a thank-you note or anywhere else).
 function allyBadgeCard() {
-  const i = WonderGear.bagItemById.helpBadge;
-  allyPop(`<div class="den-item"><div class="den-item-head bag-head" style="--rarity:${bagHue(i.rarity)}">${bagIcon('helpBadge')}<div><b>${i.name}</b><small>Type: <u>${i.kind}</u></small><small>You have: ${fmt(AllyHelp.badges(S))}</small></div></div>
-    <h3>◆ Item Description</h3><p>${i.text}</p><div class="den-actions"><button class="den-gold" onclick="$('#modal').close();allyHelpOpen('shop')">${denPlain}Otter’s Shed</button></div></div>`);
+  const i = WonderGear.bagItemById.helpBadge; popup(`<div class="den-item"><div class="den-item-head bag-head" style="--rarity:${bagHue(i.rarity)}">${bagIcon('helpBadge')}<div><b>${i.name}</b><small>Type: <u>${i.kind}</u></small><small>You have: ${fmt(AllyHelp.badges(S))}</small></div></div>
+    <p>${i.text}</p><div class="den-actions"><button class="den-gold" onclick="$('#modal').close();allyHelpOpen('shop')">${denPlain}Otter’s Shed</button></div></div>`);
 }
 function allyRules() {
   const A = AllyHelp;
   howPop('Ally Help', [
     [howPic('guardian-t9'), 'Allies ask', `${A.requests} requests a day. No energy needed.`],
     [howPic('forge-helpBadge'), 'Win badges', `First ${A.dailyPaid} a day: gold + ${A.noteBadges} badges.`],
-    [howPic('hud-ally1'), 'Newcomers', `Easy fights on top: ${A.noteBadges + A.newBadges} badges each.`],
+    [howPic('arena-face-3'), 'Newcomers', `Easy fights on top: ${A.noteBadges + A.newBadges} badges each.`],
     [howPic('help-shop', 'cover'), 'Spend them', "Otter’s Shed restocks every day."]],
     'Helping also raises intimacy with that ally.');
 }
+// where the guardian of a tier is fought: [painting, height of its ring]
+function allyPlace(tier) { const bg = ['realm-rune', 'realm-dawn', 'realm-wyrm', 'realm-rune'][tier % 4]; return [bg, bg === 'realm-dawn' ? .64 : .7]; }
+// the two beside her; a newcomer is one of the eight of mentor.js, as a whole figure
+function allyTeam(r) {
+  const mate = id => ({ name: folk(id)?.name || '', male: folk(id)?.sex !== 'f' }); if (!r.fresh) return [mate(r.id), mate(r.mate)];
+  const p = Mentor.pupils[AllyHelp.hash('ahn' + r.id + r.k) % Mentor.pupils.length]; return [mate(r.id), { name: p[1], ...mtrFig(p[2]) }];
+}
+function allyScene(r, lobby) {
+  const [bg, ring] = allyPlace(r.d.tier), W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 900, slim = W < 561, tall = W < H;
+  crwHunt({ bg, ring, fresh: r.fresh, at: tall ? [[.37, .06], [.23, -.16], [.09, .06]] : [[.36, .05], [.24, -.13], [.11, .07]], beastAt: [tall ? .75 : .71, .02], big: tall ? 1.4 : 1.65, plain: 1, calm: lobby, ...(lobby ? { y: slim ? H < 740 ? .35 : .5 : tall ? .58 : .56, k: slim ? .98 : .9 } : {}), team: allyTeam(r), foe: { art: r.d.art || r.d.id } });
+}
+function allyPick(k) { allySel = k; showAllyHelp(); }
 function showAllyHelp() {
   bagArtVars?.();
   if (allyPlay && !allyPlay.done) { allyFightView(); return; }
-  allyStop();
-  const c = AllyHelp.ctx(), v = AllyHelp.state(S, Date.now(), c.lv, c.tier), left = AllyHelp.paidLeft(S), badges = AllyHelp.badges(S);
-  const tabs = `<div class="ah-tabs">${[['board', 'Help Board', AllyHelp.due(S)], ['mentor', mtrTabName(), Mentor.due(S, level())], ['shop', 'Exchange', AllyHelp.shopDue(S)]].map(([k, n, d]) => `<button class="${allyTab === k ? 'on' : ''}" onclick="allyHelpOpen('${k}',allyFrom)">${denPlain}${n}${d ? '<i class="ah-dot"></i>' : ''}</button>`).join('')}</div>`;
-  let body = '';
-  if (allyTab === 'mentor') body = mtrView();
-  else {
-    const cards = AllyHelp.list(S, Date.now(), c.lv, c.tier).sort((a, b) => (b.fresh - a.fresh) || a.k - b.k).map(r => {
-      const pct = Math.round(r.chance * 100), tone = pct >= 70 ? 'ok' : pct >= 45 ? 'mid' : 'low';
-      return `<div class="ah-card ${r.done ? 'done' : ''}"><span class="ah-who">${allyFace(r.id)}<i class="ah-ai">AI</i></span>
-        <div class="ah-txt"><b>${esc(r.name)}${r.guild ? ' <small class="ah-gtag">Guild</small>' : ''}</b><small>${r.fresh ? `<i class="ah-new">Brings a newcomer · +${AllyHelp.newBadges} badge</i>` : 'needs help with'}</small><strong>T${r.d.tier} ${esc(r.d.boss)}</strong><em>Lv. ${r.d.recommended} · <u class="${tone}">win ${pct}%</u></em></div>
-        <span class="ah-boss"><img src="${artPath(r.d.art || r.d.id)}" alt=""></span>
-        ${r.done ? '<i class="ah-stamp">Helped</i>' : `<button class="ah-gold" onclick="allyHelpGo(${r.k})">${denPlain}Help</button>`}</div>`;
-    }).join('');
-    body = `<div class="ah-head"><div class="ah-left"><b>${left}/${AllyHelp.dailyPaid}</b><small>rewarded helps left today</small></div><p>Help an ally clear a guardian: no energy needed. After a win they send a Thank-you Note with ${AllyHelp.noteBadges} Help Badges.</p></div>
-      <div class="ah-list">${cards}</div>${left || AllyHelp.newLeft(S) ? '' : '<p class="ah-note">Today\'s rewarded helps are used. More helps are practice; new requests at 00:00 UTC.</p>'}`;
-  }
-  $('#main').innerHTML = `<section class="ah-room">
-    <div class="ah-top"><button class="ah-back" data-back aria-label="Back" onclick="allyBack()">‹</button><h2>Ally Help</h2>
-      <button class="ah-wallet" onclick="allyBadgeCard()">${denPlain}${allyBadgeIcon()}<b>${fmt(badges)}</b></button><button class="ah-q" aria-label="Rules" onclick="allyRules()">${denPlain}?</button></div>
-    ${tabs}<div class="ah-body">${body}</div></section>`;
+  allyStop(); if (allyTab === 'mentor') return showMentor();
+  const A = AllyHelp, c = A.ctx(), list = A.list(S, Date.now(), c.lv, c.tier).sort((a, b) => (b.fresh - a.fresh) || a.k - b.k), left = A.paidLeft(S), pay = A.payK(S), badges = A.badges(S);
+  let r = list.find(x => x.k === allySel && !x.done) || list.find(x => x.k === pay) || list.find(x => !x.done); const all = !r; r ??= list[0]; if (!r) return allyBack(); allySel = r.k;
+  const paid = r.fresh || left > 0, pct = Math.round(r.chance * 100);
+  lbyPage({ cls: 'lby-ally', bg: allyPlace(r.d.tier)[0], name: '', bare: true, back: 'allyBack()',
+    me: arfCard('Ally Help', `${left ? left + ' of ' + A.dailyPaid + ' rewards left today' : 'Today’s rewards are used'}`), foe: arfCard((window.innerWidth || 900) < 561 && typeof bossShort === 'function' ? bossShort(r.d.boss).replace('<br>', ' ') : esc(r.d.boss), `T${r.d.tier} · Lv. ${r.d.recommended}`),
+    row: list.map(x => [folkFace(x.id), esc(x.name), x.done ? '' : `allyPick(${x.k})`, !all && x.k === r.k, false, x.done]),
+    line: all ? 'You helped everybody! New requests at <b>00:00 UTC</b>' : `${r.fresh ? `<b>${esc(r.name)}</b> brings a newcomer` : `<b>${esc(r.name)}</b> asks for help`} · win <b>${pct}%</b>${paid ? ` · +${A.noteBadges + (r.fresh ? A.newBadges : 0)} ${allyBadgeIcon()}` : ' · practice'}`,
+    play: ['Help', `allyHelpGo(${r.k})`, all],
+    pics: [['book', mtrTabName(), "allyGo('mentor')", Mentor.due(S, level())], [allyBadgeIcon(), 'Shed · ' + fmt(badges), "allyHelpOpen('shop',allyFrom)", A.shopDue(S)], ['scroll', 'Rules', 'allyRules()']] });
+  allyScene(r, true);
 }
 // ---- the help fight: settled at once, played back ----
 const AH_BEAT = 430;
@@ -224,12 +224,10 @@ function allyHelpGo(k) {
 }
 function allyFightView() {
   const p = allyPlay, r = p.out.ally;
-  const mate = id => ({ name: folk(id)?.name || r.name, male: folk(id)?.sex !== 'f' }), bg = ['realm-rune', 'realm-totem', 'realm-wyrm', 'realm-dawn'][r.d.tier % 4];
-  p.ids = ['me', r.id, r.mate]; $('#main').innerHTML = crwPage({ bg, me: arfCard('Helping ' + esc(r.name), p.out.paid ? 'Rewarded help' : 'Practice'), foe: arfCard(esc(r.d.boss), 'T' + r.d.tier), skip: 'allySkip()', back: 'allySkip()' });
-  crwHunt({ bg, ring: { 'realm-totem': .74, 'realm-dawn': .64 }[bg] || .7, team: [mate(r.id), mate(r.mate)], foe: { art: r.d.art || r.d.id } });
+  p.ids = ['me', r.id, r.mate]; $('#main').innerHTML = crwPage({ bg: allyPlace(r.d.tier)[0], me: arfCard('Helping ' + esc(r.name), p.out.paid ? 'Rewarded help' : 'Practice'), foe: arfCard(esc(r.d.boss), `T${r.d.tier} · Lv. ${r.d.recommended}`), skip: 'allySkip()', back: 'allySkip()' });
+  allyScene(r);
   allyPaint(); allyStop(); allyTimer = setInterval(allyTick, 60);
 }
-function ahHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
 function allyPaint() {
   const p = allyPlay; if (!p) return;
   crwBar(0, p.team); crwBar(1, p.foe);
@@ -248,24 +246,13 @@ function allyTick() {
   if (p.shown >= p.ev.length) { allyStop(); setTimeout(allyFinish, 1500); }
 }
 function allySkip() { const p = allyPlay; if (!p || p.done) { allyPlay = null; showAllyHelp(); return; } allyStop(); p.shown = p.ev.length; allyFinish(); }
-let allyAutoT = 0;
 function allyFinish() {
-  const p = allyPlay; if (!p || p.done) return; p.done = true; allyPlay = null;
-  const o = p.out, r = o.ally; showAllyHelp();
-  const lines = [], tiles = [];
-  if (o.gold) { lines.push(`Obtain <b>Gold</b> ×${fmt(o.gold)}`); tiles.push(bagGain({ kind: 'gold', n: o.gold })); }
-  for (const [id, n] of Object.entries(o.items)) { lines.push(`Obtain <b>${WonderGear.bagItemById[id].name}</b> ×${n}`); tiles.push(bagGain({ kind: 'item', id, n })); }
-  if (o.badges && !o.note) tiles.push(bagGain({ kind: 'item', id: 'helpBadge', n: o.badges }));
-  const body = !o.paid ? `<p class="ah-wr">Practice help: today's ${AllyHelp.dailyPaid} rewarded helps are used. ${esc(r.name)} thanks you all the same!</p>`
-    : `<div class="ah-obtain">${lines.map(l => `<p>${l}</p>`).join('')}</div><h4 class="ah-wh">Items Obtained</h4><div class="bag-gains">${tiles.join('')}</div>
-      ${o.note ? `<p class="ah-wr">${esc(r.name)} <small>AI</small> sent you a Thank-you Note with ${allyBadgeIcon('sm')} ${o.badges} Help Badges (Social → Notes).</p>` : ''}
-      <p class="ah-wr small">Intimacy with ${esc(r.name)} +${o.hearts}. Rewards are already in your Bag.</p>`;
-  resultShow({ win: o.win, title: o.win ? 'Victory!' : 'Defeat', kicker: 'T' + r.d.tier + ' ' + esc(r.d.boss) + ' · helping ' + esc(r.name), stars: o.win ? 3 : 0,
-    body: body + `<p class="ah-auto">Auto exit in <b id="ahAuto">8</b> s</p>`,
-    buttons: [...(o.note ? [['Read the note', 'violet', "allyAutoStop();socialOpen('Notes')"]] : []), ['Help Board', 'gold', 'allyAutoStop()']] });
-  allyAutoStop(); let n = 8;
-  allyAutoT = setInterval(() => { n--; const b = document.getElementById?.('ahAuto'); if (!b || n <= 0) { allyAutoStop(); if (b) resultClose(); return; } b.textContent = n; }, 1000);
+  const p = allyPlay; if (!p || p.done) return; p.done = true; allyPlay = null; allySel = -1;
+  const o = p.out, r = o.ally; showAllyHelp(); const more = AllyHelp.payK(S) >= 0, name = esc(r.name);
+  const tiles = [o.gold ? bagGain({ kind: 'gold', n: o.gold }) : '', ...Object.entries(o.items).map(([id, n]) => bagGain({ kind: 'item', id, n })), o.badges ? bagGain({ kind: 'item', id: 'helpBadge', n: o.badges }) : ''].join('');
+  resultShow({ win: o.win, title: o.win ? 'Victory!' : 'Defeat', kicker: (o.win ? 'You helped ' : 'You stood by ') + name, stars: o.win ? 3 : 0,
+    body: o.paid ? `<div class="bag-gains">${tiles}</div><p class="ah-wr">${o.note ? `The badges lie in ${name}’s thank-you note` : name + ' thanks you for coming'} · intimacy +${o.hearts}</p>` : `<p class="ah-wr">Practice: today’s ${AllyHelp.dailyPaid} rewards are used. ${name} thanks you all the same!</p>`,
+    buttons: [...(o.note ? [['Open note', 'violet', "socialOpen('Notes')"]] : []), [more ? 'Next request' : 'OK', 'gold', '']] });
 }
-function allyAutoStop() { if (allyAutoT) { clearInterval(allyAutoT); allyAutoT = 0; } }
 // the guild Info page button
 function allyHelpButton() { return `<button class="ah-gbtn" onclick="allyHelpOpen('board','cityGuild')">${denPlain}${allyBadgeIcon()}<b>Ally Help</b><small>${AllyHelp.paidLeft(S)}/${AllyHelp.dailyPaid} today${AllyHelp.newLeft(S) ? ' · ' + AllyHelp.newLeft(S) + ' newcomers' : ''}</small>${AllyHelp.due(S) || Mentor.due(S, level()) ? '<i class="gld-dot"></i>' : ''}</button>`; }
