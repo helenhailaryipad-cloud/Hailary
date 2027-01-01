@@ -25,7 +25,7 @@ const Tutorial = {
     { id: 'rites', done: (s) => typeof Rites !== 'undefined' && !Rites.freeReady(s), at: {
       powerHall: ['[data-back]', 'Back home: the stars are waiting.'],
       home: ['.city-rites', 'The Star Rites give one free pull every day. Tap Star Rites.'],
-      rites: ['.ra-pull.one', 'Tap Free Pull and see what the stars bring.'] } },
+      rites: ['.alt-one', 'Tap Free Pull and see what the stars bring.'] } },
     { id: 'daily', ok: 'mustdo', done: () => false, at: {
       rites: ['[data-back]', 'Lovely! Back home now.'],
       home: ['.city-extra button[onclick*="mustdo"]', 'Last one: tap Daily.'],
