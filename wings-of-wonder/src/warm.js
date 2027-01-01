@@ -45,7 +45,7 @@ const WARM = {
  "go('powerHall')":["room-hall","comp-bag-maw"],
  "go('profile')":["room-terrace","utility-icons","stat-icons"],
  "go('rites')":["comp-rites-bg-star","comp-rites-icons","comp-elf-starcomet","supfx-parts"],
- "go('skyRally')":["room-hall","rally-boss"],
+ "go('skyRally')":["rally-terrace","rally-levi","crowd-fighters","arena-fx"],
  "go('topup')":["topup-banner","room-hall"],
  "go('worldMap')":["place-map-wide"],
  "homePetPick='d0';go('cityPet')":["room-petgarden"],
