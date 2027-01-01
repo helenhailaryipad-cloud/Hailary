@@ -39,6 +39,7 @@ const Yard = {
     sea: { name: 'Seaside', pay: 'gold', list: [['Scallop bed', 40, 9000, ''], ['Driftwood shelf', 27, 5000, ''], ['Coral table', 35, 5500, ''], ['Egg chair', 26, 6000, ''], ['Jellyfish lamp', 18, 4000, ''], ['Wave rug', 46, 3500, 'rug'], ['Pearl chest', 23, 4500, ''], ['Sea grass', 20, 2500, 'out'], ['Pearl dresser', 27, 6500, ''], ['Starfish clock', 15, 3000, 'wall'], ['Porthole view', 17, 3500, 'wall'], ['Shell garland', 25, 2500, 'wall']] },
     wood: { name: 'Forest', pay: 'gold', list: [['Nest bed', 39, 9000, ''], ['Hollow-tree shelf', 29, 5500, ''], ['Stump table', 35, 5000, ''], ['Moss armchair', 28, 5500, ''], ['Acorn lamp', 21, 4000, ''], ['Leaf rug', 46, 3500, 'rug'], ['Firefly jar', 23, 4500, 'out'], ['Tall fern', 23, 2500, 'out'], ['Plant ladder', 26, 5000, ''], ['Owl clock', 16, 3500, 'wall'], ['Berry wreath', 17, 2500, 'wall'], ['Ivy lights', 24, 3000, 'wall']] },
     flora: { name: 'Flowers', pay: 'gold', list: [['Tulips', 18, 1200, 'out'], ['Lavender', 18, 1200, 'out'], ['Orchid', 14, 1800, ''], ['Sunflowers', 18, 1200, 'out'], ['Lemon tree', 19, 2400, 'out'], ['Monstera', 23, 2000, ''], ['Cactus trio', 18, 1500, ''], ['Cherry bonsai', 21, 3000, 'out'], ['Hydrangeas', 19, 1500, 'out'], ['Lilies', 15, 1800, ''], ['Hanging fern', 14, 1500, 'wall'], ['Pansy box', 22, 1800, 'wall']] },
+    cook: { name: 'Kitchen', pay: 'gold', list: [['Cooking stove', 25, 8000, ''], ['Plate dresser', 24, 6000, ''], ['Kitchen sink', 24, 5500, ''], ['Dining table', 33, 6500, ''], ['Jam pantry', 25, 5500, ''], ['Baking table', 34, 5000, ''], ['Ice box', 21, 5500, ''], ['Braided rug', 42, 3500, 'rug'], ['Spice shelf', 21, 3000, 'wall'], ['Copper pans', 21, 3000, 'wall'], ['Kitchen lamp', 12, 3500, 'wall'], ['Herb box', 22, 2500, 'wall']] },
     amber: { name: 'Lantern Evening', pay: 'pearls', list: [['Crane daybed', 37, 4500, ''], ['Crane screen', 32, 4000, ''], ['Tea table', 35, 3500, ''], ['Tea cabinet', 28, 4500, ''], ['Lantern tower', 17, 2500, 'out'], ['Maple rug', 46, 2500, 'rug'], ['Maple tree', 24, 2500, 'out'], ['Koi bowl', 24, 3500, 'out'], ['Tea stove', 19, 3000, ''], ['Mountain scroll', 13, 2000, 'wall'], ['Blossom fan', 16, 2000, 'wall'], ['Wind chime', 10, 1500, 'wall']] },
     star: { name: 'Starry Sky', pay: 'prisms', list: [['Moon bed', 40, 140, ''], ['Cloud sofa', 36, 100, ''], ['Telescope', 23, 90, ''], ['Star books', 21, 50, ''], ['Star lamp', 19, 60, ''], ['Night rug', 46, 60, 'rug'], ['Planet table', 29, 110, ''], ['Evening wardrobe', 27, 100, ''], ['Crystal flower', 20, 70, 'out'], ['Star map', 17, 60, 'wall'], ['Moon mobile', 18, 60, 'wall'], ['Comet lamp', 21, 60, 'wall']] },
     rose: { name: 'Rose Salon', pay: 'prisms', list: [['Rose canopy bed', 39, 140, ''], ['Rose sofa', 36, 100, ''], ['White piano', 34, 150, ''], ['Tea trolley', 26, 80, ''], ['Rose candelabra', 18, 60, ''], ['Garland rug', 46, 60, 'rug'], ['Standing mirror', 20, 80, ''], ['Rose vase', 21, 60, 'out'], ['Porcelain cabinet', 27, 100, ''], ['Butterfly frame', 21, 60, 'wall'], ['Cake shelf', 20, 60, 'wall'], ['Rose garland', 27, 50, 'wall']] },
@@ -116,11 +117,13 @@ const Yard = {
   homeSet: ['rose', 'amber', 'sea', 'wood'],
   plan: { rose: 'aicbefg', amber: 'adcbefh', sea: 'abcdefg', wood: 'abcdefg' },   // bed, shelf, table, seat, lamp, rug, one more
   lives(who, k, now = Date.now()) {
-    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'swan', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, this.furn[id].wall ? x : 500 + (x - 500) * 1.55, y), f]);   // they live in the whole wide room
-    const m = h('m') % 2, X = x => m ? 1000 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3;
-    add(R(5), 500, 780); add(R(0), X(215), 620, m); add(R(1), X(790), 545); add(R(2), 500, 740); add(R(3), X(845), 735, m); add(R(4), X(455), 540); add(P(9 + w), X(235), 345); add(P(9 + (w + 1) % 3), X(735), 335);
-    add(R(6), X(150), 850); add(F('p' + wk), X(88), 715);
-    const fs = Object.keys(this.sets).filter(x => this.holiday(x, now)), fest = fs[(k + wk) % (fs.length || 1)], o = fest || other[(this.hash('yo' + wk) + k) % other.length], list = (fest ? [0, 2, 4, 6, 7, 8, 3] : [6, 7, 8, 3]).filter(i => !(fest && /bed$/i.test(this.sets[o].list[i][0]))).map(i => o + 'abcdefghijkl'[i]), fresh = list[(h('f' + wk) + k) % list.length]; add(fresh, X(850), 860); return { list: out, fresh, room: this.houses[k].id };
+    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'swan', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
+    const m = h('m') % 2, B = x => m ? -1040 - x : x, K = x => m ? 3060 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3, c = h('c') % 2;
+    // bedroom (B mirrors it), living room, kitchen (K mirrors it)
+    add(R(0), B(-640), 620, m); add(R(1), B(-210), 545); add(P(9 + w), B(-500), 345); add('flora' + 'abcdefghij'[h('b') % 10], B(-900), 690);
+    add(R(5), 570, 625); add(R(2), 570, 580); add(R(3), 175, 625); add(R(4), 345, 520); add(P(9 + (w + 1) % 3), 235, 320); add(R(6), B(-300), 800); add(F('p' + wk), m ? 1130 : 1930, 690);
+    add('cooka', K(1230), 540); add('cookc', K(1510), 540); add(c ? 'cookb' : 'cooke', K(1790), 540); add('cookh', 1540, 800); add('cookd', 1540, 760);
+    const fs = Object.keys(this.sets).filter(x => this.holiday(x, now)), fest = fs[(k + wk) % (fs.length || 1)], o = fest || other[(this.hash('yo' + wk) + k) % other.length], list = (fest ? [0, 2, 4, 6, 7, 8, 3] : [6, 7, 8, 3]).filter(i => !(fest && /bed$/i.test(this.sets[o].list[i][0]))).map(i => o + 'abcdefghijkl'[i]), fresh = list[(h('f' + wk) + k) % list.length]; add(fresh, 865, 740); return { list: out, fresh, room: this.houses[k].id };
   },
   praised(v) { return v.cd === v.d; },   // kind words once a day, to the one home she likes best today
   praise(s, k, now = Date.now()) { const v = this.state(s, now); if (this.praised(v)) return false; v.cd = v.d; v.c = k; v.h[k] = Math.min(9999, v.h[k] + 1); return true; },
@@ -198,7 +201,7 @@ const Yard = {
     for (const [g, n] of Object.entries(f.need)) if (this.stock(s, g) < n) return `${G.goods[g].name}: ${this.stock(s, g)} / ${n}`; return s.gold < f.gold ? `Gold: ${f.gold - s.gold} more` : '';
   },
   make(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.makeWhy(s, v, id)) return false; for (const [g, n] of Object.entries(f.need)) Garden.take(s, g, n); s.gold -= f.gold; v.own[id] = (v.own[id] || 0) + 1; return true; },
-  zone(id) { return this.furn[id].wall ? [-560, 1560, 250, 450] : [-520, 1520, 500, 860]; },   // the room goes on left and right of the first 1000
+  zone(id) { const f = this.furn[id], m = f.w * 5; return f.wall ? [-985 + m, 1985 - m, 250, 450] : [-985 + m, 1985 - m, 500, 860]; },   // the house: bedroom -1000 ... -40, living room 0 ... 1020, kitchen 1060 ... 2000; a piece always stays whole inside
   at(id, x, y) { const z = this.zone(id); return [Math.round(Math.max(z[0], Math.min(z[1], x))), Math.round(Math.max(z[2], Math.min(z[3], y)))]; },
   place(s, id, x, y, now = Date.now()) { const v = this.state(s, now); if (!this.furn[id] || this.spare(v, id) < 1 || v.f.length >= this.placeMax) return false; v.f.push([id, ...this.at(id, x, y), 0]); return true; },
   shift(s, i, x, y, now = Date.now()) { const f = this.state(s, now).f[i]; if (!f) return; [f[1], f[2]] = this.at(f[0], x, y); },
@@ -220,7 +223,7 @@ const Yard = {
     return obj(v) && four(v.r, x => typeof x === 'string' && /^[a-z0-9]{0,16}$/.test(x)) && four(v.h, n => int(n, 0, 9999)) && four(v.hg, n => int(n, 0, this.hearts.length)) && obj(v.b)
       && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6)) && (v.c === undefined || int(v.c, 0, 3) && int(v.cd, 0, 1e6)) && (v.rs === undefined || Array.isArray(v.rs) && v.rs.length <= 9 && new Set(v.rs).size === v.rs.length && v.rs.every(x => x in this.rooms)) && (v.rm === undefined || this.hasRoom(v, v.rm))
       && Array.isArray(v.q) && v.q.length <= 4 && v.q.every(q => Array.isArray(q) && q.length === 4 && int(q[0], 0, 3) && good(q[1]) && int(q[2], 1, 99) && int(q[3], 0, 1))
-      && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], -600, 1600) && int(f[2], 0, 1000) && int(f[3], 0, 1))
+      && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], -1000, 2000) && int(f[2], 0, 1000) && int(f[3], 0, 1))
       && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || x === 'pairpearl' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
   }
 };
@@ -236,12 +239,14 @@ const YD_PIER = [[398, 1140], [626, 1140]];
 // The one frame of every place (2026-12-31, user: "Home is smaller than the plate below it, the Garden three times bigger; bring it to one standard"): my house, the neighbours' homes, the museum and
 // the guild castle fill the window like the garden and slide under the finger. The painting is PLC_W x PLC_H points; everything on it keeps its old 1024 x 1536 points, which begin at PLC_X (#ydMap).
 const PLC_W = 2304, PLC_H = 1536, PLC_X = 640, plcPos = {};
-const plcScale = (W, H, least, small = .56) => Math.max(W <= 560 || H <= 500 ? small : least, W / PLC_W, (H + 44) / PLC_H);
-function plcRoom({ key, art, cls = '', map, bar, low = '', back, least = .5, small = .56, see = [512, 1100], tap = '', over = '' }) {
-  const m = $('#main'), W = document.body?.clientWidth || 1376, H = m.clientHeight || 925, u = plcScale(W, H, least, small), old = document.querySelector?.('.plc-view'); if (old?.dataset?.k) plcPos[old.dataset.k] = [old.scrollLeft, old.scrollTop, W];
-  m.innerHTML = `<section class="gfl-room plc-room yd-page ${cls}" style="--u:${u.toFixed(4)}px;--land:url('${art}')"><div class="gfl-view plc-view" data-k="${key}" style="height:${H + 44}px"><div class="plc-map" style="width:${Math.round(u * PLC_W)}px;height:${Math.round(u * PLC_H)}px"><div class="yd-map" id="ydMap" onclick="${tap}">${map}</div></div></div>
+const plcScale = (W, H, least, small = .56, wide = PLC_W) => Math.max(W <= 560 || H <= 500 ? small : least, W / wide, (H + 44) / PLC_H);
+// the house with its three rooms is wider (2027-01-01): 3072 x 1536 points, the middle 2304 are the old ones
+const YD_WIDE = 3072, YD_WIDEX = 1024;
+function plcRoom({ key, art, cls = '', map, bar, low = '', back, least = .5, small = .56, see = [512, 1100], tap = '', over = '', wide = PLC_W }) {
+  const m = $('#main'), W = document.body?.clientWidth || 1376, H = m.clientHeight || 925, u = plcScale(W, H, least, small, wide), X = (wide - 1024) / 2, old = document.querySelector?.('.plc-view'); if (old?.dataset?.k) plcPos[old.dataset.k] = [old.scrollLeft, old.scrollTop, W];
+  m.innerHTML = `<section class="gfl-room plc-room yd-page ${wide > PLC_W ? 'w3 ' : ''}${cls}" style="--u:${u.toFixed(4)}px;--land:url('${art}')"><div class="gfl-view plc-view" data-k="${key}" style="height:${H + 44}px"><div class="plc-map" style="width:${Math.round(u * wide)}px;height:${Math.round(u * PLC_H)}px"><div class="yd-map" id="ydMap" onclick="${tap}">${map}</div></div></div>
     <div class="gfl-top"><button data-back aria-label="Back" onclick="${back}">‹</button></div><div class="gfl-foot">${low}<div class="gfl-bar">${bar}</div></div>${over}</section>`;
-  const q = document.querySelector?.('.plc-view'), p = plcPos[key]; if (q?.style) { q.scrollLeft = p?.[2] === W ? p[0] : (see[0] + PLC_X) * u - W / 2; q.scrollTop = p?.[2] === W ? p[1] : see[1] * u - H * .74; }
+  const q = document.querySelector?.('.plc-view'), p = plcPos[key]; if (q?.style) { q.scrollLeft = p?.[2] === W ? p[0] : (see[0] + X) * u - W / 2; q.scrollTop = p?.[2] === W ? p[1] : see[1] * u - H * .74; }
 }
 const plcBtn = (on, pic, name, cls = '') => `<button ${cls ? `class="${cls}" ` : ''}onclick="${on}" ${pic[0] === '<' ? 'data-own="1"' : `data-pic="${pic}"`}>${denPlain}${pic[0] === '<' ? pic : ''}<span>${name}</span></button>`;
 const plcSign = (x, y, name, act, cls = 'go') => `<button class="yl-rb ${cls}" style="${ydPct(x, y)};z-index:1900" onclick="event.stopPropagation();${act}">${denPlain}<b>${name}</b></button>`;
@@ -378,7 +383,7 @@ function ydRestArt(f) {
   const [p, x, y] = Yard.seats[f[0]], fl = f[3], X = fl ? 100 - x : x, h = ydRestHero(), w = Yard.seatW(f[0], h);
   return `<img class="yd-rest ${p}${fl ? ' fl' : ''}" style="left:${X}%;bottom:${100 - y}%;width:${w.toFixed(1)}%" src="${artPath('yard-r-' + (h ? h + '-' : '') + p)}" alt="" draggable="false">${p === 'sit' ? '' : `<span class="yd-air ${p}" style="left:${p === 'lie' ? X + (fl ? 1 : -1) * w * .3 : X}%;bottom:${100 - y + (p === 'lie' ? 24 : 72)}%" aria-hidden="true">${p === 'lie' ? '<i>z</i><i>z</i><i>Z</i>' : '<i>♪</i><i>♫</i><i>♪</i>'}</span>`}`;
 }
-function ydFront(f) { return [Math.round(Math.max(-500, Math.min(1524, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
+function ydFront(f) { return [Math.round(Math.max(-900, Math.min(1924, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
 function ydSeatGo(f) {
   if (!f || !ydCanRest(f[0]) || f === ydRest) return; ydGetUp();
   ydSend('in', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydRest = f; ydW.in.in = 1; ydMoveEl('in'); document.querySelector(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydRestArt(f)); ydMark(); ydTune(); ydAside(); if (ydW.p && !ydNest) ydW.p.next = Date.now() + 1500; });
@@ -395,13 +400,13 @@ function ydPetGo(f, stay = 26e3) {   // to its basket and in
   const w = ydW.p; if (!w || !f || f === ydNest) return; ydPetOut();
   ydSend('p', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydNest = f; w.in = 1; ydMoveEl('p'); w.next = Date.now() + stay; document.querySelector?.(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydNestArt(f)); });
 }
-function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(-500, Math.min(1524, x + a)), Math.min(1300, y + 24)]; }
+function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(-900, Math.min(1924, x + a)), Math.min(1300, y + 24)]; }
 function ydPetLife(now, R) {
   const w = ydW.p, v = S.yard; if (!w || !document.querySelector?.('[data-w="p"]') || w.to || now < w.next) return;
   if (ydNest) return ydPetOut();
   if (ydRest) { const to = ydPetBeside(ydRest); if (Math.hypot(to[0] - w.x, to[1] - w.y) > 60) return ydSend('p', [to], () => { w.left = to[0] > ydFront(ydRest || v.f[0] || ['', 500, 700])[0] ? 1 : 0; ydMoveEl('p'); w.next = Date.now() + 15e3; }); w.next = now + 15e3; return; }
   const k = Math.random(), nest = v.f.find(f => f[0] === 'basket'), toys = v.f.find(f => f[0] === 'toys'); if (nest && k < .34) return ydPetGo(nest);
-  if (toys && k < .6) return ydSend('p', [[Math.max(-500, Math.min(1524, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
+  if (toys && k < .6) return ydSend('p', [[Math.max(-900, Math.min(1924, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
   ydPetHop(2); w.next = now + R(9e3, 18e3);
 }
 function ydPetHop(n) { const el = document.querySelector?.('[data-w="p"]>img'); if (!el || typeof motionAllowed === 'function' && !motionAllowed()) return; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = `yd-hop .46s ease-in-out ${n}`; setTimeout(() => { el.style.animation = ''; }, 460 * n + 60); }
@@ -434,7 +439,7 @@ function ydHomeView(v) {
   ydWalker('in', 610, 1120); ydWalker('g', 380, 1100); for (const [w, x, y] of [[ydW.in, 610, 1120], [ydW.g, 380, 1100]]) if (w.y > 1310 || w.path.at(-1)?.[1] > 1310) { clearTimeout(w.tm); Object.assign(w, { x, y, to: null, path: [] }); }   // back from a visit, where the floor is longer
   if (Yard.guestDue(v) && !ydGuestOn && !ydGuestGone) ydGuestCome();
   const g = ydGuestOn ? Yard.guest(v) : -1;
-  plcRoom({ key: 'my', art: ydRoomArt(Yard.roomOf(v)), cls: 'in', back: 'ydLeave()', tap: 'ydWalk(event)', see: [512, 1130], low: '<div class="plc-tools" id="ydTools"></div>',
+  plcRoom({ key: 'my', art: ydRoomArt(Yard.roomOf(v)), cls: 'in', wide: YD_WIDE, back: 'ydLeave()', tap: 'ydWalk(event)', see: [512, 1130], low: '<div class="plc-tools" id="ydTools"></div>',
     map: `${v.f.map(ydItem).join('')}${g >= 0 ? `<button class="yd-guest${Yard.guestDue(v) ? '' : ' met'}" data-w="g" style="${ydPct(...ydNow(ydW.g))};z-index:${ydZ(ydNow(ydW.g)[1])}" onclick="event.stopPropagation();ydGreet()">${denPlain}<i class="hit"></i><img src="${ydFig(v.r[g])}" alt=""><span class="yl-rb"><b>${ydName(v.r[g])} <small>${ydTag(v.r[g])}</small></b></span></button>` : ''}
       ${ydPetId(v) ? ydWalkFig('p', ydPetPic(), 'pet', '<b class="hit" onclick="ydPetTap(event)"></b>') : ''}${ydWalkFig('in', pcHeroFig(), 'me')}`,
     bar: plcBtn("ydList('place')", `<img src="${artPath('yard-f-armchair')}" alt="">`, 'Place') + plcBtn("ydList('make')", 'hammer', 'Make') + plcBtn("ydList('pet')", 'paw', 'Pet') + plcBtn("ydList('pier')", `<img src="${artPath('yard-f-bench')}" alt="">`, 'Pier') + plcBtn('ydShop()', 'purse', 'Shop') + plcBtn('ydRules()', 'book', 'Rules') });
@@ -456,7 +461,7 @@ function ydMark() {
   t.innerHTML = f ? `${ydCanRest(f[0]) ? f === ydRest ? b('ydGetUp();ydMark()', 'Get up') : b('ydSeatGo(S.yard.f[ydSel])', { sit: 'Sit down', lie: 'Lie down', play: 'Play' }[Yard.seats[f[0]][0]]) : ''}${b('ydFlip()', 'Turn')}${b('ydAway()', 'Put away')}` : '';
 }
 function ydPut(id) {   // where she is looking now
-  const w = Yard.furn[id].wall, q = document.querySelector?.('.plc-view[data-k=my]'), u = q?.clientWidth ? q.firstElementChild.offsetWidth / PLC_W : 0, mid = u ? ((q.scrollLeft + q.clientWidth / 2) / u - PLC_X) / 1.024 : 500;
+  const w = Yard.furn[id].wall, q = document.querySelector?.('.plc-view[data-k=my]'), u = q?.clientWidth ? q.firstElementChild.offsetWidth / YD_WIDE : 0, mid = u ? ((q.scrollLeft + q.clientWidth / 2) / u - YD_WIDEX) / 1.024 : 500;
   if (!Yard.place(S, id, mid + (Math.random() - .5) * (w ? 60 : 300) - (w && Math.abs(mid - 500) < 120 ? 225 : 0), w ? id.startsWith('paper') ? 410 : 370 : 600 + Math.random() * 200)) return toast(`Room for ${Yard.placeMax} things. Put one away first.`); ydSel = S.yard.f.length - 1; save(); showYard();
 }
 function ydFlip() { Yard.flip(S, ydSel); save(); showYard(); }
@@ -563,12 +568,12 @@ function ydRoomBuy(id) { if (!Yard.roomBuy(S, id)) return; save(); $('#modal').c
 function ydLives(v, k) {
   const who = v.r[k]; if (!/^hero/.test(who)) return Yard.lives(who, k); let y = null; try { y = JSON.parse(localStorage.getItem(Heroes.slotKey(+who.slice(4))) || 'null')?.yard; } catch { } return y && Yard.valid(y) ? { list: y.f, room: Yard.roomOf(y), real: 1 } : { list: [], room: 'home', real: 1 };
 }
-function ydVisitHome(k) { ydGuestOn = 0; if (ydW.g) ydW.g.in = 0; ydGetUp(); ydPetOut(); $('#modal').close?.(); ydView = 'v' + k; if (ydW.in) { clearTimeout(ydW.in.tm); Object.assign(ydW.in, { x: 610, y: 1290, to: null, path: [] }); } if (ydW.g) { clearTimeout(ydW.g.tm); Object.assign(ydW.g, { x: 400, y: 1260, to: null, path: [], next: Date.now() + 5e3 }); } showYard(); }
+function ydVisitHome(k) { ydGuestOn = 0; if (ydW.g) ydW.g.in = 0; ydGetUp(); ydPetOut(); $('#modal').close?.(); ydView = 'v' + k; if (ydW.in) { clearTimeout(ydW.in.tm); Object.assign(ydW.in, { x: 620, y: 1300, to: null, path: [] }); } if (ydW.g) { clearTimeout(ydW.g.tm); Object.assign(ydW.g, { x: 330, y: 1290, to: null, path: [], next: Date.now() + 5e3 }); } showYard(); }
 function ydVisitBack() { ydView = ''; showYard(); }
 const YD_NEW = ['Look, this is new!', 'I bought it this week.', 'Do you like my new one?'];
 function ydVisitView(v, k) {
-  ydWalker('in', 610, 1290); ydWalker('g', 400, 1260); const who = v.r[k], L = ydLives(v, k), done = Yard.praised(v), F = L.fresh && Yard.furn[L.fresh], [gx, gy] = [ydW.g.x, ydW.g.y];
-  plcRoom({ key: 'v' + k, art: ydRoomArt(L.room), cls: 'in', back: 'ydVisitBack()', tap: 'ydWalk(event)', see: [512, 1130],
+  ydWalker('in', 620, 1300); ydWalker('g', 330, 1290); const who = v.r[k], L = ydLives(v, k), done = Yard.praised(v), F = L.fresh && Yard.furn[L.fresh], [gx, gy] = [ydW.g.x, ydW.g.y];
+  plcRoom({ key: 'v' + k, art: ydRoomArt(L.room), cls: 'in', wide: YD_WIDE, back: 'ydVisitBack()', tap: 'ydWalk(event)', see: [512, 1130],
     map: `${L.list.map(f => { const X = Yard.furn[f[0]]; return `<button class="yd-f see ${X.wall ? 'wall' : ''}" style="left:${f[1] / 10}%;top:${f[2] / 10}%;width:${ydSize(f[0], f[2]).toFixed(2)}%;z-index:${X.wall ? 1 : X.rug ? 2 : f[2]}" aria-label="${X.name}" onclick="event.stopPropagation();ydLike(event,'${f[0]}')">${denPlain}<img ${f[3] ? 'class="fl"' : ''} src="${artPath('yard-f-' + f[0])}" alt="" draggable="false">${f[0] === L.fresh ? '<em class="plc-w">New!</em>' : ''}</button>`; }).join('')}
       ${ydWalkFig('g', ydFig(who), 'host', `<span class="yl-rb"><b>${ydName(who)} <small>${ydTag(who)}</small></b></span><span class="plc-say">${F ? YD_NEW[Yard.hash(who + v.d) % 3] : L.list.length ? 'Welcome home!' : 'Still empty here.'}</span>`)}${ydWalkFig('in', pcHeroFig(), 'me')}`,
     bar: plcBtn(`ydPraise(${k})`, 'star', done ? v.c === k ? 'Said today' : 'Tomorrow' : 'Praise', done ? 'off' : '') + (F ? plcBtn(`ydMakeCard('${L.fresh}')`, `<img src="${artPath('yard-f-' + L.fresh)}" alt="">`, 'New') : '') + plcBtn(`ydShop('${L.fresh ? Yard.furn[L.fresh].set : 'sea'}')`, 'purse', 'Shop') });
