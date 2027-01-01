@@ -179,7 +179,7 @@ function rallyRewardTiles(m) { return rallyPrizes(m).map(([, img, n, name, hue],
 function rallyPrize(i) { const p = rallyPrizes()[i]; if (!p) return; if (typeof bagOpen === 'function' && WonderGear.bagItemById?.[p[0]]) bagOpen('i:' + p[0]); else toast(fmt(p[2]) + ' ' + p[3]); }
 // The page is the place of the fight (2027-01-01, the user: "it's supposed to be in the same style"; lbyPage in crowdfight.js): the sky terrace, the Leviathan in his clouds,
 // she and whoever has come. While the fight runs one sees the others fighting already.
-const RY_BG = 'rally-terrace', RY_AT = [[.37, .12], [.23, -.12], [.13, .18], [.29, -.48], [.08, -.24], [.26, .34]], RY_AT1 = [[.34, .34], [.13, 0], [.37, -.34], [.13, .66]], RY_AT2 = [[.36, .12], [.22, -.2], [.1, 0]];
+const RY_BG = 'rally-terrace', RY_AT = [[.37, .12], [.23, -.12], [.13, .18], [.2, -.58], [.08, -.24], [.26, .34]], RY_AT1 = [[.34, .34], [.13, 0], [.37, -.34], [.13, .66]], RY_AT2 = [[.36, .12], [.22, -.2], [.1, 0]];
 function rallyCrew(a, now, n) { const R = SkyRally, t = now < a.rise ? null : R.sec(a, now); return (t == null ? R.roster(S, a).filter(b => { const q = (now - a.rise) / 1e3; return b.arr <= q && b.arr + b.stay > q; }) : R.present(S, a, t).filter(b => !b.dn)).slice(0, n); }
 function showSkyRally() {
   rallySettle(); const R = SkyRally, now = Date.now(), a = R.live(now), nx = R.next(now), v = R.read(S), done = R.mainDone(S, now);
