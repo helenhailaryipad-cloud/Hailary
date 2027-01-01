@@ -78,6 +78,12 @@ function gmlPlay(text, f, left = '', right = '') { return `<div class="gml-go">$
 function gmlSide(p, text, f, on) { return `<button class="gml-2 ${on ? 'on' : ''}" onclick="${f}">${denPlain}${p}<span>${text}</span></button>`; }
 function gmlLine(t) { return `<p class="gml-line">${t}</p>`; }
 function gmlBest(rows) { return `<p class="gml-best">${rows.map(([a, b]) => `${a} <b>${b}</b>`).join(' · ')}</p>`; }
+// the enamel square of the whole game: picture, number, colour of the quality; f = what a tap does
+function kitSq(ico, n, hue, name, f) { return `<button class="twg-t kit-sq" style="--rarity:${hue || '#b784ff'}" aria-label="${esc(name || '')}" ${f ? `onclick="${f}"` : 'tabindex="-1"'}>${denPlain}${ico}${n > 1 ? `<b${n > 999 ? ' class="w4"' : ''}>${n > 9999 ? Math.round(n / 1000) + 'K' : fmt(n)}</b>` : ''}</button>`; }
+function kitItem(id, n) { const i = WonderGear.bagItemById[id]; return kitSq(bagIcon(id), n, bagHue(i?.rarity || 'b'), i?.name || id, `bagOpen('i:${id}')`); }
+function kitItems(it) { return Object.entries(it || {}).map(([id, n]) => kitItem(id, n)).join(''); }
+// the line of progress every page uses: picture, words, bar, number
+function kitLine(ico, text, n, of, more = '') { return `<div class="skp-lv">${ico}<b>${text}</b><span><i style="width:${Math.min(100, of ? n / of * 100 : 100)}%"></i></span><em>${of ? fmt(Math.min(n, of)) + '/' + fmt(of) : 'Full'}</em>${more}</div>`; }
 function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
 // one cell of an atlas as a picture of the step size
 function gmlCell(id, c, r, n, cls = '') { return `<i class="gm-s ${cls}" style="background-image:url('${artPath(id)}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}%"></i>`; }

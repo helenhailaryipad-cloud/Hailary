@@ -1254,7 +1254,7 @@ vm.runInContext(`{
  S.pearls=10000;const k=R.theme(mon).item;const c0=g.bagCount(S,k);if(!R.buy(S,4,mon)||g.bagCount(S,k)!==c0+10||S.pearls!==10000-R.packPrice(R.theme(mon),4))throw Error('Pearl Pack for pearls');
  for(let i=0;i<9;i++)R.buy(S,4,mon);if(R.packLeft(S,4,mon)!==0)throw Error('pack limit');
  for(const bad of [{d:1,n:-1,tk:{},got:[],pk:{}},{d:1,n:1,tk:{nope:1},got:[],pk:{}},{d:1,n:1,tk:{},got:[99],pk:{}}])if(R.valid(bad))throw Error('bad rush save '+JSON.stringify(bad));
- S.rrush=undefined;rankRushOpen('rank','home');if(!$('#main').innerHTML.includes('rr-room'))throw Error('rush room');rrRanking();$('#modal').close();rrCalendar();$('#modal').close();rrStrategy();$('#modal').close();
+ S.rrush=undefined;rankRushOpen('rank','home');if(!$('#main').innerHTML.includes('rr-room'))throw Error('rush room');rrRanking();$('#modal').close();rrTab='week';showRankRush();gmlRules();$('#modal').close();
  rrTab='pack';showRankRush();rrTab='task';showRankRush();rrTab='rank';clearInterval(rrTimer);
  if(!rankRushHome().includes('Sky Cup')||!rankRushHome().includes('data-rr-home'))throw Error('home icon');
 }`,context);
@@ -1794,15 +1794,15 @@ vm.runInContext(`{
 vm.runInContext(`{
  const Q=GuildQuests,W=WonderGear;S=defaults();
  trailTick('dungeon',3);if(Q.count(S,'dungeon'))throw Error('Guild Quests count only in a guild');
- go('guildQuests');if(!$('#main').innerHTML.includes('Join a guild first'))throw Error('Guild Quests without a guild');
+ go('guildQuests');if(!$('#main').innerHTML.includes('Join a guild'))throw Error('Guild Quests without a guild');
  if(!W.guildJoin(S,W.guildList[0].id))throw Error('Join guild');
  trailTick('dungeon',3);trailTick('pull',4);if(Q.count(S,'dungeon')!==3||Q.count(S,'pull')!==4)throw Error('Guild Quests count through trailTick');
  W.guildSign(S);S.gold=5000;W.guildDonate(S,'gold');W.guildDonate(S,'gold');if(Q.count(S,'guildsign')!==1||Q.count(S,'donate')!==2)throw Error('Guild quests read the guild');
  const c0=W.guildState(S).contrib,k0=W.guildState(S).coins,r=Q.claim(S,'dungeon');
  if(!r||W.guildState(S).contrib!==c0+r.contrib||W.guildState(S).coins!==k0+r.coins||Q.claim(S,'dungeon')||Q.claim(S,'pull'))throw Error('Guild quest claims once, only when done');
  if(!Q.due(S)||!valid(JSON.parse(JSON.stringify(S))))throw Error('Guild Quests due and save valid');
- go('guildQuests');if(!$('#main').innerHTML.includes('gq-card')||!$('#main').innerHTML.includes('Claim'))throw Error('Guild Quests room');
- gqTab='comm';showGuildQuests();if(!$('#main').innerHTML.includes('gq-comm'))throw Error('Guild Commission page');gqTab='daily';
+ go('guildQuests');if(!$('#main').innerHTML.includes('gqs-c')||!$('#main').innerHTML.includes('gqClaim('))throw Error('Guild Quests room');
+ gqTab='comm';showGuildQuests();if(!$('#main').innerHTML.includes('gqs-w'))throw Error('Guild Commission page');gqTab='daily';
  if(!String(showGuildYard).includes("go('guildQuests')"))throw Error('The castle opens Quests');
  const T=defaults(),t=Date.UTC(2026,11,2,23,30),e=Date.UTC(2026,11,2,0,10);W.guildJoin(T,'dawn');
  if(Q.boxClaim(T,0,e))throw Error('Chest needs guild activity');
