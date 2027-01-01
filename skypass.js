@@ -216,15 +216,15 @@ if (typeof globalThis !== 'undefined') globalThis.SkyPass = SkyPass;
 })();
 
 // ---------------------------------------------------------------------------------------------------- SKYPASS_UI
-// Screen `skyPass`: a light room: top bar (back, clock, prisms), title, level badge, Sky Feather bar, the Skyhoard Chest;
-// page `pass` (ten rows: Breeze Pass | level | Gold Feather Pass, Claim all, price plate, Reward Preview) or `tasks`.
+// Screen `skyPass` in the one format (2027-01-01): a terrace above the clouds (`skypass-bg`), on it the season's gown on HER with the season's bow, the chest
+// beside her; in the golden frame the whole way of ten levels at one glance (free above, gold below). Pages of the bar: Pass | Tasks | Chest | Rules.
 let skpPage = 'pass', skpFrom = 'home';
 function skyPassOpen(page = 'pass', from = 'home') { skpPage = page; skpFrom = from; go('skyPass'); }
-function skpPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'skp-pop'); }
 function skpDebug() { return typeof wowTestPay === 'function' && wowTestPay(); }
 function skpPainted() { return typeof heroPainted === 'function' && heroPainted(); }
 function skpClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'm'; }
 function skpToken(cls = '') { return `<img class="skp-tok ${cls}" src="${artPath('skypass-token')}" alt="Sky Feathers">`; }
+function skpKind(kind) { return skpPainted() ? (kind === 'gown' ? 'frame' : kind === 'bow' ? 'bubble' : kind) : kind; }
 function skpLookName(kind, th) {
   if (!th) return '';
   if (kind === 'gown') return (typeof THEME_GOWNS !== 'undefined' && THEME_GOWNS[th.id]) || th.name + ' Gown';
@@ -239,116 +239,111 @@ function skpLookArt(kind, th) {
   if (kind === 'bow') return typeof fxBowArt === 'function' ? fxBowArt(`previewRegisteredEquipment('Weapons',${th.bow})`) : '';
   return '';
 }
-function skpLookTile(kind, th, own) {
-  const k = skpPainted() ? (kind === 'gown' ? 'frame' : kind === 'bow' ? 'bubble' : kind) : kind;
-  return `<span class="bag-gain skp-look k-${k}" style="--rarity:#9a6ae8"><i class="skp-sr">SR</i>${own ? '<i class="skp-act">Activated</i>' : ''}<span class="skp-lart">${skpLookArt(k, th)}</span><small>${esc(skpLookName(k, th))}</small></span>`;
-}
-function skpOwnsLook(kind, th) {
-  if (!th) return false; const G = WonderGear;
-  if (skpPainted() && kind === 'gown') kind = 'frame'; if (skpPainted() && kind === 'bow') kind = 'bubble';
-  if (kind === 'frame' || kind === 'bubble') return G.decoCopies(S, kind, th.id) > 0;
-  if (kind === 'gown') return !!S.costumes?.owned?.includes(th.dress);
-  return !!S.atelier?.owned?.includes('weapon' + th.bow);
-}
-function skpTiles(r, th) {
+// one reward = one enamel square: [picture, number, colour, name]
+function skpParts(r, th) {
   if (typeof bagArtVars === 'function') bagArtVars();
-  return (r.look ? skpLookTile(r.look, th, skpOwnsLook(r.look, th)) : '')
-    + (r.gold ? bagGain({ kind: 'gold', n: r.gold }) : '')
-    + (r.tix ? skpTixTile(r.tix) : '')
-    + (r.pearls ? bagGain({ kind: 'pearls', n: r.pearls }) : '')
-    + (r.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}<b>+${fmt(r.prisms)}</b><small>Prisms</small></span>` : '')
-    + Object.entries(r.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
+  const out = [], rite = SkyPass.nextRite(), hue = k => typeof bagHue === 'function' ? bagHue(k) : '#f0a040';
+  if (r.look && th) { const k = skpKind(r.look); out.push([`<span class="skp-art k-${k}">${skpLookArt(k, th)}</span>`, 0, '#9a6ae8', skpLookName(k, th)]); }
+  if (r.tix && rite) out.push([typeof riteTicket === 'function' ? riteTicket(rite) : '', r.tix, rite.hue, `${rite.ticket}: tickets for ${rite.name}`]);
+  if (r.gold) out.push([uiIcon('gold'), r.gold, hue('o'), 'Gold']);
+  if (r.pearls) out.push([uiIcon('pearl'), r.pearls, hue('b'), 'Moon Pearls']);
+  if (r.prisms) out.push([uiIcon('prism'), r.prisms, '#a35ee8', 'Prisms']);
+  for (const [id, n] of Object.entries(r.items || {})) { const i = WonderGear.bagItemById[id]; out.push([bagIcon(id), n, hue(i.rarity), i.name]); }
+  return out;
 }
-function skpTixTile(n) { const r = SkyPass.nextRite(); return r ? `<span class="bag-gain skp-tix" style="--rarity:${r.hue}">${typeof riteTicket === 'function' ? riteTicket(r) : ''}<b>+${fmt(n)}</b><small>${esc(r.ticket)} · next rite</small></span>` : ''; }
+function skpSq(r, th, cls = '') { return skpParts(r, th).map(([p, n, c, name]) => `<button class="twg-t skp-q ${cls}" style="--rarity:${c}" aria-label="${esc(name)}" onclick="skpSay('${esc(name).replace(/'/g, '’')}${n > 1 ? ' ×' + fmt(n) : ''}')">${denPlain}${p}${n > 1 ? `<b${n > 999 ? ' class="w4"' : ''}>${n > 9999 ? Math.round(n / 1000) + 'K' : fmt(n)}</b>` : ''}${cls === 'got' ? '<i class="skp-tick"></i>' : ''}</button>`).join(''); }
+function skpSay(t) { const e = document.querySelector('#main .skp-say'); if (e) e.textContent = t; }
 function skpGains(out, th) {
-  return (out.looks || []).map(([k, id]) => skpLookTile(k, WonderGear.avatarFrames.find(f => f.id === id) || th, false)).join('') + skpTiles({ tix: out.tix, gold: out.gold, pearls: out.pearls, prisms: out.prisms, items: out.items }, th);
+  const look = (out.looks || []).map(([k, id]) => `<span class="bag-gain" style="--rarity:#9a6ae8"><span class="skp-art k-${k}">${skpLookArt(k, WonderGear.avatarFrames.find(f => f.id === id) || th)}</span><small>${esc(skpLookName(k, WonderGear.avatarFrames.find(f => f.id === id) || th))}</small></span>`).join('');
+  return look + skpParts({ tix: out.tix, gold: out.gold, pearls: out.pearls, prisms: out.prisms, items: out.items }, th).map(([p, n, c, name]) => `<span class="bag-gain" style="--rarity:${c}">${p}<b>${fmt(n)}</b><small>${esc(name)}</small></span>`).join('');
 }
+// The scene: she in the season's gown with the season's bow (a painted class as she is, with the season's frame), the chest beside her.
+function skpFig(th) {
+  let src = ''; try { src = skpPainted() || !th ? reinaWorldLookPath() : registeredLookPath(th.dress, undefined, th.bow, (typeof fashionWing === 'function' && fashionWing()?.id) || ''); } catch { }
+  return src ? `<img class="skp-me" src="${src}" alt="">` : '';
+}
+function skpScene(th, chest) {
+  const frame = th ? `<button class="skp-fr" aria-label="${esc(th.name)} Frame" onclick="skpSay('${esc(th.name)} Frame and Bubble')">${denPlain}${skpLookArt('frame', th)}${skpLookArt('bubble', th)}</button>` : '';
+  return `<div class="skp-sc">${frame}${skpFig(th)}${chest ? `<button class="skp-ch" aria-label="Skyhoard Chest" onclick="skpGo('chest')">${denPlain}<img src="${artPath('skypass-chest')}" alt=""></button>` : ''}</div>`;
+}
+function skpPageDraw(sub, pic, frame, v, cls = '') {
+  const dots = v ? [SkyPass.readyRows(v).length > 0, SkyPass.readyDaily(v).length + SkyPass.readyTasks(v).length > 0] : [];
+  gmLobby({ id: 'skp twg ' + cls, title: 'Sky Pass', bg: 'skypass-bg', back: `go('${skpFrom === 'store' ? 'shop' : 'home'}')`,
+    top: [[uiIcon('prism'), fmt(S.scales || 0)]], pic: `<p class="twg-count">${sub}</p>${pic}`, frame,
+    steps: [[wico('scroll'), 'Do the tasks', 'Each one gives Sky Feathers.'], [skpToken(), 'Go up the levels', `${SkyPass.perLv} feathers a level, a gift on every one.`], [wico('crown'), 'Gold Pass', 'Two more gifts a level, also for the levels you already have.']],
+    foot: 'A season lasts as long as its Star Rite. Take your gifts before it ends.', noRules: !v,
+    bar: v ? [[skpToken(), 'Pass', "skpGo('pass')", dots[0], skpPage === 'pass'], ['scroll', 'Tasks', "skpGo('tasks')", dots[1], skpPage === 'tasks'], [`<img src="${artPath('skypass-chest')}" alt="">`, 'Chest', "skpGo('chest')", 0, skpPage === 'chest']] : [] });
+}
+function skpLevelBar(v) {
+  const L = SkyPass.level(v), max = L >= SkyPass.maxLv, into = max ? SkyPass.perLv : v.xp - L * SkyPass.perLv;
+  return `<div class="skp-lv">${skpToken()}<b>Level ${L}</b><span><i style="width:${Math.round(into / SkyPass.perLv * 100)}%"></i></span><em>${max ? 'Full' : into + '/' + SkyPass.perLv}</em></div>`;
+}
+function skpBtn(t, f, off) { return `<button class="gml-play" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}<b>${t}</b></button>`; }
 function skpClosed() {
-  const now = Date.now(), at = SkyPass.nextOpen(now), r = Rites.rite(SkyPass.week(at));
-  $('#main').innerHTML = `<section class="skp-room p-closed"><div class="skp-top"><button class="skp-back" data-back aria-label="Back" onclick="go('home')">‹</button></div>
-    <div class="skp-shut"><img src="${artPath('skypass-chest')}" alt=""><h1 class="skp-title">Sky Pass</h1><p>The Sky Pass comes with every second Star Rites rite. It returns with <b>${esc(r.name)}</b> in <b>${skpClock(at - now)}</b>.</p>
-      <p>Its levels pay tickets for the rite after it, the season's SR looks and the Skyhoard Chest.</p><button class="skp-go" onclick="go('rites')">${denPlain}Star Rites</button></div></section>`;
+  const now = Date.now(), at = SkyPass.nextOpen(now), th = SkyPass.theme(at + 1000), r = Rites.rite(SkyPass.week(at));
+  skpPageDraw(`Back in ${skpClock(at - now)}`, skpScene(th, 0), [`<p class="gml-line">It comes with every second Star Rite. Next: <b>${esc(r.name)}</b></p>`, `<div class="skp-all">${skpSq({ look: 'gown' }, th)}${skpSq({ look: 'bow' }, th)}${skpPainted() ? '' : skpSq({ look: 'frame' }, th) + skpSq({ look: 'bubble' }, th)}</div>`, `<p class="gml-line skp-say">The looks of the next season</p>`, `<div class="twg-two">${skpBtn('Star Rites', "go('rites')")}</div>`], null);
+}
+// What is still to be done: of several steps of one thing only the next one; what is not open yet stands last.
+function skpTodo(v) {
+  const seen = new Set(), rows = [];
+  SkyPass.daily.forEach((t, k) => { if (!v.dg.includes(k)) rows.push({ t, k, day: 1, cur: v.dc[t[0]] || 0, ready: SkyPass.readyDaily(v).includes(k) }); });
+  SkyPass.tasks.forEach((t, k) => { if (v.got.includes(k) || seen.has(t[0])) return; seen.add(t[0]); rows.push({ t, k, day: 0, cur: v.c[t[0]] || 0, ready: SkyPass.readyTasks(v).includes(k) }); });
+  for (const r of rows) r.lock = r.t[4] && typeof unlockOfCall === 'function' ? unlockOfCall(r.t[4]) || (/^hall_/.test(r.t[0]) && Realms.hallOpen && !Realms.hallOpen(S, r.t[0].slice(5)) ? { lv: Realms.get(r.t[0].slice(5))?.lv } : null) : null;
+  const money = r => /^(prisms|eur)$/.test(r.t[0]) ? 1 : 0;
+  return rows.sort((a, b) => b.ready - a.ready || !!a.lock - !!b.lock || b.day - a.day || money(a) - money(b) || (a.lock?.lv || 0) - (b.lock?.lv || 0) || a.k - b.k);
+}
+const SKP_PIC = { login: 'guildsign', dungeon: 'dungeon', expdun: 'exp', matdun: 'mat', wheel: 'wheel', fish: 'moon', realm: 'realms', gearhall: 'realms', carnage: 'carnage', cloudkill: 'rally', cloudhunt: 'cloudhunt', hunt: 'gallop', tomb: 'tomb', pull: 'pull', contest: 'contest', arena: 'arena', guildhit: 'beast', guildwar: 'guildwar', duel: 'arena', gather: 'gather', mirage: 'mirage', prisms: 'pull', eur: 'golden' };
+function skpTaskRow(r) {
+  const { t, k, cur } = r, eur = t[0] === 'eur', goal = t[1], n = x => eur ? (x / 100).toFixed(2) : fmt(x);
+  const act = r.ready ? `<button class="twg-b" data-mk="1" onclick="${r.day ? 'skpDaily' : 'skpTask'}(${k})">${denPlain}Take</button>` : r.lock ? `<span class="twg-off">Lv. ${r.lock.lv || '?'}</span>` : t[4] ? `<button class="twg-b pale" onclick="${t[4]}">${denPlain}Go</button>` : '';
+  return `<div class="skp-tk${r.ready ? ' ready' : ''}${r.lock ? ' shut' : ''}">${typeof muPic === 'function' ? muPic(SKP_PIC[t[0]] || 'realms', t[0] === 'matdun' ? 'matMount' : '') : ''}<div><b>${esc(t[3])}</b><small>${r.day ? 'Today · ' : ''}${n(Math.min(cur, goal))} / ${n(goal)}</small></div><span class="skp-f">+${t[2]}${skpToken()}</span><div class="twg-act">${act}</div></div>`;
 }
 function showSkyPass() {
   if (!SkyPass.open() && !SkyPass.due(S)) return skpClosed();
-  const now = Date.now(), v = SkyPass.state(S, now), th = SkyPass.theme(now), L = SkyPass.level(v), max = L >= SkyPass.maxLv;
-  const into = max ? v.xp - SkyPass.perLv * SkyPass.maxLv : v.xp - L * SkyPass.perLv;
-  const taskDot = SkyPass.readyDaily(v).length + SkyPass.readyTasks(v).length > 0, rowDot = SkyPass.readyRows(v).length > 0;
-  const top = `<div class="skp-top"><button class="skp-back" data-back aria-label="Back" onclick="go('${skpFrom === 'store' ? 'shop' : 'home'}')">‹</button>
-    <span class="skp-time">${wico('time')} <b>${skpClock(SkyPass.ends(now) - now)}</b></span><span class="skp-chip">${typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism')}${fmt(S.scales || 0)}</span></div>
-    <div class="skp-head"><div class="skp-hl"><h1 class="skp-title">Sky Pass</h1>
-      <div class="skp-lvrow"><span class="skp-lv"><b>${L}</b></span><div class="skp-bar"><small>Sky Feathers</small><i style="width:${max ? 100 : Math.round(into / SkyPass.perLv * 100)}%"></i><em>${max ? 'MAX' + (into > 0 ? ' +' + fmt(into) : '') : fmt(into) + ' / ' + SkyPass.perLv}</em></div></div>
-      <small class="skp-theme">${esc(SkyPass.rite(now).name)} · tickets for <b>${esc(SkyPass.nextRite(now).name)}</b> · SR look: <b>${esc(th ? th.name : '')}</b></small></div>
-      <button class="skp-chest" onclick="skpChestPop()">${denPlain}<img src="${artPath('skypass-chest')}" alt=""><span>Skyhoard Chest</span>${!v.ch && max ? '<i class="skp-dot"></i>' : ''}</button></div>`;
-  let body;
+  const now = Date.now(), v = SkyPass.state(S, now), th = SkyPass.theme(now), L = SkyPass.level(v), left = skpClock(SkyPass.ends(now) - now), sub = `${esc(th ? th.name : '')} season · ${left} left`;
+  const keep = document.querySelector('#main .skp-ls')?.scrollTop || 0, kx = document.querySelector('#main .skp-way')?.scrollLeft;
   if (skpPage === 'tasks') {
-    const row = (t, k, cur, done, ready, fn) => `<div class="skp-task${ready ? ' ready' : ''}${done ? ' done' : ''}"><div class="skp-tl"><b>${esc(t[3])} <em class="${cur >= t[1] ? 'ok' : ''}">(${fmt(Math.min(cur, t[1]))}/${t[0] === 'eur' ? (t[1] / 100).toFixed(2) : fmt(t[1])})</em></b></div>
-      <span class="skp-rew">${skpToken()}<b>${t[2]}</b></span>${done ? '<span class="skp-done">Claimed</span>' : ready ? `<button class="skp-cl" onclick="${fn}(${k})">${denPlain}Claim</button>` : t[4] ? `<button class="skp-go" onclick="${t[4]}">${denPlain}Go</button>` : '<span></span>'}</div>`;
-    const cents = c => c;
-    const d = SkyPass.daily.map((t, k) => row(t, k, v.dc[t[0]] || 0, v.dg.includes(k), SkyPass.readyDaily(v).includes(k), 'skpDaily')).join('');
-    const order = SkyPass.tasks.map((t, k) => k).sort((a, b) => (v.got.includes(a) - v.got.includes(b)) || (SkyPass.readyTasks(v).includes(b) - SkyPass.readyTasks(v).includes(a)) || a - b);
-    const w = order.map(k => { const t = SkyPass.tasks[k]; return row(t, k, cents(v.c[t[0]] || 0), v.got.includes(k), SkyPass.readyTasks(v).includes(k), 'skpTask'); }).join('');
-    body = `<div class="skp-list"><h3>Today · resets 00:00 UTC</h3>${d}<h3>This season</h3>${w}</div>
-      ${taskDot ? `<button class="skp-all" onclick="skpClaimTasks()">${denPlain}Claim all feathers</button>` : ''}`;
-  } else {
-    const rows = SkyPass.rows.map((r, k) => {
-      const on = k < L, fgot = v.fr.includes(k), ggot = v.gr.includes(k);
-      return `<div class="skp-row${on ? ' on' : ''}"><div class="skp-cell${fgot ? ' got' : on ? ' ready' : ''}">${skpTiles(r.free, th)}${fgot ? '<i class="skp-tick">✓</i>' : ''}</div>
-        <span class="skp-n"><b>${k + 1}</b></span>
-        <div class="skp-cell gold${ggot ? ' got' : on && v.gp ? ' ready' : ''}">${v.gp ? '' : '<i class="skp-lock">' + wico('lock') + '</i>'}${r.gold.map(x => skpTiles(x, th)).join('')}${ggot ? '<i class="skp-tick">✓</i>' : ''}</div></div>`;
-    }).join('');
-    body = `<div class="skp-pass"><div class="skp-cols"><span>Breeze Pass</span><span></span><span class="g">Gold Feather Pass${v.gp ? ' ✓' : ''}</span></div>
-      <div class="skp-rows">${rows}</div>
-      <div class="skp-foot">${rowDot ? `<button class="skp-all" onclick="skpClaimRows()">${denPlain}Claim rewards</button>` : ''}
-        ${v.gp ? '<span class="skp-owned">Gold Feather Pass active</span>' : `<button class="skp-buy" onclick="skpGoldAsk()">${denPlain}<b>${euro(SkyPass.goldEur)}</b><small>unlocks the Gold Feather Pass</small></button>`}
-        <button class="skp-prev" onclick="skpPreview()">${denPlain}${wico('gift')}<span>Reward Preview</span></button></div></div>`;
+    const todo = skpTodo(v), ready = todo.filter(r => r.ready).length;
+    skpPageDraw(sub, '', [skpLevelBar(v), `<div class="skp-ls">${todo.map(skpTaskRow).join('') || '<p class="gml-line">All done for this season.</p>'}</div>`, ready > 1 ? `<div class="twg-two">${skpBtn('Take all', 'skpClaimTasks()')}</div>` : ''], v, 'skp-tasks');
+    const e = document.querySelector('#main .skp-ls'); if (e && keep) e.scrollTop = keep; return;
   }
-  const nav = `<div class="skp-nav"><button class="${skpPage === 'tasks' ? 'on' : ''}" onclick="skpGo('tasks')">${denPlain}${taskDot ? '<i class="skp-dot"></i>' : ''}${skpToken('n')}<span>Pass Tasks</span></button>
-    <button class="${skpPage === 'pass' ? 'on' : ''}" onclick="skpGo('pass')">${denPlain}${rowDot ? '<i class="skp-dot"></i>' : ''}<img class="skp-tok n" src="${artPath('skypass-chest')}" alt=""><span>Sky Pass</span></button></div>`;
-  const keep = document.querySelector('.skp-rows, .skp-list')?.scrollTop || 0;
-  $('#main').innerHTML = `<section class="skp-room p-${skpPage}">${top}${body}${nav}</section>`;
-  const sc = document.querySelector('.skp-rows, .skp-list'); if (sc && keep) sc.scrollTop = keep;
+  if (skpPage === 'chest') {
+    const why = SkyPass.chestWhy(S), line = v.ch === 2 ? 'Opened, both times' : v.ch ? 'Opened. With the Gold Pass it opens once more' : v.gp ? 'With your Gold Pass it opens <b>twice</b>' : 'With the Gold Pass it opens <b>twice</b>';
+    skpPageDraw(sub, `<div class="skp-big"><img src="${artPath('skypass-chest')}" alt=""></div>`, [`<h2 class="skp-nm">Skyhoard Chest</h2>`, `<div class="skp-all">${skpSq(SkyPass.chest, th)}</div>`, `<p class="gml-line skp-say">${line}</p>`, v.ch ? '' : `<div class="twg-two">${skpBtn(why ? `Opens at level ${SkyPass.maxLv}` : euro(SkyPass.chestEur), 'skpAsk(1)', !!why)}</div>`], v, 'skp-low');
+    return;
+  }
+  const row = SkyPass.rows.map((r, k) => { const on = k < L, f = v.fr.includes(k), g = v.gr.includes(k);
+    return `<div class="skp-c${on ? ' on' : ''}">${skpSq(r.free, th, f ? 'got' : on ? 'ready' : '')}<em>${k + 1}</em>${r.gold.map(x => skpSq(x, th, g ? 'got' : on && v.gp ? 'ready' : '')).join('')}</div>`; }).join('');
+  const n = SkyPass.readyRows(v).length, claim = skpBtn(n ? 'Take gifts' : 'Tasks', n ? 'skpClaimRows()' : "skpGo('tasks')");
+  skpPageDraw(sub, skpScene(th, 1), [skpLevelBar(v), `<div class="skp-tr"><div class="skp-lb"><b>Free</b><em></em><b class="g">${v.gp ? '' : wico('lock')}Gold</b></div><div class="skp-way">${row}</div></div>`,
+    `<p class="gml-line skp-say">${v.gp ? 'Your Gold Pass is open until the season ends' : `Gold Pass: two more gifts a level, for this season`}</p>`, `<div class="twg-two">${claim}${v.gp ? '' : skpBtn('Gold Pass ' + euro(SkyPass.goldEur), 'skpAsk(0)')}</div>`], v);
+  if (typeof faceWhenReady === 'function') faceWhenReady('#main .skp-frame img', 'skyPass');
+  const w = document.querySelector('#main .skp-way'); if (w && w.scrollWidth > w.clientWidth + 4) w.scrollLeft = kx ?? Math.max(0, (L - 1)) * (w.scrollWidth / SkyPass.maxLv);
 }
-function skpGo(p) { skpPage = p; showSkyPass(); }
+function skpGo(p) { skpPage = p; if (typeof screenChangedAt !== 'undefined') screenChangedAt = Date.now(); showSkyPass(); }
 function skpDaily(k) { if (SkyPass.claimDaily(S, k)) { save(); showSkyPass(); } }
 function skpTask(k) { if (SkyPass.claimTask(S, k)) { save(); showSkyPass(); } }
 function skpClaimTasks() { if (SkyPass.claimAllTasks(S)) { save(); showSkyPass(); } }
-function skpClaimRows() {
-  const th = SkyPass.theme(), g = SkyPass.claimRows(S, skpPainted()); if (!g) return;
-  save(); wallet(); showSkyPass();
-  resultShow({ title: 'Rewards!', kicker: 'Sky Pass', win: true, stars: 3, body: `<div class="bag-gains">${skpGains(g, th)}</div>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
-}
-function skpPreview() {
-  const th = SkyPass.theme(), merge = list => { const o = {}; for (const r of list) { if (r.look) (o.looks ??= []).push(r.look); for (const k of ['tix', 'gold', 'pearls', 'prisms']) if (r[k]) o[k] = (o[k] || 0) + r[k]; for (const [id, n] of Object.entries(r.items || {})) (o.items ??= {})[id] = (o.items[id] || 0) + n; } return o; };
-  const show = o => (o.looks || []).map(k => skpLookTile(k, th, skpOwnsLook(k, th))).join('') + skpTiles({ tix: o.tix, gold: o.gold, pearls: o.pearls, prisms: o.prisms, items: o.items }, th);
-  skpPop(`<h2>Reward Preview</h2><h3 class="skp-ph">Breeze Pass · free</h3><div class="skp-gains">${show(merge(SkyPass.rows.map(r => r.free)))}</div>
-    <h3 class="skp-ph g">Gold Feather Pass</h3><div class="skp-gains">${show(merge(SkyPass.rows.flatMap(r => r.gold)))}</div>
-    <p class="skp-note">Tickets go to the next rite, ${esc(SkyPass.nextRite()?.name || '')}. The SR look changes with every Sky Pass season: one of the SR Fashion themes, ${esc(th?.name || '')} this week.${skpPainted() ? ' Your class gets the frame and bubble again instead of the gown and bow.' : ''}</p>`);
-}
-function skpChestPop() {
-  const v = SkyPass.read(S), why = SkyPass.chestWhy(S), tiles = skpTiles(SkyPass.chest);
-  skpPop(`<h2>Skyhoard Chest</h2><img class="skp-cbig" src="${artPath('skypass-chest')}" alt=""><div class="skp-gains">${tiles}</div>
-    <h3 class="skp-ph g">With the Gold Feather Pass you get it twice${v.gp ? ' ✓' : ''}</h3><div class="skp-gains dim">${tiles}</div>
-    ${v.ch ? '<span class="skp-claimed">Claimed</span>' : why ? `<p class="skp-note">${why} of the Sky Pass to open the chest.</p><button class="skp-price" disabled>${denPlain}${euro(SkyPass.chestEur)}</button>` : `<button class="skp-price" onclick="skpChestBuy()">${denPlain}${euro(SkyPass.chestEur)}</button>`}
-    <p class="skp-small">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`);
+function skpWon(title, g, th) { save(); wallet(); showSkyPass(); if (g) resultShow({ title, kicker: 'Sky Pass', win: true, stars: 3, body: `<div class="bag-gains">${skpGains(g, th)}</div>`, buttons: [['Confirm', 'gold', 'resultClose()']] }); }
+function skpClaimRows() { const th = SkyPass.theme(), g = SkyPass.claimRows(S, skpPainted()); if (g) skpWon('Rewards!', g, th); }
+// Gold Pass (0) or Skyhoard Chest (1): what is in it, until when, the price. Payment is NOT connected (test purchase only).
+function skpAsk(chest) {
+  const th = SkyPass.theme(), v = SkyPass.read(S), L = SkyPass.level(v), sum = {};
+  for (const r of chest ? [SkyPass.chest] : SkyPass.rows.flatMap(r => r.gold)) { if (r.look) (sum.looks ??= []).push(r.look); for (const k of ['tix', 'pearls', 'prisms']) if (r[k]) sum[k] = (sum[k] || 0) + r[k]; for (const [id, n] of Object.entries(r.items || {})) (sum.items ??= {})[id] = (sum.items[id] || 0) + n; }
+  popup(`<h2>${chest ? 'Skyhoard Chest' : 'Gold Pass'}</h2><div class="skp-all pop">${(sum.looks || []).map(k => skpSq({ look: k }, th)).join('')}${skpSq(sum, th)}</div>
+    <p>${chest ? (v.gp ? 'You get all of this <b>twice</b>.' : 'With the Gold Pass you get all of this twice.') : `All of this on the ten levels${L ? `, levels 1-${L} at once` : ''}. <b>Only this season: ${skpClock(SkyPass.ends() - Date.now())} left.</b>`}</p>
+    <div class="den-actions"><button class="den-gold" onclick="${chest ? 'skpChestBuy()' : 'skpGoldBuy()'}">${denPlain}${euro(chest ? SkyPass.chestEur : SkyPass.goldEur)}</button></div>
+    <p>Real-money payments are not connected yet, so nothing is charged and nothing is given.</p>`);
 }
 function skpChestBuy() {
   if (!skpDebug()) { toast('Payment is not connected yet'); return; }
   const g = SkyPass.buyChest(S); if (!g) return;
   if (typeof cuPaid === 'function') cuPaid(SkyPass.chestEur);
-  save(); wallet(); $('#modal').close?.(); showSkyPass();
-  resultShow({ title: 'Skyhoard Chest!', kicker: 'Sky Pass', win: true, stars: 3, body: `<div class="bag-gains">${skpGains(g)}</div>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
-}
-function skpGoldAsk() {
-  const th = SkyPass.theme(), v = SkyPass.read(S), L = SkyPass.level(v), all = SkyPass.rows.flatMap(r => r.gold);
-  skpPop(`<h2>Gold Feather Pass</h2><p class="skp-note">Opens the gold column of this season: two rewards on every level, the season's SR ${skpPainted() ? 'frame and bubble' : 'gown and bow'}. Levels you already reached pay at once${L ? ' (' + L + ' now)' : ''}. A Skyhoard Chest pays twice.</p><p class="skp-note"><b>Only for this season: it ends in ${skpClock(SkyPass.ends() - Date.now())}.</b> Rewards not claimed by then are gone.</p>
-    <div class="skp-gains">${all.map(r => skpTiles(r, th)).join('')}</div>
-    <button class="skp-price" onclick="skpGoldBuy()">${denPlain}${euro(SkyPass.goldEur)}</button>
-    <p class="skp-small">Real-money payments are not connected in this prototype yet, so nothing is charged and nothing is given.</p>`);
+  $('#modal').close?.(); skpWon('Skyhoard Chest!', g);
 }
 function skpGoldBuy() {
   if (!skpDebug()) { toast('Payment is not connected yet'); return; }
   const g = SkyPass.buyGold(S); if (!g) return;
   if (typeof cuPaid === 'function') cuPaid(SkyPass.goldEur);
-  save(); wallet(); $('#modal').close?.(); skpPage = 'pass'; showSkyPass(); toast('Gold Feather Pass unlocked');
+  $('#modal').close?.(); skpPage = 'pass'; skpWon('Skyhoard Chest!', Object.keys(g).length ? g : null);
 }
