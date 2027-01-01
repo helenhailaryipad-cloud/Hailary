@@ -15,17 +15,17 @@ const HuntHall = {
       name: 'Gear Hunt', key: 'huntKey', grand: ['bow', 5], grands: [[14, 7]], // 4-Star Dark Gold weapon; from T14 a 5-Star Relic
       orbs: [['spiritluck', 4], ['necklace', 4], ['amulet', 4], ['spiritguard', 4]], // 3-Star Red accessories
       odds: { grand: .004, orb: .06 },
-      common: [['ascendShard', 2, 14], ['enchantScroll', 2, 14], ['gembox', 1, 10], ['awakenCore', 3, 14], ['gearbox', 1, 12], ['evoOre', 2, 14], ['stonebag', 2, 22]],
+      common: [['ascendShard', 2, 14], ['enchantScroll', 2, 14], ['gembox', 1, 10], ['awakenCore', 3, 28], ['gearbox', 1, 12], ['stonebag', 2, 22]],
     },
     supreme: {
       name: 'Royal Hunt', key: 'supremeKey', grand: ['bow', 6], grands: [[14, 8]], // 5-Star Pink weapon; from T14 a Rainbow one
       orbs: [['crown', 5], ['armor', 5], ['bracers', 5], ['boots', 5]], // 4-Star Dark Gold armour
       odds: { grand: .003, orb: .05 },
-      common: [['setSun', 1, 8], ['setMoon', 2, 14], ['divineSpark', 1, 10], ['titanSeal', 1, 8], ['hoardCoffer', 1, 6], ['evoOre', 3, 18], ['enchantScroll', 3, 18], ['ascendShard', 3, 18]],
+      common: [['setSun', 1, 8], ['setMoon', 2, 14], ['titanSeal', 1, 8], ['hoardCoffer', 1, 6], ['awakenCore', 4, 28], ['enchantScroll', 3, 18], ['ascendShard', 3, 18]],
     },
   },
   // Hunt Marks shop, limits per UTC week (Monday)
-  shop: [['huntKey', 1, 30, 10], ['supremeKey', 1, 60, 5], ['ascendShard', 3, 20, 10], ['enchantScroll', 3, 20, 10], ['divineSpark', 1, 45, 3], ['chest3', 1, 120, 1]],
+  shop: [['huntKey', 1, 30, 10], ['supremeKey', 1, 60, 5], ['ascendShard', 3, 20, 10], ['enchantScroll', 3, 20, 10], ['awakenCore', 5, 45, 3], ['chest3', 1, 120, 1]],
   week(now = Date.now()) { return Math.floor((now / 864e5 + 3) / 7); },
   data(s) {
     let v = s.hunt2;

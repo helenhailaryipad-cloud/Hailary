@@ -38,12 +38,12 @@ const Trail = {
   // Reward of one task in each tab. No gacha tickets here (user 2026-12-27: the gacha is for those who pay; a free hero pulls on the vouchers of dungeons and roulette).
   tiers: [
     { id: 's', name: 'Silver', give: { exp: 100, coins: 20, gold: 1000, pearls: 300 } },
-    { id: 'g', name: 'Gold', give: { exp: 150, coins: 30, gold: 1500, pearls: 500, items: { evoOre: 1 } } },
+    { id: 'g', name: 'Gold', give: { exp: 150, coins: 30, gold: 1500, pearls: 500, items: { awakenCore: 1 } } },
     { id: 'd', name: 'Diamond', give: { exp: 200, coins: 40, gold: 2000, pearls: 800, items: { stonebag: 1, awakenCore: 1 } } }
   ],
   // Daily Wayfarer EXP chests (Silver alone is 1,500 a day; every task of all three tabs = 5,500, the last chest).
-  track: [[300, { items: { exp1: 2 } }], [600, { items: { chest1: 1 } }], [1000, { gold: 2000 }], [1500, { items: { evoOre: 3 } }], [2000, { items: { stonebag: 1 } }],
-    [2500, { items: { evoOre: 2 } }], [3000, { items: { chest2: 1 } }], [3500, { items: { awakenCore: 3 } }], [4000, { items: { shardbag: 1 } }], [4500, { items: { ascendShard: 2 } }],
+  track: [[300, { items: { exp1: 2 } }], [600, { items: { chest1: 1 } }], [1000, { gold: 2000 }], [1500, { items: { awakenCore: 3 } }], [2000, { items: { stonebag: 1 } }],
+    [2500, { items: { awakenCore: 2 } }], [3000, { items: { chest2: 1 } }], [3500, { items: { awakenCore: 3 } }], [4000, { items: { shardbag: 1 } }], [4500, { items: { ascendShard: 2 } }],
     [5000, { items: { gembox: 1 } }], [5500, { items: { ascendShard: 2, chest3: 1 } }]],
   dungeonTickets: 5,
   // Hare’s Cart (user photo of the reference's Adventure Shop: six wares for adventure coins, one at -30%, "automatically

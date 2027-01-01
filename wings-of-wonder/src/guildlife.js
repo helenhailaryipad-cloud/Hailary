@@ -72,7 +72,7 @@ if (typeof globalThis !== 'undefined') globalThis.GuildLife = GuildLife;
 // Hunter's Pick (same day, user: guaranteed, growing progress in dungeons): every guardian beaten (fight or sweep) fills it, at `need` she CHOOSES one of the
 // rare things herself. Never resets by a day. Optional `S.hpick` = guardians counted (at most `need` x `keep`).
 const HunterPick = {
-  need: 20, keep: 5, list: ['petegg', 'rebirthStone', 'mythPlume', 'divineSpark', 'setMoon', 'relicChest', 'chest3'],
+  need: 20, keep: 5, list: ['petegg', 'rebirthStone', 'mythPlume', 'awakenCore', 'setMoon', 'relicChest', 'chest3'],
   n(s) { return Number.isSafeInteger(s.hpick) ? s.hpick : 0; },
   add(s) { s.hpick = Math.min(this.need * this.keep, this.n(s) + 1); },
   ready(s) { return Math.floor(this.n(s) / this.need); },

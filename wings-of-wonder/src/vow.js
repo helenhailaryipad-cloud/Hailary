@@ -19,7 +19,7 @@ const Vow = {
   expBuff: 15, dropDaily: 20, dropEvery: { rose: 1, ring: 4, box: 10 },   // every win a candy, every 4th a tea, the 10th and 20th a basket: about 8 wins = half of the day's goals, 20 = all
   // lanterns of the parade: `paradeCap` hold something (count in `venue`), at most `paradeGold` of them the better thing of a golden one (count in `vg`); [bag item, how many, weight, system it belongs to]
   paradeCap: 48, paradeGold: 6,
-  lanterns: [['petTreat', 2, 24], ['badgeOre', 1, 18], ['evoOre', 1, 20], ['awakenCore', 1, 18], ['relicDust', 2, 20, 'relics']],
+  lanterns: [['petTreat', 2, 24], ['badgeOre', 1, 18], ['awakenCore', 1, 38], ['relicDust', 2, 20, 'relics']],
   goldLanterns: [['ascendShard', 1, 34], ['wonderCard', 1, 26], ['enchantScroll', 1, 20], ['stonebag', 1, 20]],
   // things that are used up only: no furniture here (user: "every week three presents for the home just like that")
   goals: [{ at: 480, give: { rose: 3, exp1: 2, gold1: 1 } }, { at: 1200, give: { ring: 1, chest1: 2, stonebag: 2 } },

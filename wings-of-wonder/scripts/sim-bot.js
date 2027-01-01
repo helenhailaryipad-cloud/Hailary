@@ -225,7 +225,7 @@ function simSpend() {
   simTry('xpItems', () => { for (const id of ['exp1', 'exp2']) { const n = WonderGear.bagCount(S, id); if (n) WonderGear.useBagItem(S, id, n); } });
   simTry('pets', () => { for (const id of WonderGear.petTeam(S).filter(Boolean)) { let k = 0; while (k++ < 300) { const r = WonderGear.trainPet(S, id); if (!r?.ok) { if (!WonderGear.rebirthPet(S, id)?.ok) break; } } } });
   simTry('petGear', () => { for (let sl = 0; sl < 3; sl++) for (let p = 0; p < 8; p++) { let k = 0; while (k++ < 60 && WonderGear.upgradePetGear(S, sl, p)?.ok); } });
-  simTry('forge', () => { for (const { id: slot } of WonderGear.slots) { let k = 0; while (k++ < 25 && !Forge.awakenWhy(S, slot) && Forge.awaken(S, slot)); k = 0; while (k++ < 12 && !Forge.evoWhy(S, slot) && Forge.evolve(S, slot)); for (let i = 0; i < Forge.sets.length; i++) if (!Forge.setWhy(S, slot, i)) Forge.forge(S, slot, i); } });
+  simTry('forge', () => { for (const { id: slot } of WonderGear.slots) { let k = 0; while (k++ < 25 && !Forge.awakenWhy(S, slot) && Forge.awaken(S, slot)); for (let i = 0; i < Forge.sets.length; i++) if (!Forge.setWhy(S, slot, i)) Forge.forge(S, slot, i); } });
   simTry('tierup', () => { const eq = WonderGear.state(S); for (const uid of Object.values(eq.equipped)) if (uid) { let k = 0; while (k++ < 10 && !WonderGear.tierUpWhy(S, uid) && WonderGear.tierUpGear(S, uid)?.ok); } });
   // companions level only through CompUp (the old improveCompanion path has no button any more)
   simTry('compup', () => { for (const key of ['elf', 'mount', 'cloak', 'back', 'footprint', 'tail']) {

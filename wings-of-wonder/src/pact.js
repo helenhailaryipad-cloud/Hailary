@@ -233,9 +233,9 @@ const Pact = {
   // partner): give n of what the friend needs, get n of something else. Showpiece / paid items never travel (`exBlock`).
   exDaily: 5, exTrades: 3, exPostMax: 60,
   exBlock: /^(museCard\d|expPot\w*|dreamStone|cloakDream|backSunwatch|backRose|superTicket|keyPack)$/,
-  exPool: ['matMount', 'matElf', 'matCloak', 'matBack', 'matFootprint', 'matTail', 'wingPlume', 'petTreat', 'badgeOre', 'evoOre', 'enchantScroll', 'relicDust', 'setAurora', 'awakenCore', 'spiritEmber', 'compStone', 'ascendShard'],
+  exPool: ['matMount', 'matElf', 'matCloak', 'matBack', 'matFootprint', 'matTail', 'wingPlume', 'petTreat', 'badgeOre', 'enchantScroll', 'relicDust', 'setAurora', 'awakenCore', 'spiritEmber', 'compStone', 'ascendShard'],
   // what one piece is worth in prisms (the Materials tab of the Maple’s Stall): swaps and the friend's gifts go by worth, never piece for piece
-  exCost: { matMount: 3, matElf: 3, matCloak: 3, matBack: 3, matFootprint: 3, matTail: 3, wingPlume: 7, petTreat: 1.5, badgeOre: 5, evoOre: 10, enchantScroll: 15, relicDust: 4, setAurora: 10, awakenCore: 10, spiritEmber: 8, compStone: 12.5, ascendShard: 30 },
+  exCost: { matMount: 3, matElf: 3, matCloak: 3, matBack: 3, matFootprint: 3, matTail: 3, wingPlume: 7, petTreat: 1.5, badgeOre: 5, enchantScroll: 15, relicDust: 4, setAurora: 10, awakenCore: 10, spiritEmber: 8, compStone: 12.5, ascendShard: 30 },
   exWorth: [30, 45, 60], whWorth: 30,
   exRead(s, now = Date.now()) { const v = s.pact && s.pact.ex, d = this.day(now); return v && v.d === d ? v : { d, n: 0, t: [] }; },
   exOk(id) { return !!(globalThis.WonderGear && WonderGear.bagItemById[id]) && !this.exBlock.test(id); },

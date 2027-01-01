@@ -7,7 +7,7 @@ const Blessings = {
   cycleDays: 31, passPrice: 300,
   // Day n (1-30): [kind, amount, doubled by the pass]. kind = gold | prisms | pearls | a bag item id.
   days: [
-    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['evoOre', 2, 0], ['exp1', 2, 1], ['gold', 3000, 1],
+    ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['awakenCore', 2, 0], ['exp1', 2, 1], ['gold', 3000, 1],
     ['stam', 2, 0], ['gold', 2000, 1], ['stonebag', 1, 0], ['ascendShard', 1, 0], ['exp1', 2, 1], ['gold', 3000, 1],
     ['stam', 2, 0], ['gold', 2000, 1], ['wish', 1, 0], ['awakenCore', 2, 0], ['shardbag', 1, 1], ['gold', 3000, 1],
     ['stam', 2, 0], ['gold', 2000, 1], ['sealbag', 1, 0], ['ascendShard', 1, 0], ['exp2', 1, 1], ['gold', 3000, 1],
@@ -17,8 +17,8 @@ const Blessings = {
   // 200 ..." rows of a few materials each). Claimed by hand, once per row; optional `S.lvgift` [levels taken] (validated in app.js).
   levelGifts: [[10, { gold: 5000, chest1: 2 }], [20, { gold: 8000, wish: 2, stam: 1 }], [30, { gold: 10000, chest1: 3, stonebag: 2 }],
     [50, { awakenCore: 2, chest2: 1, ascendShard: 2 }], [70, { gold: 20000, petTreat: 10, wish: 3 }], [100, { ascendShard: 2, chest2: 2, gembox: 1 }],
-    [130, { gold: 40000, ascendShard: 3, setAurora: 3 }], [150, { evoOre: 5, chest2: 2, awakenCore: 3, petegg: 1 }],
-    [170, { gold: 60000, shardbag: 3, stonebag: 5 }], [200, { evoOre: 4, chest3: 1, ascendShard: 6 }], [230, { gold: 80000, gembox: 2, petTreat: 20 }],
+    [130, { gold: 40000, ascendShard: 3, setAurora: 3 }], [150, { awakenCore: 8, chest2: 2, petegg: 1 }],
+    [170, { gold: 60000, shardbag: 3, stonebag: 5 }], [200, { awakenCore: 4, chest3: 1, ascendShard: 6 }], [230, { gold: 80000, gembox: 2, petTreat: 20 }],
     [250, { ascendShard: 4, chest3: 1, awakenCore: 5, wish: 5 }], [280, { gold: 100000, ascendShard: 6, setAurora: 5 }],
     [300, { ascendShard: 6, chest3: 2, petegg: 2 }], [350, { gold: 150000, ascendShard: 8, gembox: 3 }], [400, { ascendShard: 8, chest3: 2, awakenCore: 8 }],
     [450, { gold: 200000, ascendShard: 10, petegg: 2 }], [500, { ascendShard: 10, chest3: 3, gembox: 4 }]],

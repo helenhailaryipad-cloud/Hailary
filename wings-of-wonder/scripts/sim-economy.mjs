@@ -74,6 +74,7 @@ vm.runInContext(fs.readFileSync('src/grace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/powerhall.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/upall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);

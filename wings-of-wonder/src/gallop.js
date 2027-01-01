@@ -13,7 +13,7 @@ const Gallop = {
   opening: [[4, 5], [8, 10], [6, 7]], lastOpening: 5,
   kinds: ['Blue', 'Golden', 'Violet'], gives: ['Crystals', 'Gold', 'Star shards'],
   // what a big chest holds besides, by colour, and what the last one holds
-  item: [{ petTreat: 5 }, { evoOre: 2 }, { awakenCore: 2 }], lastItem: { chest2: 1, ascendShard: 1 },
+  item: [{ petTreat: 5 }, { awakenCore: 2 }, { awakenCore: 2 }], lastItem: { chest2: 1, ascendShard: 1 },
   day: (now = Date.now()) => Math.floor(now / 864e5),
   state(s, now = Date.now()) { const v = s.gallop ??= { day: 0, used: 0, top: 0, runs: 0, boss: null, n: 0 }, d = this.day(now); if (v.top === undefined) v.top = 0; delete v.best; if (v.day !== d) { v.day = d; v.used = 0; } return v; },
   total(s) { return this.free + (typeof Patron !== 'undefined' ? Patron.perk(s, 'realmFree') : 0); },

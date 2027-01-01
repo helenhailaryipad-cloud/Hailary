@@ -33,7 +33,7 @@ const Forage = {
     const y = s.dyes; if (y === undefined) return; delete s.dyes; if (!y || typeof y !== 'object') return; const int = n => Number.isSafeInteger(n) && n > 0 ? n : 0;
     for (const [id, n] of Object.entries(y.f || {})) if (this.finds[id] && int(n)) this.add(s, id, n);
     const jars = Object.values(y.d || {}).reduce((a, n) => a + int(n), 0) + Object.values(y.on || {}).reduce((a, o) => a + (Array.isArray(o) ? o[1] ? 1 : 6 : 0), 0);
-    if (jars) WonderGear.mailGift(s, { title: 'For your dyes', from: 'Sky Garden Post', text: 'There are no dyes any more. Your gowns have their own colours again, and this is for every jar you made.', items: { evoOre: Math.min(9999, jars), ascendShard: Math.min(9999, Math.ceil(jars / 4)) } }, now);
+    if (jars) WonderGear.mailGift(s, { title: 'For your dyes', from: 'Sky Garden Post', text: 'There are no dyes any more. Your gowns have their own colours again, and this is for every jar you made.', items: { awakenCore: Math.min(9999, jars), ascendShard: Math.min(9999, Math.ceil(jars / 4)) } }, now);
   },
   pick(s, i, now = Date.now(), rng = Math.random) {
     const v = this.state(s, now), c = this.clearing(v)[i]; if (!c || c.got || v.b < 1) return null; v.b--; v.g |= 1 << i; v.n = Math.min(1e6, v.n + 1); const n = rng() < this.twin ? 2 : 1; this.add(s, c.id, n);

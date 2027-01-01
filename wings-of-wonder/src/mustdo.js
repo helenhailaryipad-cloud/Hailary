@@ -32,7 +32,7 @@ const MustDo = {
     ['mirage', 'Twin Mirage', 'Friends', 1, 10, 'mirage-bg', "mirageOpen('run','mustdo')"]
   ],
   matTimes: 2, matAct: 10,                     // each material dungeon: 2 runs = 10 activity
-  track: [[50, { gold: 3000, items: { exp1: 3 } }], [110, { items: { evoOre: 2, chest1: 2 } }], [175, { items: { stonebag: 2, chest2: 1 } }],
+  track: [[50, { gold: 3000, items: { exp1: 3 } }], [110, { items: { awakenCore: 2, chest1: 2 } }], [175, { items: { stonebag: 2, chest2: 1 } }],
     [245, { items: { awakenCore: 2, shardbag: 2 } }], [320, { items: { ascendShard: 2, chest3: 1, superTicket: 1 } }]],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   state(s, now = Date.now()) {
@@ -182,7 +182,7 @@ const MustDo = {
   // Weekly Lucky Bags: the Activeness of the UTC week (Monday 00:00; finished days in `wk.pts` + today's) opens bags at
   // `need`; each pays its gold and ONE prize drawn from `pick` (weights), seeded by the week and the bag. Placeholders.
   bags: [
-    { need: 150, art: 1, name: 'Sky Silk Bag', gold: 2000, pick: [[50, { items: { exp1: 5 } }], [30, { items: { stonebag: 2 } }], [20, { items: { evoOre: 2 } }]] },
+    { need: 150, art: 1, name: 'Sky Silk Bag', gold: 2000, pick: [[50, { items: { exp1: 5 } }], [30, { items: { stonebag: 2 } }], [20, { items: { awakenCore: 2 } }]] },
     { need: 400, art: 1, name: 'Cloud Silk Bag', gold: 3000, pick: [[45, { items: { chest1: 3 } }], [35, { pearls: 1000 }], [20, { items: { ascendShard: 1 } }]] },
     { need: 700, art: 2, name: 'Jade Brocade Bag', gold: 5000, pick: [[40, { items: { chest2: 1 } }], [30, { items: { shardbag: 2 } }], [20, { pearls: 2000 }], [10, { items: { gembox: 2 } }]] },
     { need: 1000, art: 2, name: 'Clover Brocade Bag', gold: 6000, pick: [[40, { items: { sealbag: 2 } }], [30, { items: { awakenCore: 2 } }], [20, { items: { ascendShard: 2 } }], [10, { items: { petegg: 1 } }]] },

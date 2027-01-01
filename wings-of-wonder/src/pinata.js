@@ -10,7 +10,7 @@ const Pinata = {
   star: { winter: 1 },   // hangs every Saturday of its season, as the fifth, right before the big one
   // Ten seasons of 4 to 7 Saturdays (user 2026-12-29: "every month and a half, so that they do not become boring"): [month, day it begins, set]. A set that is not painted yet = the party set. Paint each one BEFORE its first day.
   seasons: [[1, 8, 'lunar'], [2, 8, 'party'], [3, 8, 'easter'], [4, 19, 'garden'], [6, 1, 'sea'], [7, 16, 'sweet'], [9, 1, 'harvest'], [10, 8, 'spooky'], [11, 3, 'lights'], [12, 1, 'winter']],
-  gifts: [['petTreat', 3, 24], ['badgeOre', 2, 18], ['evoOre', 2, 20], ['awakenCore', 2, 18], ['relicDust', 3, 20, 'relics']],
+  gifts: [['petTreat', 3, 24], ['badgeOre', 2, 18], ['awakenCore', 2, 38], ['relicDust', 3, 20, 'relics']],
   bigGift: { ascendShard: 2, enchantScroll: 2, wonderCard: 2, stonebag: 1 },
   season(now = Date.now()) { const d = new Date(now), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return (this.seasons.filter(([m, t]) => m * 100 + t <= k).pop() || this.seasons.at(-1))[2]; },
   set(now = Date.now()) { const s = this.season(now); return this.sets[s] ? s : 'party'; },

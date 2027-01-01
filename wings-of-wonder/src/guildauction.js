@@ -23,7 +23,7 @@ const GuildAuction = {
   // [bag item id, count range, prisms per piece, weight]
   pool: [
     ['setAurora', [3, 6], 12, 5], ['setStar', [1, 2], 45, 3], ['setMoon', [1, 1], 110, 1], ['awakenCore', [3, 6], 10, 5],
-    ['ascendShard', [2, 4], 15, 4], ['mythPlume', [1, 2], 40, 3], ['chest3', [1, 1], 60, 3], ['petegg', [1, 1], 50, 3], ['divineSpark', [1, 1], 70, 1]],
+    ['ascendShard', [2, 4], 15, 4], ['mythPlume', [1, 2], 40, 3], ['chest3', [1, 1], 60, 3], ['petegg', [1, 1], 50, 3], ['awakenCore', [1, 1], 70, 1]],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },
   hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; },
   rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
