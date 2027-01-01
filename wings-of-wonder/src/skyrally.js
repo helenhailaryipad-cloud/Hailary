@@ -35,7 +35,7 @@ const SkyRally = {
     ['pearls', 'pearls', '', 1500, 25, 3], ['frame', 'frame', 'foxwood', 1, 60, 1], ['bubble', 'bubble', 'foxwood', 1, 60, 1]
   ],
   cap: null,                             // test knob: at most this many bots come (Test journal, localStorage wow-tune.rally)
-  boss: 'Aurora Leviathan',
+  boss: 'Nimbrael',   // the user's choice (2027-01-01); Leviathan is a name many games have
   day: (now = Date.now()) => Math.floor(now / 864e5),
   week: (now = Date.now()) => Math.floor((Math.floor(now / 864e5) + 3) / 7),
   app(day, i) { const [h, m] = this.times[i], start = day * 864e5 + (h * 60 + m) * 6e4, rise = start + this.rallyS * 1e3; return { id: day * 3 + i, day, i, start, rise, end: rise + this.fightS * 1e3 }; },
@@ -225,7 +225,7 @@ function rallyNewsShow() {
 }
 // ---- the fight: the dungeon crawl engine, kind 'wboss' (world.js / dungeon-crawl.js call these) ----
 function rallyFight() {
-  const R = SkyRally, now = Date.now(), a = R.live(now); if (!a) { toast('The Leviathan is not here now.'); return; }
+  const R = SkyRally, now = Date.now(), a = R.live(now); if (!a) { toast('Nimbrael is not here now.'); return; }
   if (now < a.rise) { rallyJoin(); return; }
   if (R.phase(S, a, now) !== 'fight') { showSkyRally(); return; }
   if (game?.running && !game.ended) { toast('Finish or leave your current adventure first.'); return; }
@@ -289,7 +289,7 @@ function rallyEnd(g, won, why) {
   const r = R.rec(S, a), c = Math.floor(r?.c || 0);
   const big = n => WonderProgress.fmtBig(Math.round(n)), did = [['Damage', (r?.h || 0) - (r?.sup || 0)], ['Support', r?.sup || 0], ['Healing', r?.heal || 0], ['Blows taken', r?.guard || 0]].filter(x => x[1] >= 1);
   const lines = `<p class="wr-note ry-mine">Your contribution <b>${c}</b> / ${R.need}${c >= R.need ? ' ✓' : ''}</p>${did.length ? `<div class="ry-did">${did.map(([k, n]) => `<span><b>${big(n)}</b><small>${k}</small></span>`).join('')}</div>` : ''}`;
-  let body = lines, title = won ? 'Leviathan defeated!' : why === 'gone' ? 'It flew away' : 'You left the fight';
+  let body = lines, title = won ? 'Nimbrael defeated!' : why === 'gone' ? 'It flew away' : 'You left the fight';
   if (mine?.kind === 'main') body += `<div class="wr-prizes">${rallyRewardTiles(mine.pay)}</div>`;
   else if (mine?.kind === 'help') body += `<p class="wr-note">+${mine.p} Help Points${mine.p < R.helpPts(r.c) ? ' (daily limit reached)' : ''}</p>`;
   else if (mine?.kind === 'low') body += `<p class="wr-note">Too little contribution for a reward this time.</p>`;
