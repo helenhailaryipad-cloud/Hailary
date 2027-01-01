@@ -1402,7 +1402,7 @@ vm.runInContext(`{
   // one ware of every shop is really bought and paid for
   S.arena??={};Ladder.state(S).honor=1e5;{const c=WonderGear.contestState(S);c.medals=1e4;S.contest=c;const k=WonderGear.cloudState(S);k.tokens=1e4;S.cloud=k;const m=WonderGear.summonState(S);m.marks={r:99,e:99,s:99};S.summon=m;const p=WonderGear.talentState(S);p.seals=1e4;S.petTalents=p}
   Trail.state(S).coins=1e5;WonderGear.bagAdd(S,'helpBadge',99);SkyRally.state(S).pts=300;Wishwell.state(S).coins=1e4;Rites.state(S).dust=5000;WonderGear.guildJoin(S,WonderGear.guildList[0].id);{const g=WonderGear.guildState(S);g.coins=1e4;S.guild=g}
-  shopTab={};for(const id of ids){if(SHOPS[id].open||id==='pact')continue;storeOpen(id);const n=shopWares.findIndex(w=>w.buy&&!w.lock&&w.left!==0&&w.price<=w.have),w=shopWares[n];if(!w)throw Error('Nothing to buy in '+id);
+  shopTab={};for(const id of ids){if(SHOPS[id].open||id==='pact'||id==='bazaar')continue;/* the Bazaar costs euros: topupAsk */storeOpen(id);const n=shopWares.findIndex(w=>w.buy&&!w.lock&&w.left!==0&&w.price<=w.have),w=shopWares[n];if(!w)throw Error('Nothing to buy in '+id);
    const m0=JSON.stringify(SHOPS[id].money().map(x=>x[1]));shopBuy(n,1);if(JSON.stringify(SHOPS[id].money().map(x=>x[1]))===m0)throw Error('Not paid in '+id+': '+w.k);}
   if(!valid(S))throw Error('The save stays valid after shopping');}
  for(const [f,id] of [[()=>contestGo('Shop'),'contest'],[()=>guildGo('Shop'),'guild'],[()=>summonGo('Shop'),'mark'],[()=>petTab('TalentShop'),'talent'],[()=>cloudShopShow(),'cloud'],[()=>riteShop(),'secret'],[()=>rallyShop(),'rally'],[()=>allyHelpOpen('shop'),'helper'],[()=>wellGo('shop'),'wish']]){go('home');f();if(screen!=='shop'||shopNow!==id)throw Error('Old door to '+id)}
@@ -1442,7 +1442,8 @@ vm.runInContext(`{
  go('grace');let h=$('#main').innerHTML;if(screen!=='grace'||!h.includes('gr-room')||!h.includes('data-back')||(h.match(/class="gr-node/g)||[]).length!==7)throw Error('Grace room with seven emblems');
  gracePick('g');if(!$('#main').innerHTML.includes('Radiance'))throw Error('Choose Radiance');
  graceUp('a');if(G.level(S,'a')!==2)throw Error('graceUp');
- go('topup');topupTab='prisms';render();if(!$('#main').innerHTML.includes('tp-grace'))throw Error('Prism Bazaar line');
+ go('topup');if(screen!=='shop'||shopNow!=='bazaar')throw Error('Prism Bazaar is a shop page');topupAsk('p1');if(!$('#modalBody').innerHTML.includes('grace-seal'))throw Error('Prism Bazaar names the thank-you sigils');$('#modal').close();
+ for(const p of Object.values(FEST_PAGES).flat()){festTab=p[0];go('festTop');if(!$('#main').innerHTML.includes('gml-fst'))throw Error('Fest page '+p[0]);}go('home');
  const gs=G.total(S)+Object.values(S.grace.it).reduce((a,n)=>a+n,0),r=Rites.cashGrant(S,0,now);if(!r||!Object.keys(r.grace).length||Object.values(S.grace.it).reduce((a,n)=>a+n,0)+G.total(S)<=gs)throw Error('Raccoon’s Nook pack thanks too');
  go('home');
 }`,context);

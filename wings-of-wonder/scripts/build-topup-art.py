@@ -22,3 +22,5 @@ for k in ('bubble', 'frame', 'mount'): save(trimmed(SRC / f'cache-{k}.webp', 512
 save(Image.open(SRC / 'banner.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS), 'topup-banner', 92)
 # Top-up Fest lottery cats (2026-12-06, image model, original): Top-up Meow (lilac prism cat) and Lucky Kitten (ginger kitten)
 for k in ('meow', 'kitten'): save(trimmed(SRC / f'cat-{k}.webp', 1024), f'topup-cat-{k}')
+# Lucky Wheel (2027-01-01): a golden ring with wisteria, wings and the pointer, empty inside; the coloured disc under it is CSS (.fst-disc)
+save(Image.open(SRC / 'wheel.webp').convert('RGBA').resize((1400, 1400), Image.LANCZOS), 'topup-wheel')
