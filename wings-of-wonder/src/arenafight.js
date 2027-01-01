@@ -156,5 +156,5 @@ function arfPic(c, n, col, x, y, w, h) {
   const im = artBitmap('arena-fx'); if (!im?.naturalWidth) return; const key = n + col; let v = arfTints.get(key);
   if (!v) { if (arfTints.size > 26) arfTints.clear(); const z = im.naturalWidth / 3, q = 600; v = document.createElement('canvas'); v.width = v.height = q; const t = v.getContext('2d', { willReadFrequently: true }); t.imageSmoothingQuality = 'high'; t.drawImage(im, n % 3 * z, Math.floor(n / 3) * z, z, z, 0, 0, q, q); const d = t.getImageData(0, 0, q, q), a = d.data, C = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
     for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const L = a[i] / 255, k = Math.min(1, L / .8), m = Math.max(0, (L - .8) / .2) ** 1.2; for (let j = 0; j < 3; j++) { const deep = C[j] * (.42 + .58 * k * k); a[i + j] = deep + (255 - deep) * m; } } t.putImageData(d, 0, 0); arfTints.set(key, v); }
-  c.drawImage(v, x, y, w, h);
+  const al = c.globalAlpha; if (n > 2 && typeof wowFxK === 'function') c.globalAlpha = al * wowFxK(); c.drawImage(v, x, y, w, h); c.globalAlpha = al;   // arrows and comets (0-2) stay whole
 }
