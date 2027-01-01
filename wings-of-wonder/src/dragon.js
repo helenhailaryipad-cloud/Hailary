@@ -46,7 +46,7 @@ const DragonRoom = {
   from: { UR: 'Dragon\'s Lair and dungeon guardians', SP: 'Star Rites Dragon Hoard (Jadecrown: Wyrm’s Hoard; Nightfire: the rite\'s draws)' },
   fromOf(m) { return m.id === 'jade' ? 'Wyrm’s Hoard while Dragon Hoard runs (one a rite)' : m.id === 'night' ? 'Star Rites: Dragon Hoard' : this.from[m.rar]; },
   // Dragon's Lair pays per run and difficulty 0-3 (`dungeonPay`)
-  hall: { sdVirid: [2, 3, 4, 6], sdOcean: [2, 3, 4, 6], sdAmethyst: [[.04, .06, .09, .13]], sdDawn: [[.04, .06, .09, .13]] },
+  hall: { sdVirid: [2, 3, 4, 6], sdOcean: [2, 3, 4, 6], sdAmethystSh: [[.48, .72, 1.08, 1.56]], sdDawnSh: [[.48, .72, 1.08, 1.56]] },
   have(s, id) { return globalThis.WonderGear?.bagCount ? globalThis.WonderGear.bagCount(s, id) : (s.bag?.[id] || 0); },
   take(s, id, n) { if (globalThis.WonderGear?.bagTake) return globalThis.WonderGear.bagTake(s, id, n); s.bag[id] -= n; return true; },
   data(s) { const v = s?.sdragon; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
@@ -112,13 +112,13 @@ const DragonRoom = {
     if (!s) return false;
     if (this.level(s) < this.maxLv && this.have(s, this.ess) > 0) return true;
     if (this.souls.some(f => !this.soulWhy(s, f.id))) return true;
-    return this.looks.some(m => !this.ascWhy(s, m.id));
+    return this.looks.some(m => globalThis.WonderGear.lookCan(this, s, m));
   },
   dungeonPay(s, diff, mul, rng) {
     const out = {};
     for (const [id, x] of Object.entries(this.hall)) {
       let n = 0;
-      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) if (rng() < x[0][diff]) n++; } else n = x[diff] * mul;
+      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) n += globalThis.WonderGear.dropRoll(x[0][diff], rng); } else n = x[diff] * mul;
       if (n) { globalThis.WonderGear.bagAdd(s, id, n); out[id] = n; }
     }
     return out;
@@ -161,7 +161,7 @@ function showDragonRoom() {
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="sdWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${DragonRoom.privOn(S) ? 'on' : ''}" onclick="${DragonRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${DragonRoom.privPct}%</b><em>${DragonRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = sdTab === 'morph' ? sdMorphPanel() : sdUpPanel(lv, v);
   $('#main').innerHTML = `<section class="wg-room sf-room sd-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${sdTab === 'up' ? 'on' : ''}" onclick="sdTab='up';showDragonRoom()">${denPlain}Upgrade${DragonRoom.level(S) < DragonRoom.maxLv && DragonRoom.have(S, DragonRoom.ess) || DragonRoom.souls.some(f => !DragonRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sdTab === 'morph' ? 'on' : ''}" onclick="sdTab='morph';showDragonRoom()">${denPlain}Looks${DragonRoom.looks.some(x => !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('dragon')}</section>`;
+   <div class="wg-tabs"><button class="${sdTab === 'up' ? 'on' : ''}" onclick="sdTab='up';showDragonRoom()">${denPlain}Upgrade${DragonRoom.level(S) < DragonRoom.maxLv && DragonRoom.have(S, DragonRoom.ess) || DragonRoom.souls.some(f => !DragonRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${sdTab === 'morph' ? 'on' : ''}" onclick="sdTab='morph';showDragonRoom()">${denPlain}Looks${DragonRoom.looks.some(x => WonderGear.lookCan(DragonRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('dragon')}</section>`;
 }
 function sdUpPanel(lv, v) {
   const now = DragonRoom.growth(S, lv), next = lv < DragonRoom.maxLv ? DragonRoom.growth(S, lv + 1) : null, need = DragonRoom.need(lv), pts = v.pts || 0;
@@ -177,17 +177,17 @@ function sdUpPanel(lv, v) {
      ${why ? whyGet(why, DragonRoom.ess) : `<p class="wg-why ok">Each Dragon Ascension Stone: +${DragonRoom.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function sdMorphPanel() {
-  const tabs = `<div class="wg-rar">${['UR', 'SP'].map(r => `<button class="${sdRar === r ? 'on' : ''}" onclick="sdRar='${r}';sdSel='';showDragonRoom()">${denPlain}${r}${DragonRoom.looks.some(x => x.rar === r && !DragonRoom.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="wg-rar">${['UR', 'SP'].map(r => `<button class="${sdRar === r ? 'on' : ''}" onclick="sdRar='${r}';sdSel='';showDragonRoom()">${denPlain}${r}${DragonRoom.looks.some(x => x.rar === r && WonderGear.lookCan(DragonRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = DragonRoom.getLook(sdSel), st = DragonRoom.stars(S, m.id), have = DragonRoom.have(S, m.item), need = DragonRoom.need2(m.id, st);
   const now = DragonRoom.lookStats(m.id, Math.max(1, st)), up = st && st < DragonRoom.starMax;
-  const cards = DragonRoom.looks.filter(x => x.rar === sdRar).map(x => { const s2 = DragonRoom.stars(S, x.id); return `<button class="wg-card sf-card sd-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sdSel='${x.id}';showDragonRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${DragonRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sdArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.id === 'jade' ? 'Scale Exchange' : x.rar === 'SP' ? 'Star Rites' : 'Dragon\'s Lair'}</small>${!DragonRoom.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = DragonRoom.looks.filter(x => x.rar === sdRar).map(x => { const s2 = DragonRoom.stars(S, x.id); return `<button class="wg-card sf-card sd-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="sdSel='${x.id}';showDragonRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${DragonRoom.look(S) === x.id ? '<i class="wg-used">shown</i>' : ''}<img src="${sdArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.id === 'jade' ? 'Scale Exchange' : x.rar === 'SP' ? 'Star Rites' : 'Dragon\'s Lair'}</small>${WonderGear.lookCan(DragonRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${sdStat(k)}</span><b>${st ? sdVal(k, now[k]) : '+' + sdVal(k, now[k])}</b>${up ? `<em>▲ ${sdVal(k, m.stats[k] * DragonRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
   const why = DragonRoom.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 4 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + DragonRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="sdAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Wyrm’s Hoard ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
+     ${lookUp(m, st, have, need, why, 'sdAscend')}
+     ${m.rar === 'SP' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="sdGet('${m.id}')">${denPlain}${m.id === 'jade' ? 'Get it: Wyrm’s Hoard ›' : 'Get it: Star Rites · Dragon Hoard ›'}</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function sdGet(id) { const hoard = typeof Rites !== 'undefined' && Rites.rite(Rites.period()).extra === 'dragon'; go('rites'); if (id === 'jade' && hoard && typeof riteScaleShop === 'function') riteScaleShop(); else if (!hoard) toast(`Dragon Hoard comes in ${riteClock(riteWhen('ember'))}`); }
 function sdUpgrade() { const lv0 = DragonRoom.level(S), n = DragonRoom.upgrade(S); if (!n) return toast(DragonRoom.upgradeWhy(S) || 'Nothing to do'); save(); showDragonRoom(); toast(DragonRoom.level(S) > lv0 ? 'Spirit Dragon ' + sdTS(DragonRoom.level(S)) + '!' : '+' + n * DragonRoom.essPts + ' Glow Points'); }

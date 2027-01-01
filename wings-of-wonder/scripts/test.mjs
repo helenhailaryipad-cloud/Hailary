@@ -870,8 +870,8 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Wings room save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{featherHawk:99},ms:{}},{lv:1,pts:0,f:{},ms:{'fashion-wing-38':1}},{lv:1,pts:0,f:{nope:1},ms:{}},[]])if(W.valid(bad,S))throw Error('Bad Wings room data refused: '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(111);M.rng=()=>0;const r=M.raid(S,'wing',0,1e15,110,t);M.rng=Math.random;
- if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmoth||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
- if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmoth')||!WonderGear.bossRare.some(x=>x.id==='wsPolar'))throw Error('Guardians drop dungeon wings');
+ if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmothSh||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
+ if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmothSh')||!WonderGear.bossRare.some(x=>x.id==='wsPolarSh'))throw Error('Guardians drop dungeon wings');
  if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
  wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('wg-room'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Looks lists the dungeon wings');
  wingFeather('featherHawk');$('#modal').close();wingSkill(0);$('#modal').close();wingRar='MR';showWingRoom();wingRar='UR';wingTab='up';
@@ -893,8 +893,8 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Starforge save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:999,f:{},ms:{}},{lv:1,pts:0,f:{soulKnight:99},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'orrery'},[]])if(F.valid(bad))throw Error('bad Starforge save accepted '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(511);M.rng=()=>0;const r=M.raid(S,'soul',0,1e15,510,t);M.rng=Math.random;
- if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKey)throw Error('Starforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
- if(!g.bossRare.some(x=>x.id==='sfKey'))throw Error('Guardians drop SSR relics');
+ if(!r||r.mat!=='sfEssence'||!r.more||!r.more.soulKnight||!r.more.sfKeySh)throw Error('Starforge Hall pays essence, souls and SSR copies '+JSON.stringify(r));
+ if(!g.bossRare.some(x=>x.id==='sfKeySh'))throw Error('Guardians drop SSR relics');
  for(const r of Rites.list)if(!Rites.oddsOf(r).relic||!Rites.relicBy[r.id].length)throw Error('every rite has Starforge relics');
  if(F.lookStats('runewheel',3).health!==3360||Math.abs(F.lookStats('runewheel',3).penetration-62)>.01)throw Error('MR stars like the reference');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('relic copy item '+m.item);
@@ -919,8 +919,8 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Hallowed Bow save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{hwSilver:9},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'magma'}])if(F.valid(bad))throw Error('bad Hallowed Bow save accepted '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(711);M.rng=()=>0;const r=M.raid(S,'holy',0,1e15,710,t);M.rng=Math.random;
- if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdant)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
- if(!g.bossRare.some(x=>x.id==='hwVerdant'))throw Error('Guardians drop SSR bows');
+ if(!r||r.mat!=='hwEssence'||!r.more||!r.more.hwSilver||!r.more.hwVerdantSh)throw Error('Hallowed Grove pays essence, emblems and SSR copies '+JSON.stringify(r));
+ if(!g.bossRare.some(x=>x.id==='hwVerdantSh'))throw Error('Guardians drop SSR bows');
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Rites.isRelicItem(m.item)))throw Error('bow copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Hallowed Weapon'))throw Error('Power Up row Hallowed Bow');
  holyRoomOpen('up','home');if(!$('#main').innerHTML.includes('hw-room')||!$('#main').innerHTML.includes('Hallowed Bow'))throw Error('Hallowed Bow room opens');
@@ -944,8 +944,8 @@ vm.runInContext(`{
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Spirit Dragon save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{sdVirid:99},ms:{}},{lv:1,pts:0,f:{sdLotus:1},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'night'}])if(F.valid(bad))throw Error('bad Spirit Dragon save accepted '+JSON.stringify(bad));
  S.xp=WonderProgress.xpAt(1011);M.rng=()=>0;const r=M.raid(S,'dragon',0,1e15,1010,t);M.rng=Math.random;
- if(!r||r.mat!=='sdStone'||!r.more||!r.more.sdVirid||!r.more.sdAmethyst)throw Error("Dragon's Lair pays stones, crystals and UR copies "+JSON.stringify(r));
- if(!g.bossRare.some(x=>x.id==='sdDawn'))throw Error('Guardians drop UR dragons');
+ if(!r||r.mat!=='sdStone'||!r.more||!r.more.sdVirid||!r.more.sdAmethystSh)throw Error("Dragon's Lair pays stones, crystals and UR copies "+JSON.stringify(r));
+ if(!g.bossRare.some(x=>x.id==='sdDawnSh'))throw Error('Guardians drop UR dragons');
  const j=Rites.scaleShop.find(w=>w.id==='sdJade');if(!j||j.price!==32000||j.limit!==1)throw Error('Jadecrown in the Dragon Scale Exchange, one a rite');
  if(!Rites.relicBy.ember.some(([id])=>id==='sdNight'))throw Error('Nightfire in the Dragon Hoard draws');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('dragon copy item '+m.item);
@@ -974,7 +974,7 @@ vm.runInContext(`{
  if(!petAuraHome().includes('petaura-starglint'))throw Error('Shown aura under the home pets');
  S.paura.hide=true;if(petAuraHome()!==''||!valid(S))throw Error('Hide');S.paura.hide=false;
  S.xp=WonderProgress.xpAt(311);M.rng=()=>0;const r=M.raid(S,'aura',0,1e15,310,t);M.rng=Math.random;
- if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglint)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
+ if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglintSh)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('aura copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Pawlight'))throw Error('Power Up row Pawlight');
  auraRoomOpen('up','home');if(!$('#main').innerHTML.includes('pa-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Pawlight room opens');
@@ -1000,7 +1000,7 @@ vm.runInContext(`{
  home();if(!$('#main').innerHTML.includes('rx-home'))throw Error('Home hero stands on her radiance');
  S.radiance.hide=true;if(radianceHome()!==''||!valid(S))throw Error('Hide');S.radiance.hide=false;
  S.xp=WonderProgress.xpAt(611);M.rng=()=>0;const r=M.raid(S,'rad',0,1e15,610,t);M.rng=Math.random;
- if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotus)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
+ if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotusSh)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('radiance copy item / UR-MR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Sunring'))throw Error('Power Up row Sunring');
  radRoomOpen('up','home');if(!$('#main').innerHTML.includes('rx-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Sunring room opens');
@@ -1221,7 +1221,7 @@ vm.runInContext(`{
  if(!due||due.rank!==1||!due.items[F.rushShield(d)]||F.roll(S,t+F.dayMs))throw Error('Day turns: place paid once, No.1 gets the UR shield of the day');
  S.aegis.rk={w:1,n:9};if(!valid(JSON.parse(JSON.stringify(S))))throw Error('old weekly rush fields still valid');
  S.xp=WonderProgress.xpAt(817);M.rng=()=>0;const rr=M.raid(S,'aegis',0,1e15,816,t);M.rng=Math.random;
- if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacier)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
+ if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacierSh)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
  aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Sky Cup'))throw Error('Aegis room opens');
@@ -2749,6 +2749,18 @@ vm.runInContext(`{
  if(r.bagCount(S,'gemR3')!==1||r.bagCount(S,'gemR1')!==1||r.bagCount(S,'gemS2')!==2||S.petSpares[r.familiars.find(p=>p.rarity==='Common').id]!==3||!CompUp.state(S).bag.some(p=>p.u===fine.u)||!CompUp.state(S).bag.some(p=>p.t===3&&p.q===1))throw Error('Make all: gems and weaker companion pieces, never pets or better pieces');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save after Synthesize');S=keep;
 }`,context);
+vm.runInContext(`{
+ // Shards of looks: nothing drops whole any more, every shard says where it comes from, enough of them become the look in one tap (Synthesize or its room)
+ const r=WonderGear,keep=S;S=defaults();S.xp=WonderProgress.xpAt(900);const sh=r.bagItems.filter(x=>x.shard);if(sh.length!==26)throw Error('Shards: '+sh.length);
+ for(const x of sh){const c=r.bagItemById[x.shard],f=Spares.find(x.shard);if(!c||!f||!(x.parts>=8)||!x.text.includes(c.name)||!c.text.includes(x.parts+' shards'))throw Error('Shard '+x.id+': '+x.text+' | '+c?.text);
+  if(r.bossItemIds().includes(c.id)||MatDun.list.some(d=>MatDun.drops(d.id,3).some(y=>y[0]===c.id)))throw Error('Drops whole: '+c.id);if(!MatDun.list.some(d=>MatDun.drops(d.id,0).some(y=>y[0]===x.id)))throw Error('No dungeon gives '+x.id);if(!itemSources(c.id).length)throw Error('No source '+c.id)}
+ let n=0;for(let i=0;i<4000;i++)n+=r.dropRoll(1.44,Math.random);if(Math.abs(n/4000-1.44)>.05)throw Error('Roll '+n);
+ r.bagAdd(S,'hwLilySh',7);let e=SynthHub.list(S).find(x=>x.id==='lhwLily');if(!e||e.ok||SynthHub.due(S))throw Error('Seven of eight');r.bagAdd(S,'hwLilySh',2);e=SynthHub.list(S).find(x=>x.id==='lhwLily');if(!e.ok||!SynthHub.due(S)||!HolyRoom.due(S))throw Error('Ready');
+ syId='lhwLily';citySynth();const h=$('#main').innerHTML;if(!h.includes('Frostlily Grace')||!h.includes('syAll()'))throw Error('Page');syMake();const id=Spares.find('hwLily').m.id;if(HolyRoom.stars(S,id)!==1||r.bagCount(S,'hwLilySh')!==1||r.bagCount(S,'hwLily'))throw Error('The look is hers');
+ r.bagAdd(S,'hwLilySh',7+8);const st=HolyRoom.need2(id,1);HolyRoom.state(S);if(!lookUp(HolyRoom.getLook('hwLily'),1,0,st,'Need','hwAscend').includes("lookParts('hwLily',"+st))throw Error('Room button');lookParts('hwLily',st);if(!HolyRoom.ascend(S,id)||HolyRoom.stars(S,id)!==2)throw Error('Room makes and uses them');
+ r.bagAdd(S,'wsPolarSh',24);SynthHub.all(S);if(WingRoom.stars(S,Spares.find('wsPolar').m.id)<2||!valid(JSON.parse(JSON.stringify(S))))throw Error('Make all, wings');S=keep;
+}`,context);
+console.log('PASS: Shards of looks drop instead of whole copies and become the look in one tap.');
 console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost once.');
 // QA sweep (2026-12-03): a stored save must survive the page load. valid() runs at the top of app.js, before ARCADE and
 // RUN_GAMES exist; it threw (temporal dead zone) and every reload started from a fresh save.
@@ -2858,7 +2870,7 @@ vm.runInContext(`{const s=defaults();s.bag={...s.bag,matBack:1,backEssFine:1};
 vm.runInContext(`{const s=defaults(),v=CompUp.state(s),w=CompUp.worn(s,'mount');w[1]={u:++v.uid,k:'mount',i:1,t:5,q:2,e:60};const n={u:++v.uid,k:'mount',i:1,t:6,q:2,e:3};v.bag.push(n);
  if(!CompUp.equip(s,n.u)||w[1].e!==60||v.bag.find(p=>p.i===1).e!==3)throw Error('enhance level stays with the slot')}`,context);console.log('PASS Companion gear enhance moves with the slot');
 vm.runInContext(`{const s=defaults();const ids=MatDun.drops('mount',3).map(r=>r[0]);if(ids[0]!=='matMount'||!ids.includes('fruitWind')||!ids.includes('compStone'))throw Error('mount drops '+ids);
- const a=MatDun.drops('aegis',1).map(r=>r[0]);if(!a.includes('agSun')||!a.includes('agGlacier'))throw Error('aegis drops '+a);
+ const a=MatDun.drops('aegis',1).map(r=>r[0]);if(!a.includes('agSun')||!a.includes('agGlacierSh'))throw Error('aegis drops '+a);
  if(!MatDun.drops('wing',0).map(r=>r[0]).includes('featherHawk'))throw Error('wing drops');
  if(MatDun.superUse(s,200).length)throw Error('no ticket, no super sweep');const v=MatDun.state(s);v.stars={mount:[3,3,0,0]};WonderGear.bagAdd(s,'superTicket',1);
  const r=MatDun.superUse(s,200);if(r.length!==1||WonderGear.bagCount(s,'superTicket')!==0||MatDun.left(s,'mount')!==MatDun.free||r[0].n!==MatDun.lootOf('mount',1).mat*MatDun.superMul)throw Error('super sweep');
@@ -2984,7 +2996,7 @@ for(const c of A.all()){
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{[rare.id]:5},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:mr.id}])if(c.valid(bad))throw Error('bad save accepted '+c.id+' '+JSON.stringify(bad));
  for(const m of c.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('copy item / Star Rites '+m.item);
  S.xp=WonderProgress.xpAt(c.lv+10);M.rng=()=>0;const r=M.raid(S,c.dunId,0,1e15,c.lv+10,t);M.rng=Math.random;
- if(!r||r.mat!==c.ess||!r.more||!r.more[plain.id]||!r.more[ssr.item])throw Error('dungeon pays '+c.id+' '+JSON.stringify(r));
+ if(!r||r.mat!==c.ess||!r.more||!r.more[plain.id]||!r.more[ssr.item+'Sh'])throw Error('dungeon pays '+c.id+' '+JSON.stringify(r));
  if(!Unlocks.list.some(u=>u.id===c.id&&u.lv===c.lv&&u.screens.includes(c.screen)))throw Error('level road '+c.id);
  if(!homePowers().some(([n])=>n===c.name))throw Error('Power Up row '+c.id);
  ascOpen(c.id,'up','home');if(!$('#main').innerHTML.includes('as-room'))throw Error('room opens '+c.id);

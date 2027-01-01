@@ -81,21 +81,21 @@ const AscentBase = {
     if (!s) return false;
     if (this.level(s) < this.maxLv && this.have(s, this.ess) > 0) return true;
     if (this.feeds.some(f => !this.feedWhy(s, f.id))) return true;
-    return this.looks.some(m => !this.ascWhy(s, m.id));
+    return this.looks.some(m => globalThis.WonderGear.lookCan(this, s, m));
   },
   // the room's Material Dungeon pays per run and difficulty 0-3 (the essence itself is MatDun's `mat`)
   dungeonPay(s, diff, mul, rng) {
     const out = {};
     for (const [id, x] of Object.entries(this.hall())) {
       let n = 0;
-      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) if (rng() < x[0][diff]) n++; } else n = x[diff] * mul;
+      if (Array.isArray(x[0])) { for (let k = 0; k < mul; k++) n += globalThis.WonderGear.dropRoll(x[0][diff], rng); } else n = x[diff] * mul;
       if (n) { globalThis.WonderGear.bagAdd(s, id, n); out[id] = n; }
     }
     return out;
   },
   hall() {
     const plain = this.feeds.filter(f => !f.pct), rare = this.feeds.find(f => f.pct), ssr = this.looks.filter(m => m.rar === 'SSR');
-    return { [plain[0].id]: [3, 5, 7, 10], [plain[1].id]: [3, 5, 7, 10], [rare.id]: [[.1, .15, .22, .3]], ...Object.fromEntries(ssr.map(m => [m.item, [[.05, .08, .12, .16]]])) };
+    return { [plain[0].id]: [3, 5, 7, 10], [plain[1].id]: [3, 5, 7, 10], [rare.id]: [[.1, .15, .22, .3]], ...Object.fromEntries(ssr.map(m => [m.item + 'Sh', [[.4, .64, .96, 1.28]]])) };
   },
   valid(v) {
     if (v === undefined) return true;
@@ -197,7 +197,8 @@ const ASCENT = {
 for (const key of ASCENT.order) {
   const c = ASCENT.rooms[key], P = c.p, cap = t => t[0].toUpperCase() + t.slice(1);
   c.ess = P + 'Essence';
-  c.looks = c.looks.map(([id, name, rar]) => ({ id, name, rar, item: P + cap(id), stats: { ...ASCENT.lookStats[rar] } }));
+  // Ember Heart / Tide Heart had the id of Ember Core / Tide Core: every core in the bag counted as a copy of the look (found 2027-01-01)
+  c.looks = c.looks.map(([id, name, rar]) => ({ id, name, rar, item: P + cap(id) + (c.feeds.some(f => f.id === P + cap(id)) ? 'Look' : ''), stats: { ...ASCENT.lookStats[rar] } }));
   // late rooms open when the hero is already many times stronger than at Sunring (Lv. 600): flat stats x `ASCENT.mul[room]`
   // (2026-12-15, 365-day sim: at Sunring scale Starcrown gave 1.7% of power after 115 days); percent lines unchanged
   const m = ASCENT.mul[key], up = o => { for (const k of ASCENT.flat) if (o[k]) o[k] = Math.round(o[k] * m); };
@@ -205,14 +206,14 @@ for (const key of ASCENT.order) {
   c.items = {
     [c.ess]: { id: c.ess, name: c.name + ' Essence', kind: c.name + ' Material', rarity: 'p', text: '+10 Glow Points for the ' + c.name + ' level. From ' + c.dun.name + ' (Material).' },
     ...Object.fromEntries(c.feeds.map(f => [f.id, { id: f.id, name: f.name, kind: c.name + ' Material', rarity: f.pct ? 'r' : 'o', text: Object.entries(f.give).map(([k, n]) => (typeof WG_STAT !== 'undefined' && WG_STAT[k] || (typeof WonderGear !== 'undefined' && WonderGear.labels || {})[k] || k) + ' +' + n).join(', ') + (f.pct ? ', ' + c.bonusName + ' +' + f.pct + '% for good; limit 1 per 10 levels.' : ' for good; limit 10 a level.') + ' From ' + c.dun.name + '.' }])),
-    ...Object.fromEntries(c.looks.map(m => [m.item, { id: m.item, name: m.name, kind: c.name + ' Look · ' + m.rar, rarity: m.rar === 'SSR' ? 'o' : 'r', text: 'Unlocks this ' + m.rar + ' ' + c.thing + ' look; each copy adds a star (max 20). ' + (m.rar === 'SSR' ? c.dun.name + '.' : 'Star Rites only.') }]))
+    ...Object.fromEntries(c.looks.map(m => [m.item, { id: m.item, ...(m.item.endsWith('Look') ? { img: 'ascent-' + key + '-' + m.id } : {}), name: m.name, kind: c.name + ' Look · ' + m.rar, rarity: m.rar === 'SSR' ? 'o' : 'r', text: 'Unlocks this ' + m.rar + ' ' + c.thing + ' look; each copy adds a star (max 20). ' + (m.rar === 'SSR' ? c.dun.name + '.' : 'Star Rites only.') }]))
   };
   Object.setPrototypeOf(c, AscentBase);
   c.screen = key + 'Room'; ASCENT.screens[c.screen] = key;
   c.dunId = 'asc-' + key; ASCENT.byDun[c.dunId] = c;
 }
 // bag items, the Material Dungeons and the Star Rites prizes (the files they live in load before this one)
-if (typeof WonderGear !== 'undefined') for (const c of ASCENT.all()) for (const it of Object.values(c.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, asc: c.id }; WonderGear.bagItems.push(x); WonderGear.bagItemById[it.id] = x; }
+if (typeof WonderGear !== 'undefined') for (const c of ASCENT.all()) for (const it of Object.values(c.items)) if (!WonderGear.bagItemById[it.id]) { const x = { ...it, mat: true, art: true, asc: c.id }; for (const y of / SSR$/.test(x.kind) ? [x, WonderGear.addShard(x)] : [x]) { WonderGear.bagItems.push(y); WonderGear.bagItemById[y.id] = y; } }
 if (typeof MatDun !== 'undefined') for (const c of ASCENT.all()) if (!MatDun.list.some(d => d.id === c.dunId)) {
   const o = c.lv, at = k => Math.min(1500, o + [0, 40, 95, 160][k]);
   MatDun.list.push({ id: c.dunId, mat: c.ess, name: c.dun.name, short: c.dun.short, what: c.name, open: [o, at(1), at(2), at(3)], mats: [3, 5, 8, 12], art: 'ascent-' + c.id + '-' + c.looks[0].id, btn: [c.name, c.id + "RoomOpen('up','cityGameplay')"] });
@@ -260,7 +261,7 @@ function showAscent(key) {
   const stage = `<div class="wg-stage sf-stage as-stage as-${c.id}"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(c.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art as-art" src="${ascArt(c, shown)}" alt="">
     <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="ascWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${c.privOn(S) ? 'on' : ''}" onclick="${c.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${c.privPct}%</b><em>${c.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
   const body = ascTab === 'morph' ? ascMorphPanel(c) : ascUpPanel(c, lv, v);
-  const upDue = lv < c.maxLv && c.have(S, c.ess) || c.feeds.some(f => !c.feedWhy(S, f.id)), mDue = c.looks.some(x => !c.ascWhy(S, x.id));
+  const upDue = lv < c.maxLv && c.have(S, c.ess) || c.feeds.some(f => !c.feedWhy(S, f.id)), mDue = c.looks.some(x => WonderGear.lookCan(c, S, x));
   $('#main').innerHTML = `<section class="wg-room sf-room as-room">${top}${stage}${body}
    <div class="wg-tabs"><button class="${ascTab === 'up' ? 'on' : ''}" onclick="ascTab='up';showAscent()">${denPlain}Upgrade${upDue ? '<i class="wg-dot"></i>' : ''}</button><button class="${ascTab === 'morph' ? 'on' : ''}" onclick="ascTab='morph';showAscent()">${denPlain}Looks${mDue ? '<i class="wg-dot"></i>' : ''}</button></div>${ascSwitch(c.id)}</section>`;
 }
@@ -277,16 +278,16 @@ function ascUpPanel(c, lv, v) {
      ${why ? whyGet(why, c.ess) : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Glow Points</p>`}</div></div></div>`;
 }
 function ascMorphPanel(c) {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && !c.ascWhy(S, x.id)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+  const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && WonderGear.lookCan(c, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
   const m = c.getLook(ascSel), st = c.stars(S, m.id), have = c.have(S, m.item), need = c.need2(m.id, st), now = c.lookStats(m.id, Math.max(1, st)), up = st && st < c.starMax;
-  const cards = c.looks.filter(x => x.rar === ascRar).map(x => { const s2 = c.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="ascSel='${x.id}';showAscent()">${denPlain}<i class="wg-rr">${x.rar}</i>${c.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${ascArt(c, x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? c.dun.short : 'Star Rites'}</small>${!c.ascWhy(S, x.id) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
+  const cards = c.looks.filter(x => x.rar === ascRar).map(x => { const s2 = c.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="ascSel='${x.id}';showAscent()">${denPlain}<i class="wg-rr">${x.rar}</i>${c.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${ascArt(c, x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? c.dun.short : 'Star Rites'}</small>${WonderGear.lookCan(c, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
   const rows = Object.keys(m.stats).map(k => `<li><span>${ascStat(c, k)}</span><b>${st ? ascVal(k, now[k]) : '+' + ascVal(k, now[k])}</b>${up ? `<em>▲ ${ascVal(k, m.stats[k])}</em>` : ''}</li>`).join('');
   const why = c.ascWhy(S, m.id);
   return `<div class="wg-panel sd-mp">${tabs}<div class="wg-cards">${cards}</div>
    <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
     <div class="wg-lv"><p><b>${st ? st + ' / ' + c.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${m.item}')">${denPlain}${bagIcon(m.item)}<b class="${have < need ? 'low' : ''}">${fmt(have)}/${need || '—'}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascAscend('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>
-     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? whyGet(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
+     ${lookUp(m, st, have, need, why, 'ascAscend')}
+     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
 }
 function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.upgrade(S); if (!n) return toast(c.upgradeWhy(S) || 'Nothing to do'); save(); showAscent(); toast(c.level(S) > lv0 ? c.name + ' Lv.' + c.level(S) + '!' : '+' + n * c.essPts + ' Glow Points'); }
 function ascAscend(id) {
