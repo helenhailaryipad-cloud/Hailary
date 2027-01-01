@@ -39,6 +39,8 @@ cells('furn1-hd', 4, 3, ['bed', 'wardrobe', 'books', 'tea', 'armchair', 'lamp', 
 cells('furn2-hd', 4, 3, ['clock', 'painting', 'shelf', 'garland', 'shell', 'boat', 'lantern', 'mushroom', 'toys', 'bath', 'bench', ''], 'f', 30, soft=.12)
 # the shop's sets (user: "draw many pictures, all of it for sale"); the ids are read by Yard.sets in yard.js: <set letters><a-l> in reading order
 for s in ('sea', 'amber', 'wood', 'star', 'rose', 'flora'): cells(f'set-{s}-hd', 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30, soft=.12)
+cells('set-cook', 4, 3, [f'cook{chr(97 + i)}' for i in range(12)], 'f', 30)   # the kitchen (2027-01-01)
+if not ONLY or 'set-cook' in ONLY: p = Image.open(OUT / 'yard-f-cookh.webp'); p.resize((p.width, p.width * 52 // 100), Image.LANCZOS).save(OUT / 'yard-f-cookh.webp', quality=95, method=4)   # the rug was painted upright round: it lies on the floor
 cells('set-swan', 4, 3, [f'swan{chr(97 + i)}' for i in range(12)], 'f', 30, soft=.06)   # the set of the packs
 for s in ('xmas', 'lunar', 'heart', 'frost', 'ice', 'mask', 'luck', 'egg', 'petal', 'sunny', 'maple', 'hallow'): cells('set-' + s, 4, 3, [f'{s}{chr(97 + i)}' for i in range(12)], 'f', 30)   # holiday furniture, painted at 2880 x 1920
 # the heroine at home: sitting, asleep, at the piano (cut to her own shape; the numbers of Yard.seats in yard.js count on this)
