@@ -39,6 +39,7 @@ const Yard = {
     sea: { name: 'Seaside', pay: 'gold', list: [['Scallop bed', 40, 9000, ''], ['Driftwood shelf', 27, 5000, ''], ['Coral table', 35, 5500, ''], ['Egg chair', 26, 6000, ''], ['Jellyfish lamp', 18, 4000, ''], ['Wave rug', 46, 3500, 'rug'], ['Pearl chest', 23, 4500, ''], ['Sea grass', 20, 2500, 'out'], ['Pearl dresser', 27, 6500, ''], ['Starfish clock', 15, 3000, 'wall'], ['Porthole view', 17, 3500, 'wall'], ['Shell garland', 25, 2500, 'wall']] },
     wood: { name: 'Forest', pay: 'gold', list: [['Nest bed', 39, 9000, ''], ['Hollow-tree shelf', 29, 5500, ''], ['Stump table', 35, 5000, ''], ['Moss armchair', 28, 5500, ''], ['Acorn lamp', 21, 4000, ''], ['Leaf rug', 46, 3500, 'rug'], ['Firefly jar', 23, 4500, 'out'], ['Tall fern', 23, 2500, 'out'], ['Plant ladder', 26, 5000, ''], ['Owl clock', 16, 3500, 'wall'], ['Berry wreath', 17, 2500, 'wall'], ['Ivy lights', 24, 3000, 'wall']] },
     flora: { name: 'Flowers', pay: 'gold', list: [['Tulips', 18, 1200, 'out'], ['Lavender', 18, 1200, 'out'], ['Orchid', 14, 1800, ''], ['Sunflowers', 18, 1200, 'out'], ['Lemon tree', 19, 2400, 'out'], ['Monstera', 23, 2000, ''], ['Cactus trio', 18, 1500, ''], ['Cherry bonsai', 21, 3000, 'out'], ['Hydrangeas', 19, 1500, 'out'], ['Lilies', 15, 1800, ''], ['Hanging fern', 14, 1500, 'wall'], ['Pansy box', 22, 1800, 'wall']] },
+    neo: { name: 'Sky Tech', pay: 'prisms', list: [['Capsule bed', 42, 145, ''], ['Curved sofa', 40, 105, ''], ['Hologram table', 33, 115, ''], ['Cinema wall', 40, 130, ''], ['Winged robot', 24, 125, ''], ['Glass piano', 35, 145, ''], ['Arc lamp', 26, 65, ''], ['Orbit rug', 46, 65, 'rug'], ['Glass garden', 22, 85, 'out'], ['Light clock', 17, 55, 'wall'], ['Glass shelves', 23, 65, 'wall'], ['Drop lamp', 16, 75, 'wall']] },
     cook: { name: 'Kitchen', pay: 'gold', list: [['Cooking stove', 25, 8000, ''], ['Plate dresser', 24, 6000, ''], ['Kitchen sink', 24, 5500, ''], ['Dining table', 33, 6500, ''], ['Jam pantry', 25, 5500, ''], ['Baking table', 34, 5000, ''], ['Ice box', 21, 5500, ''], ['Braided rug', 42, 3500, 'rug'], ['Spice shelf', 21, 3000, 'wall'], ['Copper pans', 21, 3000, 'wall'], ['Kitchen lamp', 12, 3500, 'wall'], ['Herb box', 22, 2500, 'wall']] },
     amber: { name: 'Lantern Evening', pay: 'pearls', list: [['Crane daybed', 37, 4500, ''], ['Crane screen', 32, 4000, ''], ['Tea table', 35, 3500, ''], ['Tea cabinet', 28, 4500, ''], ['Lantern tower', 17, 2500, 'out'], ['Maple rug', 46, 2500, 'rug'], ['Maple tree', 24, 2500, 'out'], ['Koi bowl', 24, 3500, 'out'], ['Tea stove', 19, 3000, ''], ['Mountain scroll', 13, 2000, 'wall'], ['Blossom fan', 16, 2000, 'wall'], ['Wind chime', 10, 1500, 'wall']] },
     star: { name: 'Starry Sky', pay: 'prisms', list: [['Moon bed', 40, 140, ''], ['Cloud sofa', 36, 100, ''], ['Telescope', 23, 90, ''], ['Star books', 21, 50, ''], ['Star lamp', 19, 60, ''], ['Night rug', 46, 60, 'rug'], ['Planet table', 29, 110, ''], ['Evening wardrobe', 27, 100, ''], ['Crystal flower', 20, 70, 'out'], ['Star map', 17, 60, 'wall'], ['Moon mobile', 18, 60, 'wall'], ['Comet lamp', 21, 60, 'wall']] },
@@ -62,10 +63,10 @@ const Yard = {
     hallow: { name: 'Halloween', pay: 'pearls', hol: 'halloween', list: [['Pumpkin bed', 41, 4500, ''], ['Bat sofa', 37, 4000, ''], ['Owl tree', 28, 3500, 'out'], ['Cauldron table', 33, 3500, ''], ['Ghost lamp', 20, 3000, ''], ['Cobweb rug', 45, 2500, 'rug'], ['Merry pumpkins', 31, 3000, 'out'], ['Potion shelf', 26, 4000, ''], ['Broom stand', 27, 3000, ''], ['Bat garland', 26, 2000, 'wall'], ['Moon clock', 18, 2000, 'wall'], ['Moon castle', 21, 2000, 'wall']] }
   },
   // looks of the room itself: walls, window, floor
-  rooms: { home: { name: 'White cottage' }, shell: { name: 'Pearl shell', pay: 'gold', cost: 250000 }, pier: { name: 'Blue harbour', pay: 'gold', cost: 250000 }, moss: { name: 'Mossy roots', pay: 'gold', cost: 250000 }, lamp: { name: 'Lantern wood', pay: 'pearls', cost: 40000 }, star: { name: 'Star dome', pay: 'prisms', cost: 480 }, rose: { name: 'Rose garden', pay: 'prisms', cost: 480 }, swan: { name: 'Swan Hall', pay: 'eur' } },
+  rooms: { home: { name: 'White cottage' }, shell: { name: 'Pearl shell', pay: 'gold', cost: 250000 }, pier: { name: 'Blue harbour', pay: 'gold', cost: 250000 }, moss: { name: 'Mossy roots', pay: 'gold', cost: 250000 }, lamp: { name: 'Lantern wood', pay: 'pearls', cost: 40000 }, star: { name: 'Star dome', pay: 'prisms', cost: 480 }, rose: { name: 'Rose garden', pay: 'prisms', cost: 480 }, neo: { name: 'Sky Loft', pay: 'prisms', cost: 520 }, swan: { name: 'Swan Hall', pay: 'eur' } },
   // Where she can sit, lie or play (user: "sit on the sofa, lie in bed, play the piano"): [pose, x, y of the picture's lower middle in % of the piece, scale]
   seats: { armchair: ['sit', 50, 103], bench: ['sit', 40, 104], mushroom: ['sit', 33, 103, .9], sead: ['sit', 64, 96, .84], woodd: ['sit', 47, 101], starb: ['sit', 50, 106], roseb: ['sit', 48, 106],
-    bed: ['lie', 50, 69], seaa: ['lie', 50, 79], wooda: ['lie', 50, 77, .92], ambera: ['lie', 50, 74, .92], stara: ['lie', 62, 78, .82], rosea: ['lie', 50, 73, .86], rosec: ['play', 64, 101], swana: ['lie', 53, 63, .82], swanb: ['sit', 50, 105], swanc: ['play', 74, 100],
+    bed: ['lie', 50, 69], seaa: ['lie', 50, 79], wooda: ['lie', 50, 77, .92], ambera: ['lie', 50, 74, .92], stara: ['lie', 62, 78, .82], rosea: ['lie', 50, 73, .86], rosec: ['play', 64, 101], swana: ['lie', 53, 63, .82], swanb: ['sit', 50, 105], swanc: ['play', 74, 100], neoa: ['lie', 50, 78, .82], neob: ['sit', 50, 104], neof: ['play', 61, 101],
     xmasb: ['lie', 50, 74, .86], xmasc: ['sit', 48, 101], lunara: ['lie', 50, 82, .72], lunarb: ['sit', 50, 107], hearta: ['lie', 50, 74, .9], heartb: ['sit', 50, 105],
     frosta: ['lie', 50, 79], frostb: ['sit', 50, 101], icea: ['lie', 50, 74, .88], iceb: ['sit', 50, 105], maska: ['lie', 50, 76, .9], maskb: ['sit', 50, 104], lucka: ['lie', 50, 72, .88], luckb: ['sit', 50, 105], egga: ['lie', 50, 71, .84], eggb: ['sit', 50, 103],
     petala: ['lie', 50, 77, .9], petalb: ['sit', 50, 104], sunnya: ['lie', 50, 80, .76], sunnyb: ['sit', 50, 104], maplea: ['lie', 50, 72, .9], mapleb: ['sit', 47, 104], hallowa: ['lie', 50, 86, .76], hallowb: ['sit', 50, 104] },
@@ -117,12 +118,12 @@ const Yard = {
   homeSet: ['rose', 'amber', 'sea', 'wood'],
   plan: { rose: 'aicbefg', amber: 'adcbefh', sea: 'abcdefg', wood: 'abcdefg' },   // bed, shelf, table, seat, lamp, rug, one more
   lives(who, k, now = Date.now()) {
-    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'swan', 'star', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
-    const m = h('m') % 2, B = x => m ? -1040 - x : x, K = x => m ? 3060 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3, c = h('c') % 2;
+    const wk = Math.floor(this.day(now) / 7), h = q => this.hash('yl' + who + k + q), set = this.homeSet[k], other = ['wood', 'rose', 'swan', 'star', 'neo', 'amber', 'sea'].filter(x => x !== set), P = i => set + 'abcdefghijkl'[i], F = q => 'flora' + 'abcdefghij'[h(q) % 10], out = [], add = (id, x, y, f = 0) => out.push([id, ...this.at(id, x, y), f]);
+    const m = h('m') % 2, B = x => m ? -1400 - x : x, K = x => m ? 3433 - x : x, R = i => set + this.plan[set][i], w = h('w') % 3, c = h('c') % 2;
     // bedroom (B mirrors it), living room, kitchen (K mirrors it)
-    add(R(0), B(-640), 620, m); add(R(1), B(-210), 545); add(P(9 + w), B(-500), 345); add('flora' + 'abcdefghij'[h('b') % 10], B(-900), 690);
-    add(R(5), 570, 625); add(R(2), 570, 580); add(R(3), 175, 625); add(R(4), 345, 520); add(P(9 + (w + 1) % 3), 235, 320); add(R(6), B(-300), 800); add(F('p' + wk), m ? 1130 : 1930, 690);
-    add('cooka', K(1230), 540); add('cookc', K(1510), 540); add(c ? 'cookb' : 'cooke', K(1790), 540); add('cookh', 1540, 800); add('cookd', 1540, 760);
+    add(R(0), B(-880), 620, m); add(R(1), B(-240), 545); add(P(9 + w), B(-575), 340); add('flora' + 'abcdefghij'[h('b') % 10], B(-1230), 690);
+    add(R(5), 570, 625); add(R(2), 570, 580); add(R(3), 175, 625); add(R(4), 345, 520); add(P(9 + (w + 1) % 3), 235, 320); add(R(6), B(-420), 790); add(F('p' + wk), 1110, 660);
+    add('cooka', K(1358), 540); add('cookc', K(1714), 540); add(c ? 'cookb' : 'cooke', K(2075), 540); add('cookh', K(1540), 800); add('cookd', K(1540), 760); add('cookf', K(2030), 770);
     const fs = Object.keys(this.sets).filter(x => this.holiday(x, now)), fest = fs[(k + wk) % (fs.length || 1)], o = fest || other[(this.hash('yo' + wk) + k) % other.length], list = (fest ? [0, 2, 4, 6, 7, 8, 3] : [6, 7, 8, 3]).filter(i => !(fest && /bed$/i.test(this.sets[o].list[i][0]))).map(i => o + 'abcdefghijkl'[i]), fresh = list[(h('f' + wk) + k) % list.length]; add(fresh, 865, 740); return { list: out, fresh, room: this.houses[k].id };
   },
   praised(v) { return v.cd === v.d; },   // kind words once a day, to the one home she likes best today
@@ -201,7 +202,7 @@ const Yard = {
     for (const [g, n] of Object.entries(f.need)) if (this.stock(s, g) < n) return `${G.goods[g].name}: ${this.stock(s, g)} / ${n}`; return s.gold < f.gold ? `Gold: ${f.gold - s.gold} more` : '';
   },
   make(s, id, now = Date.now()) { const v = this.state(s, now), f = this.furn[id]; if (this.makeWhy(s, v, id)) return false; for (const [g, n] of Object.entries(f.need)) Garden.take(s, g, n); s.gold -= f.gold; v.own[id] = (v.own[id] || 0) + 1; return true; },
-  zone(id) { const f = this.furn[id], m = f.w * 5; return f.wall ? [-985 + m, 1985 - m, 250, 450] : [-985 + m, 1985 - m, 500, 860]; },   // the house: bedroom -1000 ... -40, living room 0 ... 1020, kitchen 1060 ... 2000; a piece always stays whole inside
+  zone(id) { const f = this.furn[id], m = f.w * 5; return f.wall ? [-1350 + m, 2350 - m, 250, 450] : [-1350 + m, 2350 - m, 500, 860]; },   // the house: bedroom -1375 ... -25, living room ... 1005, kitchen ... 2375; a piece always stays whole inside
   at(id, x, y) { const z = this.zone(id); return [Math.round(Math.max(z[0], Math.min(z[1], x))), Math.round(Math.max(z[2], Math.min(z[3], y)))]; },
   place(s, id, x, y, now = Date.now()) { const v = this.state(s, now); if (!this.furn[id] || this.spare(v, id) < 1 || v.f.length >= this.placeMax) return false; v.f.push([id, ...this.at(id, x, y), 0]); return true; },
   shift(s, i, x, y, now = Date.now()) { const f = this.state(s, now).f[i]; if (!f) return; [f[1], f[2]] = this.at(f[0], x, y); },
@@ -223,7 +224,7 @@ const Yard = {
     return obj(v) && four(v.r, x => typeof x === 'string' && /^[a-z0-9]{0,16}$/.test(x)) && four(v.h, n => int(n, 0, 9999)) && four(v.hg, n => int(n, 0, this.hearts.length)) && obj(v.b)
       && Object.entries(v.b).every(([id, p]) => { const b = this.build(id); return !!b && obj(p) && box(p.m, b.need) && box(p.n, b.need) && int(p.at, 0, 1e6); }) && !!this.build(v.p) && int(v.pd, 0, 1e6) && int(v.d, 0, 1e6) && int(v.v, 0, 15) && int(v.k, 0, 1) && int(v.g, 0, 1) && (v.x === undefined || int(v.x, 0, 1e6)) && (v.c === undefined || int(v.c, 0, 3) && int(v.cd, 0, 1e6)) && (v.rs === undefined || Array.isArray(v.rs) && v.rs.length <= 9 && new Set(v.rs).size === v.rs.length && v.rs.every(x => x in this.rooms)) && (v.rm === undefined || this.hasRoom(v, v.rm))
       && Array.isArray(v.q) && v.q.length <= 4 && v.q.every(q => Array.isArray(q) && q.length === 4 && int(q[0], 0, 3) && good(q[1]) && int(q[2], 1, 99) && int(q[3], 0, 1))
-      && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], -1000, 2000) && int(f[2], 0, 1000) && int(f[3], 0, 1))
+      && obj(v.own) && Object.entries(v.own).every(([id, n]) => !!this.furn[id] && int(n, 0, 9)) && Array.isArray(v.f) && v.f.length <= this.placeMax && v.f.every(f => Array.isArray(f) && f.length === 4 && !!this.furn[f[0]] && int(f[1], -1400, 2400) && int(f[2], 0, 1000) && int(f[3], 0, 1))
       && Array.isArray(v.o) && v.o.length === 2 && v.o.every(x => x === '' || x === 'pairpearl' || !!this.furn[x]?.out) && Object.keys(this.furn).every(id => this.spare(v, id) >= 0);
   }
 };
@@ -240,8 +241,8 @@ const YD_PIER = [[398, 1140], [626, 1140]];
 // the guild castle fill the window like the garden and slide under the finger. The painting is PLC_W x PLC_H points; everything on it keeps its old 1024 x 1536 points, which begin at PLC_X (#ydMap).
 const PLC_W = 2304, PLC_H = 1536, PLC_X = 640, plcPos = {};
 const plcScale = (W, H, least, small = .56, wide = PLC_W) => Math.max(W <= 560 || H <= 500 ? small : least, W / wide, (H + 44) / PLC_H);
-// the house with its three rooms is wider (2027-01-01): 3072 x 1536 points, the middle 2304 are the old ones
-const YD_WIDE = 3072, YD_WIDEX = 1024;
+// the house with its three rooms is wider (2027-01-01): 3840 x 1536 points, the middle 2304 are the old ones
+const YD_WIDE = 3840, YD_WIDEX = 1408;
 function plcRoom({ key, art, cls = '', map, bar, low = '', back, least = .5, small = .56, see = [512, 1100], tap = '', over = '', wide = PLC_W }) {
   const m = $('#main'), W = document.body?.clientWidth || 1376, H = m.clientHeight || 925, u = plcScale(W, H, least, small, wide), X = (wide - 1024) / 2, old = document.querySelector?.('.plc-view'); if (old?.dataset?.k) plcPos[old.dataset.k] = [old.scrollLeft, old.scrollTop, W];
   m.innerHTML = `<section class="gfl-room plc-room yd-page ${wide > PLC_W ? 'w3 ' : ''}${cls}" style="--u:${u.toFixed(4)}px;--land:url('${art}')"><div class="gfl-view plc-view" data-k="${key}" style="height:${H + 44}px"><div class="plc-map" style="width:${Math.round(u * wide)}px;height:${Math.round(u * PLC_H)}px"><div class="yd-map" id="ydMap" onclick="${tap}">${map}</div></div></div>
@@ -383,7 +384,7 @@ function ydRestArt(f) {
   const [p, x, y] = Yard.seats[f[0]], fl = f[3], X = fl ? 100 - x : x, h = ydRestHero(), w = Yard.seatW(f[0], h);
   return `<img class="yd-rest ${p}${fl ? ' fl' : ''}" style="left:${X}%;bottom:${100 - y}%;width:${w.toFixed(1)}%" src="${artPath('yard-r-' + (h ? h + '-' : '') + p)}" alt="" draggable="false">${p === 'sit' ? '' : `<span class="yd-air ${p}" style="left:${p === 'lie' ? X + (fl ? 1 : -1) * w * .3 : X}%;bottom:${100 - y + (p === 'lie' ? 24 : 72)}%" aria-hidden="true">${p === 'lie' ? '<i>z</i><i>z</i><i>Z</i>' : '<i>♪</i><i>♫</i><i>♪</i>'}</span>`}`;
 }
-function ydFront(f) { return [Math.round(Math.max(-900, Math.min(1924, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
+function ydFront(f) { return [Math.round(Math.max(-1280, Math.min(2300, f[1] * 1.024))), Math.round(Math.max(790, Math.min(1310, f[2] * 1.536 + 26)))]; }
 function ydSeatGo(f) {
   if (!f || !ydCanRest(f[0]) || f === ydRest) return; ydGetUp();
   ydSend('in', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydRest = f; ydW.in.in = 1; ydMoveEl('in'); document.querySelector(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydRestArt(f)); ydMark(); ydTune(); ydAside(); if (ydW.p && !ydNest) ydW.p.next = Date.now() + 1500; });
@@ -400,13 +401,13 @@ function ydPetGo(f, stay = 26e3) {   // to its basket and in
   const w = ydW.p; if (!w || !f || f === ydNest) return; ydPetOut();
   ydSend('p', [ydFront(f)], () => { if (screen !== 'yard' || !ydIn || ydView || !S.yard?.f.includes(f)) return; ydNest = f; w.in = 1; ydMoveEl('p'); w.next = Date.now() + stay; document.querySelector?.(`#ydMap .yd-f[data-i="${S.yard.f.indexOf(f)}"]`)?.insertAdjacentHTML('beforeend', ydNestArt(f)); });
 }
-function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(-900, Math.min(1924, x + a)), Math.min(1300, y + 24)]; }
+function ydPetBeside(f) { const [x, y] = ydFront(f), a = x < 512 ? 190 : -190; return [Math.max(-1280, Math.min(2300, x + a)), Math.min(1300, y + 24)]; }
 function ydPetLife(now, R) {
   const w = ydW.p, v = S.yard; if (!w || !document.querySelector?.('[data-w="p"]') || w.to || now < w.next) return;
   if (ydNest) return ydPetOut();
   if (ydRest) { const to = ydPetBeside(ydRest); if (Math.hypot(to[0] - w.x, to[1] - w.y) > 60) return ydSend('p', [to], () => { w.left = to[0] > ydFront(ydRest || v.f[0] || ['', 500, 700])[0] ? 1 : 0; ydMoveEl('p'); w.next = Date.now() + 15e3; }); w.next = now + 15e3; return; }
   const k = Math.random(), nest = v.f.find(f => f[0] === 'basket'), toys = v.f.find(f => f[0] === 'toys'); if (nest && k < .34) return ydPetGo(nest);
-  if (toys && k < .6) return ydSend('p', [[Math.max(-900, Math.min(1924, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
+  if (toys && k < .6) return ydSend('p', [[Math.max(-1280, Math.min(2300, ydFront(toys)[0] + (toys[1] < 500 ? 130 : -130))), ydFront(toys)[1]]], () => { ydPetHop(4); w.next = Date.now() + R(9e3, 14e3); });
   ydPetHop(2); w.next = now + R(9e3, 18e3);
 }
 function ydPetHop(n) { const el = document.querySelector?.('[data-w="p"]>img'); if (!el || typeof motionAllowed === 'function' && !motionAllowed()) return; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = `yd-hop .46s ease-in-out ${n}`; setTimeout(() => { el.style.animation = ''; }, 460 * n + 60); }
