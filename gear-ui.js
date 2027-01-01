@@ -1904,26 +1904,17 @@ function cityDaily(){
 }
 
 const playSections=['Material','Challenge','Team Dungeon','Arena','Sky Contest'];
-const playMaterials=['Mount Dungeon','Wings','Starforge','Elf Dungeon'];
-const mountTiers=[['Meadow',300],['Clouds',330],['Storm',360],['Starlight',380]];
-let playSection=0,playMaterial=0,playTier=3;
+let playSection=0;
 // The doors of Gameplay (2027-01-01): Challenge, Team and Contest are the places themselves, side by side over the whole window, and whoever waits there; a name, how many are left today, nothing else.
 // list = [background, name, line, js, id on the Level road, who stands there]
 function gpDoors(list){return list.map(([art,name,line,js,id,who])=>{const u=id&&typeof Unlocks!=='undefined'&&Unlocks.get(id),shut=u&&!Unlocks.open(S,u);return `<button class="gp-door${shut?' shut':''}" style="--dr:url('${artPath(art)}')" onclick="${js}">${denPlain}${who?`<img src="${artPath(who)}" alt="">`:''}<b>${name}</b><small>${shut?wico('lock')+' Lv. '+u.lv:line}</small></button>`}).join('')}
 function challengeCards(){const n=S.exploreCleared||0,w=Gallop.waits(S);return gpDoors([['challenge-bg-'+Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id,'Challenge','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')",'',exploreBosses[n%9]],['gallop-hub','Treasure Gallop',w?(w==='boss'?'The boss waits':'A chest waits'):Gallop.left(S)+' today',"gallopOpen('cityGameplay')",'gallop',stgFoeArt(tglFoeId())]])}
 function cityGameplay(){
- const name=playSections[playSection],material=playMaterials[playMaterial];
- const mount=playSection===0 && playMaterial===0;
- const title=playSection===0?'Resource Realms':name;
  const GP_TAB_ART=['material','challenge','team','arena','contest'];
  const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
- const tiers=mountTiers.map(([tier,level],i)=>`<button class="gp-tier" aria-pressed="${playTier===i}" onclick="playTier=${i};cityGameplay()">${artImage('hud-combat','')}<span><b>Mount Dungeon (${tier})</b><small>Unlocks at Lv. ${level}</small></span><i aria-label="Three star slots">☆☆☆</i></button>`).join('');
- const mountPanel=`<div class="gp-tiers">${tiers}</div><div class="gp-rewards"><b>Recommended Level: ${mountTiers[playTier][1]}</b><small>Clear with 3 stars to unlock 2× Sweep.</small><div>${dailyTokens(['hud-pet','hud-gift','ui-prism','hud-pass'])}</div></div><div class="gp-actions"><button onclick="go('cityDaily');dailyOpen(4)">Auto Sweep</button><button disabled>Dungeon Raid<br><small>Free</small></button><button disabled>Double Sweep<br><small>500 crystals</small></button></div>`;
- if(playSection===0&&matPick!=='realms'&&typeof matDunRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on">${matDunRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
+ if(playSection===0){if(matPick==='realms')matPick='mount';$('#main').innerHTML=matDunRoom(`<div class="gfl-bar">${nav(playSections,playSection,'playSection')}</div>`);return}
  if(playSection===3&&typeof ladderRoom==='function'){ladderRoom(`<nav class="spirit-nav">${nav(playSections,playSection,'playSection')}</nav>`);return}
  if([1,2,4].includes(playSection)){$('#main').innerHTML=`<section class="gfl-room gp-all"><div class="gp-doors">${[challengeCards,teamDungeonList,contestList][[1,2,4].indexOf(playSection)]()}</div><button data-back aria-label="Back to city" onclick="go('home')">‹</button><div class="gfl-foot"><div class="gfl-bar">${nav(playSections,playSection,'playSection')}</div></div></section>`;return}
- const scene=`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList();
- $('#main').innerHTML=`<section class="companion-room spirit-room gp-room"><div class="satchel-top"><strong>${name}</strong>${[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')}</div><div class="gp-banner"><h2>${title}</h2>${playSection===0?'<small>Eight daily dungeons, each gives its own treasure</small>':''}</div><div class="gp-content">${scene}</div><div class="companion-modes"></div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav></section>`;
 }
 
 const bountyPages=['AdvQuest','Adventure Shop','Pet Pass'];

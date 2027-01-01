@@ -191,58 +191,39 @@ if (typeof globalThis !== 'undefined') globalThis.MatDun = MatDun;
 
 // MATDUN_UI ---------------------------------------------------------------------------------------------------------
 let matPick = 'mount', matDiff = -1;   // -1 = choose the difficulty for her (MatDun.pickDiff)
-const MD_COLORS = ['#4a8cf0', '#a35ee8', '#f0b52a', '#f06a3a'];
-function matArt(d) {
-  if (d.art) return artPath(d.art);
-  if (d.comp === 'wings') { const w = S.reinaFashion?.wingSkin; return artPath(typeof WingUp !== 'undefined' && WingUp.num(w) ? w : 'fashion-wing-11'); }
-  if (typeof companionIcon !== 'function') return '';
-  const id = d.comp === 'mount' ? (typeof chosenMount === 'function' ? chosenMount().id : 'silver-tabby') : WonderGear.companionSkin(S, d.comp).id;
-  return companionIcon(d.comp, id);
-}
+// The page of a material dungeon is the hall of every dungeon (2027-01-01): the boss of the chosen height stands in its own place, what he gives at the right, the dungeons as words, the four heights as his cards, one button
 function matDunRoom(tabs) {
   if (typeof bagArtVars === 'function') bagArtVars();
   const d = MatDun.get(matPick) || MatDun.list[0], lv = level(), v = MatDun.state(S), power = stats().power;
   if (matDiff < 0 || !MatDun.unlocked(d.id, matDiff, lv, S)) matDiff = MatDun.pickDiff(S, d.id, power, lv);
-  const cards = MatDun.diffs.map((name, i) => {
-    const open = MatDun.unlocked(d.id, i, lv, S), st = MatDun.stars(S, d.id, i);
-    return `<button class="md-card ${i === matDiff ? 'on' : ''} ${open ? '' : 'locked'}" style="--md:${MD_COLORS[i]}" onclick="matDiff=${i};cityGameplay()">${denPlain}
-      <span class="md-disc">${bagIcon(d.mat)}</span><span class="md-txt"><small>${d.name} · ${name}</small><b>${open ? 'Power ' + fmt(MatDun.need(d.id, i)) : 'Unlocks at Lv. ' + d.open[i]}</b></span>
-      <span class="md-stars">${[0, 1, 2].map(k => `<i class="${k < st ? 'on' : ''}">★</i>`).join('')}</span></button>`;
-  }).join('');
-  const l = MatDun.lootOf(d.id, matDiff), three = MatDun.stars(S, d.id, matDiff) >= 3, first = !MatDun.stars(S, d.id, matDiff), left = MatDun.left(S, d.id), need = MatDun.need(d.id, matDiff), strong = power >= need;
-  const tile = (icon, n, name) => `<span class="md-loot" title="${esc(name)}">${icon}<b>${fmt(n)}</b></span>`;
-  const loot = (typeof d.show === 'function' ? d.show(matDiff) : '') + tile(bagIcon(d.mat), l.mat, WonderGear.bagItemById[d.mat].name) + tile(uiIcon('gold'), l.gold, 'Gold') + (l.exp1 ? tile(bagIcon('exp1'), l.exp1, 'Dew of Wisdom') : '')
-    + (d.extra ? `<span class="md-loot" title="${esc(WonderGear.bagItemById[d.extra[0]].name)}: ${Math.round(d.extra[1][matDiff] * 100)}% a run">${bagIcon(d.extra[0])}<b>${Math.round(d.extra[1][matDiff] * 100)}%</b></span>` : '')
-    + (typeof CompUp !== 'undefined' && CompUp.keys.includes(d.comp) ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => tile(bagIcon(c.id), CompUp.dungeon.charms[matDiff], c.name)).join('')
-      + `<span class="md-loot" title="Spirit Tierstone: ${Math.round(CompUp.dungeon.stone[matDiff] * 100)}% a run">${bagIcon('compStone')}<b>${Math.round(CompUp.dungeon.stone[matDiff] * 100)}%</b></span>` + `<span class="md-loot" title="One companion gear piece a run">${cuGearArt(d.comp, 0)}<b>×1</b></span>` : '');
-  const strip = matStrip(d.id, lv);
-  return `<div class="md-room">
-    <div class="md-banner"><img src="${matArt(d)}" alt=""><h2>${d.name}</h2><p>Plenty of ${d.what} upgrade materials!</p></div>
-    <div class="md-cards">${cards}</div>
-    <div class="md-info"><p><b>Recommended Power: <em class="${strong ? 'ok' : 'low'}">${fmt(need)}</em></b> <small>${three ? 'Three stars: Sweep is open' : `Three stars at power ${fmt(Math.ceil(need * MatDun.starAt[2]))}, then Sweep opens`}</small></p><div class="md-loots">${loot}</div>
-      <div class="md-own">${bagIcon(d.mat)}<span>You have <b>${fmt(WonderGear.bagCount(S, d.mat))}</b></span><button onclick="${matUse(d)}">${denPlain}Upgrade ${d.what}</button>${v.gw[d.id] ? `<button class="mgf-open" onclick="matGiftPop('${d.id}')">${denPlain}${wico('gift')} Your gift</button>` : ''}</div></div>
-    <div class="md-act ${left > 0 || (first && strong) ? '' : 'none'}"><button class="md-auto" onclick="matAuto()">${denPlain}<i>${wico('renew')}</i><small>Auto Sweep</small></button>
-      <div class="md-go"><button class="md-raid" ${MatDun.canFight(S, d.id, matDiff, power, lv) ? '' : 'disabled'} onclick="matFight()">${denPlain}Fight</button><small>${!strong ? 'Too strong yet' : first ? 'First time: free' : left > 0 ? MatDun.giftReady(S, d.id) ? 'Free · a gift' : 'Free' : ''}</small></div>
-      <div class="md-go"><button class="md-raid" ${three && left > 0 ? '' : 'disabled'} onclick="matSweepOne()">${denPlain}Sweep ×${MatDun.sweepMul}</button><small>${!three ? 'Needs 3 stars' : left > 0 ? 'Free' : ''}</small></div>
-      <div class="md-go"><button class="md-raid dbl" ${three && left > 0 ? '' : 'disabled'} onclick="matDouble()">${denPlain}Sweep ×${MatDun.doubleMul}</button><small>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(MatDun.doublePrice)}</small></div>
-      <div class="md-att"><small>Attempts</small><b class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</b><button onclick="matBuyPop()" aria-label="More attempts">${denPlain}+</button><small>${MatDun.maxBuy(S) ? `Extra ${v.bought[d.id] || 0}/${MatDun.maxBuy(S)}` : 'Buy from SVIP 4'}</small></div>
-      ${left > 0 ? '' : `<p class="md-back">New attempts in <b>${matBack()}</b></p>`}</div>
-    <div class="md-strip">${strip}</div>${tabs}</div>`;
+  const B = WonderGear.bagItemById, l = MatDun.lootOf(d.id, matDiff), st = MatDun.stars(S, d.id, matDiff), three = st >= 3, left = MatDun.left(S, d.id), need = MatDun.need(d.id, matDiff), strong = power >= need, big = n => n >= 1e4 ? WonderProgress.fmtBig(n) : fmt(n), pct = n => Math.round(n * 100) + '%';
+  const foe = k => DUNGEONS.find(x => x.id === matRun(d.id, k).md.boss), now = foe(matDiff), stars = n => `<i class="mdh-st">${[0, 1, 2].map(k => `<u class="${k < n ? 'on' : ''}">★</u>`).join('')}</i>`;
+  const it = (id, n) => `<span class="rl-rt" style="--rarity:${bagHue(B[id].rarity)}" title="${esc(B[id].name)}">${bagIcon(id)}<b>${n}</b></span>`, comp = CompUp.keys.includes(d.comp);
+  const prizes = (typeof d.show === 'function' ? d.show(matDiff).replace(/md-loot/g, 'rl-rt') : '') + it(d.mat, l.mat) + `<span class="rl-rt" style="--rarity:#f0c060" title="Gold">${uiIcon('gold')}<b>${big(l.gold)}</b></span>` + (l.exp1 ? it('exp1', l.exp1) : '') + (d.extra ? it(d.extra[0], pct(d.extra[1][matDiff])) : '')
+    + (comp ? CompUp.charmsOf(d.comp).slice(0, 2).map(c => it(c.id, CompUp.dungeon.charms[matDiff])).join('') + it('compStone', pct(CompUp.dungeon.stone[matDiff])) + `<span class="rl-rt" title="One companion gear piece">${cuGearArt(d.comp, 0)}<b>1</b></span>` : '');
+  const cards = MatDun.diffs.map((name, i) => { const open = MatDun.unlocked(d.id, i, lv, S), f = foe(i), n = MatDun.need(d.id, i); return bossCard({ art: stgFoeArt(f.id), name, short: name, on: i === matDiff, off: !open || power < n, dis: !open, act: `matDiff=${i};cityGameplay()`, tag: stars(MatDun.stars(S, d.id, i)), st: open ? [power >= n ? 'ready' : 'far', big(n)] : ['far', 'Lv. ' + d.open[i]] }); }).join('');
+  const side = (icon, label, act) => `<button class="rl-ic" onclick="${act}">${denPlain}<i>${icon}</i><span>${label}</span></button>`, free = MatDun.canFight(S, d.id, matDiff, power, lv), fight = `<button class="rl-go" ${free ? '' : 'disabled'} onclick="matFight()">${denPlain}${!MatDun.unlocked(d.id, matDiff, lv, S) ? 'Opens at Lv. ' + d.open[matDiff] : !strong ? 'Too strong yet' : left > 0 || free ? 'Fight' : 'New in ' + matBack()}</button>`;
+  const two = (label, act, off) => `<button class="gml-2" ${off ? 'disabled' : ''} onclick="${act}">${denPlain}<span>${label}</span></button>`, go = three && left > 0;
+  return `<section class="rl-room rl-v2 rl-dg md-hall" style="--rlbg:url('${artPath(MAT_PLACE[matDiff][0])}');--boss-glow:${MAT_PLACE[matDiff][3]}">
+   <div class="rl-top"><button data-back aria-label="Back to city" onclick="go('home')">‹</button><div class="rl-ribbon">${esc(d.name)}</div><span class="rl-chip">${bagIcon(d.mat)}${big(WonderGear.bagCount(S, d.mat))}</span></div>
+   <div class="rl-stage"><img class="rl-boss" src="${artPath(stgFoeArt(now.id))}" alt="${esc(now.boss)}">
+    <div class="rl-head kit-tag"><h2>${esc(now.boss)}</h2><p>Power: <b class="${strong ? 'ok' : 'low'}">${big(need)}</b></p></div>
+    <div class="rl-side">${side(`<img src="${artPath('hi-daily')}" alt="">`, 'Sweep all', 'matAuto()')}${MatDun.maxBuy(S) ? side(wico('renew'), 'More', 'matBuyPop()') : ''}${v.gw[d.id] ? side(wico('gift'), 'Your gift', `matGiftPop('${d.id}')`) : ''}</div>
+    <aside class="rl-rew"><div class="rl-rscroll">${prizes}</div></aside></div>
+   <div class="rl-panel kit-plate">
+    <div class="rl-floors">${matStrip(d.id, lv)}</div>
+    <div class="rl-cards">${cards}</div>
+    <div class="rl-line"><button class="rl-for" onclick="${matUse(d)}">${denPlain}<i class="w">For:</i> <b>${d.what}</b></button><span>Entries: <i class="rl-cnt"><b class="${left > 0 ? '' : 'none'}">${Math.max(0, left)}</b>/${MatDun.free}</i></span></div>
+    <div class="rl-act"><span>${go ? two('Fight', 'matFight()') : ''}</span>${go ? `<button class="rl-go" onclick="matSweepOne()">${denPlain}Sweep ×${MatDun.sweepMul}</button>` : fight}<span>${go ? two(`×${MatDun.doubleMul} ${pearlIcon()}${MatDun.doublePrice}`, 'matDouble()') : ''}</span></div>
+   </div>${tabs}</section>`;
 }
-// Dungeon tabs like the reference's strip (user photos 2026-12-14): one band of equal cells with dividers, the reference's
-// ten in its order (Mount, Wings, Starforge, Elf, Hallowed Weapon, Sunring, Aura, Shield, Dragon, Cloak), then our own; a red "!"
-// where attempts are left; locked ones dimmed with their level; the chosen tab is kept in view.
-const MAT_TAB_ORDER = ['mount', 'wing', 'soul', 'elf', 'holy', 'rad', 'aura', 'aegis', 'dragon', 'cloak'];
-const MAT_TAB_NAME = { mount: 'Mount', wing: 'Wings', soul: 'Starforge', elf: 'Elf', holy: 'Hallowed Weapon', rad: 'Sunring', aura: 'Pawlight', aegis: 'Aegis', dragon: 'Dragon', cloak: 'Cloak' };
-function matTabs() {
-  const pos = id => { const i = MAT_TAB_ORDER.indexOf(id); return i < 0 ? 99 : i; };
-  return MatDun.list.map((x, i) => [x, i]).sort((a, b) => pos(a[0].id) - pos(b[0].id) || a[1] - b[1]).map(a => a[0]);
-}
-function matStrip(cur, lv, realms) {
-  const cells = matTabs().map(x => { const open = x.open[0] <= lv || !!window.WOW_NO_GATE;
-    return `<button class="${x.id === cur ? 'on' : ''}${open ? '' : ' lk'}" onclick="matPick='${x.id}';matDiff=-1;cityGameplay()">${denPlain}<span>${MAT_TAB_NAME[x.id] || x.short || x.name.replace(' Dungeon', '')}</span>${open ? '' : `<small>${wico('lock')}Lv.${x.open[0]}</small>`}</button>`; }).join('');
-  setTimeout(() => { const st = document.querySelector('.md-strip'), b = st && st.querySelector('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
-  return cells + `<button class="${realms ? 'on' : ''}" onclick="matPick='realms';cityGameplay()">${denPlain}<span>Realms</span></button>`;
+// the dungeons in the order in which they open: the open ones and the next to come; the chosen one is kept in view
+const MAT_TAB_NAME = { wing: 'Wings', holy: 'Weapon', rad: 'Sunring', aura: 'Pawlight' };
+function matStrip(cur, lv) {
+  setTimeout(() => { const st = document.querySelector('.md-hall .rl-floors'), b = st?.querySelector?.('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
+  const all = MatDun.list.slice().sort((a, b) => a.open[0] - b.open[0]), is = x => x.open[0] <= lv || !!window.WOW_NO_GATE, next = all.find(x => !is(x));
+  return all.filter(x => is(x) || x === next || x.id === cur).map(x => { const open = is(x);
+    return `<button class="rl-ft ${x.id === cur ? 'on' : ''} ${open ? '' : 'lock'}" ${open ? '' : 'disabled'} onclick="matPick='${x.id}';matDiff=-1;cityGameplay()">${denPlain}${MAT_TAB_NAME[x.id] || x.short || x.name.replace(/ (Dungeon|Spire|Hall|Grove|Falls|Lair|Bastion|Sanctum)$/, '')}${open ? '' : ` <small>Lv.${x.open[0]}</small>`}</button>`; }).join('');
 }
 // Where the material of a dungeon is spent, and the time until the free attempts are back.
 const matUse = d => d.btn ? d.btn[1] : d.comp === 'wings' ? 'wingUpOpen()' : `companionKeyNext='${d.comp}';go('cityCompanion')`;
