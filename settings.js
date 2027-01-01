@@ -15,7 +15,7 @@ const WowSettings = {
   get() { let v = {}; try { v = JSON.parse(localStorage.getItem(this.key) || '{}') || {}; } catch { v = {}; } return Object.assign({}, this.defaults, v); },
   put(v) { try { localStorage.setItem(this.key, JSON.stringify(v)); } catch { /* private window */ } },
   set(k, val) { const v = this.get(); v[k] = val; this.put(v); return v; },
-  preset(v = this.get()) { const p = this.presets.find(([, , o]) => Object.keys(o).every(k => v[k] === o[k])); return p ? p[0] : 'custom'; },
+  preset(v = this.get()) { const p = this.presets.find(([, , o]) => Object.keys(o).every(k => k === 'fx' ? !v.fx === !o.fx : v[k] === o[k])); return p ? p[0] : 'custom'; },
   // Player ID: 13 digits, fixed for a hero (from the time its server opened, else its name).
   playerId(s) { const src = String(s && (s.srv || s.name) || 'reina'); let h = 2166136261; for (const c of src) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return '3013' + String(h % 1e9).padStart(9, '0'); },
 };
@@ -23,12 +23,13 @@ const WowSettings = {
 // ---- applied to the page ----
 let setIdleAt = Date.now(), setIdleOn = false, setStillTimer = 0;
 function wowFx() { return WowSettings.get().fx !== 0; } // battle effects: read by motionAllowed() (app.js)
+function wowFxK() { return window.WOW_FXK || 1; } // flashes in fights: 1 = bright, .45 = soft (arfPic in arenafight.js)
 function wowFps() { return WowSettings.get().fps === 30 ? 30 : 60; }
 function wowSetApply() {
   const v = WowSettings.get(), h = typeof document !== 'undefined' && document.documentElement;
   if (!h || !h.classList) return;
   h.classList.toggle('fx-noglow', v.glow === 0); h.classList.toggle('fx-still', v.motion === 0 || setIdleOn); h.classList.toggle('no-rumors', v.rumors === 1);
-  window.WOW_FPS = v.fps === 30 ? 30 : 60; window.WOW_METER = v.meter === 1;
+  window.WOW_FPS = v.fps === 30 ? 30 : 60; window.WOW_FXK = v.fx === 2 ? .45 : 1; window.WOW_METER = v.meter === 1;
   clearInterval(setStillTimer); setStillTimer = 0;
   if (h.classList.contains('fx-still')) { const pause = () => document.querySelectorAll('svg').forEach(s => s.pauseAnimations && s.pauseAnimations()); pause(); setStillTimer = setInterval(pause, 1200); }
   else document.querySelectorAll('svg').forEach(s => s.unpauseAnimations && s.unpauseAnimations());
@@ -64,13 +65,13 @@ function setBody() {
   const v = WowSettings.get();
   if (setTab === 'visual') {
     const cur = WowSettings.preset(v);
-    return `<h4 class="set-h">Image quality</h4><div class="set-chips">${WowSettings.presets.map(([id, name]) => `<button aria-pressed="${cur === id}" onclick="setPreset('${id}')">${name}</button>`).join('')}<button aria-pressed="${cur === 'custom'}" disabled>Custom</button></div>
+    return `<h4 class="set-h">Image quality</h4><div class="set-chips">${WowSettings.presets.map(([id, name]) => `<button aria-pressed="${cur === id}" onclick="setPreset('${id}')">${name}</button>`).join('')}</div>
     <h4 class="set-h">Frame rate in fights</h4><div class="set-chips">${[30, 60].map(n => `<button aria-pressed="${v.fps === n}" onclick="setPut('fps',${n})">${n}</button>`).join('')}</div>
+    <h4 class="set-h">Flashes in fights</h4><div class="set-chips">${[[1, 'Bright'], [2, 'Soft'], [0, 'Off']].map(([k, n]) => `<button aria-pressed="${v.fx === k}" onclick="setPut('fx',${k})">${n}</button>`).join('')}</div>
     <h4 class="set-h">Effects</h4>
     ${setRow('Glow and sparkles', setSw(v.glow !== 0, `setPut('glow',${v.glow === 0 ? 1 : 0})`, 'Glow and sparkles'), 'Bow and wing shimmer, pet glow, sparks')}
     ${setRow('Living animations', setSw(v.motion !== 0, `setPut('motion',${v.motion === 0 ? 1 : 0})`, 'Living animations'), 'Breathing, swaying, flapping wings, pets moving')}
-    ${setRow('Battle effects', setSw(v.fx !== 0, `setPut('fx',${v.fx === 0 ? 1 : 0})`, 'Battle effects'), 'Skill flashes, bursts and shaking in fights')}${setRow('Show picture rate', setSw(v.meter === 1, `setPut('meter',${v.meter === 1 ? 0 : 1})`, 'Show picture rate'), 'Pictures a second at the bottom of the home screen')}
-    <p class="set-note">Fewer effects keep the iPad cooler and help long sessions.</p>`;
+    ${setRow('Show picture rate', setSw(v.meter === 1, `setPut('meter',${v.meter === 1 ? 0 : 1})`, 'Show picture rate'), 'Pictures a second at the bottom of the home screen')}`;
   }
   if (setTab === 'auto') {
     const auto = typeof autoFightOn === 'function' && autoFightOn();
@@ -89,8 +90,7 @@ function setBody() {
 }
 function setDraw() {
   const tabs = [['basic', 'Basic'], ['visual', 'Visual quality'], ['auto', 'Autoplay']];
-  const html = `<div class="set-win"><div class="set-head"><b>Settings</b></div><div class="set-body">${setBody()}</div>
-  <div class="set-tabs">${tabs.map(([id, n]) => `<button aria-pressed="${setTab === id}" onclick="settingsOpen('${id}')">${n}</button>`).join('')}</div></div>`;
+  const html = `<div class="set-win"><div class="set-head"><b>Settings</b></div><div class="set-tabs">${tabs.map(([id, n]) => `<button aria-pressed="${setTab === id}" onclick="settingsOpen('${id}')">${n}</button>`).join('')}</div><div class="set-body">${setBody()}</div></div>`;
   const m = document.querySelector('#modal');
   if (m && m.open && m.classList.contains('set-pop')) { const b = document.querySelector('#modalBody'); const y = b.querySelector('.set-body')?.scrollTop || 0; b.innerHTML = html; const nb = b.querySelector('.set-body'); if (nb) nb.scrollTop = y; return; }
   popup(html); document.querySelector('#modal').classList.add('bw-pop', 'set-pop');
