@@ -273,7 +273,7 @@ function showParty() {
   const rank = Party.rankOf(v.best, v.bestAt, v.period), claim = partyClaimable(v);
   // The lobby in the one format (2026-12-30, owner: "two styles, or even more: round buttons, square ones, then a round one again and the beautiful wings"): picture with the chosen pets, ONE golden frame, the wing bar. Classes .gml-*: the lobby of any mini game.
   const lab = (r => r.score || r.board.filter(Boolean).length > 2)(partyCur()) ? 'Continue' : 'Play', m = partyMode(), cur = partySet(), p = t => `<img src="${partyArt(t)}" alt="">`;
-  $('#main').innerHTML = `<section class="pp-room gml" style="--ppbg:url('${artPath('comp-party-bg')}')">
+  $('#main').innerHTML = `<section class="pp-room gml gml-ly" style="--ppbg:url('${artPath('comp-party-bg')}')">
    <div class="gml-top"><button data-back aria-label="Back" onclick="go('games')">‹</button><span class="gml-w">${wico('time')}<b class="pp-time">${partyClock(Party.ends(v.period) - Date.now())}</b></span><span class="gml-w">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <div class="gml-pic"><h1 class="gml-title">Pet Merge</h1><div class="gml-trio">${p(5)}${p(11)}${p(8)}</div></div>
    <div class="gml-f">
