@@ -335,7 +335,7 @@ function itemSources(id){
  t(()=>{if(S.guild&&has(WonderGear.guildShop))add('Stag’s Cellar',"storeOpen('guild')")});
  t(()=>{if(PetEvo.ware(id))add('Scroll Nest',"petOpen('TalentShop')")});
  t(()=>{if(has(AllyHelp.shop))add("Otter’s Shed","allyHelpOpen('shop')")});
- t(()=>{const g=/^gem[RSWG](\d)$/.exec(id);if(!g)return;if(g[1]==='1'||g[1]==='4')add('Gem Shop',"forgeGo('Gem','Gem Shop')");if(g[1]!=='1')add('Synthesize',"forgeGo('Gem','Synthesize')")});
+ t(()=>{const g=/^gem[RSWG](\d)$/.exec(id);if(!g)return;if(g[1]==='1'||g[1]==='4')add('Magpie’s Glint',"storeOpen('gems')");if(g[1]!=='1')add('Synthesize',"forgeGo('Gem','Synthesize')")});
  for(const [re,n,act] of ITEM_FROM)if(re.test(id))add(n,act);
  return out.sort((a,b)=>!!a[2]-!!b[2]).slice(0,4);
 }
@@ -1814,7 +1814,7 @@ function citySkin(){
 
 const smithPages={
  Forge:['Enhance'],
- Gem:['Embed','Synthesize','Gem Shop'],
+ Gem:['Embed','Synthesize'],
  Set:['Aurora Set','Star Set','Moon Set','Sun Set'],
  Awaken:['Awaken','Gear Evolution','Enchant','Deify'],
 };

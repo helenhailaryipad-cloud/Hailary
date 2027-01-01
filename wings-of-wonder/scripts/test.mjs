@@ -1394,7 +1394,7 @@ vm.runInContext(`{
  shopAsk(0);if(!$('#modalBody').innerHTML.includes('den-item'))throw Error('Item card');$('#modal').close();
  storeGo('mats');h=$('#main').innerHTML;if(!h.includes('EXP Potion')||Store.matList().length<30)throw Error('Material Market lists every material');{const p0=S.scales;S.scales=1000;const b0=WonderGear.bagCount(S,'ascendShard'),r1=Store.matBuy(S,1),r2=Store.matBuy(S,1),r3=Store.matBuy(S,1);if(!r1.ok||WonderGear.bagCount(S,'ascendShard')!==b0+3||r3.price<=r1.price||S.scales!==1000-r1.price-r2.price-r3.price||!Store.valid(S.store))throw Error('Material Market buys for prisms, dearer after two');S.scales=p0;}
 {const ids=shopList();if(ids.length<17)throw Error('Every shop is on the bar: '+ids);
-  S.gold=1e6;S.scales=1e5;S.patron={xp:3e6,vip:[],packs:[]};
+  S.gold=1e6;S.scales=1e5;S.pearls=1e5;S.patron={xp:3e6,vip:[],packs:[]};
   for(const id of ids){if(SHOPS[id].open)continue;for(const [t] of SHOPS[id].tabs?.()||[['']]){if(t)shopTab[id]=t;storeOpen(id);h=$('#main').innerHTML;
    if(screen!=='shop'||shopNow!==id||!h.includes(SHOPS[id].name)||!(h.includes('shp-c')||h.includes('shp-pk'))||!h.includes('shp-bar'))throw Error('Shop page '+id+' '+t);
    for(const w of shopWares)if(!w.name||!w.ico||!w.hue||w.price===undefined||(!w.buy&&!w.act)||/undefined|NaN/.test(w.name+w.text+w.price))throw Error('Ware '+id+' '+t+' '+w.k);
@@ -2871,7 +2871,7 @@ const bad=JSON.parse(JSON.stringify(s.equipment));bad.items.find(e=>e.uid===bow.
 if(!Gems.remove(s,bow.uid,4)||G.bagCount(s,'gemW1')!==1)throw Error('remove');
 if(Gems.buyWhy(s,'wR')!=='Needs SVIP 4')throw Error('svip gate');if(!Gems.buy(s,'pR',2)||s.pearls!==3000||Gems.left(s,'pR')!==8)throw Error('pearl shop');
 if(!Gems.valid(s.gems))throw Error('gems save');const it=G.useBagItem(s,'gembox',1,()=>0);if(!it.ok)throw Error('jewel box');
-fgSlot='bow';S=s;gemsView();if(!$('#main').innerHTML.includes('gm-orbit'))throw Error('embed view');smithMode='Synthesize';gemsView();if(!$('#main').innerHTML.includes('gm-syn'))throw Error('synth view');smithMode='Gem Shop';gemsView();if(!$('#main').innerHTML.includes('gm-ware'))throw Error('shop view');gemSocketPop(0);if(!$('#modalBody').innerHTML.includes('Gem socket'))throw Error('socket pop')}`,context);console.log('PASS Gems: Ruby / Sapphire / sigils fit their sockets, synthesize 3 -> 1, Quick Embed, shop limits and SVIP gate');
+fgSlot='bow';S=s;gemsView();if(!$('#main').innerHTML.includes('gm-orbit'))throw Error('embed view');smithMode='Synthesize';gemsView();if(!$('#main').innerHTML.includes('gm-syn'))throw Error('synth view');smithMode='Embed';if(gemWares('day').length!==4||gemWares('week').some(w=>w.lock!=='SVIP 4')||gemWares('day')[0].left!==8||!SHOPS.gems)throw Error('Magpie wares');gemSocketPop(0);if(!$('#modalBody').innerHTML.includes('Gem socket'))throw Error('socket pop')}`,context);console.log('PASS Gems: Ruby / Sapphire / sigils fit their sockets, synthesize 3 -> 1, Quick Embed, shop limits and SVIP gate');
 vm.runInContext(`{const s=defaults(),G=WonderGear;s.gold=1e7;s.pearls=10000;s.xp=0;
 if(Mind.open(s)||Object.keys(Mind.bonus(s)).length)throw Error('closed below Lv. 900');s.bag={mindChest:2};
 if(!G.useBagItem(s,'mindChest',1,()=>.5).ok||Mind.data(s).bag.length!==1)throw Error('reliquary gives a piece even before');
@@ -3657,7 +3657,7 @@ vm.runInContext(`{ // a missing material always says where it comes from (2026-1
   const l=itemSources(id);if(!l.length||l.length>4)throw Error('no source for '+id+' '+l.length);
   if(!/get-more/.test(whyGet('No '+id+'.',id)))throw Error('no Get more for '+id)}
  if(/get-more/.test(whyGet('Highest level reached.','petTreat')))throw Error('a finished level needs no Get more');
- if(!itemSources('gemR1').some(x=>x[0]==='Gem Shop'))throw Error('gem shop');
+ if(!itemSources('gemR1').some(x=>x[0]==='Magpie’s Glint'))throw Error('gem shop');
  console.log('PASS: Where to get it: every upgrade material names its sources and the grey button leads there.');
 }`,context);
 vm.runInContext(`{ // every bag item shows its own picture (2026-12-29: the sixteen of the atlas had slid by three places)
