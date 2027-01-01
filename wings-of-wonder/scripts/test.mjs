@@ -1714,11 +1714,11 @@ vm.runInContext(`{
  if(!MustDo.rows.some(x=>x[0]==='allyhelp'))throw Error('Day Plan row');
  // the room
  const RS=resultShow;let shown=null;resultShow=o=>{shown=o};try{
-  S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('ah-room')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("allyHelpOpen('shop'")||!h.includes("allyHelpOpen('mentor'"))throw Error('Help Board');
+  S=defaults();go('home');allyHelpOpen('board');let h=$('#main').innerHTML;if(screen!=='allyHelp'||!h.includes('lby-ally')||!h.includes('data-back')||!h.includes('allyHelpGo(0)')||!h.includes("allyHelpOpen('shop'")||!h.includes("allyGo('mentor')"))throw Error('Help Board');
   allyHelpGo(0);h=$('#main').innerHTML;if(!h.includes('crw-box')||!h.includes('Helping'))throw Error('Fight of three');
-  allySkip();if(!shown||!/Victory|Defeat/.test(shown.title)||!shown.body.includes('Auto exit in'))throw Error('Result window');
-  if(shown.win&&(shown.stars!==3||!shown.body.includes('Obtain')||!shown.body.includes('Items Obtained')))throw Error('Victory lists Obtain and Items Obtained');
-  if(!$('#main').innerHTML.includes('Helped'))throw Error('Helped stamp');
+  allySkip();if(!shown||!/Victory|Defeat/.test(shown.title))throw Error('Result window');
+  if(shown.win&&(shown.stars!==3||!shown.body.includes('bag-gain')||!shown.body.includes('thank-you note')))throw Error('Victory shows what came');
+  if(!$('#main').innerHTML.includes('class=" done"'))throw Error('Helped stamp');
   allyHelpOpen('shop');h=$('#main').innerHTML;if(!h.includes('Steed Charm')||!h.includes('Left <b>6</b>')||!h.includes('help-shop'))throw Error('Exchange page');
   
   allyBadgeCard();if(!$('#modalBody').innerHTML.includes("Otter’s Shed"))throw Error('Badge card');$('#modal').close();allyRules();$('#modal').close();
@@ -3947,7 +3947,7 @@ vm.runInContext(`{
  const kid=M.candidates(S,t)[0];if(!M.choose(S,kid,120,t)||M.choose(S,M.candidates(S,t)[1],120,t))throw Error('One pupil');let x=null,z=S.scales||0;
  for(let i=0;i<M.lessons;i++){const n=t+(1+i*3)*day;a=M.ask(S,120,n);M.tick(S,a.key,a.goal,120,n);x=M.lesson(S,i<7?1:0,120,n);if(!x||!!x.grad!==(i===M.lessons-1))throw Error('Lesson '+i)}
  const end=t+(1+11*3)*day;if(x.grad.job!=='Healer'||S.scales!==z||S.mentor.p||M.parcel(S,end).from||M.parcel(S,end+7*day).items.petTreat!==6||M.parcel(S,end+90*day).items.petTreat!==24||!M.collect(S,end+7*day)||M.collect(S,end+7*day)||!ok())throw Error('Graduate and parcels');
- S.xp=WonderProgress.xpAt(120);allyTab='mentor';go('allyHelp');if(!$('#main').innerHTML.includes('mtr-three'))throw Error('Pupil tab');allyTab='board';
+ S.xp=WonderProgress.xpAt(120);allyTab='mentor';go('allyHelp');if(!$('#main').innerHTML.includes('lby-mentor')||!$('#main').innerHTML.includes('mtrChoose('))throw Error('Pupil tab');allyTab='board';
  // swapping fish is gone (2026-12-27); a save that still has it loads
  S=defaults();S.fswap={d:1,o:[],n:3};if(!ok()||normalizeAdventure(S).fswap!==undefined)throw Error('Old fish swap field');
  // the fair: every holiday complete, three tasks a day, lights wait, presents once, the rest by itself after the holiday

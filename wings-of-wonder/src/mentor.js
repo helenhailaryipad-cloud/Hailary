@@ -17,7 +17,7 @@ const Mentor = {
   ],
   // one of these a day: [trail key, what they want, how many, opener, Level road id]
   asks: [['dungeon', 'beat 3 guardians', 3, "go('dungeons')"], ['expdun', 'walk through the EXP Forest', 1, "go('expLobby')"], ['fish', 'cast a line 3 times', 3, "go('fishing')", 'fishing'],
-    ['harvest', 'harvest 3 beds in the garden', 3, "go('garden')", 'garden'], ['allyhelp', 'help a friend in a fight', 1, "allyTab='board';showAllyHelp()"]],
+    ['harvest', 'harvest 3 beds in the garden', 3, "go('garden')", 'garden'], ['allyhelp', 'help a friend in a fight', 1, "allyGo('board')"]],
   teach(lv) { return { gold: 1000 + 10 * lv, items: { helpBadge: 2 } }; },
   gradGift: { items: { ascendShard: 2, helpBadge: 10, chest3: 1 } }, bigGift: { items: { ascendShard: 3, chest3: 1, helpBadge: 5 } },   // a pupil's graduation; her own at Lv. `full`
   said: [
@@ -77,29 +77,40 @@ const Mentor = {
 if (typeof globalThis !== 'undefined') globalThis.Mentor = Mentor;
 
 // MENTOR_UI --------------------------------------------------------------------------------------------------------
+// A garden of its own (2027-01-01, lbyPage): she and her pupil / mentor stand there together; below them what today is about, one line, one button.
+const MTR_BG = 'mentor-garden', MTR_CLS = ['', 'saber', 'caster', 'saber', 'caster', 'saber', 'paladin', 'assassin', 'caster'], MTR_COL = ['', '#8fd0ff', '#ff8a4a', '#7fd07a', '#c79bff', '#6aa8ff', '#ffd25a', '#b06aff', '#6fe0d0'];
+let mtrSel = 0, mtrWho = '';
+function mtrFig(n) { return { art: 'arena-fig-' + n, cls: MTR_CLS[n], col: MTR_COL[n], big: .94 }; }
+// a mentor is a grown hero; never in the very clothes she wears herself
+function mtrElder(id) { const male = folk(id)?.sex !== 'f', n = Mentor.hash('me' + id), cs = male ? ['saber', 'paladin', 'assassin'] : ['caster', 'summoner'], cls = cs[n % cs.length], h = HERO_ART[cls], L = h.looks.slice(1, 7), look = L[(n >>> 5) % L.length]; return { art: h.art + '-look-' + look.id, cls, col: look.col }; }
 function mtrTabName() { return Mentor.teaching(level()) ? 'My pupil' : 'My mentor'; }
-function mtrFace(id, cls = '') { const p = Mentor.pupil(id); return p ? `<span class="mtr-face ${cls}"><img src="${artPath('arena-face-' + p.fig)}" alt=""></span>` : `<span class="mtr-face folk ${cls}">${folkFace(id)}</span>`; }
-function mtrName(id) { return esc(Mentor.pupil(id)?.name || folk(id)?.name || '') + ' <small>AI</small>'; }
-function mtrView() {
-  const M = Mentor, lv = level(), T = M.teaching(lv), id = M.partner(S, lv), v = M.raw(S), par = M.parcel(S); bagArtVars?.();
-  const grad = M.canGrad(S, lv) ? `<div class="mtr-card mtr-note">${mtrFace(v.m)}<p><b>You have learned it all!</b>${mtrName(v.m)} is proud of you. Now you can teach.</p><button class="ah-gold" onclick="mtrGraduate()">${denPlain}Graduate</button></div>` : '';
-  let main;
-  if (!id) {
-    const list = T ? M.candidates(S) : M.mentors(S);
-    main = `<div class="mtr-card mtr-pick"><h3>${T ? 'Who will you teach?' : 'Who will teach you?'}</h3><p>${T ? `One lesson a day, ${M.lessons} in all. Then your pupil stays your friend for good.` : `One lesson a day until Lv. ${M.full}. Every lesson brings a gift.`}</p>
-      <div class="mtr-three">${list.map(x => `<button onclick="mtrChoose('${x}')">${denPlain}${mtrFace(x, 'big')}<b>${mtrName(x)}</b><small>${T ? esc(M.pupil(x).about) : 'Ready to help'}</small></button>`).join('')}</div></div>`;
+function mtrFace(id) { const p = Mentor.pupil(id); return p ? `<img src="${artPath('arena-face-' + p.fig)}" alt="">` : folkFace(id); }
+function mtrName(id) { return esc(Mentor.pupil(id)?.name || folk(id)?.name || ''); }
+function showMentor() {
+  const M = Mentor, lv = level(), T = M.teaching(lv), v = M.raw(S), id = M.partner(S, lv), par = M.parcel(S), al = v.al || [];
+  let who = id, row = null, line, play;
+  if (M.canGrad(S, lv)) { who = v.m; line = `You have learned it all! Now <b>you can teach</b>`; play = ['Graduate', 'mtrGraduate()']; }
+  else if (!id) {
+    const L = T ? M.candidates(S) : M.mentors(S); who = L.includes(mtrWho) ? mtrWho : L[0];
+    row = L.map(x => [mtrFace(x), mtrName(x), `mtrWho='${x}';showAllyHelp()`, x === who]);
+    line = `${T ? `<b>${mtrName(who)}</b>: “${esc(M.pupil(who).about)}”` : `<b>${mtrName(who)}</b> is ready to teach you`}<br>${T ? `One lesson a day, ${M.lessons} in all` : `One lesson a day until Lv. ${M.full}`}`; play = [T ? 'Teach' : 'Learn', `mtrChoose('${who}')`];
   } else {
-    const a = M.ask(S, lv), n = M.given(S), name = esc(M.pupil(id)?.name || folk(id)?.name || '');
-    const dots = T ? `<div class="mtr-dots">${Array.from({ length: M.lessons }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><small class="mtr-count">Lesson ${n} of ${M.lessons}</small>` : `<small class="mtr-count">${v.y || 0} lesson${v.y === 1 ? '' : 's'} together</small>`;
-    const day = a.done ? `<p class="mtr-say">${T && n ? '“' + esc(M.said[v.lw ?? 0][M.hash('ms' + v.d + id) % 4]) + '”' : 'See you tomorrow!'}</p><p class="mtr-soft">Next lesson at 00:00 UTC, in ${sureTime((M.day() + 1) * 864e5 - Date.now())}.</p>`
-      : a.ready ? `<p class="mtr-say"><b>${T ? 'What will you teach today?' : 'What do you want to learn today?'}</b></p><div class="mtr-ways">${M.ways.map((w, i) => `<button onclick="mtrLesson(${i})">${denPlain}<img src="${artPath(w.icon)}" alt=""><b>${w.name}</b><small>${T ? w.line : mtrGiftText(w.learn)}</small></button>`).join('')}</div>`
-        : `<p class="mtr-say">“Today I want to <b>${a.text}</b> with you!”</p><div class="mtr-go"><span class="glf-bar"><i style="width:${a.n / a.goal * 100}%"></i><em>${a.n} / ${a.goal}</em></span><button class="ah-gold" onclick="${a.go}">${denPlain}Go</button></div><p class="mtr-soft">Then comes the lesson: ${T ? mtrGiftText(M.teach(lv)) : 'you choose the gift'}.</p>`;
-    main = `<div class="mtr-card mtr-main">${mtrFace(id, 'big')}<div class="mtr-body"><h3>${mtrName(id)}</h3>${dots}${T && n ? `<p class="mtr-soft">${M.ways.map((w, i) => v.l[i] ? w.name + ' ' + v.l[i] : '').filter(Boolean).join(' · ')}</p>` : ''}${day}<button class="mtr-link" onclick="mtrLeave()">${denPlain}${T ? 'Choose another pupil' : 'Choose another mentor'}</button></div></div>`;
+    const a = M.ask(S, lv), n = M.given(S);
+    if (a.done) { line = `${T && n ? `“${esc(M.said[v.lw ?? 0][M.hash('ms' + v.d + id) % 4])}”<br>` : ''}Next lesson in <b>${sureTime((M.day() + 1) * 864e5 - Date.now())}</b>`; play = ['Tomorrow', '', true]; }
+    else if (a.ready) { const w = M.ways[mtrSel] || M.ways[0]; row = M.ways.map((w, i) => [`<img src="${artPath(w.icon)}" alt="">`, w.name, `mtrSel=${i};showAllyHelp()`, M.ways[mtrSel] ? i === mtrSel : !i]); line = T ? `What will you teach? <b>${w.line}</b>` : `What do you want to learn? <b>${mtrGiftText(w.learn)}</b>`; play = [T ? 'Teach' : 'Learn', `mtrLesson(${M.ways.indexOf(w)})`]; }
+    else { line = `“Today I want to <b>${a.text}</b> with you!”${a.goal > 1 ? ` · <b>${a.n}/${a.goal}</b>` : ''}`; play = ['Go', a.go]; }
   }
-  const al = v.al || [], post = par.from ? `<div class="mtr-card mtr-note"><span class="mtr-ico">${bagIcon(Object.keys(par.items)[0])}</span><p><b>Parcels from ${par.from} pupil${par.from === 1 ? '' : 's'}</b>${mtrGiftText(par)}</p><button class="ah-gold" onclick="mtrCollect()">${denPlain}Open</button></div>` : '';
-  const past = al.length ? `<div class="mtr-card mtr-past"><h3>You taught them</h3><div class="mtr-row">${[...al].reverse().map(([x, w]) => `<span>${mtrFace(x)}<b>${esc(M.pupil(x).name)}</b><small>${M.ways[w].job}</small></span>`).join('')}</div>${par.from ? '' : '<p class="mtr-soft">Your last six graduates send a parcel every Monday.</p>'}</div>` : '';
-  return grad + post + main + past;
+  const n = M.given(S), sub = id ? mtrName(id) + (T ? ` · Lesson ${n}/${M.lessons}` : ` · ${v.y || 0} lesson${v.y === 1 ? '' : 's'}`) : '';
+  lbyPage({ cls: 'lby-mentor', bg: MTR_BG, bare: true, back: 'allyBack()', name: M.canGrad(S, lv) ? mtrName(who) + ' is proud of you' : id ? sub : T ? 'Who will you teach?' : 'Who will teach you?', row, line, play,
+    pics: [['friends', 'Ally Help', "allyGo('board')", AllyHelp.due(S)], ...(par.from ? [['gift', 'Parcels', 'mtrCollect()', true]] : []), ...(al.length ? [['cup', 'Graduates', 'mtrPast()']] : []), ...(id ? [['renew', 'Change', 'mtrLeave()']] : []), ['scroll', 'Rules', 'mtrRules()']] });
+  const p = M.pupil(who), W = $('#main')?.clientWidth || 900, H = $('#main')?.clientHeight || 900, slim = W < 561, tall = W < H;
+  crwHunt({ bg: MTR_BG, calm: 1, plain: 1, ease: 1, ring: slim && H < 740 ? .59 : .68, y: slim ? H < 740 ? .41 : .54 : tall ? .6 : .58, k: slim ? H < 740 ? 1.35 : 1.75 : tall ? 1.3 : 1.15, at: [[slim ? .31 : tall ? .38 : .42, 0], [slim ? .69 : tall ? .62 : .58, .01]], team: [{ name: '', ...(p ? mtrFig(p.fig) : mtrElder(who)) }] });
 }
+function mtrRules() {
+  const M = Mentor, T = M.teaching(level());
+  howPop(mtrTabName(), [[wico('sprout'), 'Do it together', 'One small wish a day.'], [howPic('drawer-guide'), 'Then a lesson', T ? 'You choose what you teach.' : 'You choose what you learn. Each one brings a gift.'], [wico('cup'), 'Graduation', T ? `After ${M.lessons} lessons. Your last ${M.senders} pupils send a parcel every Monday.` : `At Lv. ${M.full}. Then you teach others.`]], 'A missed day costs nothing · pupils are AI for now.');
+}
+function mtrPast() { const M = Mentor, al = M.raw(S).al || []; popup(`<h2>You taught them</h2><div class="lby-list">${[...al].reverse().map(([x, w]) => `<div>${mtrFace(x)}<span>${mtrName(x)} <small>AI</small></span><i>${M.ways[w].job}</i></div>`).join('')}</div>`); }
 function mtrGiftText(g) { return [g.gold ? fmt(g.gold) + ' gold' : '', ...Object.entries(g.items || {}).map(([id, n]) => WonderGear.bagItemById[id].name + ' ×' + n)].filter(Boolean).join(', '); }
 function mtrRedraw() { save(); if (screen === 'allyHelp') showAllyHelp(); }
 function mtrChoose(id) { if (Mentor.choose(S, id, level())) mtrRedraw(); }
@@ -110,7 +121,7 @@ function mtrLeave() {
 function mtrLesson(i) {
   const r = Mentor.lesson(S, i, level()); if (!r) return; S.mentor.lw = i; mtrRedraw(); const name = esc(Mentor.pupil(r.id)?.name || folk(r.id)?.name || '');
   const g = r.extra ? { gold: r.gift.gold, items: { ...r.gift.items, ...r.extra.items, helpBadge: r.gift.items.helpBadge + r.extra.items.helpBadge } } : r.gift;
-  resultShow({ win: true, title: r.grad ? 'Graduation!' : 'Lesson learned', kicker: r.grad ? `${name} is a ${r.grad.job} now` : Mentor.ways[i].name + ' · ' + name, stars: null, body: `${r.said && !r.grad ? `<p class="mtr-say">“${esc(r.said)}”</p>` : ''}${r.grad ? `<div class="mtr-gradpic">${mtrFace(r.id, 'big')}</div><p class="mtr-say">“Thank you for every day. I will write!”</p>` : ''}<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] });
+  resultShow({ win: true, title: r.grad ? 'Graduation!' : 'Lesson learned', kicker: r.grad ? `${name} is a ${r.grad.job} now` : Mentor.ways[i].name + ' · ' + name, stars: null, body: `${r.said && !r.grad ? `<p class="mtr-say">“${esc(r.said)}”</p>` : ''}${r.grad ? `<div class="mtr-gradpic">${mtrFace(r.id)}</div><p class="mtr-say">“Thank you for every day. I will write!”</p>` : ''}<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] });
 }
 function mtrGraduate() { const g = Mentor.graduate(S, level()); if (!g) return; mtrRedraw(); resultShow({ win: true, title: 'Graduation!', kicker: 'You are a mentor now', stars: null, body: `<div class="bag-gains">${mustGains(g)}</div>`, buttons: [['Collect', 'gold', '']] }); }
 function mtrCollect() { const p = Mentor.collect(S); if (!p) return; mtrRedraw(); resultShow({ win: true, title: 'They remember you', kicker: 'Parcels from your pupils', stars: null, body: `<div class="bag-gains">${mustGains(p)}</div>`, buttons: [['Collect', 'gold', '']] }); }

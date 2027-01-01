@@ -21,6 +21,19 @@ function crwHeroPic(me) {
   for (let f = 0; f < 3; f++) c.drawImage(sh, 1536 * u * at[1], 1024 * f * u, 1536 * u, 1024 * u, W * f, 0, W, H);
   return { im: pic, w: W, h: H, feet: M.slice(0, 3).flatMap(m => [m[0] * k, m[1] * k]), body: 420, col, row: 0 };
 }
+// a whole painted figure that only stands there (newcomers, pupils, a mentor, a painted hero): measured once, where its feet are
+const crwStood = {};
+function crwStand(art) {
+  const im = artBitmap(art); if (!im?.naturalWidth) return { im: null, feet: [0, 0] }; if (crwStood[art]) return crwStood[art];
+  const w = im.naturalWidth, h = im.naturalHeight, k = 160 / h, t = document.createElement('canvas'), W = t.width = Math.ceil(w * k), c = t.getContext('2d', { willReadFrequently: true }); t.height = 160; c.drawImage(im, 0, 0, W, 160); let top = 0, low = 159, x = W / 2;
+  try { const d = c.getImageData(0, 0, W, 160).data, row = y => { const a = []; for (let i = 0; i < W; i++) if (d[(y * W + i) * 4 + 3] > 120) a.push(i); return a; }; while (top < 150 && !row(top).length) top++; while (low > top && !row(low).length) low--; const feet = []; for (let y = Math.max(top, low - 9); y <= low; y++) feet.push(...row(y)); feet.sort((a, b) => a - b); x = (feet[0] + feet[feet.length - 1]) / 2; const mid = row(Math.round((top + low) / 2)); if (mid.length) x = (x + mid[mid.length >> 1]) / 2; } catch { /* unreadable: the middle */ }
+  return crwStood[art] = { im, w, h, feet: [1, 1, 1].flatMap(() => [x / k, (low + 1) / k]), body: (low + 1 - top) / k, row: 0, one: true };
+}
+// she herself, standing with free hands
+function crwAtEase(me) {
+  if (me.cls !== 'archer') { const a = crwStand(HERO_ART[me.cls].art + '-look-' + me.look); return a.im ? { ...a, col: HERO_ART[me.cls].looks.find(l => l.id === me.look)?.col || ARF_COL[me.cls] } : null; }
+  const im = registeredBareBitmap(); if (!im) return null; const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; return { im, w, h, feet: [1, 1, 1].flatMap(() => [w / 2, h - 122]), body: 1380, col: ARF_COL.archer, row: 0, one: true };
+}
 function crwStop() { if (crwNow) { crwNow.on = false; crwNow = null; } }
 // o = { bg, pw: width of the picture / its height, map: f => [u, v] on the picture, who: [{ i, hero, name, male, ring }], size: height of a figure (share of the picture),
 //       sim: () => the fight, foeOf(f, all), under(c, map, s, dt), over(...), tap(i | null, u, v), state() }
@@ -31,7 +44,7 @@ function crwPlay(box, o) {
   if (me.cls === 'archer') registeredShootBitmap(); else arfSheets(me.cls, me.look);
   const F = o.who.map(w => { if (w.beast) return { ...w, cls: 'beast', col: w.col || '#ff9a5a', near: true, row: 0, x: 0, y: 0, dir: -1, ox: 0, oy: 0, hp: 1, a: 0, atk: null, next: 9, hurt: -9, gone: 0, phase: 0 }; if (w.art) return { ...w, near: !!ARF_NEAR[w.cls], row: 0, x: 0, y: 0, dir: 1, ox: 0, oy: 0, hp: 1, a: 0, atk: null, next: 9, hurt: -9, gone: 0, phase: Math.random() * 6 }; const k = w.hero ? null : CRW_CREW[cast[n++]], cls = w.hero ? me.cls : k[0], col = w.hero ? '' : HERO_ART[k[0]].looks.find(l => l.id === k[1])?.col || ARF_COL[k[0]]; return { ...w, cls, col, near: !!ARF_NEAR[cls], row: k ? CRW_CREW.indexOf(k) : 0, feet: k?.[3], x: 0, y: 0, dir: 1, ox: 0, oy: 0, hp: 1, a: 0, atk: null, next: Math.random() * 1.5, hurt: -9, gone: 0, phase: Math.random() * 6 }; });
   const r = crwNow = { F, on: true, t: 0, fx: [], fl: [], cx: .5, cy: .5, wait: 4, shake: 0, ready: false, first: true };
-  const P = (u, v) => [r.x0 + u * r.pw, r.y0 + v * r.ph], pal = f => f.hero ? r.hero : f.art ? { im: artBitmap(f.art), w: 600, h: 900, feet: [300, 876, 300, 876, 300, 876], body: 850, row: 0, one: true } : { im: artBitmap('crowd-fighters'), w: CRW_W, h: CRW_H, feet: f.feet, body: CRW_BODY, row: f.row };
+  const P = (u, v) => [r.x0 + u * r.pw, r.y0 + v * r.ph], pal = f => f.hero ? r.hero : f.art ? /^arena-fig|-look-/.test(f.art) ? crwStand(f.art) : { im: artBitmap(f.art), w: 600, h: 900, feet: [300, 876, 300, 876, 300, 876], body: 850, row: 0, one: true } : { im: artBitmap('crowd-fighters'), w: CRW_W, h: CRW_H, feet: f.feet, body: CRW_BODY, row: f.row };
   const size = () => { const W = box.clientWidth, H = box.clientHeight + 44; if (!W) return false; if (r.W !== W || r.H !== H) { const q = Math.min(2, window.devicePixelRatio || 1); r.W = W; r.H = H; r.q = q; cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`; r.ph = Math.max(H, W / o.pw) * (o.zoom?.(W, H) || 1); r.pw = r.ph * o.pw; r.first = true; } return true; };
   const B = f => (o.px ? o.px(r) * (f.big || 1) : r.ph * o.size * (.84 + f.y * .3));   // farther away = a little smaller
   const dots = (x, y, col, n, v) => { for (let i = 0; i < n; i++) { const an = Math.random() * 6.28, s = v * (.35 + Math.random() * .75); r.fx.push({ k: 'dot', x, y, vx: Math.cos(an) * s, vy: Math.sin(an) * s - v * .3, g: 460, l: .3 + Math.random() * .35, t: 0, z: 1.5 + Math.random() * 3, col: i % 3 ? col : '#ffffff' }); } };
@@ -95,7 +108,7 @@ function crwPlay(box, o) {
     const { W, H, q } = r; c.setTransform(q, 0, 0, q, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'high'; c.save(); if (r.shake) c.translate((Math.random() - .5) * r.shake * 8, (Math.random() - .5) * r.shake * 8);
     const b = o.clear ? null : artBitmap(o.bg); if (o.clear) c.clearRect(-20, -20, W + 40, H + 40); if (b?.naturalWidth) { c.drawImage(b, r.x0, r.y0, r.pw, r.ph); const e = r.y0 + r.ph; if (r.y0 > 0) { c.save(); c.translate(0, 2 * r.y0); c.scale(1, -1); c.drawImage(b, r.x0, r.y0, r.pw, r.ph); c.restore(); } if (e < H) { c.save(); c.translate(0, 2 * e); c.scale(1, -1); c.drawImage(b, r.x0, r.y0, r.pw, r.ph); c.restore(); } }
     o.under?.(c, P, r, F);
-    for (const f of F) { if (f.gone || f.beast) continue; const b2 = B(f), aim = o.aim?.() === f.i, col = f.ring || (f.hero ? '#ffd24e' : aim ? '#ff5a4a' : ''); if (f.hero) glow(f.sx, f.sy, b2 * .45, '#ffe07a', .75); if (col) { c.lineWidth = Math.max(2, b2 * .022); c.strokeStyle = col; c.globalAlpha = f.hero || aim ? 1 : .8; c.beginPath(); c.ellipse(f.sx, f.sy, b2 * .27, b2 * .075, 0, 0, 7); c.stroke(); if (aim) { c.beginPath(); c.ellipse(f.sx, f.sy, b2 * .33, b2 * .095, 0, 0, 7); c.strokeStyle = '#ff5a4a'; c.stroke(); } c.globalAlpha = 1; } }
+    for (const f of F) { if (f.gone || f.beast) continue; const b2 = B(f), aim = o.aim?.() === f.i, col = f.ring || (f.hero ? '#ffd24e' : aim ? '#ff5a4a' : ''); if (f.hero && !o.plain) glow(f.sx, f.sy, b2 * .45, '#ffe07a', .75); if (col && !o.plain) { c.lineWidth = Math.max(2, b2 * .022); c.strokeStyle = col; c.globalAlpha = f.hero || aim ? 1 : .8; c.beginPath(); c.ellipse(f.sx, f.sy, b2 * .27, b2 * .075, 0, 0, 7); c.stroke(); if (aim) { c.beginPath(); c.ellipse(f.sx, f.sy, b2 * .33, b2 * .095, 0, 0, 7); c.strokeStyle = '#ff5a4a'; c.stroke(); } c.globalAlpha = 1; } }
     for (const e of r.fx) if (e.k === 'floor') { const p = e.t / e.l; c.globalAlpha = 1 - p; c.strokeStyle = e.col; c.lineWidth = e.z * .08 * (1 - p) + 1; c.beginPath(); c.ellipse(e.x, e.y, e.z * p, e.z * p * .28, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
     const all = [...F.map(f => [f.sy + (f.near && f.atk?.on?.beast ? 1e4 : 0), () => figure(f)]), ...(o.things?.(c, P, r) || [])].sort((a, b) => a[0] - b[0]); for (const x of all) x[1]();
     F.forEach(bar);
@@ -110,7 +123,7 @@ function crwPlay(box, o) {
   };
   const tick = now => {
     if (!r.on || !cv.isConnected) { r.on = false; if (crwNow === r) crwNow = null; return; } requestAnimationFrame(tick); if (document.hidden) { r.last = now; return; } const dt = Math.min(.05, (now - (r.last || now)) / 1000); r.last = now; if (!size()) return;
-    if (!r.hero && (r.hero = crwHero(me))) F.find(f => f.hero).col = r.hero.col; if (!r.ready) { r.wait -= dt; r.ready = !!(r.hero && artBitmap('crowd-fighters')?.naturalWidth && (o.clear || artBitmap(o.bg)?.naturalWidth)) || r.wait < 0; }
+    if (!r.hero && (r.hero = o.ease ? crwAtEase(me) : crwHero(me))) F.find(f => f.hero).col = r.hero.col; if (!r.ready) { r.wait -= dt; r.ready = !!(r.hero && artBitmap('crowd-fighters')?.naturalWidth && (o.clear || artBitmap(o.bg)?.naturalWidth)) || r.wait < 0; }
     r.t += dt; step(dt); o.each?.(r, dt); paint(dt);
   };
   cv.addEventListener('pointerdown', e => { const R = cv.getBoundingClientRect(), k = R.width / r.W || 1, x = (e.clientX - R.left) / k, y = (e.clientY - R.top) / k; let best = null, d = 1; for (const f of F) { if (f.hero || f.gone) continue; const b = B(f), q = Math.hypot((x - f.sx) / (b * .32), (y - f.sy + b * .45) / (b * .6)); if (q < d) { d = q; best = f.i; } } o.tap?.(best, (x - r.x0) / r.pw, (y - r.y0) / r.ph); });
@@ -126,11 +139,11 @@ function crwPage(p) { return `<section class="crw gfl-room"><div class="ar-duel2
 // o = { bg, pw, ring: height of the painted ring (share of the picture), team: [{ name, male }] beside her, foe: { art, gold } }
 function crwHunt(o) {
   crwBeast = null; const box = document.querySelector?.('.crw-box'); if (!box?.prepend || !document.createElement) return;
-  const n = 1 + (o.team?.length || 0), at = o.at || (n === 1 ? [[.25, 0]] : n === 2 ? [[.32, .05], [.16, -.12]] : o.team[0].art ? [[.37, .05], [.235, -.11], [.105, .06]] : [[.35, .02], [.17, -.17], [.17, .2]]), g = { time: 0, ev: [], over: false, fighters: [...at.map((p, i) => ({ i, p, hp: 1, maxhp: 1, dead: false })), { i: n, p: o.beastAt || [.71, .02], hp: 1, maxhp: 1, dead: false }], next: o.foe };
+  const n = 1 + (o.team?.length || 0), at = o.at || (n === 1 ? [[.25, 0]] : n === 2 ? [[.32, .05], [.16, -.12]] : o.team[0].art && !o.fresh ? [[.37, .05], [.235, -.11], [.105, .06]] : [[.35, .02], [.17, -.17], [.17, .2]]), g = { time: 0, ev: [], over: false, fighters: [...at.map((p, i) => ({ i, p, hp: 1, maxhp: 1, dead: false })), { i: n, p: o.beastAt || [.71, .02], hp: 1, maxhp: 1, dead: false }], next: o.foe };
   crwBeast = g; g.n = n; g.move = dt => { g.time += dt; };
-  crwPlay(box, { bg: o.bg, calm: o.calm, names: o.names, clear: o.clear, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n) * (o.k || 1), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? o.yl || (o.y ? .7 : .82) : o.y || .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => o.clear ? 3 : Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
+  crwPlay(box, { bg: o.bg, calm: o.calm, plain: o.plain, ease: o.ease, names: o.names, clear: o.clear, pw: o.pw || 1.5, sim: () => g, px: r => crwPx(r, n) * (o.k || 1), fix: r => { const V = r.H - 44; return (V / 2 - V * (V < 500 ? o.yl || (o.y ? .7 : .82) : o.y || .66)) / r.ph + (o.ring || .7); }, zoom: (W, H) => o.clear ? 3 : Math.max(1, H * 1.06 / Math.max(H, W / (o.pw || 1.5))),
     map: (s, r) => { const b = crwPx(r, n) * (o.k || 1); return [r.cx + (s.p[0] - .5) * r.W / r.pw, (o.ring || .7) + (s.p[1] + .1) * b * 1.5 / r.ph]; },
-    who: [{ i: 0, hero: 1, name: heroNm() }, ...(o.team || []).map((t, i) => ({ i: i + 1, name: t.name, male: t.male, tag: n < 3 || !!t.art || !!o.names, ...(t.art ? { art: t.art, cls: t.cls, col: t.col } : {}) })), { i: n, beast: o.foe.art, gold: o.foe.gold, big: o.big || (n > 1 ? 1.75 : 1.65), name: '' }], foeOf: () => null });
+    who: [{ i: 0, hero: 1, name: heroNm() }, ...(o.team || []).map((t, i) => ({ i: i + 1, name: t.name, male: t.male, tag: n < 3 || !!t.art || !!o.names, ...(t.art ? { art: t.art, cls: t.cls, col: t.col, big: t.big } : {}) })), ...(!o.foe ? [] : [{ i: n, beast: o.foe.art, gold: o.foe.gold, big: o.big || (n > 1 ? 1.75 : 1.65), name: '' }])], foeOf: () => null });
 }
 const crwPx = (r, n) => { const V = r.H - 44; return Math.min(V * (V < 500 ? .4 : .29), r.W * (n > 1 ? .31 : .36)); };   // how tall a hero stands
 function crwHit(e) { const g = crwBeast; if (!g || g.fighters[g.n].dead) return; const b = e.by === 'foe'; g.ev.push(b ? { a: g.n, o: e.on || 0, dmg: e.dmg, crit: e.crit, skill: e.skill } : { a: e.by || 0, o: g.n, dmg: e.dmg, crit: e.crit, skill: e.skill }); if (b) { const f = g.fighters[e.on || 0]; f.hp = Math.max(.35, f.hp - (e.cost || .05)); } }
@@ -167,7 +180,7 @@ function lbyPage(o) {
   const pic = ([i, t, js, dot]) => `<button class="lby-pic" onclick="${js}">${denPlain}<i>${i.startsWith('<') ? i : wico(i)}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`, n = Math.ceil(o.pics.length / 2), P = o.play;
   $('#main').innerHTML = `<section class="crw gfl-room lby ${o.cls}"><div class="ar-duel2 crw-box" style="--abg:url('${artPath(o.bg)}')">${o.me ? `<div class="ar-side me">${o.me}</div>` : ''}${o.foe ? `<div class="ar-side foe">${o.foe}</div>` : ''}<div class="ar-banner"></div>${o.html || ''}</div>${o.name ? `<b class="kit-tag lby-name">${o.name}</b>` : ''}
    <button data-back aria-label="Back" onclick="${o.back || 'contestLeave()'}">‹</button>
-   <div class="gfl-foot"><div class="lby-mid">${o.row ? `<div class="lby-row">${o.row.map(([p, t, js, on, dot]) => `<button class="${on ? 'on' : ''}" aria-pressed="${!!on}" onclick="${js}">${denPlain}<i>${p}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`).join('')}</div>` : ''}
+   <div class="gfl-foot"><div class="lby-mid">${o.row ? `<div class="lby-row">${o.row.map(([p, t, js, on, dot, done]) => `<button class="${on ? 'on' : ''}${done ? ' done' : ''}" aria-pressed="${!!on}" onclick="${js}">${denPlain}<i>${p}</i><small>${t}</small>${dot ? '<i class="mk"></i>' : ''}</button>`).join('')}</div>` : ''}
     <p class="lby-line">${o.line}</p><div class="lby-go"><span class="lby-pl">${o.pics.slice(0, n).map(pic).join('')}</span><button class="gml-play" onclick="${P[1]}" ${P[2] ? 'disabled' : ''}>${denPlain}<b>${P[0]}</b></button><span class="lby-pr">${o.pics.slice(n).map(pic).join('')}</span></div></div>
     ${o.bare ? '' : `<div class="gfl-low"><span class="kit-tag">${o.tag || warIcon(3) + '<b>' + fmt(WonderGear.contestState(S).medals) + '</b>'}</span></div>
     <div class="gfl-bar">${LBY_BAR.map(([k, i, t, js]) => `<button class="${o.cls.includes('lby-' + k.toLowerCase()) ? 'on' : ''}" data-pic="${i}" onclick="${js}">${denPlain}<span>${t}</span></button>`).join('')}</div>`}</div></section>`;
