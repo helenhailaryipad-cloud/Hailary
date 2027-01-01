@@ -123,51 +123,28 @@ function graceOpen(from, k) {
 }
 function graceBack() { go(graceFrom === 'bag' ? 'cityBag' : graceFrom === 'topup' ? 'topup' : 'home'); }
 function gracePick(k) { graceSel = k; showGrace(); }
+// The winged guardian of stars is the page; her seven emblems shine around her, below only the chosen one (2027-01-01, kitRoom).
+const GR_AT = { a: [50, 17], b: [83, 27], c: [85, 66], d: [50, 83], e: [15, 66], f: [17, 27], g: [50, 50] };
 function showGrace() {
   if (!Grace.get(graceSel)) graceSel = 'a';
-  const e = Grace.get(graceSel), n = Grace.level(S, e.k), max = Grace.max(e.k), why = Grace.why(S, e.k), have = Grace.have(S, e.k);
-  const keys = Object.keys(Grace.stats(e.k, 1)), now = Grace.stats(e.k, n), next = n < max ? Grace.stats(e.k, n + 1) : null;
-  const rows = keys.map(key => `<li><span>${graceLabel(e.k, key)}</span><b class="${n ? '' : 'off'}">${n ? graceVal(key, now[key]) : '—'}</b>${next ? `<em>→ ${graceVal(key, next[key])}</em>` : '<em class="max">Max</em>'}</li>`).join('');
-  const nodes = Grace.list.map(x => {
-    const lv = Grace.level(S, x.k);
-    return `<button class="gr-node${x.k === 'g' ? ' core' : ''}${x.k === e.k ? ' on' : ''}${lv ? '' : ' idle'}" style="left:${x.pos[0]}%;top:${x.pos[1]}%" onclick="gracePick('${x.k}')" aria-label="${x.name} level ${lv}">${denPlain}
-      ${graceEmblem(x.k)}<span class="gr-pill"><b>${x.name}</b><small>${lv ? 'Lv.' + lv : 'Not active'}</small></span>${Grace.can(S, x.k) ? '<i class="gr-dot"></i>' : ''}</button>`;
-  }).join('');
-  const debug = typeof wowTestPay === 'function' && wowTestPay();
-  $('#main').innerHTML = `<section class="gr-room" style="--gr-bg:url('${artPath('grace-bg')}')">
-    <div class="gr-upper"><div class="gr-top"><button class="gr-back" data-back aria-label="Back" onclick="graceBack()">‹</button><div class="gr-ribbon"><img src="${artPath('grace-seal')}" alt=""><b>Starlight Grace</b></div>
-      <span class="gr-total">Total Lv. <b>${Grace.total(S)}</b> · ${Grace.active(S)}/7</span>${debug ? `<button class="gr-debug" onclick="graceDebugTopup(25)">${denPlain}Test top-up</button>` : ''}</div>
-    <p class="gr-note">♥ A thank-you for every top-up: each purchase brings Grace Sigils</p>
-    <div class="gr-sky">${nodes}</div></div>
-    <div class="gr-panel">
-      <div class="gr-pbig">${graceEmblem(e.k, 'big')}<b>${e.name} <small>Lv.${n}</small></b></div>
-      <div class="gr-pinfo"><p class="gr-text">${esc(e.text)}</p><ul class="gr-stats">${rows}</ul>
-        <div class="gr-act"><span class="gr-item${have < Grace.costPer ? ' low' : ''}" title="${esc(Grace.sigil(e.k))}">${graceSigilIcon(e.k)}<small><b>${have}</b>/${Grace.costPer}</small></span>
-          <span class="gr-iname">${esc(Grace.sigil(e.k))}</span>
-          <button class="gr-go" ${why ? 'disabled' : ''} onclick="graceUp('${e.k}')">${denPlain}${n ? 'Enhance' : 'Activate'}</button></div>
-        <p class="gr-why${why ? '' : ' ok'}">${why || (n ? 'Raises ' + e.name + ' to Lv.' + (n + 1) : 'Activates ' + e.name + ': its stats count from now on')}</p></div>
-    </div>
-  </section>`;
+  const e = Grace.get(graceSel), n = Grace.level(S, e.k), full = n >= Grace.max(e.k), why = Grace.why(S, e.k), have = Grace.have(S, e.k), low = !full && !/^Raise/.test(why) && have < Grace.costPer;
+  const pic = Grace.list.map(x => { const lv = Grace.level(S, x.k); return kitThing(gmlCell('grace-emblems', 4, 2, GR_ORDER.indexOf(x.k)), x.name, lv ? 'Lv. ' + lv : '', ...GR_AT[x.k], `gracePick('${x.k}')`, { cls: 'gr-node', on: x.k === e.k, dim: !lv, mk: Grace.can(S, x.k) }); }).join('');
+  const debug = typeof wowTestPay === 'function' && wowTestPay() && !(typeof S === 'object' && S.test);
+  kitRoom({ id: 'grace', cls: 'gr-room', title: 'Starlight Grace', bg: 'grace-bg', back: 'graceBack()', pic,
+    frame: [full ? kitHead(e.name, 'Lv. ' + n) : kitHead(e.name, 'Lv. ' + n, n + 1), kitStats(Grace.stats(e.k, Math.max(n, full ? n : 0)), full ? null : Grace.stats(e.k, n + 1)),
+      full ? '<p class="gml-line">The highest level</p>' : /^Raise/.test(why) ? `<p class="gml-line">First raise the other six to Lv. ${Grace.coreGate(n + 1)}</p>` : '',
+      full ? '' : `<div class="gml-go frg-go"><span class="frg-c">${fgCost(gmlCell('grace-sigils', 4, 2, GR_ORDER.indexOf(e.k)), have, Grace.costPer)}</span><button class="gml-play${why && !low ? ' off' : ''}" ${why ? '' : 'data-mk="1"'} onclick="${low ? "go('topup')" : why ? kitOff(why) : `graceUp('${e.k}')`}">${denPlain}<b>${low ? 'Top-up' : n ? 'Raise' : 'Wake'}</b></button>${debug && new URLSearchParams(location.search).get('debug') === '1' ? gmlSide(wico('gift'), 'Test', 'graceDebugTopup(25)') : '<i></i>'}</div>`],
+    bar: [[gmlImg('grace-seal'), 'Grace', "showGrace()", 0, 1], ['star', 'Bonus', 'graceTip()']],
+    steps: [[gmlImg('grace-seal'), 'A thank-you', 'Every top-up brings Grace Sigils.'], [gmlCell('grace-emblems', 4, 2, 1), 'Raise an emblem', 'One sigil of its own kind a level.'], [gmlCell('grace-emblems', 4, 2, 6), 'Radiance', 'Grows when the other six have grown.']], foot: 'The bigger the top-up, the more sigils.' });
 }
 const euroG = v => '€' + (+v).toFixed(2).replace(/\.00$/, '');
-function graceUp(k) {
-  const r = Grace.up(S, k);
-  if (!r) { toast(Grace.why(S, k) || 'Not now'); return; }
-  save(); if (screen === 'grace') showGrace();
-  const e = Grace.get(k);
-  resultShow({ title: r.level === 1 ? 'Emblem Awakened!' : 'Grace Rises!', kicker: e.name + ' · Lv.' + r.level, win: true,
-    body: `<div class="gr-won">${graceEmblem(k, 'won')}</div><div class="gr-wlines">${graceLines(k, r.level)}</div>`, buttons: [['Confirm', 'gold', '']] });
-}
+function graceUp(k) { if (!kitUp(() => Grace.up(S, k), () => { if (screen === 'grace') showGrace(); })) toast(Grace.why(S, k) || 'Not now'); }
 // the Bag's seal tile: a light tooltip card with every emblem and Enhance
 function graceTile() {
   return `<button class="gr-bagtile" onclick="graceTip()" aria-label="Starlight Grace">${denPlain}<img src="${artPath('grace-seal')}" alt="">${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}</button>`;
 }
 function graceTip() {
-  const rows = Grace.list.map(e => { const n = Grace.level(S, e.k); return `<li><p>◆ <b>${e.name}</b>: ${n ? 'Level ' + n : 'not active'}</p>${n ? `<div class="gr-tlines">${graceLines(e.k, n)}</div>` : ''}</li>`; }).join('');
-  popup(`<div class="gr-tip"><div class="gr-thead"><img src="${artPath('grace-seal')}" alt=""><div><h2>Starlight Grace</h2><small>Total level: ${Grace.total(S)}</small></div></div>
-    <p class="gr-tact">◆ Emblems active: <b>(${Grace.active(S)}/7)</b></p><ul class="gr-tlist">${rows}</ul>
-    <button class="gr-go" onclick="graceOpen('bag')">${denPlain}Enhance${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}</button></div>`);
-  $('#modal').classList.add('bw-pop', 'gr-pop');
+  popup(`<div class="ghl-got gqs-p spr-w"><h2>Starlight Grace</h2><p>Emblems active <b>${Grace.active(S)}/7</b></p>${kitStats(Object.keys(Grace.bonus(S)).length ? Grace.bonus(S) : Grace.stats('a', 0))}<div class="twg-two">${screen === 'grace' ? '' : `<button class="twg-b" onclick="graceOpen('bag')">${denPlain}Open</button>`}</div></div>`);
 }
 // sigils of one purchase, as prize tiles (for any purchase result)
 function graceGainTiles(got) { return Object.entries(got || {}).map(([k, n]) => `<span class="gr-gain" title="${esc(Grace.sigil(k))}">${graceSigilIcon(k)}<b>×${n}</b><small>${esc(Grace.sigil(k))}</small></span>`).join(''); }
