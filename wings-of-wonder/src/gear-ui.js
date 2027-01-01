@@ -2890,6 +2890,7 @@ function citySupreme(){
   <div class="satchel-nav well-nav sup-nav"><button data-back aria-label="Back to Fashion" onclick="go('fashion')">‹</button><button onclick="go('fashion')">${denPlain}Wardrobe</button><button aria-current="page">${denPlain}Crown Set</button><button onclick="go('eliteSale')">${denPlain}Crown Boutique</button>${typeof atelierOpen==='function'?`<button onclick="atelierOpen('citySupreme')">${denPlain}Wings</button>`:''}</div></section>`;
  if(typeof faceWhenReady==='function'){faceWhenReady('.sup-side .sup-frame>img','citySupreme');faceWhenReady('.sup-bigdeco .sup-frame>img','citySupreme')}
  // The set strip keeps its place, and the chosen set stays in view (user: tapping Sweetheart / Ice Queen jumped the strip back to the start).
+ shwLight(document.querySelector('#main .sup-room'),'.sup-center img');
  {const strip=document.querySelector('.sup-sets');if(typeof strip?.querySelector==='function'){if(keepSets!=null)strip.scrollLeft=keepSets;const on=strip.querySelector('button.on');if(on){const l=on.offsetLeft-strip.offsetLeft,r=l+on.offsetWidth;if(l<strip.scrollLeft||r>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,l-(strip.clientWidth-on.offsetWidth)/2)}}}
 }
 

@@ -107,6 +107,8 @@ function shopShow(o) {
     ${o.stats?.length || o.text ? `<div class="shw-stats" onclick="shwInfo()">${(o.stats || []).map(([a, b, g]) => `<div><span>${a}</span><b>${b}</b>${g ? `<em>▲ ${g}</em>` : ''}</div>`).join('')}${o.text || ''}</div>` : ''}
     ${o.tabs || ''}${o.thumbs && o.thumbs.length > 1 ? `<div class="shw-thumbs">${o.thumbs.map(([h, f, on, got, l]) => `<button class="${on ? 'on' : ''}${got ? ' got' : ''}" onclick="${on ? 'shwInfo()' : f}" aria-label="${l || ''}" aria-pressed="${!!on}">${denPlain}${h}</button>`).join('')}</div>` : ''}</div>
    ${o.bar || ''}</section>`;
+  if (!o.bg || o.bg === 'elite-hall') shwLight(document.querySelector('#main .shw'), '.shw-big img');
+  shwTiles('#main .shw-thumbs img,#main .shw-pack img');
   const t = document.querySelector('#main .shw-thumbs'), on = t?.querySelector?.('.on'); if (t) { t.scrollLeft = keep; if (on && (on.offsetLeft - t.offsetLeft < t.scrollLeft || on.offsetLeft - t.offsetLeft + on.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = on.offsetLeft - t.offsetLeft - t.clientWidth / 2; }
 }
 function shopPct(k) { return WonderGear.percentKeys.has(k) || /Percent$/.test(k) || /^(accuracy|dodge|critResistance|critRate)$/.test(k); }
@@ -116,7 +118,28 @@ function shwInfo() {
   popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'elite-hall')}')${o.glow ? ';--glow:' + o.glow : ''}">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.full || o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
     ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.info || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
     ${t ? `<div class="den-actions"><button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button></div>` : ''}</div>`);
+  if (!o.bg || o.bg === 'elite-hall') shwLight(document.querySelector('#modal .shw-on'), 'img');
 }
+// What is sold must be SEEN (user, 2027-01-01: pale wings "melt into the ground as if there was nothing"): a pale or lilac thing stands in front of the evening hall, everything else in front of the light one.
+const shwSeen = new Map(), SHW_HALL = [213, 183, 207], SHW_TILE = [238, 176, 104]; let shwEve = false;   // the colour of the light hall behind the thing, of a small orange square
+function shwNear(im, [R, G, B]) {
+  const k = R + (im.currentSrc || im.src); if (shwSeen.has(k)) return shwSeen.get(k); let pale = false;
+  try {
+    const n = 56, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = n; g.drawImage(im, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data; let all = 0, near = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 110) { all++; if (Math.hypot(d[i] - R, d[i + 1] - G, d[i + 2] - B) < 85) near++; }
+    pale = all > 20 && near / all > .58;
+  } catch { return false; }
+  if (shwSeen.size > 200) shwSeen.clear(); shwSeen.set(k, pale); return pale;
+}
+function shwLight(room, q) {
+  const im = room?.querySelector?.(q); if (!im?.addEventListener || !room.style?.setProperty) return;
+  if (!im.src && !im.currentSrc) return;
+  const put = eve => { if (!room.closest?.('#modal')) shwEve = eve; room.classList.toggle('eve', eve); room.style.setProperty('--shwbg', `url('${artPath(eve ? 'elite-hall-eve' : 'elite-hall')}')`); if (typeof footSoon === 'function') footSoon(); }, look = () => put(shwNear(im, SHW_HALL));
+  im.addEventListener('load', look); if (im.complete && im.naturalWidth) look(); else if (!room.closest?.('#modal')) put(shwEve);   // until it is there the page keeps the ground it had
+}
+// golden things on the small orange squares: the square turns violet
+function shwTiles(q) { document.querySelectorAll?.(q)?.forEach?.(im => { const look = () => { if (shwNear(im, SHW_TILE)) im.closest('button').style.setProperty('--rarity', '#7d5bd8'); }; im.addEventListener?.('load', look); if (im.complete && im.naturalWidth) look(); }); }
 // How the thing looks on HER, in what she wears now (user's photo of the reference's item card, 2026-12-30): [kind, id] -> the picture.
 function shopOnHer(kind, id) {
   const bow = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), wing = fashionWing()?.id || '';
