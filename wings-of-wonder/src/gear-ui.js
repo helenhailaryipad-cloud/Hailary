@@ -332,7 +332,7 @@ function itemSources(id){
  t(()=>{if([Rites.rare,Rites.common,Rites.rareBy,Rites.commonBy,Rites.relicBy,Rites.weaponBy,Rites.treasureBy].some(has))add('Star Rites',"go('rites')")});
  t(()=>{if(has(Ladder.shop))add('Owl’s Perch',"storeOpen('honor')")});
  t(()=>{if(has(WonderGear.contestShop))add('Badger’s Armory',"storeOpen('contest')")});
- t(()=>{if(has(WonderGear.cloudShop))add('Crane’s Deck',"storeOpen('cloud')")});
+ t(()=>{if(has(WonderGear.cloudWares(S)))add('Crane’s Deck',"storeOpen('cloud')")});
  t(()=>{if(S.guild&&has(WonderGear.guildShop))add('Stag’s Cellar',"storeOpen('guild')")});
  t(()=>{if(PetEvo.ware(id))add('Scroll Nest',"petOpen('TalentShop')")});
  t(()=>{if(has(AllyHelp.shop))add("Otter’s Shed","allyHelpOpen('shop')")});
@@ -2251,8 +2251,9 @@ const cloudLootView=role=>{bagArtVars();return (cloudLoot[role]||[]).map(([id,n,
 function cloudItems(items){bagArtVars();return Object.entries(items).map(([id,n])=>'<span class="bag-gain"'+(id==='helpBadge'?' role="button" tabindex="0" onclick="allyBadgeCard()"':'')+' style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b><small>'+WonderGear.bagItemById[id].name+'</small></span>').join('')}
 function cloudPointsShow(){
  const r=WonderGear,v=r.cloudState(S);
- popup('<h2>Point Rewards</h2><p>Carnage Points left today: <b>'+(r.cloudRules.carnageCap-v.carnage)+' / '+r.cloudRules.carnageCap+'</b> (spent '+v.carnage+'). Every defeated defender spends some; spending them fills these rewards.</p><div class="cloud-steps">'+r.cloudPointRewards.map((x,n)=>{const got=v.claimed.includes(n),ok=v.carnage>=x.at;
-  return '<div class="'+(got?'got':ok?'ready':'')+'"><b>'+x.at+'</b><span class="bag-gains">'+cloudItems(x.items)+'</span>'+(got?'<em>Claimed</em>':ok?'<button class="den-gold" onclick="cloudTake('+n+')">'+denPlain+'Claim</button>':'<em>'+v.carnage+'/'+x.at+'</em>')+'</div>'}).join('')+'</div><p>Resets at 00:00 UTC.</p>');
+ const sq=([id,n])=>'<span class="twg-t" role="button" style="--rarity:'+bagHue(r.bagItemById[id].rarity)+'" aria-label="'+esc(r.bagItemById[id].name)+'" onclick="bagOpen(\'i:'+id+'\')">'+bagIcon(id)+'<b>'+n+'</b></span>';bagArtVars();
+ popup('<h2>Point Rewards</h2><div class="cpr">'+r.cloudPointRewards.map((x,n)=>{const got=v.claimed.includes(n),ok=v.carnage>=x.at;
+  return '<div class="cpr-r'+(got?' got':'')+'"><b>'+fmt(x.at)+'</b><span>'+Object.entries(r.cloudPointItems(S,n)).map(sq).join('')+'</span>'+(got?'<em class="ok">✓</em>':ok?'<button class="den-gold" onclick="cloudTake('+n+')">'+denPlain+'Claim</button>':'<em>'+fmt(v.carnage)+'/'+fmt(x.at)+'</em>')+'</div>'}).join('')+'</div><p class="cpr-f">Carnage today: <b>'+fmt(v.carnage)+'</b> / '+fmt(r.cloudRules.carnageCap)+'</p>');
 }
 function cloudTake(n){if(WonderGear.cloudClaim(S,n)){save();cloudPointsShow();cloudHud()}}
 function cloudShopShow(){storeOpen('cloud')}
