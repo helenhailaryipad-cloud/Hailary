@@ -743,10 +743,10 @@ function riteGrandName(rite) { return rite.wings ? rite.wingName + ' Wings' : ri
 function riteScaleIcon(cls = '') { return `<img class="rt-scico ${cls}" src="${artPath('rite-dragon-scale')}" alt="Dragon Scale">`; }
 function riteAuraArt(id, cls = 'rt-aura') { return `<img class="${cls}" src="${artPath('comp-rites-aura-' + id)}" alt="${Rites.auras[id]}">`; }
 function riteStop() { clearInterval(ritesTimer); ritesTimer = 0; }
-function riteTick() { if (screen !== 'rites') return riteStop(); const t = document.querySelector('.rt-time b, .ra-time b'); if (t) t.textContent = riteClock(Rites.ends(Rites.period()) - Date.now()); }
+function riteTick() { if (screen !== 'rites') { riteView = 'altar'; return riteStop(); } const t = document.querySelector('.rt-time b, .ra-time b, .rte-clock'); if (t) t.textContent = riteClock(Rites.ends(Rites.period()) - Date.now()); }
 function riteWallet() {
   const v = Rites.state(S), rite = Rites.rite(v.ev.period);
-  return `${rite.extra === 'dragon' ? `<span class="rt-chip" onclick="riteGo('exchange')">${riteScaleIcon()}<b>${fmt(v.sc || 0)}</b></span>` : ''}<span class="rt-chip" onclick="riteShop()">${riteTicket(rite)}<b>${fmt(Rites.tickets(S, rite.id))}</b><i>+</i></span><span class="rt-chip" onclick="riteVoucher()">${riteVoucherIcon()}<b>${fmt(Rites.vouchers(S))}</b></span><span class="rt-chip" onclick="riteShop()">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span>`;
+  return `<span class="rt-chip" onclick="riteShop()">${riteTicket(rite)}<b>${fmt(Rites.tickets(S, rite.id))}</b><i>+</i></span><span class="rt-chip" onclick="riteVoucher()">${riteVoucherIcon()}<b>${fmt(Rites.vouchers(S))}</b></span><span class="rt-chip" onclick="riteShop()">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span>`;
 }
 // The altar (user photos of the reference's gacha): three prizes on show, grand prize progress, three reward tiers with
 // a selection chest each, luck bar, Pull x1 / x10 with ticket-or-prism costs and auto-purchase, record, bottom tabs.
@@ -756,12 +756,7 @@ function riteTierArt(tid, i) {
   return kind === 'wings' ? riteGrandArt(rite, '') : kind === 'aura' ? riteAuraArt(rite.id, '') : kind === 'orb' ? riteIcon(4) : bagIcon(id);
 }
 let riteView = 'altar';
-function riteGo(view) { if (view === 'shop') return storeOpen('secret'); riteView = view; showRites(); }
-function riteNav(here, picks) {
-  const rite = Rites.rite(Rites.period());
-  return `<div class="ra-nav"><button class="ra-back" data-back onclick="go('home')" aria-label="Back">‹</button>
-    <button class="${here === 'altar' ? 'on' : ''}" onclick="riteGo('altar')">${denPlain}${riteTicket(rite)}<span>Altar</span></button>${rite.extra === 'dragon' ? `<button class="${here === 'exchange' ? 'on' : ''}" onclick="riteGo('exchange')">${denPlain}${riteScaleIcon()}<span>Exchange</span></button><button class="${here === 'resonance' ? 'on' : ''}" onclick="riteGo('resonance')">${denPlain}${bagIcon('dragonPearl')}<span>Resonance</span>${Rites.pearls(S) && (S.rites?.dl || 0) < Rites.resNeed || (S.rites?.dl || 0) >= Rites.resNeed ? '<em></em>' : ''}</button>` : ''}<button class="${here === 'shop' ? 'on' : ''}" onclick="riteGo('shop')">${denPlain}${uiIcon('prism')}<span>Raccoon’s Nook</span></button><button onclick="riteCollection()">${denPlain}${riteIcon(4)}<span>Collection</span></button><button onclick="riteSteps()">${denPlain}${riteIcon(14)}<span>Rewards</span>${picks > 0 || Rites.claimable(S).length ? '<em></em>' : ''}</button><button onclick="riteSchedule()">${denPlain}${uiIcon('calendar')}<span>Rotation</span></button></div>`;
-}
+function riteGo(view) { if (view === 'shop') return storeOpen('secret'); if (view === 'exchange') return storeOpen('scales'); riteView = view; try { $('#modal').close(); } catch { } if (screen !== 'rites') go('rites'); else { if (typeof screenChangedAt !== 'undefined') screenChangedAt = Date.now(); showRites(); } }
 function riteCash(i) {
   const p = Rites.cashPacks[i], rite = Rites.rite(Rites.period()), pet = WonderGear.familiars.find(f => f.id === Rites.featuredPet(Rites.period()));
   popup(`<div class="rt-pop"><h2>Prism Pack · €${p.eur.toFixed(2)}</h2><p>${uiIcon('prism')}<b>${fmt(p.prisms)}</b> prisms, with a bonus of ${riteTicket(rite)}<b>${fmt(p.tickets)}</b> ${rite.ticket}s and <b>${p.pet}</b> ${esc(pet.name)} copies (the first one unlocks the pet).</p>
@@ -774,7 +769,8 @@ function riteCashPay(i) {
 }
 function showRites() {
   if (riteView === 'shop') riteView = 'altar';
-  if (riteView === 'exchange' || riteView === 'resonance') { if (Rites.rite(Rites.period()).extra === 'dragon') return riteView === 'exchange' ? riteScaleShop() : riteResonance(); riteView = 'altar'; }
+  if (riteView === 'resonance') { if (Rites.rite(Rites.period()).extra === 'dragon') return riteResonance(); riteView = 'altar'; }
+  if (riteView === 'prizes') return ritePrizePage(); if (riteView === 'gifts') return riteGiftsPage(); if (riteView === 'next') return riteNextPage();
   if (typeof bagArtVars === 'function') bagArtVars();
   const v = Rites.state(S), rite = Rites.rite(v.ev.period), ev = v.ev, free = Rites.freeReady(S), picks = Rites.picksOpen(S), fp = ev.fp || 0;
   const owned = Rites.grandOwned(S, rite), odds = Rites.oddsOf(rite);
@@ -792,8 +788,8 @@ function showRites() {
   const orbCp = { grand: riteCP(Rites.skinStats['elf-mr']), wings: riteCP(Rites.wingStatsOf(rite.wings)), wingsplus: riteCP(Rites.wingStats), wingset: Math.max(...Rites.wingSet().map(w => riteCP(w.stats))), aura: riteCP(Rites.auraStats), skins: riteCP(Rites.skinStatsOf(sk0)) };
   const prize = (art, label, cls, kind) => `<button class="ra-orb ${cls}" onclick="${kind === 'wingsplus' ? 'riteWingSet()' : `riteInfo('${kind}')`}">${denPlain}<span>${art}<i class="ra-rar r-${orbRar[kind].toLowerCase()}">${orbRar[kind]}</i>${orbCp[kind] ? `<b class="ra-cp">⚔ ${fmt(orbCp[kind])}</b>` : ''}${(kind === 'wings' || kind === 'wingsplus') && rite.wings && typeof supWingFx === 'function' ? supWingFx(supWingFxKind(rite.wings), [.04, .08, .92, .8], 14) : ''}</span><small>${label}</small><em>${kind === 'wingsplus' ? 'GRAND PRIZE · +' + Rites.wingsOf(rite).length + ' MR WINGS' : kind === 'wings' ? (rite.sp ? 'SP WINGS · GRAND PRIZE' : 'WINGS · GRAND PRIZE') : kind === 'pet' ? 'LEGENDARY PET' : kind === 'grand' ? 'ELF · GRAND PRIZE' : kind === 'wingset' ? Rites.wingsOf(rite).length + ' MR WINGS' : kind === 'skins' ? riteSkinCount(rite) : kind === 'aura' ? 'AURA' : 'RESONANCE PEARL'}</em></button>`;
   $('#main').innerHTML = `<section class="ra-room rt-${rite.id}" style="--rtbg:url('${artPath('comp-rites-bg-' + rite.id)}');--rthue:${rite.hue}">
-   <div class="ra-top"><button class="ra-help" onclick="riteRates()" aria-label="Rates and rules">${denPlain}<span>?</span></button><span class="ra-time">${wico('time')} <b class="rt-time-b">${riteClock(Rites.ends(ev.period) - Date.now())}</b></span>${riteFeedStrip('altar')}<div class="rt-wallet">${riteWallet()}</div></div>
-   <div class="ra-head"><h1><small>STAR RITES</small>${rite.name}</h1><button class="ra-rec" onclick="riteRecord()">${denPlain}${uiIcon('book')}<span>Record</span></button></div>
+   <div class="ra-top"><div class="rt-wallet">${riteWallet()}</div></div>
+   <div class="ra-head"><button class="ra-rec l" onclick="riteRates()">${denPlain}${wico('scroll')}<span>Rates</span></button><h1><small>STAR RITES</small>${rite.name}</h1><button class="ra-rec" onclick="riteRecord()">${denPlain}${uiIcon('book')}<span>Record</span></button><p class="ra-left2">${riteLeft()} left</p>${riteFeedStrip('altar')}</div>
    <div class="ra-show">${rite.pet ? prize(bagIcon('dragonPearl'), 'Dragon Pearl', 'side l pearl', 'pearl') + prize(riteWingArt(rite, ''), rite.wingName + ' Wings', 'mid grand', 'wings') : prize(riteAuraArt(rite.id, ''), Rites.auras[rite.id], 'side l aura', 'aura') + prize(riteWingArt(rite, ''), rite.wingName + ' Wings', 'mid grand', Rites.wingsOf(rite).length ? 'wingsplus' : 'wings')}${prize(riteSkinArt(sk0.id, ''), Rites.skinsName[rite.id], 'side r skins', 'skins')}</div>
    ${rite.extra === 'jackpot' ? riteJackRow(v, rite) : rite.claim ? riteAccRow(v, rite) : ''}<div class="ra-tiers">${Rites.tiers.map(tierRow).join('')}</div>
    <div class="ra-luck"><span>${bagIcon('chest3')}</span><b>Luck</b><i><s style="width:${ev.luck / Rites.luckMax * 100}%"></s><em>${ev.luck}/${Rites.luckMax}</em></i>${picks > 0 ? `<button class="ra-pick" onclick="ritePick()">${denPlain}✨ ${picks}</button>` : ''}<button class="ra-seal${riteSealDue() ? ' due' : ''}" onclick="riteSeals()">${denPlain}✦ Seals ${fmt(v.ps || 0)}</button><button class="ra-seal ra-ess${riteEssDue() ? ' due' : ''}" onclick="riteEssence()">${denPlain}✧ Essence ${fmt(v.ce || 0)}</button></div>
@@ -802,7 +798,7 @@ function showRites() {
     <div><small>${fp >= 10 ? wico('gift') + ' 10 free pulls · ' + fp + ' left' : riteTicket(rite) + (Rites.cost * 10) + ' or ' + uiIcon('prism') + (Rites.cost * 10)}</small><button class="ra-pull ten" onclick="ritePull(10)">${denPlain}Pull ×10</button></div>
    </div>
    <label class="ra-auto"><input type="checkbox" ${v.auto ? 'checked' : ''} onchange="riteAuto(this.checked)"><span>Use prisms when tickets run short</span></label>
-   ${riteNav('altar', picks)}
+   ${riteNav('altar')}
   </section>`;
   riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
@@ -829,7 +825,7 @@ function riteInfo(kind, rid) {
   const sk = kind === 'skin' && Rites.skinOf(rid);
   const rite = rid ? Rites.list.find(r => r.id === rid) || Rites.rite(Rites.period()) : Rites.rite(Rites.period()), own = S.reinaFashion?.wingSkins || [];
   const U = Rites.ultraOf(rite), it = kind === 'ultra' ? { art: riteUltraArt(U), name: U.name, type: 'Wings Skin · Ultra', rar: 'SP', stats: U.stats, note: U.fire ? `Celestial Bloom's ultra prize: ice and fire wings that flow into each other. Never sold.` : U.rainbow ? `Starfall Vault's ultra prize: glass rainbow wings whose colours flow round the whole rainbow. Never sold.` : 'Can come from a pull of Moonwell Rite. Never sold.', tier: Rites.wingTier(S, U.id), max: Rites.ultraTiers }
-    : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : sk.kind === 'cloak' ? 'Cloak Skin' : sk.kind === 'footprint' ? 'Footprint Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}${sk.grand ? ': its rarest Hoard Skin (the grand prize until the SP wings came), also a Dragon Resonance blessing' : ''}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : sk.kind === 'footprint' ? 'Wear it in the Companion room (Footprint). The Rare selection row of its rite offers it too.' : sk.kind === 'cloak' ? 'Wear it in the Companion room (Cloak).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
+    : sk ? { art: riteSkinArt(sk.id, ''), name: sk.name, type: (sk.kind === 'elf' ? 'Elf Skin' : sk.kind === 'cloak' ? 'Cloak Skin' : sk.kind === 'footprint' ? 'Footprint Skin' : 'Mount Skin') + ' · ' + sk.rar.toUpperCase(), rar: sk.rar.toUpperCase(), stats: Rites.skinStatsOf(sk), note: `Exclusive to ${(Rites.skinRite(sk.id) || {}).name}${sk.grand ? ': its rarest Hoard Skin (the grand prize until the SP wings came), also a Stone Dragon blessing' : ''}. ${sk.kind === 'elf' ? 'Wear it in the Companion room (Elf).' : sk.kind === 'footprint' ? 'Wear it in the Companion room (Footprint). The Rare selection row of its rite offers it too.' : sk.kind === 'cloak' ? 'Wear it in the Companion room (Cloak).' : 'Ride it from Fashion → Mounts or the Companion room.'} Its stats count even when not worn.`, tier: Rites.skinTier(S, sk.id), max: Rites.skinTiers }
     : ws ? { art: `<img src="${artPath(ws.id)}" alt="">`, name: ws.name + ' Wings', type: 'Wings Skin · MR', rar: 'MR', stats: ws.stats, note: `Exclusive to ${wr.name}: one of its ${Rites.wingsOf(wr).length} MR wings (${Rites.pct(Rites.oddsOf(wr).wingset / Rites.wingsOf(wr).length)} a pull). Wear them in Fashion (Wings); Wing Ascension raises them too.`, tier: Rites.wingTier(S, ws.id), max: Rites.wingTiers }
     : kind === 'pet' || kind === 'pearl' ? null
     : kind === 'wings' ? { art: riteWingArt(rite, ''), name: rite.wingName + ' Wings', type: 'Wings Skin · ' + Rites.grandRar(rite), rar: Rites.grandRar(rite), stats: Rites.wingStatsOf(rite.wings), note: `Exclusive to ${rite.name}: the grand prize of this rite, yours for sure by pull ${fmt(Rites.grandAt)} of one rite (the count starts again with the next).`, tier: Rites.wingTier(S, rite.wings), max: Rites.wingTiers }
@@ -847,22 +843,9 @@ function riteInfo(kind, rid) {
    <p class="ri-note">${it.note}</p>${(kind === 'ultra' || kind === 'wings' || ws) ? `<button class="ri-try" onclick="wingTryOn('${kind === 'ultra' ? U.id : ws ? ws.id : rite.wings}')">${denPlain}Try on at home</button>` : ''}<p class="ri-rule">${(kind === 'ultra' || kind === 'wings' || ws) ? riteWingRule(kind === 'ultra' ? U.id : ws ? ws.id : rite.wings, it.max) : `Repeats are copies: each star (up to ${it.max}) needs ${Rites.copyNeed[0]}-${Rites.copyNeed[Rites.copyNeed.length - 1]} copies and adds ${Math.round(d * 100)}% of the first copy's stats: <em>+${fmt(riteCP(it.stats) * d)} CP</em>.`}</p></div></div>`);
 }
 function riteAuto(on) { const v = Rites.state(S); v.auto = !!on; save(); toast(on ? 'Missing tickets will be bought with prisms' : 'Auto-purchase off'); }
-function riteTier(tid) {
-  const t = Rites.tiers.find(x => x.id === tid), open = Rites.tierOpen(S, tid), v = Rites.state(S), more = t.every - v.ev.pulls % t.every;
-  const own = Rites.grandOwned(S, Rites.rite(v.ev.period));
-  popup(`<div class="rt-pop ra-tpop"><h2>${t.name} selection</h2><p>${open > 0 ? `Choose <b>${open}</b> reward${open > 1 ? 's' : ''}.` : `Every ${t.every} pulls of this rite open one choice. ${more} to go.`}</p>
-   <div class="ra-tgrid">${t.items.map((it, i) => { const left = Rites.tierLeft(S, tid, i), r = Rites.tierPrize(S, tid, i, () => 0), no = left < 1 || (it[0] === 'wings' && own);
-    const name = r.kind === 'item' ? riteItemName(r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.kind === 'pet' ? r.name : r.kind === 'orb' ? 'A Wish Orb' : r.name;
-    return `<button class="ra-tc ${no ? 'out' : ''}" ${open > 0 && !no ? `onclick="riteTake('${tid}',${i})"` : ''}>${denPlain}<span class="ra-ico">${riteTierArt(tid, i)}${it[2] > 1 ? `<b>${it[2]}</b>` : ''}</span><strong>${name}</strong><small>${no && it[0] === 'wings' && own ? 'Owned' : 'Left ' + left + '/' + it[3]}</small></button>`; }).join('')}</div></div>`);
-}
 function riteSealDue() { const v = S.rites; return !!v && Rites.sealShop(S).some(x => !x.top && x.cost <= (v.ps || 0) && x.kind !== 'orb'); }
 function riteSealArt(x, rite) { return x.kind === 'grand' ? riteGrandArt(rite, '') : x.kind === 'wing' ? `<img src="${artPath(x.id)}" alt="">` : x.kind === 'aura' ? riteAuraArt(x.id, '') : x.kind === 'skin' ? riteSkinArt(x.id, '') : riteOrbIcon(x.id); }
 function riteSealStars(x) { const t = x.kind === 'grand' && !Rites.skinOf(x.id) || x.kind === 'wing' ? Rites.wingTier(S, x.id) : x.kind === 'aura' ? Rites.auraTier(S, x.id) : x.kind === 'orb' ? Rites.orbTier(S, x.id) : Rites.skinTier(S, x.id); return t ? t + '★' : 'New'; }
-function riteSeals() {
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), have = v.ps || 0;
-  const cards = Rites.sealShop(S).map(x => `<button class="rs-card${x.top ? ' top' : have < x.cost ? ' short' : ''}" ${x.top || have < x.cost ? 'disabled' : ''} onclick="riteSealBuy('${x.kind}','${x.id}')">${denPlain}<span class="rs-art">${riteSealArt(x, rite)}</span><b>${esc(x.name)}</b><small>${x.top ? 'Top star' : riteSealStars(x)}</small><em>✦ ${fmt(x.cost)}</em></button>`).join('');
-  popup(`<div class="rt-pop rs-pop"><h2>Rite Seals · ${rite.name}</h2><p>Every pull gives ${Rites.sealPerPull} seal; seals stay between rites. Choose a copy of any prize of this rite. You have <b>✦ ${fmt(have)}</b>.</p><div class="rs-grid">${cards}</div></div>`);
-}
 function riteSealBuy(kind, id) {
   const r = Rites.sealBuy(S, kind, id); if (!r) return toast('Not enough seals'); save(); $('#modal').close(); showRites();
   riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), value: Rites.value(r), pick: true, seal: true });
@@ -877,17 +860,6 @@ function riteEssDue() {
   const v = S.rites; if (!v) return false; if (Rites.giftLeft(S) && Rites.giftPool(S).length) return true;
   const m = Rites.mainWing(S), n = m ? Rites.essToStar(S, m) : 0; return n > 0 && (v.ce || 0) >= n * Rites.essRateOf(m);
 }
-function riteEssence() {
-  const v = Rites.state(S), ce = v.ce || 0, list = Rites.wingList(S), share = Math.round(Rites.collShare * 100), pool = Rites.giftPool(S);
-  const gift = Rites.giftLeft(S) && pool.length ? `<div class="ce-gift"><b>Celestial Gift</b><span>Choose one Star Rites wing pair you do not have yet.</span><div class="ce-gpick">${pool.map(id => `<button onclick="riteGift('${id}')">${denPlain}<img src="${artPath(id)}" alt=""><small>${esc(riteWingName(id))}</small></button>`).join('')}</div></div>`
-    : `<p class="ce-next">Celestial Gift: a wing pair of your choice in ${Rites.giftNext(S)} days played.</p>`;
-  const rows = list.length ? list.map(w => {
-    const max = Rites.wingMax(w.id), pg = Rites.starProg(1 + (v.wc?.[w.id] || 0), max), rate = Rites.essRateOf(w.id), k = Rites.essToStar(S, w.id);
-    return `<div class="ce-row${w.main ? ' main' : ''}"><img src="${artPath(w.id)}" alt=""><div class="ce-mid"><b>${esc(riteWingName(w.id))}</b>${pipRow(w.t, max)}<small>${w.main ? 'Strongest pair · counts in full' : 'Counts at ' + share + '%'}</small>${pg.need ? `<i class="ce-bar"><s style="width:${pg.have / pg.need * 100}%"></s><em>${pg.have}/${pg.need} copies to ${w.t + 1}★</em></i>` : '<i class="ce-top">Top star</i>'}</div>${pg.need ? `<div class="ce-btns"><button ${ce < rate ? 'disabled' : ''} onclick="riteEssBuy('${w.id}',1)">${denPlain}+1 copy<em>✧ ${rate}</em></button><button ${ce < k * rate ? 'disabled' : ''} onclick="riteEssBuy('${w.id}',${k})">${denPlain}${w.t + 1}★<em>✧ ${k * rate}</em></button></div>` : ''}</div>`;
-  }).join('') : '<p class="ce-none">Win a pair of Star Rites wings first.</p>';
-  popup(`<div class="rt-pop ce-pop"><h2>Celestial Essence <em>✧ ${fmt(ce)}</em></h2><p>A repeat of Star Rites wings you own gives essence: MR wings ${Rites.essRate.set}, grand wings ${Rites.essRate.grand}, ultra ${Rites.essRate.ultra}. Spend it on copies of any of your Star Rites wings. Your strongest pair counts in full, every other pair at ${share}%.</p>${gift}<div class="ce-list">${rows}</div></div>`);
-}
-function riteEssBuy(id, n) { const r = Rites.essBuy(S, id, n); if (!r) return toast('Not enough essence'); save(); riteEssence(); }
 function riteGift(id) {
   const r = Rites.gift(S, id); if (!r) return; save(); $('#modal').close(); showRites();
   resultShow({ title: 'Celestial Gift', kicker: 'Star Rites', win: true, body: `<div class="atl-res"><img src="${artPath(id)}" alt=""></div><p>${esc(riteWingName(id))} Wings are yours.</p>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
@@ -903,13 +875,12 @@ function riteRecord(tab = riteRecTab, fac) {
   const mine = typeof cloudMine !== 'undefined' ? cloudMine : 0, f = riteRecFac == null ? mine : riteRecFac, rite = Rites.rite(Rites.period());
   const prize = w => w.kind === 'item' ? riteItemName(w.id) : Rites.feedPrize(w);
   const body = tab === 'faction'
-    ? `<div class="rf-facs">${facs.map((x, i) => `<button class="${i === f ? 'on' : ''}" style="--fc:${x[3]}" onclick="riteRecord('faction',${i})">${denPlain}${x[0]}${i === mine ? '<small>Yours</small>' : ''}</button>`).join('')}</div>
-      <ol class="rf-list rf-hist">${Rites.factionFeed(S, f, mine).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${w.kind === 'item' ? bagIcon(w.id) : riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">${riteFeedWho(w)}</span> obtained <em>${prize(w)}${w.n > 1 ? ' ×' + w.n : ''}</em> in <u>${rite.name}</u><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('') || '<li>No prizes yet in this rite.</li>'}</ol>
-      <p><small>${esc(facs[f][0])} members' prizes in ${rite.name}; every faction has its own record. Every other adventurer is an AI.</small></p>`
+    ? `<div class="rf-facs">${facs.map((x, i) => `<button class="${i === f ? 'on' : ''}" style="--fc:${x[3]}" onclick="riteRecord('faction',${i})">${denPlain}${typeof facEm === 'function' ? facEm(i) : ''}<span>${x[0]}</span></button>`).join('')}</div>
+      <ol class="rf-list rf-hist">${Rites.factionFeed(S, f, mine).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${w.kind === 'item' ? bagIcon(w.id) : riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">${riteFeedWho(w)}</span> won <em>${prize(w)}${w.n > 1 ? ' ×' + w.n : ''}</em><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('') || '<li>No prizes yet in this rite.</li>'}</ol>`
     : tab === 'server'
-    ? `<ol class="rf-list">${Rites.feed(S, Date.now(), Rites.feedKeep).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">Congratulations to ${riteFeedWho(w)}</span><em>${Rites.feedPrize(w)}</em><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('')}</ol><p><small>Every other adventurer here is an AI.</small></p>`
+    ? `<ol class="rf-list">${Rites.feed(S, Date.now(), Rites.feedKeep).map(w => `<li class="k-${w.kind} ${w.me ? 'me' : ''}"><span class="rf-art">${riteFeedArt(w)}</span><span class="rf-txt"><span class="rf-who">Congratulations to ${riteFeedWho(w)}</span><em>${Rites.feedPrize(w)}</em><small class="rf-meta">${riteFeedAgo(w.t)}</small></span></li>`).join('')}</ol>`
     : log.length ? `<div class="ra-log">${log.map(r => `<p class="r-${r.rarity}"><span>${new Date(r.t).toISOString().slice(5, 16).replace('T', ' ')}</span><b>${name(r)}</b><em>${RITE_RAR[r.rarity] || ''}</em></p>`).join('')}</div><p><small>The last ${Rites.logMax} prizes.</small></p>` : '<p>No pulls yet.</p>';
-  popup(`<div class="rt-pop rf-pop"><h2>Record</h2>${body}<div class="rf-tabs"><button class="${tab === 'faction' ? 'on' : ''}" onclick="riteRecord('faction')">${denPlain}Faction Record</button><button class="${tab === 'server' ? 'on' : ''}" onclick="riteRecord('server')">${denPlain}Server Record</button><button class="${tab === 'me' ? 'on' : ''}" onclick="riteRecord('me')">${denPlain}Personal Record</button></div></div>`);
+  popup(`<div class="rt-pop rf-pop"><h2>Record</h2>${body}<div class="rf-tabs"><button class="${tab === 'faction' ? 'on' : ''}" onclick="riteRecord('faction')">${denPlain}Faction</button><button class="${tab === 'server' ? 'on' : ''}" onclick="riteRecord('server')">${denPlain}Server</button><button class="${tab === 'me' ? 'on' : ''}" onclick="riteRecord('me')">${denPlain}Mine</button></div></div>`);
 }
 function riteFeedPop() { riteRecord('server'); }
 function riteStepText(m, rite) {
@@ -927,19 +898,19 @@ function riteStepText(m, rite) {
 // Celestial Bloom's Jackpot Level row on the altar: level, odds bonus, pulls to the next level and its reward.
 function riteJackRow(v, rite) {
   const lv = Rites.jackLevel(v, rite), next = Rites.milestones(rite).find(m => m.jl && !v.ev.got.includes(m.at));
-  return `<div class="ra-jack" onclick="riteSteps()"><b>Jackpot Lv. ${lv}</b><span>${lv > 1 ? 'Odds +' + Math.round((lv - 1) * Rites.jackStep * 100) + '%' : 'Odds rise each level'}</span>${next ? `<small>Lv. ${next.jl} in <em>${next.at - v.ev.pulls}</em> pulls: ${riteStepText({ ...next, jl: 0 }, rite)}</small>` : '<small>Top level reached</small>'}</div>`;
+  return `<div class="ra-jack" onclick="riteSteps()"><b>Jackpot ${lv}</b>${lv > 1 ? `<span>Odds +${Math.round((lv - 1) * Rites.jackStep * 100)}%</span>` : ''}${next ? `<small>in <em>${next.at - v.ev.pulls}</em> pulls ${riteStepText({ ...next, jl: 0 }, rite)}</small>` : '<small>Top level</small>'}</div>`;
 }
 // Dragon Hoard's Accumulative Rewards row on the altar (user photos: "Accumulative Rewards 7/120", claimed by hand).
 function riteAccRow(v, rite) {
   const due = Rites.claimable(S), next = Rites.milestones(rite).find(m => v.ev.pulls < m.at);
-  return `<div class="ra-jack ra-acc ${due.length ? 'due' : ''}" onclick="riteSteps()"><b>Accumulative Rewards</b><span>${fmt(v.ev.pulls)}${next ? '/' + fmt(next.at) : ''}</span>${due.length ? `<small class="ra-accgo">${due.length} to claim<i></i></small>` : next ? `<small>Next: ${riteStepText(next, rite)}</small>` : '<small>All reached</small>'}</div>`;
+  return `<div class="ra-jack ra-acc ${due.length ? 'due' : ''}" onclick="riteSteps()"><b>Gifts</b><span>${fmt(v.ev.pulls)}${next ? '/' + fmt(next.at) : ''}</span>${due.length ? `<small class="ra-accgo">${due.length} to claim<i></i></small>` : next ? `<small>Next: ${riteStepText(next, rite)}</small>` : '<small>All reached</small>'}</div>`;
 }
 function riteClaim(at) {
   const paid = Rites.claimStep(S, at); if (!paid.length) return toast('Nothing to claim');
   save(); showRites(); const rite = Rites.rite(Rites.period()), tiles = [];
   for (const p of paid) { if (p.cur) tiles.push([riteTicket(rite), p.cur, rite.ticket]); if (p.pearl) tiles.push([bagIcon('dragonPearl'), p.pearl, 'Dragon Pearl']); if (p.prisms) tiles.push([uiIcon('prism'), p.prisms, 'Prisms']); }
   $('#modal').close();
-  resultShow({ title: 'Claimed!', kicker: 'Accumulative Rewards', body: `<div class="bag-gains ra-accgot">${tiles.map(t => `<span class="bag-gain" style="--rarity:#f0b848">${t[0]}<b>+${fmt(t[1])}</b><small>${t[2]}</small></span>`).join('')}</div>`, win: true, buttons: [['Confirm', 'gold', '']] });
+  resultShow({ title: 'Claimed!', kicker: 'Star Rites', body: `<div class="bag-gains ra-accgot">${tiles.map(t => `<span class="bag-gain" style="--rarity:#f0b848">${t[0]}<b>+${fmt(t[1])}</b><small>${t[2]}</small></span>`).join('')}</div>`, win: true, buttons: [['Confirm', 'gold', '']] });
 }
 function ritePull(count, free = false) {
   if (ritesBusy) return;
@@ -998,28 +969,7 @@ function riteRates() {
    <tr class="r-common"><td>Common</td><td>${Rites.commonOf(rite).map(riteItemName).join(', ')}</td><td>${pct(common)}</td></tr></table>
    <p>Luck: a full luck bar turns the next small prize into a Wish Orb. ${riteGrandName(rite)} ${rite.wings ? 'are' : 'is'} certain only at pull ${fmt(Rites.grandAt)} of the rite; the aura${o.ultra ? ' and the ultra prize are' : ' is'} never guaranteed. One pull or ten, the odds are the same. Every pull also gives ${Rites.sealPerPull} Rite Seal: in Seals they buy a copy of the prize you choose (grand prize ${fmt(Rites.sealCost.grand)}, aura / skin / wings ${Rites.sealCost.aura}, orb ${Rites.sealCost.orb}); seals are kept between rites.${rite.pet ? ` No wings drop in ${rite.name}; every pull also gives ${Rites.scalesPerPull} Dragon Scales.` : ''}</p></div>`);
 }
-function riteSteps() {
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period);
-  if (rite.claim) return riteAcc();
-  popup(`<div class="rt-pop"><h2>Rewards · ${rite.name}</h2><p>${Rites.milestones(rite).length ? 'This rite\'s own rewards, paid automatically as you reach them.' : 'This rite has no pull rewards of its own.'} Tickets for <b>${Rites.rite(v.ev.period + 1).name}</b> (the next rite) are claimed on the Wishwell.</p>
-   <ol class="rt-steps">${Rites.milestones(rite).map(m => `<li class="${v.ev.got.includes(m.at) ? 'done' : v.ev.pulls >= m.at ? 'due' : ''}"><b>${m.at}</b><span>${riteStepText(m, rite)}</span><i>${v.ev.got.includes(m.at) ? '✓' : fmt(Math.max(0, m.at - v.ev.pulls)) + ' to go'}</i></li>`).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>${fmt(Rites.grandAt)}</b><span>${riteGrandName(rite)}, certain (if ${rite.pet ? 'it did' : 'they did'} not drop earlier)</span><i>${v.ev.grand ? '✓' : fmt(Math.max(0, Rites.grandAt - v.ev.pulls)) + ' to go'}</i></li></ol>
-   <p class="rt-over">The pull count starts at 0 again in every rite. Tickets and Rite Seals stay.</p>${Rites.picksOpen(S) > 0 ? `<button class="primary" onclick="ritePick()">${denPlain}Choose your prize</button>` : ''}<button class="primary" onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
-}
 // Accumulative Rewards pop-up (user photos of the reference's dragon gacha): rows by total pulls, Claim / Claimed.
-function riteAcc() {
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), due = Rites.claimable(S);
-  const row = m => { const got = v.ev.got.includes(m.at), ok = v.ev.pulls >= m.at;
-    return `<li class="${got ? 'done' : ok ? 'due' : ''}"><b>Pulls<small class="${ok ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(m.at)}</small></b><span>${riteStepText(m, rite)}</span>${got ? '<i class="ra-acck">Claimed</i>' : ok ? `<button class="ra-accb" onclick="riteClaim(${m.at})">${denPlain}Claim<b class="ra-accd"></b></button>` : `<button class="ra-accb off" disabled>${denPlain}Claim</button>`}</li>`; };
-  popup(`<div class="rt-pop ra-accpop"><h2>Accumulative Rewards</h2><p>Pulls in ${rite.name} so far: <b>${fmt(v.ev.pulls)}</b>. Claim each reward when you reach it, before the rite ends.</p>
-   <ol class="rt-steps ra-accl">${Rites.milestones(rite).map(row).join('')}<li class="${v.ev.grand ? 'done' : ''}"><b>Pulls<small class="${v.ev.pulls >= Rites.grandAt ? 'ok' : ''}">${fmt(v.ev.pulls)}/${fmt(Rites.grandAt)}</small></b><span>${riteGrandName(rite)}, certain (if it did not drop earlier)</span><i class="${v.ev.grand ? 'ra-acck' : ''}">${v.ev.grand ? 'Owned' : 'Auto'}</i></li></ol>
-   <p class="rt-over">The pull count starts at 0 again in every rite. Tickets and Rite Seals stay.</p>${due.length > 1 ? `<button class="primary" onclick="riteClaim()">${denPlain}Claim all (${due.length})</button>` : ''}<button onclick="go('wishwell')">${denPlain}Wishwell goals</button></div>`);
-}
-function ritePick() {
-  const v = Rites.state(S), own = S.reinaFashion?.wingSkins || [];
-  popup(`<div class="rt-pop"><h2>Choose your Starfall prize</h2><p>${Rites.picksOpen(S)} choice${Rites.picksOpen(S) > 1 ? 's' : ''} open.</p>
-   <h3>Auras</h3><div class="rt-pick">${Rites.list.map(r => `<button ${Rites.auraTier(S, r.id) >= Rites.auraTiers ? 'disabled' : ''} onclick="riteChoose('aura','${r.id}')">${denPlain}${riteAuraArt(r.id, '')}<small>${Rites.auras[r.id]} · T${Rites.auraTier(S, r.id)}</small></button>`).join('')}</div>
-   <h3>Wish Orbs</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<button onclick="riteChoose('orb','${id}')">${denPlain}${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' ✓' : ''}</small></button>`).join('')}</div></div>`);
-}
 function riteChoose(kind, id) { const r = Rites.choose(S, kind, id); if (!r) return toast('Not available'); save(); showRites(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()) }); }
 function riteShop() { storeOpen('secret'); }
 function riteVoucherIcon(cls = '') { return `<img class="rt-vico ${cls}" src="${artPath('comp-rites-voucher')}" alt="Starlit Voucher">`; }
@@ -1034,24 +984,6 @@ function riteVoucher() {
 function riteRedeem() { const r = Rites.redeem(S, Rites.vouchers(S)); if (!r) return toast('No Starlit Vouchers yet'); save(); $('#modal').close(); if (screen === 'rites') showRites(); else if (screen === 'shop') showStore(); toast('+' + fmt(r.n) + ' ' + r.rite.ticket + 's'); }
 // Keeps the room behind a pop-up current without closing the pop-up.
 function showRitesKeep() { const top = document.querySelector('.rt-wallet'); if (top) top.innerHTML = riteWallet(); }
-function riteCollection() {
-  const v = Rites.state(S), n = Rites.orbCount(S), b = Rites.bonus(S), stat = o => Object.entries(o).map(([k, x]) => `${{ attack: 'ATK', health: 'HP', penetration: 'ARP', defense: 'DEF', attackPercent: 'ATK %', healthPercent: 'HP %', defensePercent: 'DEF %', damageBonus: 'DMG %' }[k] || k} +${fmt(x)}`).join(' · ');
-  popup(`<div class="rt-pop rt-coll"><h2>Star Rites Collection</h2>
-   <h3>Auras <small>(wear one; every aura you own gives stats)</small></h3><div class="rt-pick">${Rites.list.map(r => { const t = Rites.auraTier(S, r.id); return `<button class="${v.aura === r.id ? 'on' : ''} ${t ? '' : 'locked'}" onclick="riteWear('${r.id}')">${denPlain}${riteAuraArt(r.id, '')}<small>${Rites.auras[r.id]}<br>${t ? 'T' + t + (v.aura === r.id ? ' · worn' : ' · tap to wear') : 'From ' + r.name}</small></button>`; }).join('')}</div>
-   <h3>Wish Orbs ${n} / ${Rites.orbs.length}</h3><div class="rt-pick orbs">${Rites.orbs.map(([id, name]) => `<span class="${v.orbs[id] ? '' : 'locked'}">${riteOrbIcon(id)}<small>${name}${v.orbs[id] ? ' · ' + Rites.orbTier(S, id) + '★' : ''}</small></span>`).join('')}</div>
-   <p class="rt-small">Orb set: ${Rites.orbSets.map(([k, o]) => `<b class="${n >= k ? 'on' : ''}">${k}: ${stat(o)}</b>`).join(' · ')}</p>
-   <h3>Grand prizes</h3><div class="rt-pick">${Rites.list.map(r => { const has = Rites.grandOwned(S, r); return !r.wings && r.elf ? `<button class="${has ? '' : 'locked'}" onclick="riteInfo('skin','${r.elf}')">${denPlain}${riteGrandArt(r, '')}<small>${r.elfName}${has ? ' · ' + Rites.skinTier(S, r.elf) + '★' : ''}</small></button>` : !r.wings && r.pet ? `<button class="${has ? '' : 'locked'}" onclick="riteInfo('pet','${r.id}')">${denPlain}${riteGrandArt(r, '')}<small>${r.petName}${has ? ' · owned' : ''}</small></button>` : `<button class="${has ? '' : 'locked'}" onclick="riteInfo('wings','${r.id}')">${denPlain}${riteWingArt(r, '')}<small>${r.wingName}${has ? ' · ' + Rites.wingTier(S, r.wings) + '★' : ''}</small></button>`; }).join('')}${Object.entries(Rites.legacyWings).filter(([id]) => Rites.wingTier(S, id)).map(([id, nm]) => `<span><img src="${artPath(id)}" alt=""><small>${nm} · ${Rites.wingTier(S, id)}★</small></span>`).join('')}</div>
-   ${typeof HolyRoom !== 'undefined' ? `<h3>Hallowed Weapons <small>(your class's form; copies Ascend them in the Hallowed Weapon room)</small></h3><div class="rt-pick">${[...new Set(Object.values(Rites.weaponBy).flat().map(([id]) => id))].map(id => { const m = HolyRoom.getLook(id), st = HolyRoom.stars(S, m.id), from = Rites.list.filter(r => Rites.weaponIds(r).includes(id)).map(r => r.name); return `<button class="${st ? '' : 'locked'}" onclick="holyRoomOpen('morph','rites')">${denPlain}<img src="${hwArt(m.id)}" alt=""><small>${HolyRoom.lookName(m.id)} · ${m.rar}${st ? ' · ' + st + '★' : '<br>' + (from.length > 1 ? 'any rite' : from[0])}</small></button>`; }).join('')}</div>` : ''}
-   <h3>Ultra prizes <small>(tap to see; "Try on at home" shows them on your hero)</small></h3><div class="rt-pick">${[['moon', Rites.ultra], ['bloom', Rites.ultraFrost], ['star', Rites.ultraPrism]].map(([rid, u]) => { const t = Rites.wingTier(S, u.id); return `<button class="${t ? '' : 'locked'}" onclick="riteInfo('ultra','${rid}')">${denPlain}<img src="${artPath(u.id)}" alt=""><small>${u.name}${t ? ' · ' + t + '★' : ''}</small></button>`; }).join('')}</div>
-   <h3>Rite wings</h3><div class="rt-pick">${Rites.wingSet().map(w => { const t = Rites.wingTier(S, w.id); return `<button class="${t ? '' : 'locked'}" onclick="riteInfo('wing','${w.id}')">${denPlain}<img src="${artPath(w.id)}" alt=""><small>${w.name}${t ? ' · ' + t + '★' : ' · ' + Rites.wingRite(w.id).name}</small></button>`; }).join('')}</div>
-   <p class="rt-total">Total from Star Rites: ${stat(b) || 'nothing yet'}</p></div>`);
-}
-function riteWear(id) { const v = S.rites; if (!v.auras[id]) return toast('Win this aura in ' + Rites.list.find(r => r.id === id).name); Rites.wear(S, v.aura === id ? '' : id); save(); riteCollection(); }
-function riteSchedule() {
-  const p = Rites.period();
-  popup(`<div class="rt-pop"><h2>Rite rotation</h2><p>Four rites take turns, ${Rites.eventDays} days each. Tickets never expire.</p>
-   <ol class="rt-steps">${[0, 1, 2, 3].map(k => { const r = Rites.rite(p + k); return `<li class="${k ? '' : 'due'}">${riteTicket(r)}<span><b>${r.name}</b> · ${riteGrandName(r)} · ${Rites.auras[r.id]}<br><small class="rt-own"><b>${Rites.focus[r.id]}</b></small><br><small>${k ? 'Starts in ' + riteClock(Rites.ends(p + k - 1) - Date.now()) : 'Now · ends in ' + riteClock(Rites.ends(p) - Date.now())} · ${fmt(Rites.tickets(S, r.id))} ${r.ticket}s</small></span></li>`; }).join('')}</ol></div>`);
-}
 function riteRules() {
   howPop('Star Rites', [
     [howPic('fashion-wing-28'), 'Pull for prizes', `${Rites.cost} tickets a pull, one free a day.`],
@@ -1102,12 +1034,12 @@ const RES_SOCKETS = [[51.8, 7.8], [15.6, 24.5], [85, 24.5], [50, 31], [16.6, 37.
 // Lighting order like a constellation (user photos: pearls go in one after another, joined by gold lines): left wing top,
 // left wing low, chest, head, right wing top, right wing low, belly. RES_PLATE = the painted platform (target tile).
 const RES_PATH = [1, 4, 3, 0, 2, 5, 6], RES_PLATE = [50, 86.5];
-function riteResonanceGo() { if (Rites.rite(Rites.period()).extra !== 'dragon') { toast('Dragon Resonance opens while Dragon Hoard runs (Rotation)'); return; } riteView = 'resonance'; if (screen !== 'rites') go('rites'); else showRites(); }
+function riteResonanceGo() { if (Rites.rite(Rites.period()).extra !== 'dragon') { toast(`The Stone Dragon waits for Dragon Hoard: in ${riteClock(riteWhen('ember'))}`); return; } riteView = 'resonance'; if (screen !== 'rites') go('rites'); else showRites(); }
 function riteInfoDragon(kind) {
   const rite = Rites.list.find(r => r.extra === 'dragon'), o = Rites.oddsOf(rite);
   if (kind === 'pearl') return popup(`<div class="den-item rt-vcard"><div class="den-item-head">${bagIcon('dragonPearl')}<div><b>Dragon Pearl</b><small>Type: <em>Resonance material</em></small><small>You have <b>${fmt(Rites.pearls(S))}</b> · lit ${S.rites?.dl || 0}/${Rites.resNeed}</small></div></div>
    <h3>Item Description</h3><p>Light ${Rites.resNeed} Dragon Pearls on the stone dragon and choose the blessing you want, even ${esc(rite.petName)} itself. Drops in ${rite.name}, one comes at 320 pulls, two a rite in the Dragon Scale Exchange. Pearls and lit pearls are kept after the rite.</p>
-   <div class="rt-row"><button class="primary" onclick="$('#modal').close();riteGo('resonance')">${denPlain}Dragon Resonance</button></div></div>`);
+   <div class="rt-row"><button class="primary" onclick="$('#modal').close();riteGo('resonance')">${denPlain}Stone Dragon</button></div></div>`);
   const p = WonderGear.familiars.find(f => f.id === rite.pet), own = (S.owned || []).includes(rite.pet), sh = WonderGear.petShards(S, rite.pet);
   popup(`<div class="ri-card k-pet"><div class="ri-stage"><i class="ri-rays"></i>${ritePetArt(rite, '')}<b class="ri-cp">⚔ ${fmt(WonderGear.petAttack(S, rite.pet))} ATK</b></div>
    <div class="ri-head"><span class="ri-ico">${ritePetArt(rite, '')}</span><div><b>${esc(p.name)}</b><small>Type: <em>Pet · Legendary</em></small></div></div>
@@ -1115,70 +1047,14 @@ function riteInfoDragon(kind) {
    <p class="ri-rule">A repeat gives <em>${WonderGear.petShardNeed} ${esc(p.name)} shards</em> for its stars in the Pets room.</p>
    ${own ? `<p class="ri-own">✓ Owned · ${petStarCount(rite.pet)}★ · ${sh} shards</p><div class="rt-row"><button class="primary" onclick="$('#modal').close();petOpen('Gallery','${rite.pet}')">${denPlain}Open in Pets</button></div>` : ''}</div></div>`);
 }
-function riteScaleShop() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), dragon = rite;
-  const cards = Rites.scaleShop.map((w, i) => { const left = Rites.scaleLeft(S, i), pet = w.kind === 'pet', own = pet && (S.owned || []).includes(dragon.pet), no = left < 1 || (v.sc || 0) < w.price;
-    return `<button class="dx-card ${pet ? 'pet' : ''} ${left < 1 ? 'out' : ''}" ${left < 1 ? 'disabled' : ''} onclick="riteScaleAsk(${i})">${denPlain}<b class="dx-name">${pet ? esc(dragon.petName) : esc(riteItemName(w.id))}</b><span class="dx-ico">${pet ? ritePetArt(dragon, '') : bagIcon(w.id)}${w.n > 1 ? `<i>${w.n}</i>` : ''}</span><small>${pet && own ? 'Owned: gives 50 shards · ' : ''}Limited: ${left}/${w.limit}</small><span class="dx-price ${no && left ? 'low' : ''}">${riteScaleIcon()}${fmt(w.price)}</span></button>`; });
-  const jade = Rites.scaleShop.findIndex(w => w.id === 'sdJade'); if (jade > 0) cards.splice(1, 0, cards.splice(jade, 1)[0]);   // the SP dragon beside the pet
-  $('#main').innerHTML = `<section class="ra-room ss-room dx-room rt-${rite.id}" style="--ssbg:url('${artPath('comp-rites-bg-' + rite.id)}')">
-   <div class="ss-banner dx-banner"><span class="ra-time">${wico('time')} <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div><h1>Dragon Scale Exchange</h1><p class="dx-sub">${riteScaleIcon()} ${Rites.scalesPerPull} with every pull of ${rite.name} · kept after the rite</p></div>
-   <div class="ss-list dx-grid">${cards.join('')}</div>${riteNav('exchange', Rites.picksOpen(S))}</section>`;
-  riteStop(); ritesTimer = setInterval(riteTick, 1000);
-}
-function riteScaleAsk(i) {
-  const w = Rites.scaleShop[i], rite = Rites.rite(Rites.period()), pet = w.kind === 'pet', left = Rites.scaleLeft(S, i), have = S.rites?.sc || 0;
-  const name = pet ? rite.petName : riteItemName(w.id) + (w.n > 1 ? ' ×' + w.n : ''), text = pet ? ((S.owned || []).includes(rite.pet) ? `You own it: this gives ${WonderGear.petShardNeed} of its shards for stars.` : 'The Legendary pet of Dragon Hoard joins your pets.') : (WonderGear.bagItemById[w.id]?.text || '');
-  popup(`<div class="den-item rt-vcard"><div class="den-item-head">${pet ? ritePetArt(rite, 'big') : bagIcon(w.id)}<div><b>${esc(name)}</b><small>Limited: ${left}/${w.limit} this rite</small><small>Price: ${riteScaleIcon()} ${fmt(w.price)} · you have ${fmt(have)}</small></div></div>
-   <h3>Item Description</h3><p>${esc(text)}</p>
-   ${have < w.price ? `<p class="rt-small">Need ${fmt(w.price - have)} more Dragon Scales: every pull of ${rite.name} gives ${Rites.scalesPerPull}.</p>` : ''}
-   <div class="rt-row"><button class="primary" ${left < 1 || have < w.price ? 'disabled' : ''} onclick="riteScaleBuy(${i})">${denPlain}Exchange · ${riteScaleIcon()}${fmt(w.price)}</button></div></div>`);
-}
-function riteScaleBuy(i) {
-  const r = Rites.scaleBuy(S, i); if (!r) return toast('Not enough Dragon Scales');
-  save(); $('#modal').close(); riteScaleShop();
-  if (r.kind === 'pet') riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), pick: true }); else toast('+' + r.n + ' ' + riteItemName(r.id));
-}
-function riteResTarget(i) {
-  const t = Rites.resTargets[i], rite = Rites.list.find(r => r.extra === 'dragon');
-  return t.kind === 'grand' ? { art: riteSkinArt(rite.elf, ''), name: rite.elfName + ' (MR elf)' } : t.kind === 'pet' ? { art: `<img class="rt-petart" src="${ritePetSrc(rite.pet)}" alt="">`, name: rite.petName } : t.kind === 'aura' ? { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id] + ' (aura copy)' } : t.kind === 'orb' ? { art: riteIcon(4), name: 'A Wish Orb you lack' } : { art: bagIcon(t.id), name: riteItemName(t.id) + ' ×' + t.n };
-}
-function riteResonance() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const v = Rites.state(S), rite = Rites.rite(v.ev.period), lit = v.dl || 0, have = Rites.pearls(S), tg = v.dt !== undefined ? riteResTarget(v.dt) : null, ready = lit >= Rites.resNeed;
-  // Full statue picture (1024 x 1536): sockets in picture %, gold lines between lit sockets in path order, the stone
-  // turns gold around each lit pearl, the next socket has a gold ring (+ red dot with a pearl in the bag) and lights on a tap.
-  const pt = k => RES_SOCKETS[k], line = [];
-  for (let i = 1; i < Math.min(lit, RES_PATH.length); i++) { const a = pt(RES_PATH[i - 1]), b = pt(RES_PATH[i]); line.push(`<line x1="${a[0]}" y1="${a[1] * 1.5}" x2="${b[0]}" y2="${b[1] * 1.5}"/>`); }
-  const socks = RES_PATH.map((k, i) => { const [x, y] = pt(k), on = i < lit, next = i === lit && !ready;
-    return `${on ? `<i class="dr-gold" style="left:${x}%;top:${y}%"></i>` : ''}<${next ? `button class="dr-sock next" onclick="riteResLight(false)" aria-label="Light a pearl here"` : `i class="dr-sock ${on ? 'lit' : ''}"`} style="left:${x}%;top:${y}%">${on ? bagIcon('dragonPearl') : ''}${next && have ? '<b class="dr-dot">!</b>' : ''}</${next ? 'button' : 'i'}>`; }).join('');
-  $('#main').innerHTML = `<section class="ra-room dr-room rt-${rite.id}" style="--drbg:url('${artPath('rite-dragon-resonance')}')">
-   <div class="ra-top"><button class="ra-help" onclick="riteResHelp()" aria-label="Rules">${denPlain}<span>?</span></button><span class="ra-time">${wico('time')} <b>${riteClock(Rites.ends(v.ev.period) - Date.now())}</b></span><div class="rt-wallet">${riteWallet()}</div></div>
-   <h1 class="dr-title">Dragon Resonance</h1>
-   <div class="dr-stage"><div class="dr-pic"><svg class="dr-lines" viewBox="0 0 100 150" preserveAspectRatio="none">${line.join('')}</svg>${socks}
-     <span class="dr-tlabel" style="left:${RES_PLATE[0]}%;top:${RES_PLATE[1] - 9}%">Resonance Target</span>
-     <button class="dr-target ${tg ? 'set' : ''}" style="left:${RES_PLATE[0]}%;top:${RES_PLATE[1]}%" onclick="riteResPickPop()" aria-label="Resonance Target">${denPlain}${tg ? tg.art : '<b>+</b>'}</button></div></div>
-   <div class="dr-panel"><p class="dr-head">Resonance Rewards</p>
-    <div class="dr-rew">${tg ? `<span class="dr-rtile">${tg.art}</span><b>${esc(tg.name)}</b>` : `<span class="dr-rtile empty">?</span><b>Tap <em>+</em> on the platform to choose a blessing</b>`}</div>
-    <p class="dr-count"><b>${lit}/${Rites.resNeed}</b> pearls lit · ${bagIcon('dragonPearl')} <b>${fmt(have)}</b> in the bag</p>
-    <div class="dr-btns">${ready ? `<button class="ra-pull ten" ${tg ? '' : 'disabled'} onclick="riteResonate()">${denPlain}Dragon Resonance</button>` : `<button class="ra-pull ten" ${have ? '' : 'disabled'} onclick="riteResLight(true)">${denPlain}${have > 1 && Rites.resNeed - lit > 1 ? 'Light all' : 'Light a pearl'}</button>`}</div>
-    ${!have && !ready ? `<p class="rt-small">Dragon Pearls: ${Rites.pct(Rites.oddsOf(rite).pearl)} a pull, one at 300 pulls (Accumulative Rewards), two in the Exchange.</p>` : ''}</div>
-   ${riteNav('resonance', Rites.picksOpen(S))}</section>`;
-  riteStop(); ritesTimer = setInterval(riteTick, 1000);
-}
 function riteResHelp() {
-  howPop('Dragon Resonance', [
-    [howPic('rite-dragon-scale'), 'Scales every pull', `${Rites.scalesPerPull} a pull for the Scale Exchange.`],
-    [howPic('forge-dragonPearl'), 'Collect pearls', 'They drop from pulls and the Exchange.'],
+  howPop('Stone Dragon', [
+    [howPic('rite-dragon-scale'), 'Scales every pull', `${Rites.scalesPerPull} a pull, for Wyrm’s Hoard.`],
+    [howPic('forge-dragonPearl'), 'Collect pearls', 'From pulls, gifts and Wyrm’s Hoard.'],
     [howPic('rite-dragon-resonance', 'cover'), 'Light the dragon', `${Rites.resNeed} pearls, then pick a blessing.`]],
     'Pearls and scales stay after the rite.');
 }
-function riteResPickPop() {
-  const v = Rites.state(S);
-  popup(`<div class="rt-pop"><h2>Resonance Target</h2><p>Choose the blessing the stone dragon grants.</p><div class="rt-pick">${Rites.resTargets.map((t, i) => { const r = riteResTarget(i); return `<button class="${v.dt === i ? 'on' : ''}" onclick="riteResPick(${i})">${denPlain}${r.art}<small>${esc(r.name)}</small></button>`; }).join('')}</div></div>`);
-}
-function riteResPick(i) { Rites.resPick(S, i); save(); $('#modal').close(); riteResonance(); }
-function riteResLight(all) { const n = Rites.resLight(S, all); if (!n) return toast('No Dragon Pearls: they drop in Dragon Hoard'); save(); riteResonance(); toast(n + ' pearl' + (n > 1 ? 's' : '') + ' lit'); }
+function riteResLight(all) { const n = Rites.resLight(S, all); if (!n) return toast('No Dragon Pearls: they drop in Dragon Hoard'); save(); riteResonance();  }
 function riteResonate() {
   const r = Rites.resonate(S); if (!r) return toast(S.rites?.dt === undefined ? 'Choose a target first' : 'Not available (that aura is at its top tier)');
   save(); riteResonance(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), pick: true });
@@ -1188,17 +1064,161 @@ function riteResonate() {
 function riteSkinArt(id, cls) { const k = Rites.skinOf(id); return k ? `<img class="${cls}" src="${artPath((k.kind === 'elf' ? 'comp-elf-' : k.kind === 'cloak' ? 'comp-icon-cloak-' : k.kind === 'footprint' ? 'comp-step-' : 'mount-icon-') + id)}" alt="">` : ''; }
 function riteSkinOdds(k) { const rite = Rites.skinRite(k.id), all = Rites.skinsOf(rite), sum = all.reduce((a, x) => a + x.w, 0); return (Rites.oddsOf(rite).skin || 0) * k.w / sum; }
 // Moonwell's wing set (user photo of the reference's MagicRite: a row of wings is what players win there).
-function riteWingSet() {
-  const rite = Rites.wingRite(Rites.wingSet()[0].id), cur = Rites.rite(Rites.period()), aura = Rites.auraTier(S, rite.id), stars = (t, m) => `<span class="hs-stars">${Array.from({ length: m }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span>`;
-  const card = (id, name, rar, st, onclick) => { const t = Rites.wingTier(S, id); return `<button class="hs-card r-${rar.toLowerCase()} ${t ? 'own' : ''}" onclick="${onclick}">${denPlain}<i class="hs-rar">${rar}</i><span class="hs-art"><img src="${artPath(id)}" alt=""></span><b>${name}</b><small>Wings</small><em>⚔ +${fmt(riteCP(st))} CP</em>${stars(t, Rites.wingTiers)}</button>`; };
-  const cards = Rites.wingsOf(rite).map(w => card(w.id, w.name, 'MR', w.stats, `riteInfo('wing','${w.id}')`)).join('') + card(rite.wings, rite.wingName, 'GRAND', Rites.wingStats, `riteInfo('wings','${rite.id}')`);
-  const auraCard = `<button class="hs-card r-ur ${aura ? 'own' : ''}" onclick="riteInfo('aura','${rite.id}')">${denPlain}<i class="hs-rar">AURA</i><span class="hs-art">${riteAuraArt(rite.id, '')}</span><b>${Rites.auras[rite.id]}</b><small>Aura</small><em>⚔ +${fmt(riteCP(Rites.auraStats))} CP</em>${stars(aura, Rites.auraTiers)}</button>`;
-  popup(`<div class="rt-pop hs-pop"><h2>${rite.name} · Wings</h2><p>${rite.name} is the wings rite: ${Rites.wingsOf(rite).length} MR wings drop here (${Rites.pct(Rites.oddsOf(rite).wingset)} a pull together), and the ${rite.wingName} wings are its grand prize. The first copy unlocks the wings and their stats for good; repeats are copies toward stars (up to ${Rites.wingTiers}); a star adds 20% of the first copy's stats.${cur.id === rite.id ? '' : ' Running again when its turn comes.'}</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
+
+// THE PAGES OF STAR RITES (2027-01-01): every tab is a page in the one format, no long windows: Altar | (Dragon) | Nook | Prizes | Gifts | Next; the Dragon Scales are traded in a shop page of their own (SHOPS.scales).
+function riteTabs(here) {
+  const v = Rites.state(S), rite = Rites.rite(v.ev.period), gift = Rites.claimable(S).length > 0 || Rites.picksOpen(S) > 0, lit = v.dl || 0;
+  return [[(typeof kitPicture === 'function' && kitPicture('Altar')) || riteTicket(rite), 'Altar', "riteGo('altar')", 0, here === 'altar'],
+    ...(rite.extra === 'dragon' ? [[riteScaleIcon(), 'Scales', "storeOpen('scales')", 0, 0], [bagIcon('dragonPearl'), 'Dragon', "riteGo('resonance')", lit >= Rites.resNeed || Rites.pearls(S) > 0, here === 'resonance']] : []),
+    [uiIcon('prism'), 'Nook', "riteGo('shop')", 0, 0], [riteIcon(4), 'Prizes', "riteGo('prizes')", 0, here === 'prizes'], [riteIcon(14), 'Gifts', "riteGo('gifts')", gift, here === 'gifts'], [wico('calendar'), 'Next', "riteGo('next')", 0, here === 'next']];
 }
-function riteSkins() {
-  const rite = Rites.rite(Rites.period()), aura = Rites.auraTier(S, rite.id);
-  const cards = Rites.skinsOf(rite).map(k => { const t = Rites.skinTier(S, k.id), st = Rites.skinStatsOf(k);
-    return `<button class="hs-card r-${k.rar} ${t ? 'own' : ''}" onclick="riteInfo('skin','${k.id}')">${denPlain}<i class="hs-rar">${k.rar.toUpperCase()}</i><span class="hs-art">${riteSkinArt(k.id, '')}</span><b>${k.name}</b><small>${({ elf: 'Elf Skin', cloak: 'Cloak Skin', footprint: 'Footprint Skin' })[k.kind] || 'Mount Skin'}</small><em>⚔ +${fmt(riteCP(st))} CP</em><span class="hs-stars">${Array.from({ length: Rites.skinTiers }, (_, i) => `<i class="${i < t ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('');
-  const auraCard = `<button class="hs-card r-ur ${aura ? 'own' : ''}" onclick="riteInfo('aura')">${denPlain}<i class="hs-rar">AURA</i><span class="hs-art">${riteAuraArt(rite.id, '')}</span><b>${Rites.auras[rite.id]}</b><small>Aura</small><em>⚔ +${fmt(riteCP(Rites.auraStats))} CP</em><span class="hs-stars">${Array.from({ length: Rites.auraTiers }, (_, i) => `<i class="${i < aura ? 'on' : ''}">★</i>`).join('')}</span></button>`;
-  popup(`<div class="rt-pop hs-pop"><h2>${Rites.skinsName[rite.id]}</h2><p>Only ${rite.name} gives these elves, mounts, cloaks and trails. The first copy unlocks the look and its stats for good; repeats are copies toward stars (up to ${Rites.skinTiers}); a star adds 20% of the first copy's stats.</p><div class="hs-grid">${cards}${auraCard}</div></div>`);
+function riteBarHtml(here) { return `<div class="pp-bar ico-bar">${riteTabs(here).map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} data-own="1" onclick="${f}">${denPlain}<i class="rte-i">${i}</i><small>${t}</small></button>`).join('')}</div>`; }
+function riteNav(here) { return `<button class="ra-back" data-back onclick="go('home')" aria-label="Back">‹</button><div class="ra-nav">${riteTabs(here).map(([i, t, f, dot, on]) => `<button class="${on ? 'on' : ''}"${dot ? ' data-mk="1"' : ''} onclick="${f}">${denPlain}${i}<span>${t}</span></button>`).join('')}</div>`; }
+function ritePageDraw(id, title, sub, pic, frame, top = [], css = '') {
+  const rite = Rites.rite(Rites.period());
+  gmLobby({ id: `rte twg gml-side rte-${id}${id === 'gifts' ? ' gml-long' : ''} rt-${rite.id}`, title, bg: 'comp-rites-bg-' + rite.id, noRules: 1, back: "go('home')", top, css, pic: `<p class="twg-count">${sub}</p>${pic}`, frame, barHtml: riteBarHtml(id) });
+  riteStop(); ritesTimer = setInterval(riteTick, 1000);
 }
+// a span of time in two units: 2d 22h, 5h 10m
+function riteIn(ms) { const m = Math.max(0, Math.floor(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d}d ${h}h` : `${h}h ${String(m % 60).padStart(2, '0')}m`; }
+const riteLeft = () => `<span>${riteIn(Rites.ends(Rites.period()) - Date.now())}</span>`;
+// when a rite runs: 0 = now, else the time until it begins
+function riteWhen(id) { const p = Rites.period(); for (let k = 0; k < 4; k++) if (Rites.rite(p + k).id === id) return k ? Rites.ends(p + k - 1) - Date.now() : 0; return 0; }
+
+// PRIZES: one thing at a time, as big as the scene (shopShow): everything the four rites can give, hers and not yet hers.
+const RTE_KINDS = [['wings', 'Wings'], ['aura', 'Auras'], ['look', 'Looks'], ['orb', 'Orbs'], ['weapon', 'Weapons']];
+let rteKind = 'wings', rteSel = '';
+function ritePrizes(kind) {
+  const R = Rites, v = R.state(S), img = id => `<img src="${artPath(id)}" alt="">`;
+  if (kind === 'wings') {
+    const mk = (id, rite, name, rar, grand) => ({ id, name, rar, kind: 'wings', rites: [rite], stats: R.wingBase(id), t: R.wingTier(S, id), max: R.wingMax(id), cps: 1 + (v.wc?.[id] || 0), art: R.isUltra(id) && R.ultraById(id).fire ? riteUltraArt(R.ultraById(id)) : img(id), th: img(id), grand });
+    return [...R.list.filter(r => r.wings).map(r => mk(r.wings, r.id, r.wingName + ' Wings', R.grandRar(r), 1)), ...R.wingSet().map(w => mk(w.id, R.wingRite(w.id).id, w.name + ' Wings', 'MR')),
+      mk(R.ultra.id, 'moon', R.ultra.name, 'SP'), mk(R.ultraFrost.id, 'bloom', R.ultraFrost.name, 'SP'), mk(R.ultraPrism.id, 'star', R.ultraPrism.name, 'SP'),
+      ...Object.entries(R.legacyWings).filter(([id]) => R.wingTier(S, id)).map(([id, n]) => ({ ...mk(id, '', n, 'MR'), rites: [] }))];
+  }
+  if (kind === 'aura') return R.list.map(r => ({ id: r.id, name: R.auras[r.id], rar: 'MR', kind: 'aura', rites: [r.id], stats: R.auraStats, t: R.auraTier(S, r.id), max: R.auraTiers, cps: v.auras[r.id] || 0, art: riteAuraArt(r.id, ''), th: riteAuraArt(r.id, '') }));
+  if (kind === 'look') return R.list.flatMap(r => R.skinsOf(r).map(k => ({ id: k.id, name: k.name, rar: k.rar.toUpperCase(), kind: k.kind, rites: [r.id], stats: R.skinStatsOf(k), t: R.skinTier(S, k.id), max: R.skinTiers, cps: v.sk?.[k.id] || 0, art: riteSkinArt(k.id, ''), th: riteSkinArt(k.id, '') })));
+  if (kind === 'orb') return R.orbs.map(([id, name]) => ({ id, name, rar: '', kind: 'orb', rites: R.list.map(r => r.id), stats: R.orbStats, t: R.orbTier(S, id), max: R.orbTiers, cps: v.orbs[id] || 0, art: riteOrbIcon(id), th: riteOrbIcon(id) }));
+  return typeof HolyRoom === 'undefined' ? [] : [...new Set(Object.values(R.weaponBy).flat().map(([id]) => id))].map(id => { const m = HolyRoom.getLook(id), a = `<img src="${hwArt(m.id)}" alt="">`; return { id, name: HolyRoom.lookName(m.id), rar: m.rar, kind: 'weapon', rites: R.list.filter(r => R.weaponIds(r).includes(id)).map(r => r.id), stats: HolyRoom.lookStats(m.id, 1), t: HolyRoom.stars(S, m.id), max: HolyRoom.starMax, art: a, th: a }; });
+}
+function riteLook(kind, id) { rteKind = kind; rteSel = id || ''; riteView = 'prizes'; try { $('#modal').close(); } catch { } if (screen !== 'rites') go('rites'); else showRites(); }
+function ritePrizePage() {
+  const list = ritePrizes(rteKind), now = Rites.rite(Rites.period()), x = list.find(y => y.id === rteSel) || list.find(y => y.rites.includes(now.id)) || list[0], R = Rites;
+  const on = x.rites.includes(now.id), any = x.rites.length > 1 && x.rites.length === 4, name = id => R.list.find(r => r.id === id).name, pg = x.t && x.cps !== undefined ? R.starProg(x.cps, x.max) : null;
+  const from = !x.rites.length ? 'Yours' : any ? 'In every Star Rite' : x.rites.map(id => { const w = riteWhen(id); return name(id) + (w ? ` · in ${riteIn(w)}` : ' · now'); }).join(', ');
+  const sub = x.t ? `${x.t} of ${x.max} stars${pg?.need ? ` · copies ${pg.have}/${pg.need}` : ''}` : x.grand ? `Yours for sure at pull ${fmt(R.grandAt)}` : 'Not yours yet';
+  const wings = x.kind === 'wings', painted = typeof heroPainted === 'function' && heroPainted(), more = [], b = R.bonus(S);
+  if (wings && !painted) more.push(['Try on', `wingTryOn('${x.id}')`]);
+  if (x.kind === 'aura' && x.t) more.push([S.rites.aura === x.id ? 'Take off' : 'Wear', `riteWear('${x.id}')`]);
+  if (x.kind === 'weapon' && x.t) more.push(['Weapon', "holyRoomOpen('morph','rites')"]);
+  const set = R.orbSets.map(([k, o]) => [k, shopStats(o).map(([a, c]) => a + ' ' + c).join(', ')]), have = R.orbCount(S), nx = set.find(([k]) => have < k);
+  shopShow({ title: 'Prizes', back: "go('home')", cls: 'rte-prizes', kind: x.kind, pic: x.art + (wings && typeof supWingFx === 'function' ? supWingFx((typeof supWingFxKind === 'function' && supWingFxKind(x.id)) || 'spark', [.04, .1, .92, .8], 18) : ''),
+    time: from, name: esc(x.name), rar: x.rar, sub, cp: riteCP(x.stats) * (x.t ? 1 + R.dupStep * (x.t - 1) : 1), stats: shopStats(x.stats, x.t ? 1 + R.dupStep * (x.t - 1) : 1, x.t && x.t < x.max ? R.dupStep : 0), hue: '#b784ff',
+    more, buy: on || any ? ['Altar', "riteGo('altar')"] : null, on: wings || x.kind === 'mount' ? shopOnHer(x.kind, x.id) : '',
+    tabs: gmlTabs(RTE_KINDS.map(([k, t]) => [t, `riteLook('${k}')`, k === rteKind])),
+    info: `<p class="rte-note">${wings ? `Your strongest pair counts in full, every other pair at ${Math.round(R.collShare * 100)}%.` : x.kind === 'orb' ? (nx ? `Orbs ${have} of ${R.orbs.length}. With ${nx[0]}: ${nx[1]}` : 'All sets complete.') : 'Its stats count for good, worn or not.'}</p>`,
+    thumbs: list.map(y => [`<span class="rte-th${y.t ? '' : ' no'}">${y.th}</span>`, `riteLook('${rteKind}','${y.id}')`, y.id === x.id, y.t > 0, y.name]), bar: riteBarHtml('prizes') });
+  void b; riteStop(); ritesTimer = setInterval(riteTick, 1000);
+}
+function riteWear(id) { const v = Rites.state(S); if (!v.auras[id]) return toast('Win this aura in ' + Rites.list.find(r => r.id === id).name); Rites.wear(S, v.aura === id ? '' : id); save(); riteLook('aura', id); }
+function riteCollection() { riteLook(rteKind, rteSel); }
+function riteWingSet() { riteLook('wings', Rites.rite(Rites.period()).wings); }
+function riteSkins() { riteLook('look', Rites.skinsOf(Rites.rite(Rites.period()))[0].id); }
+
+// GIFTS: what this rite gives back at how many pulls; the ready ones first, what is taken last.
+function riteStepSq(m, rite) {
+  const sq = (p, n, c, t) => `<span class="twg-t" style="--rarity:${c}" aria-label="${t}">${p}${n > 1 ? `<b${n > 999 ? ' class="w4"' : ''}>${fmt(n)}</b>` : ''}</span>`, out = [];
+  if (m.cur) out.push(sq(riteTicket(rite), m.cur, rite.hue, rite.ticket));
+  if (m.pearl) out.push(sq(bagIcon('dragonPearl'), m.pearl, '#f0803a', 'Dragon Pearl'));
+  if (m.prisms) out.push(sq(uiIcon('prism'), m.prisms, '#a35ee8', 'Prisms'));
+  if (m.fp) out.push(sq(riteTicket(rite), 0, '#ffb54a', 'Free pulls') );
+  if (m.pick) out.push(sq(riteIcon(4), 0, '#ffb54a', 'A prize you choose'));
+  return out.join('');
+}
+function riteGiftsPage() {
+  const v = Rites.state(S), rite = Rites.rite(v.ev.period), n = v.ev.pulls, picks = Rites.picksOpen(S), ms = Rites.milestones(rite), next = ms.find(m => n < m.at), due = Rites.claimable(S).length;
+  const rows = ms.map(m => ({ m, got: v.ev.got.includes(m.at) && !(m.pick && picks > 0), ok: n >= m.at })).sort((a, b) => a.got - b.got || a.m.at - b.m.at);
+  const txt = m => m.fp ? `${m.fp} free pulls` : m.pick ? 'A prize you choose' : m.pearl ? 'Dragon Pearl' : `${fmt(m.cur || 0)} tickets`;
+  const act = r => r.got ? '<span class="twg-done">✓</span>' : r.m.pick && r.ok && picks > 0 ? `<button class="twg-b" data-mk="1" onclick="ritePick()">${denPlain}Choose</button>` : r.ok && rite.claim ? `<button class="twg-b" data-mk="1" onclick="riteClaim(${r.m.at})">${denPlain}Take</button>` : `<span class="twg-off">${fmt(Math.max(0, r.m.at - n))} to go</span>`;
+  const row = r => `<div class="skp-tk${r.ok && !r.got ? ' ready' : ''}${r.got ? ' old' : ''}"><div class="rte-sq1">${riteStepSq(r.m, rite)}</div><div><b>${txt(r.m)}</b><small>Pull ${fmt(r.m.at)}${r.m.jl ? ` · Jackpot level ${r.m.jl}` : ''}</small></div><div class="twg-act">${act(r)}</div></div>`;
+  const grand = `<div class="skp-tk${v.ev.grand ? ' old' : ''}"><div class="rte-sq1"><span class="twg-t" style="--rarity:#ffb54a">${riteGrandArt(rite, '')}</span></div><div><b>${esc(riteGrandName(rite))}</b><small>Yours for sure at pull ${fmt(Rites.grandAt)}</small></div><div class="twg-act">${v.ev.grand ? '<span class="twg-done">✓</span>' : `<span class="twg-off">${fmt(Math.max(0, Rites.grandAt - n))} to go</span>`}</div></div>`;
+  const top = next?.at || Rites.grandAt, well = typeof Wishwell !== 'undefined' && Wishwell.due(S);
+  const keep = document.querySelector('#main .skp-ls')?.scrollTop || 0;
+  ritePageDraw('gifts', 'Gifts', `${rite.name} · ${riteLeft()} left`, '', [`<div class="skp-lv">${riteTicket(rite)}<b>${fmt(n)} pull${n === 1 ? '' : 's'}</b><span><i style="width:${Math.min(100, n / top * 100)}%"></i></span><em>${fmt(n)}/${fmt(top)}</em></div>`,
+    `<div class="skp-ls">${rows.filter(r => !r.got).map(row).join('')}${grand}${rows.filter(r => r.got).map(row).join('')}</div>`, `<p class="gml-line">Every rite counts from 0 again.</p>`,
+    `<div class="twg-two">${due > 1 ? skpBtn('Take all', 'riteClaim()') : ''}<button class="gml-play"${well ? ' data-mk="1"' : ''} onclick="go('wishwell')">${denPlain}<b>Wishwell</b></button></div>`], [], '');
+  const e = document.querySelector('#main .skp-ls'); if (e && keep) e.scrollTop = keep;
+}
+function riteSteps() { riteGo('gifts'); }
+function riteAcc() { riteGo('gifts'); }
+
+// NEXT: the four rites as four pictures, the running one in gold light; a tap shows its grand prize big.
+function riteNextPage() {
+  const p = Rites.period(), card = k => { const r = Rites.rite(p + k), n = Rites.tickets(S, r.id), id = r.wings; return `<button class="rte-card${k ? '' : ' on'}" style="background-image:url('${artPath('comp-rites-bg-' + r.id)}')" onclick="riteLook('wings','${id}')">${denPlain}<b class="n">${r.name}</b><span class="w">${riteWingArt(r, '')}</span><small>${Rites.focus[r.id]}</small><em>${k ? `in ${riteIn(Rites.ends(p + k - 1) - Date.now())}` : `${riteLeft()} left`}${n ? ` · ${riteTicket(r)}${fmt(n)}` : ''}</em></button>`; };
+  ritePageDraw('next', 'Star Rites', 'Your tickets never expire', `<div class="rte-four">${[0, 1, 2, 3].map(card).join('')}</div>`, []);
+}
+function riteSchedule() { riteGo('next'); }
+
+// A window with squares to choose from: the chosen one says its name, one button takes it. items: { art, n, hue, name, line, no, acts [[text, call, off]] }
+let rtePop = null;
+function riteSquares(o) {
+  rtePop = o; const sel = Math.max(0, o.sel ?? o.items.findIndex(x => !x.no)), it = o.items[sel] || {}; o.sel = sel;
+  popup(`<div class="rte-pop"><h2>${o.title}</h2>${o.text ? `<p>${o.text}</p>` : ''}<div class="rte-sqs">${o.items.map((x, i) => `<button class="twg-t${i === sel ? ' on' : ''}${x.no ? ' no' : ''}" style="--rarity:${x.hue || '#b784ff'}" aria-label="${esc(x.name)}" aria-pressed="${i === sel}" onclick="riteSquares({...rtePop,sel:${i}})">${denPlain}${x.art}${x.n ? `<b>${x.n}</b>` : ''}</button>`).join('')}</div>
+    ${it.name ? `<p class="rte-nm"><b>${esc(it.name)}</b>${it.line ? `<br>${it.line}` : ''}</p>${it.extra || ''}<div class="den-actions">${(it.acts || []).map(([t, f, off]) => `<button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button>`).join('')}</div>` : ''}</div>`);
+}
+function riteTier(tid) {
+  const t = Rites.tiers.find(x => x.id === tid), open = Rites.tierOpen(S, tid), v = Rites.state(S), more = t.every - v.ev.pulls % t.every, own = Rites.grandOwned(S, Rites.rite(v.ev.period)), hue = { legend: '#ff8ac0', rare: '#ffb04a', ord: '#9a8cf0' }[tid];
+  riteSquares({ title: t.name + ' prize', text: open > 0 ? `Choose ${open > 1 ? `<b>${open}</b> prizes` : 'one prize'}.` : `One prize of your choice every ${t.every} pulls. <b>${more}</b> to go.`, items: t.items.map((it, i) => { const left = Rites.tierLeft(S, tid, i), r = Rites.tierPrize(S, tid, i, () => 0), no = left < 1 || (it[0] === 'wings' && own);
+    const name = r.kind === 'item' ? riteItemName(r.id) : r.kind === 'wings' ? r.name + ' Wings' : r.kind === 'orb' ? 'A Wish Orb' : r.name;
+    return { art: riteTierArt(tid, i), n: it[2] > 1 ? it[2] : 0, hue, name: name + (it[2] > 1 ? ' ×' + it[2] : ''), line: no ? 'Nothing left in this rite' : `${left} left in this rite`, no: no || open < 1, acts: [[open > 0 ? 'Take it' : `${more} pulls to go`, `riteTake('${tid}',${i})`, no || open < 1]] }; }) });
+}
+function riteSeals() {
+  const v = Rites.state(S), rite = Rites.rite(v.ev.period), have = v.ps || 0;
+  riteSquares({ title: 'Rite Seals', text: `Every pull gives one seal, they stay for the next rites. You have <b>${fmt(have)}</b>.`, items: Rites.sealShop(S).map(x => ({ art: riteSealArt(x, rite), hue: x.kind === 'grand' ? '#ffb54a' : x.kind === 'orb' ? '#7ab8ff' : '#b784ff', name: x.name, line: x.top ? 'All stars lit' : riteSealStars(x) === 'New' ? 'Not yours yet' : `You have ${riteSealStars(x).replace('★', '')} star${riteSealStars(x) === '1★' ? '' : 's'}`, no: x.top || have < x.cost, acts: [[x.top ? 'All stars lit' : `Get one · ${fmt(x.cost)} seals`, `riteSealBuy('${x.kind}','${x.id}')`, x.top || have < x.cost]] })) });
+}
+function ritePick() {
+  const v = Rites.state(S), n = Rites.picksOpen(S);
+  riteSquares({ title: 'Choose your prize', text: n > 1 ? `<b>${n}</b> prizes to choose.` : 'One prize to choose.', items: [...Rites.list.map(r => { const t = Rites.auraTier(S, r.id), no = t >= Rites.auraTiers; return { art: riteAuraArt(r.id, ''), hue: '#ff8ac0', name: Rites.auras[r.id], line: t ? `Aura · ${t} star${t > 1 ? 's' : ''}` : 'Aura · not yours yet', no, acts: [['Take it', `riteChoose('aura','${r.id}')`, no]] }; }),
+    ...Rites.orbs.map(([id, name]) => ({ art: riteOrbIcon(id), hue: '#7ab8ff', name, line: v.orbs[id] ? 'Wish Orb · yours' : 'Wish Orb · not yours yet', acts: [['Take it', `riteChoose('orb','${id}')`]] }))] });
+}
+function riteEssence(sel) {
+  const v = Rites.state(S), ce = v.ce || 0, list = Rites.wingList(S), share = Math.round(Rites.collShare * 100), pool = Rites.giftPool(S), gift = Rites.giftLeft(S) && pool.length;
+  if (gift) return riteSquares({ title: 'Celestial Gift', text: 'Choose a pair of wings you do not have yet.', items: pool.map(id => ({ art: `<img src="${artPath(id)}" alt="">`, hue: '#ffb54a', name: riteWingName(id), acts: [['Take them', `riteGift('${id}')`]] })) });
+  riteSquares({ title: 'Celestial Essence', text: list.length ? `A repeat of wings you own becomes essence. It buys a copy of any pair of yours. You have <b>${fmt(ce)}</b>.` : `Win a pair of Star Rites wings first. In ${Rites.giftNext(S)} days of play you may choose one as a gift.`, sel, items: list.map((w, i) => {
+    const max = Rites.wingMax(w.id), pg = Rites.starProg(1 + (v.wc?.[w.id] || 0), max), rate = Rites.essRateOf(w.id), k = Rites.essToStar(S, w.id);
+    return { art: `<img src="${artPath(w.id)}" alt="">`, n: w.t + '★', hue: w.main ? '#ffb54a' : '#b784ff', name: riteWingName(w.id), line: `${w.main ? 'Your strongest pair, counts in full' : `Counts at ${share}%`}${pg.need ? ` · copies ${pg.have}/${pg.need}` : ' · all stars lit'}`, no: ce < rate || !pg.need,
+      acts: pg.need ? [[`Copy · ${rate}`, `riteEssBuy('${w.id}',1,${i})`, ce < rate], ...(k > 1 ? [[`Star ${w.t + 1} · ${k * rate}`, `riteEssBuy('${w.id}',${k},${i})`, ce < k * rate]] : [])] : [] }; }) });
+}
+function riteEssBuy(id, n, i) { const r = Rites.essBuy(S, id, n); if (!r) return toast('Not enough essence'); save(); riteEssence(i); }
+
+// The scales are traded in a shop page (SHOPS.scales in store.js): the old dragon treasurer.
+function riteScaleShop() { storeOpen('scales'); }
+function riteScaleWares() {
+  const v = Rites.state(S), D = Rites.list.find(r => r.extra === 'dragon'), have = v.sc || 0, own = (S.owned || []).includes(D.pet);
+  const list = Rites.scaleShop.map((w, i) => { const pet = w.kind === 'pet', o = { k: 'sc' + i, n: w.n || 1, left: Rites.scaleLeft(S, i), lim: w.limit, price: w.price, cur: riteScaleIcon(), have, buy: () => riteScaleBuy(i) };
+    return pet ? { ico: ritePetArt(D, ''), hue: '#ffb54a', name: D.petName, text: own ? `Yours already: this gives ${WonderGear.petShardNeed} of its shards for stars.` : 'The Legendary pet of Dragon Hoard joins your pets.', ...o, n: 1 } : shopItem(w.id, { ...o, many: w.limit > 1 }); });
+  const j = Rites.scaleShop.findIndex(w => w.id === 'sdJade'); if (j > 0) list.splice(1, 0, list.splice(j, 1)[0]);   // the SP dragon beside the pet
+  return list;
+}
+function riteScaleBuy(i) {
+  const r = Rites.scaleBuy(S, i); if (!r) return 'Not enough Dragon Scales.';
+  if (r.kind === 'pet' && typeof setTimeout === 'function') setTimeout(() => { save(); riteShow({ results: [r], paid: [], rite: Rites.rite(Rites.period()), pick: true }); }, 60);
+  return true;
+}
+function riteResTarget(i) {
+  const t = Rites.resTargets[i], rite = Rites.list.find(r => r.extra === 'dragon');
+  return t.kind === 'grand' ? { art: riteSkinArt(rite.elf, ''), name: rite.elfName, sub: 'MR elf', hue: '#ff8ac0' } : t.kind === 'pet' ? { art: `<img class="rt-petart" src="${ritePetSrc(rite.pet)}" alt="">`, name: rite.petName, sub: 'Legendary pet', hue: '#ffb54a' } : t.kind === 'aura' ? { art: riteAuraArt(rite.id, ''), name: Rites.auras[rite.id], sub: 'a copy of the aura', hue: '#ff8ac0' } : t.kind === 'orb' ? { art: riteIcon(4), name: 'A Wish Orb you lack', sub: '', hue: '#7ab8ff' } : { art: bagIcon(t.id), name: riteItemName(t.id) + ' ×' + t.n, sub: '', n: t.n, hue: bagHue(WonderGear.bagItemById[t.id].rarity) };
+}
+// DRAGON: the statue is the page. Pearls light up on it one after another, gold lines between them; below the blessing she wishes for.
+function riteResonance() {
+  if (typeof bagArtVars === 'function') bagArtVars();
+  const v = Rites.state(S), rite = Rites.rite(v.ev.period), lit = v.dl || 0, have = Rites.pearls(S), tg = v.dt !== undefined ? riteResTarget(v.dt) : null, ready = lit >= Rites.resNeed, pt = k => RES_SOCKETS[k], line = [];
+  for (let i = 1; i < Math.min(lit, RES_PATH.length); i++) { const a = pt(RES_PATH[i - 1]), b = pt(RES_PATH[i]); line.push(`<line x1="${a[0]}" y1="${a[1] * 1.5}" x2="${b[0]}" y2="${b[1] * 1.5}"/>`); }
+  const socks = RES_PATH.map((k, i) => { const [x, y] = pt(k), on = i < lit, next = i === lit && !ready && have > 0;
+    return `${on ? `<i class="dr-gold" style="left:${x}%;top:${y}%"></i>` : ''}<${next ? `button class="dr-sock next" data-mk="1" onclick="riteResLight(false)" aria-label="Light a pearl here"` : `i class="dr-sock ${on ? 'lit' : ''}"`} style="left:${x}%;top:${y}%">${next ? denPlain : ''}${on ? bagIcon('dragonPearl') : ''}</${next ? 'button' : 'i'}>`; }).join('');
+  const pic = `<div class="rte-drag" style="background-image:url('${artPath('rite-dragon-resonance')}')"><svg class="dr-lines" viewBox="0 0 100 150" preserveAspectRatio="none">${line.join('')}</svg>${socks}</div>`;
+  const btn = ready ? skpBtn('Wake the dragon', 'riteResonate()', !tg) : have ? skpBtn(have > 1 && Rites.resNeed - lit > 1 ? 'Light all' : 'Light a pearl', 'riteResLight(true)') : skpBtn('Get pearls', "storeOpen('scales')");
+  ritePageDraw('resonance', 'Stone Dragon', `${lit} of ${Rites.resNeed} pearls lit`, pic, [`<p class="gml-line">${ready ? 'The dragon wakes and gives you:' : `${Rites.resNeed} pearls wake the dragon. It gives you:`}</p>`, `<div class="skp-all">${Rites.resTargets.map((t, i) => { const r = riteResTarget(i); return `<button class="twg-t skp-q${v.dt === i ? ' on' : ''}" style="--rarity:${r.hue}" aria-label="${esc(r.name)}" aria-pressed="${v.dt === i}" onclick="riteResPick(${i})">${denPlain}${r.art}${r.n ? `<b>${r.n}</b>` : ''}</button>`; }).join('')}</div>`,
+    `<p class="gml-line skp-say">${tg ? `<b>${esc(tg.name)}</b>${tg.sub ? ' · ' + tg.sub : ''}` : 'Choose one gift'}</p>`, `<div class="twg-two">${btn}</div>`], [[bagIcon('dragonPearl'), fmt(have)]], `--ppbg:url('${artPath('rite-dragon-resonance')}')`);
+}
+function riteResPick(i) { Rites.resPick(S, i); save(); riteResonance(); }

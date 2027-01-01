@@ -268,7 +268,7 @@ function skpScene(th, chest) {
 }
 function skpPageDraw(sub, pic, frame, v, cls = '') {
   const dots = v ? [SkyPass.readyRows(v).length > 0, SkyPass.readyDaily(v).length + SkyPass.readyTasks(v).length > 0] : [];
-  gmLobby({ id: 'skp twg ' + cls, title: 'Sky Pass', bg: 'skypass-bg', back: `go('${skpFrom === 'store' ? 'shop' : 'home'}')`,
+  gmLobby({ id: 'skp twg gml-side ' + cls, title: 'Sky Pass', bg: 'skypass-bg', back: `go('${skpFrom === 'store' ? 'shop' : 'home'}')`,
     top: [[uiIcon('prism'), fmt(S.scales || 0)]], pic: `<p class="twg-count">${sub}</p>${pic}`, frame,
     steps: [[wico('scroll'), 'Do the tasks', 'Each one gives Sky Feathers.'], [skpToken(), 'Go up the levels', `${SkyPass.perLv} feathers a level, a gift on every one.`], [wico('crown'), 'Gold Pass', 'Two more gifts a level, also for the levels you already have.']],
     foot: 'A season lasts as long as its Star Rite. Take your gifts before it ends.', noRules: !v,
@@ -304,7 +304,7 @@ function showSkyPass() {
   const keep = document.querySelector('#main .skp-ls')?.scrollTop || 0, kx = document.querySelector('#main .skp-way')?.scrollLeft;
   if (skpPage === 'tasks') {
     const todo = skpTodo(v), ready = todo.filter(r => r.ready).length;
-    skpPageDraw(sub, '', [skpLevelBar(v), `<div class="skp-ls">${todo.map(skpTaskRow).join('') || '<p class="gml-line">All done for this season.</p>'}</div>`, ready > 1 ? `<div class="twg-two">${skpBtn('Take all', 'skpClaimTasks()')}</div>` : ''], v, 'skp-tasks');
+    skpPageDraw(sub, '', [skpLevelBar(v), `<div class="skp-ls">${todo.map(skpTaskRow).join('') || '<p class="gml-line">All done for this season.</p>'}</div>`, ready > 1 ? `<div class="twg-two">${skpBtn('Take all', 'skpClaimTasks()')}</div>` : ''], v, 'gml-long');
     const e = document.querySelector('#main .skp-ls'); if (e && keep) e.scrollTop = keep; return;
   }
   if (skpPage === 'chest') {
