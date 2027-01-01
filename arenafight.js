@@ -28,7 +28,8 @@ function arfPlay(box, o) {
   const hit = (a, f, x, part, last, big) => {
     const X = f.x - f.dir * -r.B * .06, Y = r.Y - r.B * (.42 + Math.random() * .16);
     if (x.miss) { if (part === 0) { f.dodge = r.t; word(f, 'Miss', '#cfe4ff', .085, .9); } return; }
-    f.hurt = r.t; f.push = big ? 1.6 : 1; r.fx.push({ k: 'star', x: X, y: Y, l: big ? .4 : .28, t: 0, z: r.B * (big ? .44 : .29), col: a.col, an: Math.random() * 3 });
+    f.hurt = r.t; f.push = big ? 1.6 : 1; r.fx.push({ k: 'star', x: X, y: Y, l: big ? .4 : .28, t: 0, z: r.B * (big ? .44 : .29), col: a.col, an: Math.random() * 3 }); if (big || x.crit) r.fx.push({ k: 'rays', x: X, y: Y, l: big ? .85 : .5, t: 0, z: r.B * (big ? 1.15 : .7), col: a.col, n: big && ARF_BIG[a.cls] || 6 });   // painted beams behind the one who is hit, never a drawn ring
+
     if (ARF_NEAR[a.cls]) r.fx.push({ k: 'cut', x: X, y: Y, l: .26, t: 0, z: r.B * (big ? .5 : .4), dir: a.dir * (a.flip ? -1 : 1), up: part % 2 ? -1 : 1, col: a.col });
     spark(X, Y, a.col, big ? 22 : 11, r.B * (big ? 1.7 : 1.1)); r.shake = Math.max(r.shake, big || x.crit ? 1 : .35);
     if (x.block && part === 0) { f.block = r.t; word(f, 'Block', '#ffe9a8', .07, .8, -.2); }
@@ -81,26 +82,27 @@ function arfPlay(box, o) {
   };
   const glowDot = (x, y, z, col, al) => { const im = arfGlow(col); c.globalAlpha = al; c.drawImage(im, x - z, y - z, z * 2, z * 2); c.globalAlpha = 1; };
   const paint = () => {
-    const { W, H, q, B, Y } = r; c.setTransform(q, 0, 0, q, 0, 0); c.globalAlpha = 1; const sh = r.shake * 2, mx = (F[0].x + F[1].x) / 2; c.save(); c.translate(W / 2 + (Math.random() - .5) * sh, Y * .8 + (Math.random() - .5) * sh); c.scale(r.zoom * 1.02, r.zoom * 1.02); c.translate(-W / 2 - (mx - W / 2) * (r.zoom - 1) * 2, -Y * .8);
+    const { W, H, q, B, Y } = r; c.setTransform(q, 0, 0, q, 0, 0); c.globalAlpha = 1; const sh = r.shake * 9, mx = (F[0].x + F[1].x) / 2; c.save(); c.translate(W / 2 + (Math.random() - .5) * sh, Y * .8 + (Math.random() - .5) * sh); c.scale(r.zoom * 1.02, r.zoom * 1.02); c.translate(-W / 2 - (mx - W / 2) * (r.zoom - 1) * 2, -Y * .8);
     const b = r.bg; if (b?.naturalWidth) { const V = H - 44, s = Math.max(W / b.naturalWidth, V / b.naturalHeight), w = b.naturalWidth * s, h = b.naturalHeight * s, y = o.ring ? Math.min(0, Math.max(V - h, Y - h * o.ring)) : (V - h) * .4; c.drawImage(b, (W - w) / 2, y, w, h); if (y + h < H) { c.save(); c.translate(0, 2 * (y + h)); c.scale(1, -1); c.drawImage(b, (W - w) / 2, y, w, h); c.restore(); } }
-    if (r.dim > .02) { c.globalAlpha = .22 * r.dim; c.fillStyle = '#2a1650'; c.fillRect(-W, -H, W * 3, H * 3); c.globalAlpha = 1; }
+    if (r.dim > .02) { c.globalAlpha = .5 * r.dim; c.fillStyle = '#2a1650'; c.fillRect(-W, -H, W * 3, H * 3); c.globalAlpha = 1; }
     const act = r.play && r.acts[r.act], front = act ? [1 - act.a, act.a] : [1, 0]; 
     for (const f of F) { const s = 1 + f.y / B * .5; c.globalAlpha = .3 * f.a; c.fillStyle = '#3a2450'; c.beginPath(); c.ellipse(f.x, Y + B * .01, B * .23 * Math.max(.4, s), B * .05 * Math.max(.4, s), 0, 0, 7); c.fill(); c.globalAlpha = 1; }
-    for (const e of r.fx) if (e.k === 'floor') { const p = e.t / e.l; c.globalAlpha = .3 * (1 - p); c.strokeStyle = e.col; c.lineWidth = B * .06 * (1 - p) + 2; c.beginPath(); c.ellipse(e.x, e.y, e.z * p, e.z * p * .26, 0, 0, 7); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
+    for (const e of r.fx) if (e.k === 'floor') { const p = e.t / e.l; c.globalAlpha = 1 - p; c.strokeStyle = e.col; c.lineWidth = B * .06 * (1 - p) + 2; c.beginPath(); c.ellipse(e.x, e.y, e.z * p, e.z * p * .26, 0, 0, 7); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }
+    for (const e of r.fx) if (e.k === 'rays') fxRays(c, e.n, e.col, e.x, e.y, e.z, e.t / e.l);
     for (const n of front) { const f = F[n], hu = r.t - f.hurt, dg = r.t - f.dodge; let x = f.x, y = Y + f.y, keep = f.rot;
       if (hu < .34) { const p = hu / .34; x -= f.dir * B * .07 * f.push * Math.sin(Math.PI * Math.min(1, p * 1.2)); f.rot = -f.dir * .09 * f.push * (1 - p); } if (dg < .5) { const p = Math.sin(Math.PI * dg / .5); x -= f.dir * B * .34 * p; y -= B * .1 * p; f.rot = -f.dir * .12 * p; figure(f, f.x, Y, .25 * p); }
       if (f.circle > .02) arfCircle(c, f.x, Y, B * .5, f.col, f.circle * Math.min(1, r.at * 4), r.real); if (f.glow > .02) glowDot(x, y - B * .5, B * .75, f.col, .5 * f.glow); if (f.win) glowDot(x, y - B * .5, B * .95, '#ffd86a', .55); if (f.aura && r.t - f.aura[0] < 1.6) glowDot(x, y - B * .45, B * .7, f.aura[1], .5 * (1 - (r.t - f.aura[0]) / 1.6));
       f.ghosts.push([x, y]); if (f.ghosts.length > 7) f.ghosts.shift(); if (f.run) for (const [g, al] of [[0, .12], [3, .24]]) if (f.ghosts[g] && Math.abs(f.ghosts[g][0] - x) > 8) figure(f, ...f.ghosts[g], al);
-      figure(f, x, y, f.a); if (hu < .13) { c.save(); c.globalCompositeOperation = 'lighter'; figure(f, x, y, .2 * (1 - hu / .13)); c.restore(); } f.rot = keep;
+      figure(f, x, y, f.a); if (hu < .13) { c.save(); c.globalCompositeOperation = 'lighter'; figure(f, x, y, .6 * (1 - hu / .13)); c.restore(); } f.rot = keep;
       if (r.t - f.block < .45) { const p = (r.t - f.block) / .45; c.globalAlpha = (1 - p) * .85; c.lineWidth = B * .035; c.strokeStyle = '#ffe9a0'; c.beginPath(); c.ellipse(x + f.dir * B * .3, y - B * .5, B * .14, B * .46, 0, -1.4, 1.4, f.dir < 0); c.stroke(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
       if (r.t - f.stun < 1.3) for (let s = 0; s < 3; s++) { const an = r.real * 5 + s * 2.1; arfStar(c, x + Math.cos(an) * B * .16, y - B * .98 + Math.sin(an) * B * .035, B * .035, '#ffe25a'); } }
     for (const e of r.fx) { if (e.t < 0) continue; const p = e.t / e.l;
       if (e.k === 'dot') { c.globalAlpha = 1 - p; c.fillStyle = e.col; c.beginPath(); c.arc(e.x, e.y, e.z * (1 - p * .5), 0, 7); c.fill(); }
       else if (e.k === 'puff') { c.globalAlpha = .5 * (1 - p); c.fillStyle = '#fff4dc'; c.beginPath(); c.arc(e.x, e.y, e.z * (.6 + p), 0, 7); c.fill(); }
-      else if (e.k === 'star') { const z = e.z * (.7 + .5 * arfEase(p * 2)); c.globalAlpha = FX_SOFT * (p < .4 ? 1 : (1 - p) / .6); c.save(); c.translate(e.x, e.y); c.rotate(e.an); arfPic(c, 3, e.col, -z, -z, z * 2, z * 2); c.restore(); }
+      else if (e.k === 'star') { const z = e.z * (.7 + .5 * arfEase(p * 2)); c.globalAlpha = p < .4 ? 1 : (1 - p) / .6; c.save(); c.translate(e.x, e.y); c.rotate(e.an); arfPic(c, 3, e.col, -z, -z, z * 2, z * 2); c.restore(); }
       else if (e.k === 'ring') { c.globalAlpha = 1 - p; c.strokeStyle = e.col; c.lineWidth = B * .03 * (1 - p) + 1; c.beginPath(); c.arc(e.x, e.y, e.z * (.25 + p * .8), 0, 7); c.stroke(); }
       else if (e.k === 'cut') { const z = e.z * (.85 + p * .4); c.save(); c.translate(e.x, e.y); c.scale(e.dir, e.up); c.rotate(-.5 + p * .9); c.globalAlpha = p < .5 ? 1 : (1 - p) * 2; arfPic(c, 4, e.col, -z, -z, z * 2, z * 2); c.restore(); }
-      else if (e.k === 'pillar') { const zz = e.z * (2.2 + p * 1.3); c.globalAlpha = .6 * (1 - p); arfPic(c, 5, e.col, e.x - zz / 2, e.y - zz * .66, zz, zz); const w = e.z * (1 - p * .5); c.globalAlpha = .35 * (1 - p); c.drawImage(arfGlow(e.col), e.x - w, e.y - B * 2, w * 2, B * 2.35); c.drawImage(arfGlow('#ffffff'), e.x - w * .4, e.y - B * 1.8, w * .8, B * 2.1); }
+      else if (e.k === 'pillar') { const zz = e.z * (2.2 + p * 1.3); c.globalAlpha = 1 - p; arfPic(c, 5, e.col, e.x - zz / 2, e.y - zz * .66, zz, zz); const w = e.z * (1 - p * .5); c.globalAlpha = 1 - p; c.drawImage(arfGlow(e.col), e.x - w, e.y - B * 2, w * 2, B * 2.35); c.drawImage(arfGlow('#ffffff'), e.x - w * .4, e.y - B * 1.8, w * .8, B * 2.1); }
       else if (e.k === 'bolt') { const x = e.x + (e.tx - e.x) * p, y = e.y + (e.ty - e.y) * p - Math.sin(p * Math.PI) * B * .1; glowDot(x, y, B * .1, e.col, .95); glowDot(x - (e.tx - e.x) * .06, y, B * .06, '#ffffff', .8); }
       else if (e.k === 'shot') { const x = e.x + (e.tx - e.x) * p, y = e.y + (e.ty - e.y) * p, an = Math.atan2(e.ty - e.y, e.tx - e.x); c.globalAlpha = 1; glowDot(x, y, e.w * .7, e.a.col, .55); c.globalAlpha = Math.min(1, p * 6); c.save(); c.translate(x, y); c.rotate(an); if (Math.cos(an) < 0) c.scale(1, -1); const z = e.w * (e.a.cls === 'archer' ? 1.7 : 1.9); arfPic(c, { archer: 2, caster: 1, summoner: 0 }[e.a.cls] ?? 1, e.a.col, -z * .82, -z * .47, z, z); c.restore(); }
       c.globalAlpha = 1; }
@@ -147,9 +149,12 @@ function arfStar(c, x, y, z, col) { c.fillStyle = col; c.strokeStyle = '#8a5a10'
 function arfCircle(c, x, y, z, col, al, t) { c.save(); c.translate(x, y); c.scale(1, .28); c.rotate(t * .9); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = z * .05; c.beginPath(); c.arc(0, 0, z, 0, 7); c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = z * .018; c.beginPath(); c.arc(0, 0, z, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, z * .72, 0, 7); c.stroke(); for (const s of [0, 1]) { c.beginPath(); for (let i = 0; i < 3; i++) { const a = i * 2.094 + s * 1.047; c.lineTo(Math.cos(a) * z * .72, Math.sin(a) * z * .72); } c.closePath(); c.stroke(); } c.restore(); }
 // One of the six painted pieces of magic (arena-fx, build-arenafx.py) in the colour of its hero: dark grey = a deep tone, white stays white. Dyed once a colour.
 const arfTints = new Map();
+// Light behind a figure that was struck (2027-01-01, user: "ours is 2D, without rays and flashes it is simply boring; more of them, not less"): the sunburst or the whirl of feathers opens, turns a little and fades. It lies BEHIND, so nobody disappears in it.
+const ARF_BIG = { archer: 7, summoner: 7 };
+function fxRays(c, n, col, x, y, z, p) { if (p < 0 || p > 1) return; const s = z * (.45 + .75 * arfEase(Math.min(1, p * 2.2))); c.save(); c.globalAlpha *= p < .25 ? p * 4 : 1 - (p - .25) / .75; c.translate(x, y); c.rotate((n === 7 ? 2.4 : .5) * p); arfPic(c, n, col, -s, -s, s * 2, s * 2); c.restore(); }
 function arfPic(c, n, col, x, y, w, h) {
   const im = artBitmap('arena-fx'); if (!im?.naturalWidth) return; const key = n + col; let v = arfTints.get(key);
-  if (!v) { if (arfTints.size > 18) arfTints.clear(); const z = im.naturalWidth / 3, q = 600; v = document.createElement('canvas'); v.width = v.height = q; const t = v.getContext('2d', { willReadFrequently: true }); t.imageSmoothingQuality = 'high'; t.drawImage(im, n % 3 * z, (n > 2 ? 1 : 0) * z, z, z, 0, 0, q, q); const d = t.getImageData(0, 0, q, q), a = d.data, C = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
+  if (!v) { if (arfTints.size > 26) arfTints.clear(); const z = im.naturalWidth / 3, q = 600; v = document.createElement('canvas'); v.width = v.height = q; const t = v.getContext('2d', { willReadFrequently: true }); t.imageSmoothingQuality = 'high'; t.drawImage(im, n % 3 * z, Math.floor(n / 3) * z, z, z, 0, 0, q, q); const d = t.getImageData(0, 0, q, q), a = d.data, C = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
     for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const L = a[i] / 255, k = Math.min(1, L / .8), m = Math.max(0, (L - .8) / .2) ** 1.2; for (let j = 0; j < 3; j++) { const deep = C[j] * (.42 + .58 * k * k); a[i + j] = deep + (255 - deep) * m; } } t.putImageData(d, 0, 0); arfTints.set(key, v); }
   c.drawImage(v, x, y, w, h);
 }

@@ -72,7 +72,7 @@ const Trek = {
     for(const e of g.booms){const before=e.t,burst=e.boss?1.2:.4;e.t+=dt;
       // While it shakes, small blasts break out all over it; then one great burst throws burning pieces everywhere.
       if(e.t<burst&&Math.floor(e.t/.1)!==Math.floor(before/.1)){g.blasts.push({x:e.x+(Math.random()-.5)*(e.boss?.9:.5),z:e.z+(Math.random()-.5)*.05,life:.35,lift:20+Math.random()*(e.boss?150:90)});g.shake=Math.max(g.shake,.16)}
-      if(before<burst&&e.t>=burst){g.blasts.push({x:e.x,z:e.z,life:.6,big:true});g.shake=e.boss?.7:.4;g.whiteout=e.boss?.15:.06;
+      if(before<burst&&e.t>=burst){g.blasts.push({x:e.x,z:e.z,life:.6,big:true});g.shake=e.boss?.7:.4;g.whiteout=e.boss?.55:.25;
         for(let i=0;i<(e.boss?46:20);i++){const a=Math.random()*6.283,v=.5+Math.random()*1.4;g.debris.push({x:e.x,z:e.z,h:40+Math.random()*60,vx:Math.cos(a)*v,vz:Math.sin(a)*v*.16,vh:120+Math.random()*260,life:.9+Math.random()*.7,hot:i%3})}
         if(e.boss)this.chest(g,e.x,e.z,3,this.bossChest)}}
     for(const p of g.debris){p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.vh-=520*dt;p.h+=p.vh*dt;if(p.h<0){p.h=0;p.vh*=-.35;p.vx*=.5;p.vz*=.5}}

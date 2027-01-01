@@ -31,7 +31,7 @@ function cloudEnemy(g){const r=g.cloudRun,L=WonderScale.levelFor(stats().power||
 // The least health the defender may have now: it falls along the fight clock from where it started (manual and Auto).
 function cloudFloor(g){const r=g.cloudRun,a=g.crawl;if(!r||!a||!g.enemy)return 0;const t=a.roomTime-(a.engagedAt??a.roomTime);return Math.max(0,r.frac*(1-t/r.secs))*g.enemy.maxhp}
 function drawCloudDefender(c,g){const id=cloudDefId(g.cloudRun.slot),[w,h]=CLOUD_DEF_BOX[id]||[360,340],t=motionAllowed()?g.clock||0:0;
- c.save();c.shadowColor=g.enemy.color;c.shadowBlur=8;c.translate(520,290);c.scale(1+Math.sin(t*2.1)*.016,1+Math.sin(t*2.1+.5)*.012);c.translate(-520,-290);
+ c.save();c.shadowColor=g.flash>0?'#fff3ba':g.enemy.color;c.shadowBlur=g.flash>0?22:8;c.translate(520,290);c.scale(1+Math.sin(t*2.1)*.016,1+Math.sin(t*2.1+.5)*.012);c.translate(-520,-290);
  const ok=drawArtSprite(c,'cloud-def-'+id,520,292,w,h);c.restore();return ok}
 const CLOUD_ECHO=.5;// joining a defender others have beaten: half its health
 // Start (or come back to) the fight with a defender.

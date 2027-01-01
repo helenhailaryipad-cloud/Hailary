@@ -340,7 +340,7 @@ function drawRallyDown(c, g, h, left) {
 function drawRallyBoss(c, g) {
   const im = artBitmap('rally-levi'), t = motionAllowed() ? g.clock || 0 : 0; if (!im?.naturalWidth) return false; const Z = im.naturalHeight, B = CRW_SHEET['rally-levi'], s = 300 / (B[3] / 1200 * Z), bite = t - (g.ryBite ?? -9), cell = bite < .5 ? 2 : g.telegraph > 0 || g.enemyCD < .5 ? 1 : 0;
   const fx = (B[0] + B[2] / 2) / 1200 * Z * s, fy = (B[1] + B[3]) / 1200 * Z * s, push = bite < .5 ? -46 * Math.sin(Math.PI * bite / .5) : 0;
-  c.save(); c.shadowColor = '#cfeaff'; c.shadowBlur = 8; c.translate(528 + push, 306); c.scale(1, 1 + Math.sin(t * 1.9) * .012); softImage(c, im, cell * Z, 0, Z, Z, -fx, -fy, Z * s, Z * s); c.restore(); return true;
+  c.save(); c.shadowColor = g.flash > 0 ? '#fff' : '#cfeaff'; c.shadowBlur = 8; c.translate(528 + push, 306); c.scale(1, 1 + Math.sin(t * 1.9) * .012); softImage(c, im, cell * Z, 0, Z, Z, -fx, -fy, Z * s, Z * s); c.restore(); return true;
 }
 // Home icon line and the Day Plan count
 function rallyHomeTime() { const R = SkyRally, now = Date.now(), a = R.live(now); if (a && ['rally', 'fight'].includes(R.phase(S, a, now))) return 'Live'; const n = R.next(now); return n ? ryLocal(n.start) : ''; }
