@@ -78,6 +78,7 @@ vm.runInContext(fs.readFileSync('src/apparel.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/store.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/powerhall.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/upall.js','utf8'),context);
+vm.runInContext(fs.readFileSync('src/synthhub.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/treasure.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/levelrace.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/defenselobby.js','utf8'),context);
@@ -2266,7 +2267,7 @@ vm.runInContext(`
  if(r.buyContest(S,'chest3')||!r.buyContest(S,'wish')||r.contestState(S).medals!==35||!valid(JSON.parse(JSON.stringify(S))))throw Error('Badger’s Armory');
  for(const bad of [{medals:-1},{runs:3},{day:'x'},{best:1.5}])if(valid({...S,contest:{...S.contest,...bad}}))throw Error('Invalid contest accepted '+JSON.stringify(bad));
  // Screens: Gameplay > Sky Contest > Totem War lobby, fight, result, shop, and back.
- S=defaults();openScreen('cityGameplay');playSection=4;cityGameplay();if(!$('#main').innerHTML.includes('Totem War')||!$('#main').innerHTML.includes('gp-banner'))throw Error('Sky Contest list');
+ S=defaults();openScreen('cityGameplay');playSection=4;cityGameplay();if(!$('#main').innerHTML.includes('Totem War')||!$('#main').innerHTML.includes('gp-door'))throw Error('Sky Contest list');
  contestGo('War');let html=$('#main').innerHTML;if(!html.includes('lby-war')||!html.includes('warPick(2)')||!html.includes('contestEnter()'))throw Error('Lobby');
  warPick(2);contestEnter();if(contestPage!=='Fight'||warGame.faction!==2||!warPaid||!$('#main').innerHTML.includes('tw-goto'))throw Error('Enter');
  warSend(0);if(r.warHero(warGame).order!==0)throw Error('Send Reina');warSend(-1);if(r.warHero(warGame).order!==null)throw Error('Auto');
@@ -2737,6 +2738,16 @@ vm.runInContext(`{
  if(!(r.stats(S).power>p0*1.2)||Math.abs(u.gain-(r.stats(S).power-p0))>1||S.gold<g0*.25-1)throw Error('Upgrade all raises power and keeps a quarter of the gold');
  if(!['Gear','Gems','Awaken','Enhance','Companions'].every(n=>u.out.some(x=>x.name===n)))throw Error('Upgrade all covers '+u.out.map(x=>x.name));if(r.bagCount(S,'enchantScroll')!==3||r.bagCount(S,'ascendShard')!==9)throw Error('What needs a choice or is rare stays');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save after Upgrade all');S=keep;
+}`,context);
+vm.runInContext(`{
+ // Synthesize: one list of what can be joined now, "Make all" makes only what needs no choice
+ const r=WonderGear,keep=S;S=defaults();S.xp=WonderProgress.xpAt(300);S.gold=400000;citySynth();if(!$('#main').innerHTML.includes('come here by themselves'))throw Error('Synthesize of a new hero');
+ r.bagAdd(S,'gemR1',10);r.bagAdd(S,'gemS2',2);S.petSpares={};r.familiars.filter(p=>p.rarity==='Common').slice(0,2).forEach(p=>{S.petSpares[p.id]=3});
+ for(let i=0;i<6;i++){const g=CompUp.make(S,'elf',4,1,i);CompUp.addPiece(S,g);CompUp.equip(S,g.u)}for(let k=0;k<4;k++)CompUp.addPiece(S,CompUp.make(S,'elf',3,0,k));const fine=CompUp.make(S,'elf',5,1,0);CompUp.addPiece(S,fine);CompUp.addPiece(S,CompUp.make(S,'elf',5,1,1));CompUp.addPiece(S,CompUp.make(S,'elf',5,1,2));
+ const L=SynthHub.list(S),by=id=>L.find(e=>e.id===id);if(!by('gR1').ok||by('gS2').ok||!by('c-elf-3-0').ok||!by('pRare').ok||by('c-elf-5-1')||L.findIndex(e=>!e.ok)<L.filter(e=>e.ok).length)throw Error('Synthesize list, ready ones first');
+ if(!Marks.synth())throw Error('Synthesize calls');syId='gR1';syMake();if(r.bagCount(S,'gemR2')!==1||r.bagCount(S,'gemR1')!==7)throw Error('Make one');syAll();
+ if(r.bagCount(S,'gemR3')!==1||r.bagCount(S,'gemR1')!==1||r.bagCount(S,'gemS2')!==2||S.petSpares[r.familiars.find(p=>p.rarity==='Common').id]!==3||!CompUp.state(S).bag.some(p=>p.u===fine.u)||!CompUp.state(S).bag.some(p=>p.t===3&&p.q===1))throw Error('Make all: gems and weaker companion pieces, never pets or better pieces');
+ if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Save after Synthesize');S=keep;
 }`,context);
 console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost once.');
 // QA sweep (2026-12-03): a stored save must survive the page load. valid() runs at the top of app.js, before ARCADE and

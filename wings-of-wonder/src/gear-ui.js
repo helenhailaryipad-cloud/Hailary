@@ -740,7 +740,6 @@ function galaRules(){howPop('Festival',[[sumIcon(4),'Call in the Meadow','Every 
 // ---- Sky Contest: Totem War (rules: WonderGear.war*). Gameplay > Sky Contest lists the modes; this room has the
 // lobby, the fight and the Badger’s Armory. ------------------------------------------------------------------------------
 let contestPage='War',warFaction=0,warGame=null,warPaid=false,warTimer=0,warFast=false;
-const contestModes=[['Star Duel','One against one','#4f8fe0','guardian-t9','Duel'],['Totem War','Three teams, three totems','#3f9a62','guardian-t12',true],['Storm Brawl','Everyone for themselves','#d0553a','guardian-t20','Brawl'],['Shadow Hunt','A new beast every week','#7a55d0','guardian-t27','Hunt']];
 function warArtVars(){const root=document.documentElement;if(!root?.style?.setProperty||root.style.getPropertyValue('--war-icons'))return;root.style.setProperty('--war-icons','url("'+artPath('comp-war-icons')+'")')}
 // 0-2 totems (Ember, Tide, Gale), 3 medal, 4-6 emblems, 7 crown
 const warIcon=n=>'<i class="war-ico" style="background-position:'+(n%4)/3*100+'% '+Math.floor(n/4)*100+'%"></i>';
@@ -749,7 +748,9 @@ function contestLeave(){warStop();if(typeof brawlStop==='function')brawlStop();i
 // Red dot on a Sky Contest card: rewarded fights or hunts left today, or a damage reward to claim.
 function contestDue(open){try{if(open==='Brawl')return Brawl.due(S);if(open==='Hunt')return Hunt.due(S);if(open===true)return WonderGear.contestState(S).runs<WonderGear.warRules.daily}catch{}return false}
 function contestList(){
- return '<div class="sky-list">'+contestModes.map(([name,note,color,art,open])=>`<button class="sky-mode ${open?'':'soon'}" style="--tone:${color}" onclick="${open?(open==='Duel'?"duelGo('Qualification')":open===true?"contestGo('War')":"contestGo('"+open+"')"):"toast('"+name+" is not open yet.')"}">${denPlain}<b>${name}</b><small>${note}</small><em>${open==='Duel'?({qual:'Qualification now',group:'Group stage today',peak:'Peak Game today'}[WonderGear.duelState(S).stage]||'Next season '+duelDate(WonderGear.duelState(S).start+WonderGear.duelRules.period*864e5)):open==='Brawl'?Brawl.state(S).runs+'/'+Brawl.daily+' today':open==='Hunt'?Hunt.left(Hunt.state(S))+' hunts left today':open?WonderGear.contestState(S).runs+'/'+WonderGear.warRules.daily+' today':'Coming later'}</em>${bossArtMarkup(art)}${contestDue(open)?'<i class="sky-dot"></i>':''}</button>`).join('')+'</div>';
+ const d=WonderGear.duelState(S),day=864e5,wait=Math.max(1,Math.ceil((d.start+WonderGear.duelRules.period*day-Date.now())/day)),w=WonderGear;
+ return gpDoors([['rally-terrace','Star Duel',{qual:'Qualification now',group:'Group stage today',peak:'Peak Game today'}[d.stage]||'Again in '+wait+(wait===1?' day':' days'),"duelGo('Qualification')",'','arena-fig-2'],['comp-war-field','Totem War',Math.max(0,w.warRules.daily-w.contestState(S).runs)+' of '+w.warRules.daily+' today',"contestGo('War')",'','arena-fig-3'],
+  ['brawl-arena','Storm Brawl',Math.max(0,Brawl.daily-Brawl.state(S).runs)+' of '+Brawl.daily+' today',"contestGo('Brawl')",'','arena-fig-5'],['hunt-lair','Shadow Hunt',Hunt.left(Hunt.state(S))+' today',"contestGo('Hunt')",'',Hunt.boss(Hunt.week(Date.now())).art]]);
 }
 function warRulesShow(){const w=WonderGear.warRules,wi=n=>(warArtVars(),warIcon(n).replace('style="','style="width:56px;'));howPop('Totem War',[[howPic('comp-war-field','cover'),'Three factions',w.team+' each, '+w.length/60+' minutes, all auto.'],[wi(1),'Hold the totems','Each one adds '+Math.round(w.flag*100)+'% to your points.'],[wi(3),'Earn medals','Quests and the final ranking pay.']],'Tap a totem to send '+esc(heroNm())+' · '+w.daily+' rewarded fights a day.')}
 function warPrizes(items){return Object.entries(items).map(([id,n])=>'<span class="bag-gain" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b></span>').join('')}
@@ -1906,13 +1907,10 @@ const playSections=['Material','Challenge','Team Dungeon','Arena','Sky Contest']
 const playMaterials=['Mount Dungeon','Wings','Starforge','Elf Dungeon'];
 const mountTiers=[['Meadow',300],['Clouds',330],['Storm',360],['Starlight',380]];
 let playSection=0,playMaterial=0,playTier=3;
-// Gameplay -> Challenge: the chapter map and the mini games (it held one lone Mini Games button)
-// Treasure Gallop (gallop.js) stands with them: the dungeon she rides through herself
-function tglCard(){tglVars();const u=Unlocks.get('gallop'),ok=Unlocks.open(S,u),n=Gallop.left(S);return `<button class="td2-card${ok?'':' locked'}" style="--td2:url('${artPath('chh-meadow')}')" onclick="gallopOpen('cityGameplay')">${denPlain}<span><b>Treasure Gallop</b><small>${Gallop.waits(S)?(Gallop.waits(S)==='boss'?'The boss waits for you':'The last chest waits for you'):n+(n===1?' ride':' rides')+' left today'}</small></span>${tglChest(1,true,true,'td')}${ok?'':`<em class="td2-lock">${wico('lock')} Lv. ${u.lv}</em>`}</button>`}
-function challengeCards(){
- const n=S.exploreCleared||0,card=(art,name,line,js)=>`<button class="td2-card" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span></button>`,g=typeof ARCADE!=='undefined'&&MINI_GAMES.find(x=>x[0]===ARCADE.game(ARCADE.slot()));
- return `<div class="td2-list">${card('challenge-bg-'+(typeof Challenge!=='undefined'?Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id:'blossom'),'Chapter map','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')")}${tglCard()}${card('comp-minigames-icon','Mini Games',g?'Event now: '+esc(g[2]):'Play and win',"go('games')")}</div>`;
-}
+// The doors of Gameplay (2027-01-01): Challenge, Team and Contest are the places themselves, side by side over the whole window, and whoever waits there; a name, how many are left today, nothing else.
+// list = [background, name, line, js, id on the Level road, who stands there]
+function gpDoors(list){return list.map(([art,name,line,js,id,who])=>{const u=id&&typeof Unlocks!=='undefined'&&Unlocks.get(id),shut=u&&!Unlocks.open(S,u);return `<button class="gp-door${shut?' shut':''}" style="--dr:url('${artPath(art)}')" onclick="${js}">${denPlain}${who?`<img src="${artPath(who)}" alt="">`:''}<b>${name}</b><small>${shut?wico('lock')+' Lv. '+u.lv:line}</small></button>`}).join('')}
+function challengeCards(){const n=S.exploreCleared||0,w=Gallop.waits(S);return gpDoors([['challenge-bg-'+Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id,'Challenge','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')",'',exploreBosses[n%9]],['gallop-hub','Treasure Gallop',w?(w==='boss'?'The boss waits':'A chest waits'):Gallop.left(S)+' today',"gallopOpen('cityGameplay')",'gallop',stgFoeArt(tglFoeId())]])}
 function cityGameplay(){
  const name=playSections[playSection],material=playMaterials[playMaterial];
  const mount=playSection===0 && playMaterial===0;
@@ -1921,11 +1919,10 @@ function cityGameplay(){
  const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
  const tiers=mountTiers.map(([tier,level],i)=>`<button class="gp-tier" aria-pressed="${playTier===i}" onclick="playTier=${i};cityGameplay()">${artImage('hud-combat','')}<span><b>Mount Dungeon (${tier})</b><small>Unlocks at Lv. ${level}</small></span><i aria-label="Three star slots">☆☆☆</i></button>`).join('');
  const mountPanel=`<div class="gp-tiers">${tiers}</div><div class="gp-rewards"><b>Recommended Level: ${mountTiers[playTier][1]}</b><small>Clear with 3 stars to unlock 2× Sweep.</small><div>${dailyTokens(['hud-pet','hud-gift','ui-prism','hud-pass'])}</div></div><div class="gp-actions"><button onclick="go('cityDaily');dailyOpen(4)">Auto Sweep</button><button disabled>Dungeon Raid<br><small>Free</small></button><button disabled>Double Sweep<br><small>500 crystals</small></button></div>`;
- const destinations=[null,['Mini Games','games'],['EXP Forest','expLobby'],null,null];
- const dest=destinations[playSection];
  if(playSection===0&&matPick!=='realms'&&typeof matDunRoom==='function'){$('#main').innerHTML=`<section class="companion-room spirit-room gp-room md-on">${matDunRoom(`<nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav>`)}</section>`;return}
  if(playSection===3&&typeof ladderRoom==='function'){ladderRoom(`<nav class="spirit-nav">${nav(playSections,playSection,'playSection')}</nav>`);return}
- const scene=playSection===0?`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList():playSection===1?challengeCards():playSection===4?contestList():playSection===2&&typeof teamDungeonList==='function'?teamDungeonList():`<div class="gp-empty">${artImage(['hud-pet','hud-combat','hud-gear','hud-combat','hud-rank'][playSection],'')}${dest?`<button class="spirit-gold" onclick="go('${dest[1]}')">${dest[0]}</button>`:''}</div>`;
+ if([1,2,4].includes(playSection)){$('#main').innerHTML=`<section class="gfl-room gp-all"><div class="gp-doors">${[challengeCards,teamDungeonList,contestList][[1,2,4].indexOf(playSection)]()}</div><button data-back aria-label="Back to city" onclick="go('home')">‹</button><div class="gfl-foot"><div class="gfl-bar">${nav(playSections,playSection,'playSection')}</div></div></section>`;return}
+ const scene=`<div class="md-strip in-realms">${matStrip('realms',level(),1)}</div>`+realmsList();
  $('#main').innerHTML=`<section class="companion-room spirit-room gp-room"><div class="satchel-top"><strong>${name}</strong>${[['gold',S.gold],['pearl',S.pearls||0],['prism',S.scales]].map(([id,n])=>'<span>'+uiIcon(id)+fmt(n)+'</span>').join('')}</div><div class="gp-banner"><h2>${title}</h2>${playSection===0?'<small>Eight daily dungeons, each gives its own treasure</small>':''}</div><div class="gp-content">${scene}</div><div class="companion-modes"></div><nav class="spirit-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${nav(playSections,playSection,'playSection')}</nav></section>`;
 }
 
@@ -3074,26 +3071,6 @@ function updateIsleArena(){
  if(done)isleResult(r);
 }
 
-
-// Synthesize hub (2026-12-08, user: "Synthesize and Gear Crafting are the same; keep crafting, synthesis is something else"):
-// Gear Crafting stays the equipment ladder (Bag bar); Synthesize is the place for every "3 / 6 of one into one of the next" recipe:
-// gems, pet copies, companion gear and titan runes. Each card opens that system's own synthesis page.
-function synthHubRows(){
- const spares=Object.values(S.petSpares||{}).reduce((a,n)=>a+(Number.isInteger(n)?n:0),0);
- let comp=false;try{comp=typeof CompUp!=='undefined'&&CompUp.synthOptions(S).some(o=>o.n>=3)}catch{}
- return [
-  ['forge-gemR1','Gems','Three gems of one level make one of the next level.',typeof Marks!=='undefined'&&Marks.gemSynth(),"gmKind=gmKind||'R';forgeGo('Gem','Synthesize')"],
-  ['forge-petTreat','Pet copies','Six spare copies of one rarity make a random pet of the next.',spares>=6,"petOpen('Synthesize')"],
-  ['forge-compStone','Companion gear','Three pieces of one tier and quality make one of the next quality.',comp,"companionKeyNext='mount';go('cityCompanion');setTimeout(()=>{try{cuSynthPop('mount')}catch(e){}},80)"],
-  ['forge-titanKey','Titan runes','Stones of one quality merge into a finer rune.',typeof Titans!=='undefined'&&typeof tiSynDue==='function'&&tiSynDue(),"titanOpen('synth','home')"]
- ];
-}
-function citySynth(){
- const rows=synthHubRows();
- $('#main').innerHTML=`<section class="sy-room"><div class="sy-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><h2>Synthesize</h2></div>
- <p class="sy-lead">Merge spare things into finer ones. Equipment is made in <b>Gear Crafting</b> (Bag bar).</p>
- <div class="sy-grid">${rows.map(([ic,n,t,dot,go])=>`<button class="sy-card" onclick="${go}">${denPlain}${bagIcon(ic.replace(/^forge-/,''))}<b>${n}</b><span>${t}</span>${dot?'<i class="sy-dot"></i>':''}</button>`).join('')}</div></section>`;
-}
 
 /* World Map (2026-12-08, user photos of the reference's World Map: "it changes nothing, it is just where she stands: to be
    away from other players, or if the colour of the place is too bright"). The place pill at the top right of the home screen

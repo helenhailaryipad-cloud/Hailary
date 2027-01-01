@@ -8,7 +8,7 @@ const UpAll = {
   list: [
     ['Gear Crafting', 'better pieces', () => { const n = gearBetter(); if (n) autoEquipBest(); return n; }, "go('cityBag')"],
     ['Devour', 'pieces eaten', () => { const ids = devourFood(); if (ids.length) WonderGear.devourGear(S, ids); return ids.length; }],
-    ['Gems', 'gems set', () => Gems.quickAll(S)],
+    ['Gems', 'gems set', () => { let n = Gems.quickAll(S); for (const g of WonderGear.gemKinds) Gems.synthAll(S, g.k); return n + Gems.quickAll(S); }],
     ['Set Forge', 'pieces forged', () => UpAll.slots(x => { const i = Forge.level(S, x); return i < Forge.sets.length && Forge.forge(S, x, i); })],
     ['Awaken', 'steps', () => UpAll.low(WonderGear.slots.map(x => x.id), x => Forge.awakened(S, x), x => Forge.awaken(S, x))],
     ['Pet Feeding', 'levels', () => UpAll.held('petTreat') ? 0 : UpAll.low(WonderGear.petTeam(S).slice(0, 3).filter(Boolean), id => WonderGear.petLevel(S, id), id => WonderGear.trainPet(S, id)?.ok)],
@@ -45,7 +45,9 @@ const UpAll = {
       }
       if (key !== 'back') n += UpAll.again(() => CompUp.tierUp(S, key), 20);
       for (let i = 0; i < 3; i++) CompUp.useCharm(S, key, i, 999);
-      CompUp.fastEquip(S, key); n += UpAll.low(CompUp.worn(S, key).filter(Boolean), p => p.e, p => CompUp.enhance(S, p.u, 1));
+      CompUp.fastEquip(S, key);
+      if (typeof SynthHub !== 'undefined' && UpAll.again(() => { const e = SynthHub.comp(S).find(o => o.k === key && o.n >= CompUp.synthNeed); return e && SynthHub.one(S, { ...e, t: 'comp', tier: e.t, ok: true }); }, 99)) CompUp.fastEquip(S, key);
+      n += UpAll.low(CompUp.worn(S, key).filter(Boolean), p => p.e, p => CompUp.enhance(S, p.u, 1));
     }
     return n;
   },

@@ -85,34 +85,30 @@ function mirageOpen(tab, from) { mirTab = tab || 'run'; mirFrom = from || (scree
 function mirBack() { mirStop(); mirPlay = null; const f = mirFrom || 'cityGameplay'; mirFrom = ''; if (f === 'cityGameplay') { go('cityGameplay'); playSection = 2; cityGameplay(); } else go(f); }
 function mirStop() { if (mirTimer) { clearInterval(mirTimer); mirTimer = 0; } }
 function mirIco(k) { if (typeof vowArtVars === 'function') vowArtVars(); return vwIco(k, 'tm-ico'); }
-function mirTile(id, n) { const pic = id === 'mirShard' ? `<img src="${artPath('forge-mirShard')}" alt="">` : mirIco('rose'); const name = id === 'mirShard' ? 'Mirage Shard' : 'Star Candy';
-  return `<button class="tm-tile" onclick="${id === 'mirShard' ? "bagOpen('i:mirShard')" : "toast('" + name + "' + ' · Two Wings gift pouch')"}" aria-label="${name}">${denPlain}${pic}<b>${n}</b></button>`; }
-function mirHeroPic() { try { return reinaWorldLookPath(); } catch { return artPath('title-archer'); } }
-function mirMateFig(id) { const men = [1, 3, 5, 7], women = [2, 4, 6, 8], f = WonderGear.socialById[id], list = f?.sex === 'f' ? women : men; return artPath('arena-fig-' + list[Math.floor(Mirage.hash('fig' + id) * 4)]); }
+function mirVows() { if (typeof vowArtVars === 'function') vowArtVars(); }
+const mirTeamOf = m => [{ name: m?.name || '', male: m?.sex !== 'f' }];
+// The page is the place of the fight (2027-01-01, like the EXP Forest): she and her partner stand before the beast of the day, below them only faces to choose from and one button
 function showMirage() {
   if (mirPlay) return mirFightView();
-  const lv = level(), v = Mirage.read(S), m = Mirage.mate(S, mirFolk()), hearts = m ? mirHearts(m.id) : 0, ch = m ? Mirage.tune(S, m.id, hearts) : 0, left = Mirage.left(S), cost = Mirage.buyCost(S);
-  const top = `<div class="tm-top"><button class="tm-back" data-back aria-label="Back" onclick="mirBack()">‹</button><b class="tm-ribbon">Twin Mirage</b><span class="tm-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span><button class="tm-help" onclick="mirRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const tabs = `<div class="tm-tabs"><button class="${mirTab === 'run' ? 'on' : ''}" onclick="mirTab='run';showMirage()">${denPlain}Team Challenge${left ? '<i class="tm-dot"></i>' : ''}</button><button class="${mirTab === 'sync' ? 'on' : ''}" onclick="mirTab='sync';showMirage()">${denPlain}Heart Sync${Mirage.canUp(S) ? '<i class="tm-dot"></i>' : ''}</button></div>`;
-  let body;
-  if (mirTab === 'sync') {
-    const sl = Mirage.level(S), now = Mirage.statsAt(sl), next = Mirage.statsAt(Math.min(Mirage.syncMax, sl + 1)), have = WonderGear.bagCount(S, 'mirShard'), need = Mirage.cost(sl);
-    const lab = { attack: 'ATK', health: 'HP', defense: 'DEF', attackPercent: 'ATK Bonus', healthPercent: 'HP Bonus' }, pct = k => k.endsWith('Percent');
-    const rows = Object.keys(Mirage.syncPer).map(k => `<div><span>${lab[k]}</span><b>${pct(k) ? (now[k] || 0).toFixed(2) + '%' : fmt(now[k] || 0)}</b>${sl < Mirage.syncMax ? `<em>▲ ${pct(k) ? (next[k] - (now[k] || 0)).toFixed(2) + '%' : fmt(next[k] - (now[k] || 0))}</em>` : ''}</div>`).join('');
-    body = `<div class="tm-panel tm-sync"><div class="tm-heart"><img src="${artPath('forge-mirShard')}" alt=""><b>Heart Sync Lv.${sl}</b><small>${sl}/${Mirage.syncMax}</small></div>
-      <div class="tm-stats">${rows}</div>
-      ${sl < Mirage.syncMax ? `<div class="tm-cost"><img src="${artPath('forge-mirShard')}" alt=""><b class="${have >= need ? '' : 'short'}">${fmt(have)}/${fmt(need)}</b> Mirage Shards</div>
-      <div class="tm-acts"><button class="tm-gold" ${have >= need ? '' : 'disabled'} onclick="mirUp(false)">${denPlain}Upgrade</button><button class="tm-lilac" ${have >= need ? '' : 'disabled'} onclick="mirUp(true)">${denPlain}Upgrade all</button></div>` : '<p class="tm-note">Heart Sync is at its peak.</p>'}
-      <p class="tm-note">Every Team Challenge gives Mirage Shards, twice as many when your picks match.</p></div>`;
-  } else {
-    const mates = m ? `<button class="tm-mate" onclick="mirTeam()">${denPlain}${folkFace(m.id)}<span><b>${esc(m.name)} <small>AI</small></b><small>${'♥'.repeat(Math.floor(hearts))}${'♡'.repeat(5 - Math.floor(hearts))} · same pick ${Math.round(ch * 100)}%</small></span></button>` : '<p class="tm-note">No partner yet</p>';
-    body = `<div class="tm-panel"><p class="tm-sug">You and your partner · Lv. ${lv}</p>
-      <div class="tm-gives">${Object.entries(Mirage.give).map(([id, n]) => mirTile(id, n)).join('')}</div>
-      <div class="tm-row">${mates}<div class="tm-att"><small>Attempts</small><b>${left}/${Mirage.total(S)}</b>${cost !== null || (m && Mirage.mateCost(S, hearts) !== null) ? `<button class="tm-plus" onclick="mirBuyPop()" aria-label="Buy an attempt">${denPlain}+</button>` : ''}</div></div>
-      <div class="tm-acts"><button class="tm-lilac" onclick="mirTeam()">${denPlain}My Team</button><button class="tm-gold" ${left && m ? '' : 'disabled'} onclick="mirAsk()">${denPlain}Team Challenge</button></div>
-      <p class="tm-note">After the fight you both pick a heart, a flower or a ring. The same pick doubles the rewards.</p></div>`;
-  }
-  $('#main').innerHTML = `<section class="tm-room" style="--tm-bg:url('${artPath('mirage-bg')}')">${top}<div class="tm-stage"></div>${tabs}${body}</section>`;
+  if (mirTab === 'sync') return mirSync();
+  mirVows(); const all = Mirage.mates(S, mirFolk()), m = Mirage.mate(S, mirFolk()), b = Mirage.boss(S), left = Mirage.left(S), more = Mirage.buyCost(S) !== null || m && Mirage.mateCost(S, mirHearts(m.id)) !== null, row = all.slice(0, 8);
+  if (m && !row.includes(m)) row[row.length - 1] = m;
+  lbyPage({ cls: 'lby-ally lby-mir', bg: 'realm-mirage', bare: true, back: 'mirBack()',
+    me: arfCard('Twin Mirage', left ? left + ' of ' + Mirage.total(S) + (Mirage.total(S) === 1 ? ' run' : ' runs') + ' left today' : 'New run at 00:00 UTC'), foe: arfCard(esc(b.name), 'Lv. ' + (level() + 3)),
+    row: row.map(f => [folkFace(f.id), esc(f.name), `mirPick('${f.id}')`, f === m]),
+    line: m ? `<img class="ah-badge" src="${artPath('forge-mirShard')}" alt=""> ${Mirage.give.mirShard} <span class="mir-c">${mirIco('rose')}</span> ${Mirage.give.rose} · same pick as <b>${esc(m.name)}</b> <b>${Math.round(Mirage.tune(S, m.id, mirHearts(m.id)) * 100)}%</b> = twice` : 'Choose a friend to go with',
+    play: ['Enter', 'mirEnter()', !left || !m],
+    pics: [[`<img class="ah-badge" src="${artPath('forge-mirShard')}" alt="">`, 'Sync', "mirTab='sync';showMirage()", Mirage.canUp(S)], ...(more ? [['gift', 'More', 'mirBuyPop()']] : []), ['scroll', 'Rules', 'mirRules()']] });
+  crwHunt({ bg: 'realm-mirage', ring: .75, calm: 1, team: mirTeamOf(m), foe: { art: b.art } });
+}
+// Heart Sync: one level for Mirage Shards, drawn like the forge
+function mirSync() {
+  const lv = Mirage.level(S), top = lv >= Mirage.syncMax, have = WonderGear.bagCount(S, 'mirShard'), need = Mirage.cost(lv);
+  fgRoom({ id: 'mirs', title: 'Heart Sync', bg: 'mirage-bg', back: "mirTab='run';showMirage()", mid: `<span class="twg-t frg-big" style="--rarity:#e77fd6"><img src="${artPath('forge-mirShard')}" alt=""></span>`,
+    frame: [`<h2 class="frg-h">${fgStep('Heart Sync', 'Lv.' + lv, top ? '' : 'Lv.' + (lv + 1))}</h2>`, `<div class="frg-st">${fgRows(Mirage.statsAt(lv), Mirage.statsAt(top ? lv : lv + 1))}</div>`,
+      top ? '' : `<div class="gml-go frg-go"><span class="frg-c">${fgCost(`<img src="${artPath('forge-mirShard')}" alt="">`, have, need)}</span>${fgPlay('Upgrade', 'mirUp(false)', have < need)}<span class="frg-r"><button class="gml-2" ${have < need ? 'disabled' : ''} onclick="mirUp(true)">${denPlain}<span>Upgrade all</span></button></span></div>`,
+      top || have >= need ? '' : whyGet('No Mirage Shards.', 'mirShard', 'frg-why')],
+    bar: [['hi-companion', 'Team', "mirTab='run';showMirage()"], ['forge-mirShard', 'Sync', '', 1]].map(([p, n, f, on]) => `<button class="${on ? 'on' : ''}" onclick="${f}">${denPlain}${artImage(p, '')}<span>${n}</span></button>`).join('') });
 }
 function mirRules() {
   const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
@@ -131,21 +127,9 @@ function mirBuyPop() {
 }
 function mirMateBuy() { const m = Mirage.mate(S, mirFolk()); if (!m) return; const r = Mirage.mateBuy(S, mirHearts(m.id)); if (!r.ok) return toast(r.err === 'prisms' ? 'Not enough prisms' : 'Used today'); save(); $('#modal').close(); showMirage(); }
 function mirBuy() { if ($('#modal').open) $('#modal').close(); const r = Mirage.buy(S); if (!r.ok) return toast(r.err === 'prisms' ? 'Not enough prisms' : 'No more runs today'); save(); showMirage(); }
-function mirUp(many) { if (Mirage.up(S, many)) { save(); showMirage(); } }
-function mirTeam() {
-  const list = Mirage.mates(S, mirFolk()), cur = Mirage.mate(S, mirFolk());
-  popup(`<div class="tm-pop"><h3>My Team</h3><p class="tm-note">Choose your partner for the Twin Mirage.</p><div class="tm-list">${list.map(f => { const h = mirHearts(f.id); return `<button class="${cur && cur.id === f.id ? 'on' : ''}" onclick="mirPick('${f.id}')">${denPlain}${folkFace(f.id)}<span><b>${esc(f.name)} <small>AI</small>${S.vow?.partner === f.id ? ' · Two Wings' : ''}</b><small>${'♥'.repeat(Math.floor(h))}${'♡'.repeat(5 - Math.floor(h))} · same pick ${Math.round(Mirage.tune(S, f.id, h) * 100)}%</small></span></button>`; }).join('')}</div></div>`);
-  $('#modal')?.classList?.add('bw-pop', 'tm-mpop');
-}
-function mirPick(id) { if (Mirage.pick(S, id, mirFolk())) { save(); $('#modal').close(); showMirage(); } }
-function mirAsk() {
-  const m = Mirage.mate(S, mirFolk()); if (!m || Mirage.left(S) <= 0) return;
-  popup(`<div class="tm-pop tm-ask"><h3>Twin Mirage · Lv. ${level()}</h3><p class="tm-note">You enter when both of you agree.</p><div class="tm-pair"><span>${portrait('reina')}<b>${esc(heroNm())}</b><i class="tm-ok">Accept</i></span><span id="tmMate">${folkFace(m.id)}<b>${esc(m.name)}</b><i class="tm-ok wait">…</i></span></div><div class="tm-bar"><u id="tmBar"></u></div><div class="tm-acts"><button class="tm-lilac" onclick="$('#modal').close()">${denPlain}Decline</button></div></div>`);
-  $('#modal')?.classList?.add('bw-pop', 'tm-mpop');
-  const bar = document.getElementById('tmBar'); if (bar) requestAnimationFrame(() => { bar.style.width = '100%'; });
-  setTimeout(() => { const t = document.querySelector('#tmMate .tm-ok'); if (t) { t.classList.remove('wait'); t.textContent = 'Accept'; } }, 900);
-  setTimeout(() => { if (!document.getElementById('tmMate')) return; $('#modal').close(); mirStart(m.id); }, 1700);
-}
+function mirUp(many) { fgDo(() => Mirage.up(S, many), mirSync, () => Mirage.statsAt(Mirage.level(S)), 'star'); }
+function mirPick(id) { if (Mirage.pick(S, id, mirFolk())) { save(); showMirage(); } }
+function mirEnter() { const m = Mirage.mate(S, mirFolk()); if (m && Mirage.left(S) > 0) mirStart(m.id); }
 const MIR_BEAT = 460;
 function mirStart(mateId) {
   if (typeof vowState === 'function') vowState();
@@ -158,7 +142,7 @@ function mirStart(mateId) {
 function mirFightView() {
   const p = mirPlay, m = WonderGear.socialById[p.mate];
   $('#main').innerHTML = crwPage({ bg: 'realm-mirage', me: arfCard(esc(heroNm()) + ' & ' + esc(m?.name || ''), 'Twin Mirage'), foe: arfCard(esc(p.boss.name), 'Lv. ' + (level() + 3)) });
-  crwHunt({ bg: 'realm-mirage', ring: .75, team: [{ name: m?.name || '', male: m?.sex !== 'f' }], foe: { art: p.boss.art } }); crwBar(0, 100); crwBar(1, 100);
+  crwHunt({ bg: 'realm-mirage', ring: .75, team: mirTeamOf(m), foe: { art: p.boss.art } }); crwBar(0, 100); crwBar(1, 100);
   mirStop(); mirTimer = setInterval(mirTick, 60);
 }
 function mirTick() {
@@ -175,7 +159,7 @@ function mirTick() {
 let mirChoiceT = 0;
 function mirChoice() {
   const p = mirPlay; if (!p) return;
-  popup(`<div class="tm-pop tm-tacit"><h3>Heart Sync choice</h3><p class="tm-note">Pick the same token as your partner and you both get double rewards!</p><div class="tm-opts">${Mirage.tokens.map(([k, n], i) => `<button onclick="mirChoose(${i})" aria-label="${n}">${denPlain}${mirIco(k)}<small>${n}</small></button>`).join('')}</div><div class="tm-bar"><u id="tmBar"></u></div><p class="tm-note" id="tmLeft">A random token in 9 s</p></div>`);
+  popup(`<div class="tm-pop tm-tacit"><h3>Your pick</h3><p class="tm-note">The same as ${esc(WonderGear.socialById[p.mate]?.name || 'your partner')} = double rewards!</p><div class="tm-opts">${Mirage.tokens.map(([k, n], i) => `<button onclick="mirChoose(${i})" aria-label="${n}">${denPlain}${mirIco(k)}<small>${n}</small></button>`).join('')}</div><div class="tm-bar"><u id="tmBar"></u></div><p class="tm-note" id="tmLeft">A random token in 9 s</p></div>`);
   $('#modal')?.classList?.add('bw-pop', 'tm-mpop', 'tm-nox');
   let n = 9; const bar = document.getElementById('tmBar'); if (bar) { bar.style.transition = 'width 9s linear'; requestAnimationFrame(() => { bar.style.width = '100%'; }); }
   clearInterval(mirChoiceT); mirChoiceT = setInterval(() => { n--; const l = document.getElementById('tmLeft'); if (l) l.textContent = 'A random token in ' + n + ' s'; if (n <= 0) mirChoose(Math.floor(Math.random() * 3)); }, 1000);
@@ -191,16 +175,13 @@ function mirChoose(i) {
 function mirFinish() {
   const p = mirPlay; if (!p || !p.out) return; mirPlay = null; if ($('#modal').open) $('#modal').close();
   const o = p.out; showMirage();
-  const tiles = [bagGain({ kind: 'item', id: 'mirShard', n: o.give.mirShard })].join('') + `<span class="tm-wt">${mirIco('rose')}<b>${o.give.rose}</b></span>`;
+  const tiles = [bagGain({ kind: 'item', id: 'mirShard', n: o.give.mirShard })].join('') + `<span class="bag-gain" style="--rarity:#f2b53c">${mirIco('rose')}<b>+${o.give.rose}</b></span>`;
   resultShow({ win: true, title: 'Victory!', kicker: o.tuned ? 'Hearts in Tune · double rewards' : esc(p.boss.name) + ' defeated', stars: 3,
-    body: `<div class="bag-gains tm-gains">${tiles}</div><p class="ah-wr small">The Star Candies went to your gift pouch. Intimacy +${Mirage.hearts + (o.tuned ? Mirage.heartsTune : 0)}.</p>`,
+    body: `<div class="bag-gains tm-gains">${tiles}</div><p class="ah-wr small">Friendship +${Mirage.hearts + (o.tuned ? Mirage.heartsTune : 0)}.</p>`,
     buttons: [['Heart Sync', 'violet', "mirTab='sync';showMirage()"], ['Collect', 'gold', '']] });
 }
-// Gameplay -> Team Dungeon: the two team dungeons as cards (the tab used to show one EXP Forest button)
+// Gameplay -> Team Dungeon: the doors of the two team dungeons
 function teamDungeonList() {
-  const lockM = typeof Unlocks !== 'undefined' && !Unlocks.open(S, 'mirage'), ul = typeof Unlocks !== 'undefined' ? Unlocks.list.find(u => u.id === 'mirage') : null;
-  const exp = typeof WonderProgress !== 'undefined' && WonderProgress.entries ? WonderProgress.entries(S) : null;
-  const card = (art, name, line, js, dot, lock) => `<button class="td2-card${lock ? ' locked' : ''}" style="--td2:url('${artPath(art)}')" onclick="${js}">${denPlain}<span><b>${name}</b><small>${line}</small></span>${lock ? `<em class="td2-lock">${wico('lock')} Lv. ${lock}</em>` : dot ? '<i class="tm-dot"></i>' : ''}</button>`;
-  return `<div class="td2-list">${card('challenge-training', 'EXP Forest', exp ? `Solo adventure · ${exp.left} / ${exp.free + exp.bought} entries today` : 'Solo adventure for EXP', "go('expLobby')", exp && exp.left > 0, 0)}
-    ${card('mirage-bg', 'Twin Mirage', `A team of two · ${Mirage.left(S)} run${Mirage.left(S) === 1 ? '' : 's'} left today`, "mirageOpen('run','cityGameplay')", !lockM && Mirage.due(S), lockM && ul ? ul.lv : 0)}</div>`;
+  const e = WonderProgress.entries(S);
+  return gpDoors([['mat-arena-forest', 'EXP Forest', `${e.left} of ${e.free + e.bought} today`, "go('expLobby')", '', 'keeper'], ['mirage-bg', 'Twin Mirage', `${Mirage.left(S)} of ${Mirage.total(S)} today`, "mirageOpen('run','cityGameplay')", 'mirage', Mirage.boss(S).art]]);
 }

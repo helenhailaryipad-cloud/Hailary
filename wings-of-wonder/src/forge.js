@@ -153,12 +153,18 @@ function fgDo(act, view, read, kind = 'ham') {
 const fgFxHtml = () => fgFx ? `<div class="frg-fx ${fgFx[0]}" style="--frg-fx:url('${artPath('forge-strike')}')"><i class="bst"></i>${fgFx[0] === 'ham' ? '<i class="hm"></i>' : ''}<p>${fgFx[1].map((x, i) => `<b style="--d:${i}">${x}</b>`).join('')}</p></div>` : '';
 // o = { mid (big thing), head (what is done here, in big letters), stats, body, costs, btn, more, why }; rail = ten tiles or null
 const fgStep = (what, a, b) => `${what} <b>${a}</b>${b === undefined || b === '' ? '' : ` <i class="tri"></i> <b class="up">${b}</b>`}`;
-function fgFrame(page, mode, o, rail = null) {
-  const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'], tabs = smithPages[page], half = rail ? Math.ceil(rail.length / 2) : 0;
-  gmLobby({ id: 'frg twg gml-side', title: 'Forge', rib: 1, bg: 'room-forge', back: "go('home')", top: [[uiIcon('gold'), fgBank(S.gold)], [uiIcon('pearl'), fgBank(S.pearls || 0)], [uiIcon('prism'), fgBank(S.scales || 0)]],
+// the page itself, also of Synthesize (synthhub.js): o = { id, title, bg, mid, rail, frame [...], bar (buttons) }
+function fgRoom(o) {
+  const rail = o.rail, half = rail ? Math.ceil(rail.length / 2) : 0;
+  gmLobby({ id: 'frg twg gml-side' + (o.id ? ' ' + o.id : ''), title: o.title, rib: 1, bg: o.bg, back: o.back || "go('home')", top: [[uiIcon('gold'), fgBank(S.gold)], [uiIcon('pearl'), fgBank(S.pearls || 0)], [uiIcon('prism'), fgBank(S.scales || 0)]],
     pic: `<div class="frg-sc">${rail ? `<div class="frg-side">${rail.slice(0, half).join('')}</div>` : ''}<div class="frg-mid${fgPop ? ' pop' : ''}">${o.mid}${fgFxHtml()}</div>${rail ? `<div class="frg-side">${rail.slice(half).join('')}</div>` : ''}</div>`,
+    frame: o.frame, barHtml: `<div class="fg-nav">${o.bar}</div>` }); fgPop = 0; fgFx = null;
+}
+function fgFrame(page, mode, o, rail = null) {
+  const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'], tabs = smithPages[page];
+  fgRoom({ title: 'Forge', bg: 'room-forge', mid: o.mid, rail,
     frame: [tabs.length > 1 ? gmlTabs(tabs.map(m => [m.replace(/ Set$/, ''), `smithTab('${page}','${m}')`, m === mode])) : '', `<h2 class="frg-h">${o.head}</h2>`, o.body || '', o.stats ? `<div class="frg-st">${o.stats}</div>` : '', o.btn ? `<div class="gml-go frg-go"><span class="frg-c">${o.costs || ''}</span>${o.btn}<span class="frg-r">${o.more || ''}</span></div>` : '', o.why || ''],
-    barHtml: `<div class="fg-nav">${Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('')}</div>` }); fgPop = 0; fgFx = null;
+    bar: Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('') });
 }
 const fgShort = n => n < 10000 ? fmt(n) : n < 1e6 ? Math.floor(n / 1000) + 'K' : (Math.floor(n / 1e5) / 10) + 'M';
 const fgBank = n => n < 1e6 ? fmt(n) : fgShort(n);
