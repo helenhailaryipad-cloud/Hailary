@@ -111,6 +111,7 @@ globalThis.Gems = Gems;
 
 // GEMS_UI ---------------------------------------------------------------------------------------------------------
 let gmKind = 'R', gmLv = 0, gmNew = -1;
+const GEM_WORD = { R: 'ATK', S: 'HP', W: 'Crit', G: 'Dodge' };   // what a gem is good for, in one word under it
 const GEM_HUE = { R: '#e8536a', S: '#4f86f5', W: '#f0a23e', G: '#4fbd72' };
 function gemIcon(code, cls = '') { const p = WonderGear.gemParse(code); return p ? `<span class="gm-ico ${cls}"><img src="${artPath('gem-' + p.g.k + (p.lv >= 4 ? 'b' : 'a'))}" alt=""><em>${p.lv}</em></span>` : ''; }
 function gemStatText(code) { const r = WonderGear; return Object.entries(r.gemStats(code)).map(([k, v]) => `${k === 'penetration' ? 'ARP' : r.labels[k] || k} +${r.percentKeys.has(k) ? v + '%' : fmt(v)}`).join(' · '); }
@@ -128,7 +129,7 @@ function gemsView() {
   const rail = r.slots.map(x => { const p = Forge.piece(S, x.id); return fgTile(S, x.id, [p ? Gems.sockets(p).map(c => `<s${c ? ` style="--gc:${GEM_HUE[c[0]]}"` : ''}></s>`).join('') : '', 'dots'], `fgSlot='${x.id}';gemsView()`); });
   const bag = piece ? [...new Set(sk.flatMap((_, i) => Gems.options(S, piece, i)))].sort((a, b) => b.slice(1) - a.slice(1)) : [];
   fgFrame('Gem', 'Embed', { mid: `<div class="gm-orbit">${[0, 1, 2, 3, 4, 5].map(socket).join('')}${fgBig(piece, t)}</div>`, head: fgStep('Gems in ' + fgName(t), sk.filter(Boolean).length + '/6'),
-    body: bag.length ? `<div class="frg-bag">${bag.map(c => gemSq(c, r.bagCount(S, 'gem' + c), `gemFit('${c}')`)).join('')}</div>` : `<p class="frg-why"><span>No gems for this piece.</span><button class="get-more" onclick="gemShop()">${denPlain}Get some</button></p>`, stats,
+    body: bag.length ? `<div class="frg-bag">${bag.map(c => `<span class="gm-w">${gemSq(c, r.bagCount(S, 'gem' + c), `gemFit('${c}')`)}<em>${GEM_WORD[c[0]]}</em></span>`).join('')}</div>` : `<p class="frg-why"><span>No gems for this piece.</span><button class="get-more" onclick="gemShop()">${denPlain}Get some</button></p>`, stats,
     costs: gmlSide(`<img src="${artPath('gem-Rb')}" alt="">`, 'Magpie', 'gemShop()'), btn: fgPlay('Embed', 'gemQuick(false)', !piece || !Gems.anyBetter(S, piece.uid)), more: `<button class="gml-2" ${Gems.anyBetter(S) ? '' : 'disabled'} onclick="gemQuick(true)">${denPlain}<span>All gear</span></button>` }, rail);
 }
 const gmSum = () => { const p = Forge.piece(S, fgSlot), o = {}; if (p) for (const c of Gems.sockets(p)) if (c) for (const [k, v] of Object.entries(WonderGear.gemStats(c))) o[k] = (o[k] || 0) + v; return o; };
@@ -152,7 +153,7 @@ function gemsSynthView() {
   if (!gmLv) gmLv = steps.find(lv => ok(k, lv)) || steps.find(lv => r.bagCount(S, 'gem' + k + lv)) || 1;
   const lv = gmLv, have = r.bagCount(S, 'gem' + k + lv), why = Gems.synthWhy(S, k, lv), to = k + (lv + 1), cost = Gems.synthCost(lv), sq = (c, n, cls = '') => `<span class="twg-t ${cls}" style="--rarity:${GEM_HUE[c[0]]}">${gemIcon(c)}${n ? `<b>${n}</b>` : ''}</span>`;
   fgFrame('Gem', 'Synthesize', { mid: `<div class="gm-syn"><div>${[1, 2, 3].map(i => sq(k + lv, 0, have >= i ? '' : 'miss')).join('')}</div><i class="tri"></i>${sq(to, r.bagCount(S, 'gem' + to), 'frg-big')}</div>`, head: `${N} × <b>Lv.${lv}</b> <i class="tri"></i> 1 × <b class="up">Lv.${lv + 1}</b> ${g.name}`,
-    body: `<div class="frg-bag frg-kinds">${r.gemKinds.map(g => gemSq(g.k + '4', 0, `gmKind='${g.k}';gmLv=0;gemsView()`, (g.k === k ? 'on' : '') + (steps.some(x => ok(g.k, x)) ? '" data-mk="1' : ''), g.name)).join('')}</div><div class="frg-steps">${steps.map(x => { const n = r.bagCount(S, 'gem' + k + x); return `<span>${gemSq(k + (x + 1), 0, `gmLv=${x};gemsView()`, (x === lv ? 'on' : '') + (ok(k, x) ? '" data-mk="1' : ''))}<em class="${n >= N ? 'ok' : ''}">${n}/${N}</em></span>`; }).join('')}</div>`,
+    body: `<div class="frg-bag frg-kinds">${r.gemKinds.map(g => `<span class="gm-w">${gemSq(g.k + '4', 0, `gmKind='${g.k}';gmLv=0;gemsView()`, (g.k === k ? 'on' : '') + (steps.some(x => ok(g.k, x)) ? '" data-mk="1' : ''), g.name)}<em>${GEM_WORD[g.k]}</em></span>`).join('')}</div><div class="frg-steps">${steps.map(x => { const n = r.bagCount(S, 'gem' + k + x); return `<span>${gemSq(k + (x + 1), 0, `gmLv=${x};gemsView()`, (x === lv ? 'on' : '') + (ok(k, x) ? '" data-mk="1' : ''))}<em class="${n >= N ? 'ok' : ''}">${n}/${N}</em></span>`; }).join('')}</div>`,
     stats: Object.entries(r.gemStats(to)).map(([s, v]) => `<p><span>${r.labels[s] || s}</span><b class="up">+${r.percentKeys.has(s) ? v + '%' : fmt(v)}</b></p>`).join(''),
     costs: fgCost(`<img src="${artPath('gem-' + k + (lv >= 4 ? 'b' : 'a'))}" alt="">`, have, N) + fgCost(uiIcon('gold'), S.gold || 0, cost), btn: fgPlay('Make one', `gemSynth('${k}',${lv},1)`, !!why), more: `<button class="gml-2" ${steps.some(x => ok(k, x)) ? '' : 'disabled'} onclick="gemSynthAll()">${denPlain}<span>Make all</span></button>` });
 }

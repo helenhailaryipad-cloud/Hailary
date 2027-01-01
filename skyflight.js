@@ -12,7 +12,7 @@ const SkyFlight = {
   guard: { name: 'Bellwing', side: 215, drop: .8, shot: .92, need: 11, blow: 2.7, hurt: .12, keep: .35, end: .5, fade: 1.5 }, W: 4700, H: 2900, cols: 5, rows: 3, kinds: 11, gate: 5, speed: 470, take: 1.15, nestEvery: 3,
   // what can lie there: atlas cell of skf-finds, name, what it pays at hero level L
   finds: {
-    crystal: { c: 0, name: 'Crystals', pay: L => ({ stone: Math.round((3 + L / 90) * 1.3) }) }, ore: { c: 1, name: 'Evolution Ore', pay: () => ({ items: { evoOre: 1 } }) },
+    crystal: { c: 0, name: 'Crystals', pay: L => ({ stone: Math.round((3 + L / 90) * 1.3) }) }, ore: { c: 1, name: 'Enhancement Crystals', pay: L => ({ stone: Math.round(2 + L / 110) }) },
     feather: { c: 2, name: 'Wing Plumes', pay: L => ({ items: { wingPlume: 2 + Math.floor(L / 300) } }) }, star: { c: 3, name: 'Star shards', pay: L => ({ shard: Math.floor(4 + L / 150) }) },
     coins: { c: 4, name: 'Gold', pay: L => ({ gold: Math.round(52 + L * .33) * 10 }) }, pearl: { c: 5, name: 'Moon Pearls', pay: L => ({ tickets: 40 + Math.round(L / 6) }) },
     basket: { c: 6, name: 'Pet Treats', pay: () => ({ items: { petTreat: 3 } }) }, flame: { c: 7, name: 'Awakening Crystal', pay: () => ({ items: { awakenCore: 1 } }) },

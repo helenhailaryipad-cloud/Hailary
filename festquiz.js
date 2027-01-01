@@ -5,7 +5,7 @@
 // The other pairs are simulated (labelled AI) until the live server. Optional save `S.vow.fq` {id, c[20] chosen answer, m[20] tenths of a second, w = name of a friend for this quiz, p = paid}, `fd` = day of the last presents.
 const FestQuiz = {
   n: 20, ask: 20, show: 5, pre: 20, start: 18 * 60 + 22, own: 0, least: 10, rivals: 11, pictures: [3, 8, 13, 18],   // start = minutes of the day. ONE quiz a day (user 2026-12-29: "how many will that be, sit and answer all day long?"); own = seconds: on a try-out day it begins a minute after she has come, once (`S.vow.fs`)
-  give: { all: { evoOre: 4, petTreat: 8, badgeOre: 3, awakenCore: 3 }, top: { ascendShard: 1, enchantScroll: 2 }, first: { ascendShard: 3, enchantScroll: 2, wonderCard: 3 } },
+  give: { all: { awakenCore: 7, petTreat: 8, badgeOre: 3 }, top: { ascendShard: 1, enchantScroll: 2 }, first: { ascendShard: 3, enchantScroll: 2, wonderCard: 3 } },
   len() { return this.n * (this.ask + this.show) * 1000; },
   // the quiz that is running or comes next (ms); its id = minutes since 1970
   startOf(id) { return this.own && Math.floor(this.own / 60) === id ? this.own * 1000 : id * 6e4; },

@@ -35,7 +35,7 @@ const Treasure = {
   grandOdds: .4, digPicks: 3,
   grand: { gold: 5000, items: { ascendShard: 1, chest3: 1, chest2: 1 } },
   digPool: [['sand', 30], ['gold', 25], ['pearl', 15], ['item', 15], ['dice', 8], ['prism', 7]],
-  digGive: { gold: { gold: 1500 }, pearl: { pearls: 200 }, item: { items: { chest1: 1 } }, dice: { dice: 1 }, prism: { items: { evoOre: 1 } }, sand: {} },
+  digGive: { gold: { gold: 1500 }, pearl: { pearls: 200 }, item: { items: { chest1: 1 } }, dice: { dice: 1 }, prism: { items: { awakenCore: 1 } }, sand: {} },
   shopPool: [
     { id: 'dice3', name: '3 Compass Dice', give: { dice: 3 }, cost: { prisms: 45 } },
     { id: 'dice1', name: 'Compass Die', give: { dice: 1 }, cost: { gold: 6000 } },

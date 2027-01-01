@@ -14,18 +14,18 @@ const Store = {
   pool: [
     ['exp1', 5, 600, 3], ['exp2', 1, 1500, 2], ['chest1', 2, 900, 3], ['chest2', 1, 2400, 2], ['stam', 1, 1200, 2],
     ['wish', 1, 1800, 3], ['stonebag', 2, 800, 3], ['shardbag', 1, 1400, 2], ['essence', 2, 1600, 2], ['gembox', 1, 3000, 1],
-    ['petTreat', 10, 1200, 3], ['badgeOre', 3, 1500, 2], ['wingPlume', 3, 1800, 2], ['evoOre', 2, 2000, 2], ['awakenCore', 2, 2200, 2],
+    ['petTreat', 10, 1200, 3], ['badgeOre', 3, 1500, 2], ['wingPlume', 3, 1800, 2], ['awakenCore', 3, 2900, 3],
     ['setAurora', 2, 2000, 2], ['relicDust', 5, 2500, 2], ['spiritEmber', 3, 2400, 2], ['sealbag', 1, 1600, 2], ['ascendShard', 1, 2600, 2],
     ['titanKey', 1, 2800, 1], ['matMount', 2, 1500, 2], ['matElf', 2, 1500, 2], ['matCloak', 2, 1500, 2], ['matBack', 2, 1500, 2], ['matFootprint', 2, 1500, 2], ['matTail', 2, 1500, 2],
     ['compStone', 2, 2200, 2], ['charmDust', 5, 1500, 2], ['charmMist', 5, 1500, 2], ['charmSun', 1, 3000, 1]
   ],
   // [bag item, count, prisms, limit a day]
-  prismPool: [['chest3', 1, 90, 1], ['petegg', 1, 60, 1], ['mythPlume', 1, 80, 1], ['wingQuill', 1, 70, 1], ['divineSpark', 1, 90, 1],
+  prismPool: [['chest3', 1, 90, 1], ['petegg', 1, 60, 1], ['mythPlume', 1, 80, 1], ['wingQuill', 1, 70, 1], ['ascendShard', 3, 85, 1],
     ['rebirthStone', 1, 60, 1], ['relicChest', 1, 120, 1], ['enchantScroll', 2, 50, 2], ['gearbox', 1, 80, 1]],
   // Material Market (2026-12-12, user: "materials are bought with bought currency; without top-ups you can play, only at the
   // slowest pace, limiting yourself in everything"): every core material is always on sale for PRISMS (the currency bought
   // with money), `matMax` a UTC day each; the n-th buy of the day costs price x matSteps[n]. [bag item, count, prisms]
-  mats: [['stonebag', 2, 15], ['ascendShard', 1, 30], ['awakenCore', 2, 20], ['evoOre', 2, 20], ['enchantScroll', 2, 30], ['divineSpark', 1, 60],
+  mats: [['stonebag', 2, 15], ['ascendShard', 1, 30], ['awakenCore', 4, 38], ['enchantScroll', 2, 30], 
     ['setAurora', 2, 20], ['setStar', 1, 60], ['petTreat', 10, 15], ['badgeOre', 3, 15], ['rebirthStone', 1, 40], ['spiritEmber', 3, 25],
     ['mythPlume', 1, 60], ['wingPlume', 3, 20], ['wingQuill', 1, 50], ['relicDust', 5, 20], ['compStone', 2, 25], ['compDust', 5, 20],
     ['compGearStone', 3, 30], ['compFire', 1, 40], ['matElf', 5, 15], ['matMount', 5, 15], ['matCloak', 5, 15], ['matBack', 5, 15],

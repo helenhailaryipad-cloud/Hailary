@@ -5,7 +5,7 @@ const WARM = {
  "cityAction('blessings','Blessings')":["blessings-banner","room-hall"],
  "cityAction('cityBag','Bag')":["room-workshop","comp-bag-maw","utility-icons","grace-seal"],
  "cityAction('cityCompanion','Companion')":["compup-skills","room-terrace","familiar-46","mount-icon-silver-tabby"],
- "cityAction('cityForge','Forge')":["room-workshop","hud-reinforce","hud-gems","hud-gear"],
+ "cityAction('cityForge','Forge')":["room-forge","hud-reinforce","hud-gems","hud-gear"],
  "cityAction('cityPet','Pet')":["room-petgarden"],
  "cityAction('citySkin','Skin')":["room-terrace","sdragon-mist","aegis-oak","petaura-dew"],
  "cityAction('citySummon','Summon')":["comp-summon-glade","comp-summon-wood-wide","familiar-10","familiar-6"],

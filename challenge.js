@@ -24,7 +24,7 @@ const Challenge = {
   passRow(ch) { return { free: { gold: 500 + 100 * ch, items: { chest1: 1 } }, pass: { prisms: 60, items: { chest2: 1, wish: 1 } } }; },
   objectives: [9, 27, 54, 90, 135, 180, 270, 360].map((at, i) => ({ at, items: { [i % 2 ? 'chest3' : 'chest2']: 1, ascendShard: 1 + i } })),
   tasks: [
-    { id: 'win1', name: 'Clear 1 stage', kind: 'clears', n: 1, gold: 300, items: { evoOre: 1 } },
+    { id: 'win1', name: 'Clear 1 stage', kind: 'clears', n: 1, gold: 300, items: { awakenCore: 1 } },
     { id: 'win3', name: 'Clear 3 stages', kind: 'clears', n: 3, gold: 600, items: { ascendShard: 1 } },
     { id: 'idle', name: 'Collect idle loot', kind: 'idles', n: 1, gold: 300, items: { stonebag: 1 } }],
   day(now = Date.now()) { return new Date(now).toISOString().slice(0, 10); },

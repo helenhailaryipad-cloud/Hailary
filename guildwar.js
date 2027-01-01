@@ -32,7 +32,7 @@ const GuildWar = {
   heroEdge: 1.05, critOdds: .15, critMul: 1.8, rounds: 20,
   guildRanks: [{ coins: 400, items: { chest3: 1, wish: 2 } }, { coins: 260, items: { chest2: 2 } }, { coins: 180, items: { chest2: 1 } }, { coins: 120, items: { chest1: 2 } }],
   // Merit goals (2026-12-26, user: rewards for what she did, not for a place taken from somebody): the highest goal reached pays when the week turns.
-  meritGoals: [{ at: 1500, items: { chest3: 1, divineSpark: 1 } }, { at: 1000, items: { chest2: 2, wish: 1 } }, { at: 500, items: { chest2: 1 } },
+  meritGoals: [{ at: 1500, items: { chest3: 1, awakenCore: 5 } }, { at: 1000, items: { chest2: 2, wish: 1 } }, { at: 500, items: { chest2: 1 } },
     { at: 200, items: { chest1: 2 } }, { at: 1, items: { chest1: 1 } }],
   field: 30, logMax: 12, newsMax: 10,
   wardens: [{ name: 'Cloud Warden', art: 'guardian-t7' }, { name: 'Gale Sentinel', art: 'guardian-t9' }, { name: 'Mossback Guard', art: 'guardian-t8' },

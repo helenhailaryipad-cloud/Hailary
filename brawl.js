@@ -175,7 +175,7 @@ const Hunt = {
   // Damage milestones of the week, in multiples of the week's base power.
   miles: [{ at: 30, medals: 10, items: { exp1: 2 } }, { at: 100, medals: 20, items: { chest1: 1 } }, { at: 250, medals: 30, items: { chest2: 1 } },
     { at: 500, medals: 40, items: { enchantScroll: 1, chest2: 1 } }, { at: 900, medals: 60, items: { chest3: 1 } }],
-  ranks: [{ to: 1, medals: 120, items: { chest3: 1, divineSpark: 1 } }, { to: 3, medals: 90, items: { chest2: 2 } }, { to: 10, medals: 60, items: { chest2: 1 } },
+  ranks: [{ to: 1, medals: 120, items: { chest3: 1, awakenCore: 5 } }, { to: 3, medals: 90, items: { chest2: 2 } }, { to: 10, medals: 60, items: { chest2: 1 } },
     { to: 20, medals: 40, items: { chest1: 2 } }, { to: 41, medals: 20, items: { chest1: 1 } }],
   field: 40, logMax: 10,
   hunters: ['Ashveil', 'Brisa', 'Corvin', 'Delphine', 'Eamon', 'Faylen', 'Garrick', 'Hesper', 'Ivo', 'Jessamy', 'Kestrel', 'Liora', 'Maddox', 'Nerys',

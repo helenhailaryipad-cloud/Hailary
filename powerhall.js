@@ -24,9 +24,7 @@ function hallEntries() {
     ['gear', 'Gems', 'gemsOpen()', 'gem-Rb', d('Gems', () => Gems.anyBetter(S)), () => ''],
     ['gear', 'Set Forge', "forgeGo('Set','Aurora Set')", 'forge-setAurora', d('Forge', () => W.slots.some(x => !Forge.setWhy(S, x.id, Forge.level(S, x.id) < 4 ? Forge.level(S, x.id) : 3))), () => ''],
     ['gear', 'Awaken', "forgeGo('Awaken','Awaken')", 'forge-awakenCore', d('Forge', () => W.slots.some(x => !Forge.awakenWhy(S, x.id))), () => ''],
-    ['gear', 'Gear Evolution', "forgeGo('Awaken','Gear Evolution')", 'forge-evoOre', d('Forge', () => W.slots.some(x => !Forge.evoWhy(S, x.id))), () => ''],
     ['gear', 'Enchant', "forgeGo('Awaken','Enchant')", 'forge-enchantScroll', () => W.slots.some(x => !Forge.lines(S, x.id).length && !Forge.enchantWhy(S, x.id)), () => ''],
-    ['gear', 'Deify', "forgeGo('Awaken','Deify')", 'forge-divineSpark', d('Forge', () => W.slots.some(x => !Forge.deifyWhy(S, x.id))), () => ''],
     ['gear', 'Tier-up', 'tierUpGo()', 'forge-ascendShard', () => W.tierUpList(S).some(e => W.equipped(W.state(S), e.uid) && !W.tierUpWhy(S, e.uid)), () => ''],
     ['gear', 'Devour', "go('cityDevour')", 'comp-bag-maw', () => W.devourable(S).length > 0, () => ''],
     ['pets', 'Pet Feeding', "petMode='Feeding';go('cityPet')", 'forge-petTreat', () => hallPetFeed(1), () => pets() ? pets() + ' / 3 out' : ''],
@@ -80,7 +78,7 @@ function showPowerHall() {
   const dot = t => t === 'ready' ? ready.length : open.some(e => e.tab === t && e.due);
   $('#main').innerHTML = `<section class="ph-room">
     <div class="ph-top"><button class="ph-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>Upgrades</h2><span class="ph-cp">⚔ ${fmtPower()}</span></div>
-    <div class="ph-grid">${rows.map(hallCard).join('') || '<p class="ph-none">Nothing to do here right now.</p>'}</div>
+    <div class="ph-grid">${rows.map(hallCard).join('') || '<p class="ph-none">Nothing to do here right now.</p>'}${hallTab === 'ready' && hallTry(() => UpAll.ready()) ? `<button class="upa-b" onclick="upAllGo()">${denPlain}<b>Upgrade all</b></button>` : ''}</div>
     <div class="ph-tabs">${HALL_TABS.filter(([t]) => t !== 'ready' || ready.length).map(([t, n]) => `<button class="${t === hallTab ? 'on' : ''}" onclick="hallTab='${t}';showPowerHall()">${denPlain}${n}${t === 'ready' ? ` <em>${ready.length}</em>` : dot(t) ? '<i class="ph-dot"></i>' : ''}</button>`).join('')}</div>
   </section>`;
   if (typeof unlockChips === 'function') requestAnimationFrame(unlockChips);

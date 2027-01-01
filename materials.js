@@ -101,7 +101,7 @@ const MatDun = {
   },
   // The gift after a FIGHT (never after a sweep): once a day in every dungeon one of three small things, her choice. `gd` = given today, `gw` = won and not chosen yet
   // {id: [height, seed]}; it waits for her as long as she likes.
-  helps: [['petTreat', [2, 3, 4, 5]], ['evoOre', [1, 2, 2, 3]], ['stonebag', [1, 1, 2, 2]], ['compDust', [5, 8, 12, 18]], ['enchantScroll', [1, 1, 1, 2]], ['badgeOre', [1, 1, 2, 2]]],
+  helps: [['petTreat', [2, 3, 4, 5]], ['awakenCore', [1, 2, 2, 3]], ['stonebag', [1, 1, 2, 2]], ['compDust', [5, 8, 12, 18]], ['enchantScroll', [1, 1, 1, 2]], ['badgeOre', [1, 1, 2, 2]]],
   giftPearls: [40, 60, 90, 130],
   giftReady(s, id, now) { const v = this.state(s, now); return !v.gd[id] && !v.gw[id]; },
   gifts(s, id) {

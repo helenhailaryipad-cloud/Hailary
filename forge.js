@@ -1,10 +1,11 @@
 'use strict';
 // Forge: Set and Awaken (user photos of the reference's Forge, 2026-11-27). Both belong to the equipment SLOT, so a
 // new piece in the slot keeps them ("changing or transferring gears will not lose Set Stones", "changing gears inherits
-// Awaken Level"). Optional save field S.forge {set:{slot:0-4}, aw:{slot:0-20}}. All numbers are placeholders.
+// Awaken Level"). Optional save field S.forge {set:{slot:0-4}, up:{slot:0-10}, en}. All numbers are placeholders.
 // - Sets go in a chain Aurora -> Star -> Moon -> Sun. A slot's set level counts for a set only while the piece worn there
 //   is Orange (2★) or finer and of the set's tier or higher. Bonuses at 2 / 4 / 6 pieces of a set, scaled per set.
-// - Awaken: +1 level for Awakening Crystals; the cap follows the tier of the piece worn (tier + 2, at most 20).
+// - Awaken (2027-01-01, user: "too many tabs, a little here, a little there"): ONE ladder of ten steps with ONE stone instead of Awaken (0-20), Gear Evolution (0-10) and Deify (0-5). A step gives what two
+//   awakenings, one evolution and half a deification gave; the whole ladder is worth and costs about the same. Older saves (aw, ev, de) are read as the highest step they had reached with any of the three.
 const Forge = {
   sets: [
     { id: 'aurora', name: 'Aurora', tier: 4, scale: 1, stones: [['setAurora', 4]] },
@@ -18,12 +19,12 @@ const Forge = {
     4: { health: 8000, defense: 260, attackPercent: 1 },
     6: { attack: 250, health: 5000, attackPercent: .5, defensePercent: 1 }
   },
-  awakenMax: 20,
-  awakenCap(tier) { return Math.min(Forge.awakenMax, Math.max(0, tier + 2)); },
-  awakenCost(lv) { return 3 + 2 * lv; },
-  awakenStep(tier, offense) { return offense ? { attack: 12 * tier, penetration: 6 * tier } : { health: 150 * tier, defense: 4 * tier }; },
+  awakenMax: 10,
+  awakenCap(tier) { return Math.min(Forge.awakenMax, Math.ceil(tier / 2)); },
+  awakenCost(lv) { const n = lv + 1; return { core: n * n + 6 * n, gold: 6000 * n * n }; },
+  awakenStep(tier, offense) { return offense ? { attack: 24 * tier, penetration: 12 * tier } : { health: 300 * tier, defense: 8 * tier }; },
   offense(slot) { return !!WonderGear.slots.find(x => x.id === slot)?.offense; },
-  raw(s) { if (!s.forge) s.forge = { set: {}, aw: {} }; s.forge.set ??= {}; s.forge.aw ??= {}; return s.forge; },
+  raw(s) { const f = s.forge || (s.forge = { set: {}, up: {} }); f.set ??= {}; if (!f.up) { f.up = Object.fromEntries(WonderGear.slots.map(x => [x.id, Forge.awakened(s, x.id)]).filter(x => x[1])); delete f.aw; delete f.ev; delete f.de; } return f; },
   piece(s, slot) {
     const eq = WonderGear.state(s), uid = eq.equipped[slot];
     return uid == null ? null : eq.items.find(e => e.uid === uid) || null;
@@ -34,7 +35,7 @@ const Forge = {
     return !!p && r.catalog[p.template].tier >= Forge.sets[i].tier && r.gearOrder(r.gearRank(p)) >= Forge.minOrder;
   },
   level(s, slot) { return s.forge?.set?.[slot] || 0; },
-  awakened(s, slot) { return s.forge?.aw?.[slot] || 0; },
+  awakened(s, slot) { const f = s.forge; return !f ? 0 : f.up ? f.up[slot] || 0 : Math.max(Math.ceil((f.aw?.[slot] || 0) / 2), f.ev?.[slot] || 0, 2 * (f.de?.[slot] || 0)); },
   count(s, i) { return WonderGear.slots.filter(x => Forge.level(s, x.id) > i && Forge.fits(s, x.id, i)).length; },
   scaled(o, k) { const out = {}; for (const [key, n] of Object.entries(o)) out[key] = Math.round(n * k * 100) / 100; return out; },
   // Why set i cannot be forged on the slot now ('' when it can).
@@ -54,54 +55,32 @@ const Forge = {
     Forge.raw(s).set[slot] = i + 1; return true;
   },
   awakenWhy(s, slot) {
-    const lv = Forge.awakened(s, slot), tier = Forge.tierOf(s, slot);
+    const lv = Forge.awakened(s, slot), tier = Forge.tierOf(s, slot), c = Forge.awakenCost(lv);
     if (!tier) return 'Wear a piece first';
     if (lv >= Forge.awakenMax) return 'Fully awakened';
-    if (lv >= Forge.awakenCap(tier)) return 'T' + (lv - 1) + ' to awaken';
-    if (WonderGear.bagCount(s, 'awakenCore') < Forge.awakenCost(lv)) return 'Not enough Awakening Crystals';
+    if (lv >= Forge.awakenCap(tier)) return 'Needs T' + (2 * lv + 1) + ' gear';
+    if (WonderGear.bagCount(s, 'awakenCore') < c.core) return 'Not enough Awakening Crystals';
+    if ((s.gold || 0) < c.gold) return 'Not enough gold';
     return '';
   },
   awaken(s, slot) {
     if (Forge.awakenWhy(s, slot)) return false;
-    Forge.take(s, 'awakenCore', Forge.awakenCost(Forge.awakened(s, slot)));
-    const f = Forge.raw(s); f.aw[slot] = (f.aw[slot] || 0) + 1; return true;
+    const lv = Forge.awakened(s, slot), c = Forge.awakenCost(lv); Forge.take(s, 'awakenCore', c.core); s.gold -= c.gold; Forge.raw(s).up[slot] = lv + 1; return true;
   },
+  evoShare: .05,   // a step adds this share of the worn piece's base stats
   awakenStats(s, slot, lv = Forge.awakened(s, slot)) {
-    const step = Forge.awakenStep(Forge.tierOf(s, slot), Forge.offense(slot)), out = {};
-    for (const [k, n] of Object.entries(step)) out[k] = n * lv;
+    const p = Forge.piece(s, slot), out = {}, add = (k, n) => { out[k] = Math.round(((out[k] || 0) + n) * 100) / 100; }; if (!p || !lv) return out;
+    for (const [k, n] of Object.entries(Forge.awakenStep(Forge.tierOf(s, slot), Forge.offense(slot)))) add(k, n * lv);
+    for (const [k, n] of Object.entries(WonderGear.detail(p).base)) add(k, n * Forge.evoShare * lv);
+    for (const [k, n] of Object.entries(Forge.offense(slot) ? { attackPercent: .25, damageBonus: .1 } : { healthPercent: .25, damageReduction: .1 })) add(k, n * lv);
     return out;
   },
   bonus(s) {
     const b = {}, add = o => { for (const [k, n] of Object.entries(o)) b[k] = Math.round(((b[k] || 0) + n) * 100) / 100; };
     if (!s.forge) return b;   // the worn pieces come from WonderGear.state (a save without S.equipment wears the starter set)
     Forge.sets.forEach((set, i) => { const c = Forge.count(s, i); for (const need of [2, 4, 6]) if (c >= need) add(Forge.scaled(Forge.setBonus[need], set.scale)); });
-    for (const x of WonderGear.slots) if (Forge.piece(s, x.id)) { add(Forge.awakenStats(s, x.id)); add(Forge.evoStats(s, x.id)); add(Forge.enchantStats(s, x.id)); add(Forge.deifyStats(s, x.id)); }
+    for (const x of WonderGear.slots) if (Forge.piece(s, x.id)) { add(Forge.awakenStats(s, x.id)); add(Forge.enchantStats(s, x.id)); }
     return b;
-  },
-  // ---- Gear Evolution, Enchant, Deify (2026-12-01): three more slot systems, kept when the gear changes. ----
-  // Evolution: stages I-X (cap = half the tier, rounded up); each stage adds `evoShare` of the worn piece's base stats.
-  evoMax: 10, evoShare: .06,
-  evoCap(tier) { return Math.min(Forge.evoMax, Math.ceil(tier / 2)); },
-  evoCost(st) { return { ore: 4 + 3 * st, gold: 20000 * (st + 1) }; },
-  evolved(s, slot) { return s.forge?.ev?.[slot] || 0; },
-  evoWhy(s, slot) {
-    const st = Forge.evolved(s, slot), tier = Forge.tierOf(s, slot), c = Forge.evoCost(st);
-    if (!tier) return 'Wear a piece first';
-    if (st >= Forge.evoMax) return 'Fully evolved';
-    if (st >= Forge.evoCap(tier)) return 'Needs T' + (2 * st + 1) + ' gear';
-    if (WonderGear.bagCount(s, 'evoOre') < c.ore) return 'Not enough Evolution Ore';
-    if ((s.gold || 0) < c.gold) return 'Not enough gold';
-    return '';
-  },
-  evolve(s, slot) {
-    if (Forge.evoWhy(s, slot)) return false;
-    const c = Forge.evoCost(Forge.evolved(s, slot)); Forge.take(s, 'evoOre', c.ore); s.gold -= c.gold;
-    const f = Forge.raw(s); f.ev ??= {}; f.ev[slot] = (f.ev[slot] || 0) + 1; return true;
-  },
-  evoStats(s, slot, st = Forge.evolved(s, slot)) {
-    const p = Forge.piece(s, slot), out = {}; if (!p || !st) return out;
-    for (const [k, n] of Object.entries(WonderGear.detail(p).base)) out[k] = Math.round(n * Forge.evoShare * st * 100) / 100;
-    return out;
   },
   // Enchant: three lines per slot, each a stat from the slot's pool with a quality grade; a reroll (Enchant Scroll, +1 per
   // locked line) redraws every unlocked line. Values follow the tier of the piece worn when the line was drawn.
@@ -140,34 +119,12 @@ const Forge = {
   },
   lock(s, slot, i) { const l = Forge.lines(s, slot)[i]; if (!l) return false; l[3] = !l[3]; return true; },
   enchantStats(s, slot) { const out = {}; for (const [k, v] of Forge.lines(s, slot)) out[k] = Math.round(((out[k] || 0) + v) * 100) / 100; return out; },
-  // Deify: stages 1-5 for Divine Sparks; stage n needs Evolution 2n and Awakening 4n on the slot; each stage adds a
-  // percentage to ATK (offense slots) or HP (defense slots) and DMG Bonus / DMG Reduction.
-  deifyMax: 5, deifyCost: [1, 2, 3, 5, 8],
-  deified(s, slot) { return s.forge?.de?.[slot] || 0; },
-  deifyWhy(s, slot) {
-    const st = Forge.deified(s, slot);
-    if (!Forge.tierOf(s, slot)) return 'Wear a piece first';
-    if (st >= Forge.deifyMax) return 'Fully deified';
-    if (Forge.evolved(s, slot) < 2 * (st + 1)) return 'Needs Evolution ' + (2 * (st + 1));
-    if (Forge.awakened(s, slot) < 4 * (st + 1)) return 'Needs Awakening +' + (4 * (st + 1));
-    if (WonderGear.bagCount(s, 'divineSpark') < Forge.deifyCost[st]) return 'Not enough Divine Sparks';
-    return '';
-  },
-  deify(s, slot) {
-    if (Forge.deifyWhy(s, slot)) return false;
-    Forge.take(s, 'divineSpark', Forge.deifyCost[Forge.deified(s, slot)]);
-    const f = Forge.raw(s); f.de ??= {}; f.de[slot] = (f.de[slot] || 0) + 1; return true;
-  },
-  deifyStats(s, slot, st = Forge.deified(s, slot)) {
-    if (!st) return {};
-    return Forge.offense(slot) ? { attackPercent: 1.5 * st, damageBonus: .5 * st } : { healthPercent: 1.5 * st, damageReduction: .5 * st };
-  },
   valid(f) {
     const slots = new Set(WonderGear.slots.map(x => x.id)), map = (o, max) => o === undefined || !!o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n]) => slots.has(k) && Number.isInteger(n) && n >= 0 && n <= max);
     const keys = new Set([...Object.keys(Forge.enchantPools.offense), ...Object.keys(Forge.enchantPools.defense)]);
     const en = o => o === undefined || !!o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, a]) => slots.has(k) && Array.isArray(a) && a.length <= Forge.enchantLines &&
       a.every(l => Array.isArray(l) && l.length === 4 && keys.has(l[0]) && Number.isFinite(l[1]) && l[1] >= 0 && l[1] < 1e6 && Number.isInteger(l[2]) && l[2] >= 0 && l[2] < Forge.grades.length && typeof l[3] === 'boolean'));
-    return f === undefined || !!f && typeof f === 'object' && map(f.set, Forge.sets.length) && map(f.aw, Forge.awakenMax) && map(f.ev, Forge.evoMax) && map(f.de, Forge.deifyMax) && en(f.en);
+    return f === undefined || !!f && typeof f === 'object' && map(f.set, Forge.sets.length) && map(f.up, Forge.awakenMax) && map(f.aw, 20) && map(f.ev, 10) && map(f.de, 5) && en(f.en);
   }
 };
 globalThis.Forge = Forge;
@@ -194,14 +151,13 @@ function fgDo(act, view, read, kind = 'ham') {
   view();
 }
 const fgFxHtml = () => fgFx ? `<div class="frg-fx ${fgFx[0]}" style="--frg-fx:url('${artPath('forge-strike')}')"><i class="bst"></i>${fgFx[0] === 'ham' ? '<i class="hm"></i>' : ''}<p>${fgFx[1].map((x, i) => `<b style="--d:${i}">${x}</b>`).join('')}</p></div>` : '';
-const FG_WORD = { 'Gear Evolution': 'Evolve' };
 // o = { mid (big thing), head (what is done here, in big letters), stats, body, costs, btn, more, why }; rail = ten tiles or null
 const fgStep = (what, a, b) => `${what} <b>${a}</b>${b === undefined || b === '' ? '' : ` <i class="tri"></i> <b class="up">${b}</b>`}`;
 function fgFrame(page, mode, o, rail = null) {
   const icons = ['hud-forge', 'hud-gems', 'hud-gear', 'hud-reinforce', 'hud-rank'], tabs = smithPages[page], half = rail ? Math.ceil(rail.length / 2) : 0;
-  gmLobby({ id: 'frg twg gml-side', title: 'Forge', rib: 1, bg: 'room-workshop', back: "go('home')", top: [[uiIcon('gold'), fgBank(S.gold)], [uiIcon('pearl'), fgBank(S.pearls || 0)], [uiIcon('prism'), fgBank(S.scales || 0)]],
+  gmLobby({ id: 'frg twg gml-side', title: 'Forge', rib: 1, bg: 'room-forge', back: "go('home')", top: [[uiIcon('gold'), fgBank(S.gold)], [uiIcon('pearl'), fgBank(S.pearls || 0)], [uiIcon('prism'), fgBank(S.scales || 0)]],
     pic: `<div class="frg-sc">${rail ? `<div class="frg-side">${rail.slice(0, half).join('')}</div>` : ''}<div class="frg-mid${fgPop ? ' pop' : ''}">${o.mid}${fgFxHtml()}</div>${rail ? `<div class="frg-side">${rail.slice(half).join('')}</div>` : ''}</div>`,
-    frame: [tabs.length > 1 ? gmlTabs(tabs.map(m => [FG_WORD[m] || m.replace(/ Set$/, ''), `smithTab('${page}','${m}')`, m === mode])) : '', `<h2 class="frg-h">${o.head}</h2>`, o.body || '', o.stats ? `<div class="frg-st">${o.stats}</div>` : '', o.btn ? `<div class="gml-go frg-go"><span class="frg-c">${o.costs || ''}</span>${o.btn}<span class="frg-r">${o.more || ''}</span></div>` : '', o.why || ''],
+    frame: [tabs.length > 1 ? gmlTabs(tabs.map(m => [m.replace(/ Set$/, ''), `smithTab('${page}','${m}')`, m === mode])) : '', `<h2 class="frg-h">${o.head}</h2>`, o.body || '', o.stats ? `<div class="frg-st">${o.stats}</div>` : '', o.btn ? `<div class="gml-go frg-go"><span class="frg-c">${o.costs || ''}</span>${o.btn}<span class="frg-r">${o.more || ''}</span></div>` : '', o.why || ''],
     barHtml: `<div class="fg-nav">${Object.keys(smithPages).map((p, i) => `<button class="${p === page ? 'on' : ''}" onclick="smithTab('${p}')">${denPlain}${artImage(icons[i], '')}<span>${p}</span></button>`).join('')}</div>` }); fgPop = 0; fgFx = null;
 }
 const fgShort = n => n < 10000 ? fmt(n) : n < 1e6 ? Math.floor(n / 1000) + 'K' : (Math.floor(n / 1e5) / 10) + 'M';
@@ -222,11 +178,11 @@ function fgWhyShort(w) { const t = /T(\d+)/.exec(w), f = /forge (\w+) Set/.exec(
 function fgForge() { fgDo(() => Forge.forge(S, fgSlot, fgSet), forgeSetView); }
 function forgeAwakenView() {
   if (typeof bagArtVars === 'function') bagArtVars();
-  const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, lv = Forge.awakened(S, fgSlot), why = Forge.awakenWhy(S, fgSlot);
-  const now = Forge.awakenStats(S, fgSlot, lv), next = Forge.awakenStats(S, fgSlot, lv + 1);
+  const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, lv = Forge.awakened(S, fgSlot), why = Forge.awakenWhy(S, fgSlot), c = Forge.awakenCost(lv), max = lv >= Forge.awakenMax;
+  const now = Forge.awakenStats(S, fgSlot, lv), next = max ? now : Forge.awakenStats(S, fgSlot, lv + 1);
   const rows = fgRows(now, next);
-  const rail = r.slots.map(x => { const w = Forge.awakenWhy(S, x.id), a = Forge.awakened(S, x.id); return fgTile(S, x.id, ['+' + a, w ? '' : 'ok'], `fgSlot='${x.id}';forgeAwakenView()`); });
-  fgFrame('Awaken', 'Awaken', { mid: fgBig(piece, t), head: fgStep('Awaken ' + fgName(t), '+' + lv, '+' + (lv + 1)), stats: rows, costs: fgStone('awakenCore', r.bagCount(S, 'awakenCore'), Forge.awakenCost(lv)), ...fgButton(why, 'Awaken', 'fgAwaken()') }, rail);
+  const rail = r.slots.map(x => { const w = Forge.awakenWhy(S, x.id), a = Forge.awakened(S, x.id); return fgTile(S, x.id, [a + '/' + Forge.awakenMax, w ? '' : 'ok'], `fgSlot='${x.id}';forgeAwakenView()`); });
+  fgFrame('Awaken', 'Awaken', { mid: fgBig(piece, t), head: fgStep('Awaken ' + fgName(t), lv, max ? '' : lv + 1), stats: rows, costs: max ? '' : fgStone('awakenCore', r.bagCount(S, 'awakenCore'), c.core) + fgCost(uiIcon('gold'), S.gold || 0, c.gold), ...fgButton(why, 'Awaken', 'fgAwaken()') }, rail);
 }
 function fgAwaken() { fgDo(() => Forge.awaken(S, fgSlot), forgeAwakenView, () => Forge.awakenStats(S, fgSlot), 'star'); }
 
@@ -255,18 +211,16 @@ function forgeEnhanceView() {
 }
 function fgEnhance() { const e = () => fgEnhPiece(fgSlot); if (e()) fgDo(() => WonderGear.perform(S, e().uid, 'enhance').ok, forgeEnhanceView, () => WonderGear.detail(e()).total); }
 // Enhance all: raise the lowest worn piece first, again and again, while gold and crystals last.
-function fgEnhAll() { fgDo(fgEnhMany, forgeEnhanceView); }
+function fgEnhAll() { fgDo(() => fgEnhMany() > 0, forgeEnhanceView); }
 function fgEnhMany() {
   let n = 0;
   for (let k = 0; k < 2000; k++) {
     const list = WonderGear.slots.map(x => fgEnhPiece(x.id)).filter(p => p && !fgEnhWhy(p)).sort((a, b) => (a.enhance || 0) - (b.enhance || 0));
     if (!list.length || !WonderGear.perform(S, list[0].uid, 'enhance').ok) break; n++;
   }
-  return n > 0;
+  return n;
 }
 
-// ---- Gear Evolution, Enchant, Deify pages (2026-12-01) -------------------------------------------------------------
-const FG_ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const fgName = t => t ? esc(t.name.replace(/ Ascendant \d+/, '')) : 'Empty slot';
 function fgBig(piece, t) { const r = WonderGear, q = piece ? r.gearRanks[r.gearRank(piece)] : null; return `<span class="twg-t frg-big" style="--rarity:${q ? q.color : '#a9b3c4'}">${t ? gearArt(t) + `<b>T${t.tier}</b>` + starPips(q.stars) : ''}</span>`; }
 function fgRows(now, next) {
@@ -276,18 +230,10 @@ function fgRows(now, next) {
   return (grow.length ? grow : keys).map(k => `<p><span>${r.labels[k] || k}</span><b>${v(k, now[k] || 0)}</b><i class="tri"></i><b class="up">${v(k, next[k] || 0)}</b></p>`).join('');
 }
 // which item a "Not enough ..." reason is about
-function fgMiss(w) { return /set stones/.test(w) ? Forge.sets[fgSet].stones.find(([id, n]) => WonderGear.bagCount(S, id) < n)?.[0] : /Awakening Crystals/.test(w) ? 'awakenCore' : /Evolution Ore/.test(w) ? 'evoOre' : /Enchant Scrolls/.test(w) ? 'enchantScroll' : /Divine Sparks/.test(w) ? 'divineSpark' : /Enhancement/.test(w) ? 'stone' : /gold/.test(w) ? 'gold' : ''; }
+function fgMiss(w) { return /set stones/.test(w) ? Forge.sets[fgSet].stones.find(([id, n]) => WonderGear.bagCount(S, id) < n)?.[0] : /Awakening Crystals/.test(w) ? 'awakenCore' : /Enchant Scrolls/.test(w) ? 'enchantScroll' : /Enhancement/.test(w) ? 'stone' : /gold/.test(w) ? 'gold' : ''; }
 const fgPlay = (text, act, off) => `<button class="gml-play${off ? ' off' : ''}" ${off ? 'disabled' : ''} onclick="${act}">${denPlain}<b>${text}</b></button>`;
 function fgButton(why, label, act) { return { btn: fgPlay(label, act, !!why), why: why ? whyGet(why, fgMiss(why), 'frg-why') : '' }; }
 function fgRail(note, view) { return WonderGear.slots.map(x => fgTile(S, x.id, note(x.id), `fgSlot='${x.id}';${view}()`)); }
-function forgeEvoView() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, st = Forge.evolved(S, fgSlot), why = Forge.evoWhy(S, fgSlot), c = Forge.evoCost(st);
-  const max = st >= Forge.evoMax, rows = max ? fgRows(Forge.evoStats(S, fgSlot), Forge.evoStats(S, fgSlot)) : fgRows(Forge.evoStats(S, fgSlot), Forge.evoStats(S, fgSlot, st + 1));
-  fgFrame('Awaken', 'Gear Evolution', { mid: fgBig(piece, t), head: fgStep('Evolve ' + fgName(t), FG_ROMAN[st], max ? '' : FG_ROMAN[st + 1]), stats: rows, costs: max ? '' : fgStone('evoOre', r.bagCount(S, 'evoOre'), c.ore) + fgCost(uiIcon('gold'), S.gold || 0, c.gold), ...fgButton(why, max ? 'Evolved' : 'Evolve', 'fgEvolve()') },
-    fgRail(id => { const w = Forge.evoWhy(S, id); return [FG_ROMAN[Forge.evolved(S, id)], w ? '' : 'ok']; }, 'forgeEvoView'));
-}
-function fgEvolve() { fgDo(() => Forge.evolve(S, fgSlot), forgeEvoView, () => Forge.evoStats(S, fgSlot)); }
 function forgeEnchantView() {
   if (typeof bagArtVars === 'function') bagArtVars();
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, lines = Forge.lines(S, fgSlot), why = Forge.enchantWhy(S, fgSlot), cost = Forge.enchantCost(S, fgSlot);
@@ -303,12 +249,3 @@ function fgEnchant(ok) {
   if (good.length && !ok) return sureAsk('Reroll these lines?', [['lose', good.map(l => `${Forge.grades[l[2]].name} ${WonderGear.labels[l[0]] || l[0]}`).join(', ') + '.'], ['know', 'A locked line stays (+1 scroll).']], 'Reroll', () => fgEnchant(true));
   fgDo(() => Forge.enchant(S, fgSlot), forgeEnchantView, () => ({}), 'star'); }
 function fgLock(i) { if (Forge.lock(S, fgSlot, i)) save(); forgeEnchantView(); }
-function forgeDeifyView() {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, st = Forge.deified(S, fgSlot), why = Forge.deifyWhy(S, fgSlot), max = st >= Forge.deifyMax;
-  const need = max ? '' : `<p class="frg-need"><span class="${Forge.evolved(S, fgSlot) >= 2 * (st + 1) ? 'ok' : ''}">Evolution ${FG_ROMAN[2 * (st + 1)]}</span><span class="${Forge.awakened(S, fgSlot) >= 4 * (st + 1) ? 'ok' : ''}">Awakening +${4 * (st + 1)}</span></p>`, b = fgButton(why, max ? 'Divine' : 'Deify', 'fgDeify()');
-  if (/^Needs? /.test(why)) b.why = need;   // both conditions at a glance instead of one after another
-  fgFrame('Awaken', 'Deify', { mid: fgBig(piece, t), head: fgStep('Deify ' + fgName(t), st, max ? '' : st + 1), stats: fgRows(Forge.deifyStats(S, fgSlot), Forge.deifyStats(S, fgSlot, max ? st : st + 1)), costs: max ? '' : fgStone('divineSpark', r.bagCount(S, 'divineSpark'), Forge.deifyCost[st]), ...b },
-    fgRail(id => { const w = Forge.deifyWhy(S, id); return [Forge.deified(S, id) + '/' + Forge.deifyMax, w ? '' : 'ok']; }, 'forgeDeifyView'));
-}
-function fgDeify() { fgDo(() => Forge.deify(S, fgSlot), forgeDeifyView, () => Forge.deifyStats(S, fgSlot), 'star'); }
