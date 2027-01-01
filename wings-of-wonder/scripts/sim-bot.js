@@ -84,7 +84,7 @@ function simDaily(now, mode) {
   const dayStart = Math.floor(now / 864e5) * 864e5;
   simTry('arena', () => { const pw = simPower(); Ladder.roll(S, pw, now); let k = 0; while (Ladder.state(S, now).att > 0 && k++ < 12) { const fs3 = Ladder.rivals(S, now, pw), f = fs3[Ladder.best(S, fs3, pw)]; if (!Ladder.fight(S, f.i, pw, now)) break; } for (const w of Ladder.shop) { let j = 0; while (j++ < 20 && Ladder.shopBuy(S, w[0], now)); } });
   if (!light && Unlocks.open(S, 'cloud')) simTry('cloud', () => { const G = WonderGear; let k = 0;
-    for (const role of ['Guard', 'Guard', 'Elite', 'Boss'].flatMap(r => Array(8).fill(r))) { if (k++ > 40) break; const got = G.cloudGain(S, cloudCarnageCost[role], now); if (!got) break; for (const [id, n] of Object.entries(cloudLootRoll(role, simRand))) G.bagAdd(S, id, n); }
+    { const x = G.cloudShards(S, now)[0]; if (x) G.bagAdd(S, x.id, 1); } for (const role of ['Guard', 'Guard', 'Elite', 'Boss'].flatMap(r => Array(8).fill(r))) { if (k++ > 40) break; const got = G.cloudGain(S, cloudCarnageCost[role], now); if (!got) break; for (const [id, n] of Object.entries(cloudLootRoll(role, simRand))) G.bagAdd(S, id, n); }
     G.cloudPointRewards.forEach((_, n) => G.cloudClaim(S, n, now));
     for (let r = 0; r < 1; r++) { const t = dayStart + (10 + r * 4) * 36e5; G.cloudNewRound(S, {}, t); [['Capital', 0], ['Fortress', 1], ['Fortress', 2], ['Island', 3], ['Island', 4], ['Island', 5]].forEach(([rank, i]) => G.cloudOwnTake(S, i, rank, t)); }
     for (const w of G.cloudWares(S)) { let j = 0; while (j++ < 10 && G.buyCloud(S, w.id)); } });

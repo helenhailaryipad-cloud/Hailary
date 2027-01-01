@@ -2247,7 +2247,8 @@ const cloudClaimable=()=>{const v=WonderGear.cloudState(S);return WonderGear.clo
 const cloudLoot={Boss:[['chest3',1,.12],['chest2',1,.45],['gembox',1,.25],['wish',1,.35]],Elite:[['chest2',1,.18],['chest1',1,.5],['shardbag',1,.3],['stonebag',1,.3]],
  Guard:[['chest1',1,.25],['gold1',1,.35],['exp1',1,.35],['stonebag',1,.15]]};
 const cloudLootRoll=(role,rng=Math.random)=>{const got={};for(const [id,n,p] of cloudLoot[role]||[])for(let k=0;k<CLOUD_ROLLS;k++)if(rng()<p)got[id]=(got[id]||0)+n;return got};
-const cloudLootView=role=>{bagArtVars();return (cloudLoot[role]||[]).map(([id,n,p])=>'<span class="bag-gain loot-maybe" style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'" title="'+WonderGear.bagItemById[id].name+'">'+bagIcon(id)+'<b>'+Math.round((1-(1-p)**CLOUD_ROLLS)*100)+'%</b></span>').join('')};
+// what a golden boss adds just now: the first of the day a shard of the week's SSR look for sure, later ones sometimes one of the UR look (WonderGear.cloudBossShard)
+const cloudShardOdds=role=>{if(role!=='Boss')return [];const [a,b]=WonderGear.cloudShards(S),x=WonderGear.cloudState(S).rk.Boss>0?b:a;return x?[[x.id,1,x===a?1:1-(1-WonderGear.cloudBossUr)**(1/CLOUD_ROLLS)]]:[]};
 function cloudItems(items){bagArtVars();return Object.entries(items).map(([id,n])=>'<span class="bag-gain"'+(id==='helpBadge'?' role="button" tabindex="0" onclick="allyBadgeCard()"':'')+' style="--rarity:'+bagHue(WonderGear.bagItemById[id].rarity)+'">'+bagIcon(id)+'<b>×'+n+'</b><small>'+WonderGear.bagItemById[id].name+'</small></span>').join('')}
 function cloudPointsShow(){
  const r=WonderGear,v=r.cloudState(S);
@@ -2289,7 +2290,7 @@ function cloudDefeat(index,slot,echo){
  if(echo){if(!WonderGear.cloudEchoTake(S,index,slot))return null}
  else{const hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);if(hits[slot]>=lim)return null;hits[slot]=lim}
  const k=WonderGear.cloudKill(S,role,cloudCarnageCost[role]);if(typeof cloudModeKill==='function')cloudModeKill();if(typeof trailTick==='function')trailTick('cloudkill');
- let loot=k.gain?cloudLootRoll(role):{};for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;
+ let loot=k.gain?cloudLootRoll(role):{};if(k.gain&&role==='Boss'){const x=WonderGear.cloudBossShard(S,WonderGear.cloudState(S).rk.Boss);if(x)loot={[x]:1,...loot}}for(const [id,n] of Object.entries(loot))WonderGear.bagAdd(S,id,n);if(!Object.keys(loot).length)loot=null;
  return {gain:k.gain,capped:k.capped,loot};
 }
 // Refreshes the clock and the counters at the top of the map without drawing the board again.
@@ -2590,7 +2591,7 @@ function cloudPortalPreview(place,index){
  const need=WonderGear.cloudRules.openAt,rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss',joining=pick>=0&&cloudEcho(index,pick),cw=WonderGear.cloudState(S).rk[role]||0,cap=WonderGear.cloudRewardCap[role],win=WonderGear.cloudWin();
  const hint=index>=24?(mine?'':'Hold your Holy City, '+cloudSectorNames[cloudMine][0]+', to come here.'):mine?'':'First hold a city with a road to this one.';
- const loot=(cloudLoot[role]||[]).map(([id,n,k])=>{const it=WonderGear.bagItemById[id];return `<span class="sum-odd kit-own" title="${it.name}"><i class="twg-t" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}${n>1?'<b>'+n+'</b>':''}</i><b>${Math.round((1-(1-k)**CLOUD_ROLLS)*100)}%</b></span>`}).join('');
+ const loot=[...cloudShardOdds(role),...(cloudLoot[role]||[])].map(([id,n,k])=>{const it=WonderGear.bagItemById[id];return `<span class="sum-odd kit-own" title="${it.name}"><i class="twg-t" style="--rarity:${bagHue(it.rarity)}">${bagIcon(id)}${n>1?'<b>'+n+'</b>':''}</i><b>${Math.round((1-(1-k)**CLOUD_ROLLS)*100)}%</b></span>`}).join('');
  return `<section class="cwy"><h2>${place.name}</h2><p class="cwy-own">${owner>=0?'Held by '+facEm(owner)+' <b>'+cloudFactions[owner][0]+'</b>':'Nobody holds it'}</p>
   <div class="cwy-map ${place.rank.toLowerCase()}">${defenders}</div>
   <p class="cwy-pts">${rows.map(([f,k,n])=>`<span>${facEm(k)} ${f[0]} <b>${n}</b> / ${need}</span>`).join('')}</p>

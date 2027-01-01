@@ -2761,7 +2761,7 @@ vm.runInContext(`{
  r.bagAdd(S,'wsPolarSh',24);SynthHub.all(S);if(WingRoom.stars(S,Spares.find('wsPolar').m.id)<2||!valid(JSON.parse(JSON.stringify(S))))throw Error('Make all, wings');S=keep;
 }`,context);
 vm.runInContext(`{const r=WonderGear,keep=S,T=Date.UTC(2027,0,5,20);S=defaults();S.xp=WonderProgress.xpAt(1300);const a=r.cloudShards(S,T),b=r.cloudShards(S,T+864e5),L=new Set();if(a.length!==2||a.map(x=>x.id).join()!==b.map(x=>x.id).join())throw Error('Two looks a week '+JSON.stringify(a));
- for(let w=0;w<12;w++)for(const x of r.cloudShards(S,T+w*7*864e5))L.add(x.id);if(L.size<6)throw Error('New looks every week '+L.size);const i=r.cloudPointItems(S,4,T);if(!i[a[0].id]||!i.chest3)throw Error('Last point reward');
+ for(let w=0;w<12;w++)for(const x of r.cloudShards(S,T+w*7*864e5))L.add(x.id);if(L.size<6)throw Error('New looks every week '+L.size);const i=r.cloudPointItems(S,4,T);if(!i[a[0].id]||!i.chest3)throw Error('Last point reward');if(r.cloudBossShard(S,1,()=>.99,T)!==a[0].id||r.cloudBossShard(S,2,()=>.99,T)||a[1]&&r.cloudBossShard(S,2,()=>.1,T)!==a[1].id)throw Error('Golden boss drops a shard');
  const c=r.cloudState(S);c.tokens=5000;S.cloud=c;const w=r.cloudShards(S)[0];let n=0;while(r.buyCloud(S,w.id))n++;if(n!==w.limit||r.bagCount(S,w.id)!==n||!valid(JSON.parse(JSON.stringify(S))))throw Error('Crane sells shards '+n);S=keep}`,context);
 console.log('PASS: Shards of looks drop instead of whole copies and become the look in one tap.');
 console.log('PASS: Gear Tier-up keeps the piece, gates by level, takes its cost once.');
