@@ -1,0 +1,17 @@
+const {chromium}=require('playwright'),fs=require('fs');const S0=process.env.S,u=f=>'data:image/png;base64,'+fs.readFileSync(`${S0}/wm/${f}.png`).toString('base64');
+(async()=>{const b=await chromium.launch();const sets=[['fly-aurora',1,0,'star'],['petal-rose',3,1,'heart'],['dragon-fire',2,2,'ember'],['ice-sea',4,3,'snow']];
+await Promise.all([['l',1376,925],['p',390,844]].map(async([z,w,h])=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:z=='p'?2:1});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.addInitScript(()=>{localStorage.setItem('wow-terms','1');localStorage.setItem('wow-account','{"k":"guest","at":1}')});await p.goto('http://localhost:4173/');await p.waitForTimeout(1300);
+await p.evaluate(()=>{S.tut={d:1};window.callCan=()=>false;S.first=3;S.gold=128000;S.pearls=9400;S.scales=320;go('citySynth')});
+const shapes=['bird','fly','dragon','petal','ice','fairy'].map(u);
+for(const [n,[f,sh,co,fx]] of sets.entries()){if(z=='p'&&n>1)break;
+await p.evaluate(async([wing,shapes,sh,co,fx])=>{const l=registeredLook(),c=await composeWardrobeCanvas(l.dress,l.hair,0,''),me=c.toDataURL();const a=c.width/c.height;
+ const cols=[['#b6ffd8','#58a8f0','#b05ae8'],['#ffd0e4','#e0407e','#7a1a6e'],['#ffe08a','#f2502a','#8a1030'],['#c8fff4','#1fb4c8','#234a9e'],['#c9b8ff','#5a48c8','#1c1f5e'],['#eaffb8','#4fb04a','#14604e'],['#fff0b0','#f59a2a','#c03048'],['#fff','#b9d4f4','#8f9be0']];
+ const sq=(x,on,hue='#b9a2e8')=>`<span class="gm-w"><span class="twg-t ${on?"on":""}" style="--rarity:${hue}">${x}</span></span>`;
+ fgRoom({id:'wmk',title:'Wing Workshop',bg:'room-forge',mid:`<div class="wmk"><img class="w" src="${wing}"><img class="m" src="${me}">${supWingFx(fx,[.1,.05,.8,.8],22)}</div>`,
+  frame:[gmlTabs([['Shape','',false],['Colour','',false],['Sparks','',false]].map((x,i)=>[x[0],'',i==(co%2?1:0)])),`<h2 class="frg-h">${co%2?'Choose the colour':'Choose the shape'}</h2>`,
+   `<div class="frg-bag sy-l">${co%2?cols.map((c,i)=>sq(`<b class="cc" style="--c:linear-gradient(135deg,${c.join()})"></b>`,i==co)).join(''):shapes.map((s,i)=>sq(`<img src="${s}" style="width:92%;height:92%;object-fit:contain">`,i==sh)).join('')}</div>`,
+   `<div class="gml-go frg-go"><span class="frg-c"></span>${fgPlay('Wear','0')}<span class="frg-r"></span></div>`],
+  bar:[['Make','dock-wing',1],['My wings',''],['Parts','']].map(([t,,on],i)=>`<button class="${on?'on':''}">${denPlain}${artImage(['hi-m-synth','hi-companion','hi-skin'][i],'')}<span>${t}</span></button>`).join('')});
+ const s=document.createElement('style');s.textContent=`.wmk{position:relative!important;height:100%!important;aspect-ratio:1/1;margin:auto}.wmk .m{position:absolute!important;left:50%!important;bottom:-3%!important;height:96%!important;width:auto!important;transform:translateX(-50%);max-width:none!important;filter:drop-shadow(0 6px 8px #2a205055)}.wmk .w{position:absolute!important;left:50%!important;top:-9%!important;height:84%!important;width:auto!important;max-width:none!important;transform:translateX(-50%)}.wmk .supfx,.wmk [class*=sfx]{position:absolute}`;s.textContent+=`.wmk~*{}#stage#stage#stage #main#main .cc{position:absolute!important;inset:4px!important;right:4px!important;bottom:4px!important;width:auto!important;height:auto!important;border-radius:9px!important;background:var(--c)!important}`;document.head.append(s)},[u(f),shapes,sh,co,fx]);
+await p.waitForTimeout(1500);await p.screenshot({path:`${S0}/wd/wmx-${z}${n}.jpg`,quality:92})}}));await b.close()})()
