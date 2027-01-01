@@ -1295,7 +1295,7 @@ const cloudPointRewards=[{at:165,items:{chest1:1}},{at:330,items:{wish:1}},{at:6
 const cloudShop=[{id:'chest2',price:200,limit:7,sig:true},{id:'chest3',price:700,limit:2,sig:true},{id:'petegg',price:400,limit:2},{id:'stonebag',price:60,limit:5},{id:'shardbag',price:150,limit:5},{id:'wish',price:80,limit:5},{id:'exp2',price:120,limit:3},{id:'gearbox',price:260,limit:2},
  {id:'ascendShard',price:300,limit:5},{id:'awakenCore',price:190,limit:12},{id:'enchantScroll',price:120,limit:10},{id:'relicDust',price:60,limit:20},{id:'titanKey',price:400,limit:3}];// economy pass 2026-12-15: tokens piled (100k unspent after 180 days), six more wares
 // Ownership reward: once a round for every city her faction holds, by the city's rank; shown as a chest on the map.
-const cloudOwnReward={Sanctum:{chest3:2,chest2:2,gembox:2,awakenCore:2,gold2:3,stonebag:3},Capital:{chest3:1,chest2:2,wish:2,gembox:1,gold2:2,stonebag:2},Fortress:{chest2:1,chest1:2,shardbag:2,stonebag:1,gold1:2},Island:{chest1:2,gold1:1,exp1:2,shardbag:1}};// placeholders; more tiles like the reference's ownership chest
+const cloudOwnReward={Sanctum:{chest3:4,chest2:4,gembox:4,awakenCore:4,gold2:6,stonebag:6},Capital:{chest3:2,chest2:4,wish:4,gembox:2,gold2:4,stonebag:4},Fortress:{chest2:2,chest1:4,shardbag:4,stonebag:2,gold1:4},Island:{chest1:4,gold1:2,exp1:4,shardbag:2}};// placeholders; more tiles like the reference's ownership chest
 // Cloud War opens at set hours (2026-12-19, user: "3-4 times a day by the clock: after the reset at night, early morning, by day,
 // in the evening; nobody has to do all four"): `cloudWindows` = [UTC start hour, minutes open]. A round is one window: the
 // defenders return when a window opens and ownership chests pay once a window. Placeholders.
@@ -1311,7 +1311,9 @@ const cloudRoundEnds=now=>{const w=cloudWin(now);return w.open?w.end:w.next};
 // Daily reward limit per kind of defender (user: "like world bosses elsewhere: hit them as often as you like, rewards only from a
 // few; e.g. 5 golden bosses a day, then nothing more from them"): a defeat past the limit still counts for the faction (territory
 // points) but spends no Carnage and pays no tokens or drops. `cloudKill` is the one place a defeat is paid.
-const cloudRewardCap={Boss:5,Elite:8,Guard:12};
+// One visit a day is enough (2027-01-01, user: "four times a day for the rewards only strains; take them once a day, and whoever wants to play more helps the others"): half as many defenders pay, each pays double
+// (cost and loot rolls in gear-ui.js), and a city's gift comes once a UTC day, twice as big. Later windows are for helping; the event call is silent after the first visit (schedule.js).
+const cloudRewardCap={Boss:3,Elite:4,Guard:5};
 function cloudKill(s,role,cost,now=Date.now()){
  const v=cloudState(s,now),n=v.rk[role]||0;if(n>=(cloudRewardCap[role]||0))return {gain:0,capped:true};
  s.cloud=v;const gain=cloudGain(s,cost,now);if(gain){const w=cloudState(s,now);w.rk[role]=n+1;s.cloud=w}return {gain,capped:false};
@@ -1332,13 +1334,13 @@ function cloudState(s,now=Date.now()){
  const v=s.cloud||{},day=utcDay(now),today=v.day===day;
  const round=v.round||cloudRound(now);
  const wk=cloudWeek(now);
- return {...(v.mp!==undefined?{mp:v.mp}:{}),...(v.at!==undefined?{at:v.at}:{}),...(today&&v.tg?.length?{tg:[...v.tg]}:{}),...(v.round===cloudRound(now)&&v.ec?.length?{ec:[...v.ec]}:{}),...(v.mk?{mk:{...v.mk}}:{}),...(v.mc?{mc:[...v.mc]}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,rk:today&&v.rk?{...v.rk}:{},got:v.round===cloudRound(now)?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
+ return {...(v.mp!==undefined?{mp:v.mp}:{}),...(v.at!==undefined?{at:v.at}:{}),...(today&&v.tg?.length?{tg:[...v.tg]}:{}),...(v.round===cloudRound(now)&&v.ec?.length?{ec:[...v.ec]}:{}),...(v.mk?{mk:{...v.mk}}:{}),...(v.mc?{mc:[...v.mc]}:{}),round,held:{...v.held},day,carnage:today?v.carnage:0,claimed:today?[...v.claimed]:[],tokens:v.tokens||0,rk:today&&v.rk?{...v.rk}:{},got:today?[...(v.got||[])]:[],extra:v.extra||0,fw:v.fw&&v.fw.week===wk?{...v.fw}:{week:wk,n:0}};
 }
 // True when a new round began since the save was last touched; `owners` are the territories taken in the old round.
 function cloudNewRound(s,owners={},now=Date.now()){
  const v=cloudState(s,now),round=cloudRound(now);if(s.cloud?.round===round)return false;
  for(const [i,f] of Object.entries(owners))if(Number.isInteger(f)&&f>=0&&f<cloudRules.factions)v.held[i]=f;
- v.round=round;v.got=[];delete v.ec;s.cloud=v;return true;
+ v.round=round;delete v.ec;s.cloud=v;return true;
 }
 function cloudGain(s,points,now=Date.now()){
  const v=cloudState(s,now),want=Math.max(0,Math.round(points)),free=Math.min(want,cloudRules.carnageCap-v.carnage),bought=Math.min(want-free,v.extra),gain=free+bought;
@@ -1368,7 +1370,7 @@ function validCloud(v){
   &&int(v.carnage)&&v.carnage<=cloudRules.carnageCap&&int(v.tokens)&&Array.isArray(v.claimed)&&new Set(v.claimed).size===v.claimed.length&&v.claimed.every(n=>Number.isInteger(n)&&n>=0&&n<cloudPointRewards.length)
   &&(v.got===undefined||Array.isArray(v.got)&&new Set(v.got).size===v.got.length&&v.got.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories))&&!!v.held&&typeof v.held==='object'&&!Array.isArray(v.held)&&Object.entries(v.held).every(([i,f])=>/^\d+$/.test(i)&&Number(i)<cloudRules.territories&&Number.isInteger(f)&&f>=0&&f<cloudRules.factions)
   &&(v.at===undefined||Number.isInteger(v.at)&&v.at>=0&&v.at<cloudRules.territories)&&(v.tg===undefined||Array.isArray(v.tg)&&new Set(v.tg).size===v.tg.length&&v.tg.every(n=>Number.isInteger(n)&&n>=0&&n<cloudTeam.steps.length))&&(v.ec===undefined||Array.isArray(v.ec)&&new Set(v.ec).size===v.ec.length&&v.ec.every(n=>Number.isInteger(n)&&n>=0&&n<cloudRules.territories*10))
-  &&(v.extra===undefined||int(v.extra))&&(v.rk===undefined||!!v.rk&&typeof v.rk==='object'&&!Array.isArray(v.rk)&&Object.entries(v.rk).every(([k,n])=>k in cloudRewardCap&&int(n)&&n<=cloudRewardCap[k]))&&(v.mp===undefined||int(v.mp))&&(v.mk===undefined||!!v.mk&&typeof v.mk==='object'&&!Array.isArray(v.mk)&&Object.entries(v.mk).every(([c,n])=>/^[2-6]$/.test(c)&&int(n)))&&(v.mc===undefined||Array.isArray(v.mc)&&new Set(v.mc).size===v.mc.length&&v.mc.every(c=>Number.isInteger(c)&&c>=2&&c<=6))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
+  &&(v.extra===undefined||int(v.extra))&&(v.rk===undefined||!!v.rk&&typeof v.rk==='object'&&!Array.isArray(v.rk)&&Object.entries(v.rk).every(([k,n])=>k in cloudRewardCap&&int(n)&&n<=12))&&(v.mp===undefined||int(v.mp))&&(v.mk===undefined||!!v.mk&&typeof v.mk==='object'&&!Array.isArray(v.mk)&&Object.entries(v.mk).every(([c,n])=>/^[2-6]$/.test(c)&&int(n)))&&(v.mc===undefined||Array.isArray(v.mc)&&new Set(v.mc).size===v.mc.length&&v.mc.every(c=>Number.isInteger(c)&&c>=2&&c<=6))&&(v.fw===undefined||!!v.fw&&Number.isSafeInteger(v.fw.week)&&int(v.fw.n)&&v.fw.n<=cloudRules.flaskWeek);
 }
 // ---- Social: chat, friends, flowers, mail and thank-you notes ------------------------------------------------------
 // There are no other players: everyone here is an AI adventurer and is labelled so. Optional save field `social`

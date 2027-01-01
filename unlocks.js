@@ -16,7 +16,7 @@ const Unlocks = {
     { id: 'gallop', name: 'Treasure Gallop', lv: 24, screens: ['gallop'], key: s => !!(s.gallop && s.gallop.runs), text: 'Ride over a meadow and open chests against the clock, then beat the boss for the last one.' },
     { id: 'skyflight', name: 'Sky Flight', lv: 17, screens: ['skyflight'], key: s => !!(s.skyfl && s.skyfl.n), text: 'Fly on your own wings from island to island and pick up what lies there. A new sky every day.' },
     { id: 'isle', name: 'Isle Expedition', lv: 22, screens: ['isleArena'], key: () => false, text: 'Sail to the totem isles and fight for the totems with other adventurers.' },
-    { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar', 'cloudModes'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Factions fight for the sky islands four times a day. Take cities and open their chests.' },
+    { id: 'cloud', name: 'Cloud War', lv: 35, screens: ['cloudWar', 'cloudModes'], key: s => !!(s.cloud || s.cloudWarHits), text: 'Factions fight for the sky islands. One visit a day brings all rewards.' },
     { id: 'rankRush', name: 'Sky Cup', lv: 40, screens: ['rankRush'], key: s => !!s.rrush, text: 'A daily upgrade race: a new theme every day of the week.' },
     { id: 'relics', name: 'Relics', lv: 45, screens: ['relics'], key: s => !!s.relics, text: 'Twelve magic artefacts with lasting stats.' },
     // gear halls (realms.js `gear`, opened by Realms.hallOpen at the same levels; listed here for the road and the news)

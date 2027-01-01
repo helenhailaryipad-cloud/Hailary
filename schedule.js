@@ -167,6 +167,7 @@ const callKind = id => Object.keys(CALL_ART).find(k => id === k || new RegExp('^
 function callDone(k, now) {
   try {
     if (k === 'rally') { const a = SkyRally.live(now); return !a || !['rally', 'fight'].includes(SkyRally.phase(S, a, now)); }
+    if (k === 'cloud') return Object.values(WonderGear.cloudState(S, now).rk).some(n => n > 0);   // one visit a day is enough: no more calls after it
     if (k === 'gather') return S.gather?.day === Gathering.day(now) && S.gather.chest === 1;
     if (k === 'tl-beast') { const g = WonderGear.guildState(S, now); return !g || g.hits >= WonderGear.guildRules.bossHits; }
     if (k === 'realm') return Titans.realmLeft(S, now) < 1;
