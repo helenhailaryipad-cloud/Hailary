@@ -110,7 +110,7 @@ const Gems = {
 globalThis.Gems = Gems;
 
 // GEMS_UI ---------------------------------------------------------------------------------------------------------
-let gmKind = 'R', gmLv = 0;
+let gmKind = 'R', gmLv = 0, gmNew = -1;
 const GEM_HUE = { R: '#e8536a', S: '#4f86f5', W: '#f0a23e', G: '#4fbd72' };
 function gemIcon(code, cls = '') { const p = WonderGear.gemParse(code); return p ? `<span class="gm-ico ${cls}"><img src="${artPath('gem-' + p.g.k + (p.lv >= 4 ? 'b' : 'a'))}" alt=""><em>${p.lv}</em></span>` : ''; }
 function gemStatText(code) { const r = WonderGear; return Object.entries(r.gemStats(code)).map(([k, v]) => `${k === 'penetration' ? 'ARP' : r.labels[k] || k} +${r.percentKeys.has(k) ? v + '%' : fmt(v)}`).join(' · '); }
@@ -122,16 +122,17 @@ function gemsView() {
   const r = WonderGear, piece = Forge.piece(S, fgSlot), t = piece ? r.catalog[piece.template] : null, sk = piece ? Gems.sockets(piece) : Array(r.gemRules.sockets).fill('');
   // a socket is a square like every thing: the gem in it, or the faint picture of what fits
   const socket = i => { const c = sk[i], sig = i >= r.gemRules.gemSockets, fit = r.gemKinds.find(g => g.sigil === sig && g.slots.includes(fgSlot)), k = c ? c[0] : fit?.k || (sig ? 'W' : 'R');
-    return `<button class="twg-t gm-sock ${c ? 'full' : 'free'}" style="--rarity:${GEM_HUE[k]}" aria-label="${sig ? 'Sigil' : 'Gem'} socket ${i + 1}" onclick="gemSocketPop(${i})">${denPlain}${c ? gemIcon(c) : `<img src="${artPath('gem-' + k + 'b')}" alt=""><u>+</u>`}</button>`; };
+    return `<button class="twg-t gm-sock ${c ? 'full' : 'free'}${i === gmNew ? ' new' : ''}" style="--rarity:${GEM_HUE[k]}" aria-label="${sig ? 'Sigil' : 'Gem'} socket ${i + 1}" onclick="gemSocketPop(${i})">${denPlain}${c ? gemIcon(c) : `<img src="${artPath('gem-' + k + 'b')}" alt=""><u>+</u>`}</button>`; };
   const sum = {}; for (const c of sk) if (c) for (const [k, v] of Object.entries(r.gemStats(c))) sum[k] = (sum[k] || 0) + v;
   const stats = Object.entries(sum).map(([k, v]) => `<p><span>${r.labels[k] || k}</span><b class="up">+${r.percentKeys.has(k) ? Math.round(v * 100) / 100 + '%' : fmt(Math.round(v))}</b></p>`).join('');
-  const rail = r.slots.map(x => { const p = Forge.piece(S, x.id), n = p ? Gems.sockets(p).filter(Boolean).length : 0; return fgTile(S, x.id, [p ? n + '/6' : '', n ? 'ok' : ''], `fgSlot='${x.id}';gemsView()`); });
+  const rail = r.slots.map(x => { const p = Forge.piece(S, x.id); return fgTile(S, x.id, [p ? Gems.sockets(p).map(c => `<s${c ? ` style="--gc:${GEM_HUE[c[0]]}"` : ''}></s>`).join('') : '', 'dots'], `fgSlot='${x.id}';gemsView()`); });
   const bag = piece ? [...new Set(sk.flatMap((_, i) => Gems.options(S, piece, i)))].sort((a, b) => b.slice(1) - a.slice(1)) : [];
   fgFrame('Gem', 'Embed', { mid: `<div class="gm-orbit">${[0, 1, 2, 3, 4, 5].map(socket).join('')}${fgBig(piece, t)}</div>`, head: fgStep('Gems in ' + fgName(t), sk.filter(Boolean).length + '/6'),
     body: bag.length ? `<div class="frg-bag">${bag.map(c => gemSq(c, r.bagCount(S, 'gem' + c), `gemFit('${c}')`)).join('')}</div>` : `<p class="frg-why"><span>No gems for this piece.</span><button class="get-more" onclick="gemShop()">${denPlain}Get some</button></p>`, stats,
     costs: gmlSide(`<img src="${artPath('gem-Rb')}" alt="">`, 'Magpie', 'gemShop()'), btn: fgPlay('Embed', 'gemQuick(false)', !piece || !Gems.anyBetter(S, piece.uid)), more: `<button class="gml-2" ${Gems.anyBetter(S) ? '' : 'disabled'} onclick="gemQuick(true)">${denPlain}<span>All gear</span></button>` }, rail);
 }
-function gemQuick(all) { const piece = Forge.piece(S, fgSlot), n = all ? Gems.quickAll(S) : piece ? Gems.quick(S, piece.uid) : 0; if (n) { save(); fgPop = 1; } gemsView(); }
+const gmSum = () => { const p = Forge.piece(S, fgSlot), o = {}; if (p) for (const c of Gems.sockets(p)) if (c) for (const [k, v] of Object.entries(WonderGear.gemStats(c))) o[k] = (o[k] || 0) + v; return o; };
+function gemQuick(all) { const piece = Forge.piece(S, fgSlot); fgDo(() => (all ? Gems.quickAll(S) : piece ? Gems.quick(S, piece.uid) : 0) > 0, gemsView, all ? null : gmSum, 'star'); }
 // a gem of the bag is tapped: an empty socket first, else the weakest one it is better than
 function gemFit(code) {
   const p = Forge.piece(S, fgSlot); if (!p) return; const sk = Gems.sockets(p), i = sk.map((c, n) => [c ? +c.slice(1) : 0, n]).filter(([lv, n]) => WonderGear.gemFits(code, Gems.slotOf(p), n) && lv < +code.slice(1)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]?.[1];
@@ -143,7 +144,7 @@ function gemSocketPop(i) {
   if (items.length) return riteSquares({ title: name, items, sel: c && items.length > 1 && +Gems.options(S, piece, i)[0].slice(1) > +c.slice(1) ? 1 : 0 });
   popup(`<h2>${name}</h2><p>Fits: ${r.gemKinds.filter(g => g.sigil === sig && g.slots.includes(Gems.slotOf(piece))).map(g => g.name).join(' or ')}.</p><p>None in the bag.</p><div class="den-actions"><button class="den-gold" onclick="gemShop()">${denPlain}Magpie’s Glint</button></div>`);
 }
-function gemPut(i, code) { const p = Forge.piece(S, fgSlot); if (p && Gems.embed(S, p.uid, i, code)) { save(); fgPop = 1; } if ($('#modal')?.open) $('#modal').close(); gemsView(); }
+function gemPut(i, code) { const p = Forge.piece(S, fgSlot); if ($('#modal')?.open) $('#modal').close(); gmNew = i; fgDo(() => !!p && Gems.embed(S, p.uid, i, code), gemsView, gmSum, 'star'); gmNew = -1; }
 function gemOff(i) { const p = Forge.piece(S, fgSlot); if (p && Gems.remove(S, p.uid, i)) save(); $('#modal').close(); gemsView(); }
 // three of one level make one of the next: the three, the new one big; below it the four kinds and the seven steps
 function gemsSynthView() {
@@ -155,8 +156,8 @@ function gemsSynthView() {
     stats: Object.entries(r.gemStats(to)).map(([s, v]) => `<p><span>${r.labels[s] || s}</span><b class="up">+${r.percentKeys.has(s) ? v + '%' : fmt(v)}</b></p>`).join(''),
     costs: fgCost(`<img src="${artPath('gem-' + k + (lv >= 4 ? 'b' : 'a'))}" alt="">`, have, N) + fgCost(uiIcon('gold'), S.gold || 0, cost), btn: fgPlay('Make one', `gemSynth('${k}',${lv},1)`, !!why), more: `<button class="gml-2" ${steps.some(x => ok(k, x)) ? '' : 'disabled'} onclick="gemSynthAll()">${denPlain}<span>Make all</span></button>` });
 }
-function gemSynth(k, lv, n) { if (Gems.synth(S, k, lv, n)) { save(); fgPop = 1; } gemsView(); }
-function gemSynthAll() { const out = Object.keys(Gems.synthAll(S, gmKind)); if (out.length) { gmLv = Math.min(WonderGear.gemRules.maxLv - 1, Math.max(...out) - 1); save(); fgPop = 1; } gemsView(); }
+function gemSynth(k, lv, n) { fgDo(() => Gems.synth(S, k, lv, n), gemsView, () => ({}), 'star'); }
+function gemSynthAll() { fgDo(() => { const out = Object.keys(Gems.synthAll(S, gmKind)); if (out.length) gmLv = Math.min(WonderGear.gemRules.maxLv - 1, Math.max(...out) - 1); return out.length > 0; }, gemsView, () => ({}), 'star'); }
 function gemShop() { storeOpen('gems', () => forgeGo('Gem', 'Embed')); }
 // the wares of Magpie's Glint (store.js)
 function gemWares(tab) {

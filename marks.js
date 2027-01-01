@@ -168,6 +168,8 @@ const Marks = {
     ['up', /^gemSynth\('(\w)',(\d)/, (k, lv) => !Gems.synthWhy(S, k[0], +(lv || k.match(/\d/)?.[0] || gmLv))],
     ['up', 'gemSynthAll(', () => Marks.gemSynth(gmKind)],
     ['up', /fgSlot='(\w+)';forgeEnhanceView/, x => !fgEnhWhy(fgEnhPiece(x))],
+    ['up', /fgSlot='(\w+)';forgeTierView/, x => !tierUpShut(x)],
+    ['up', "smithTab('Forge','Tier-up')", () => WonderGear.slots.some(x => !tierUpShut(x.id))],
     ['up', /fgSlot='(\w+)';forgeAwakenView/, x => !Forge.awakenWhy(S, x)],
     ['up', /fgSlot='(\w+)';forgeEvoView/, x => !Forge.evoWhy(S, x)],
     ['up', /fgSlot='(\w+)';forgeDeifyView/, x => !Forge.deifyWhy(S, x)],
@@ -202,7 +204,7 @@ const Marks = {
     ['get', "guildGo('Beast')", () => Marks.beast()],
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
-  actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|tierUpCommit|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
+  actUp: /^(\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgEvolve|fgDeify|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|fgTierUp|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
   actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|blessLevel|claimQuest|claimContract|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   // empty open beds she can plant something in
   // friends' gardens still to water today; pulls paid by tickets or free pulls in hand

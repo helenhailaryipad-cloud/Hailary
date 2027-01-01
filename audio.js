@@ -61,6 +61,8 @@ const WowAudio = {
     open() { this.tone(660, .09, { vol: .06, type: 'triangle', to: 990 }); },
     hit() { this.noise(.07, { f: 1700, q: 1.2, vol: .11 }); this.tone(190, .09, { vol: .11, to: 85 }); },
     crit() { this.noise(.1, { f: 2400, q: .9, vol: .2 }); this.tone(220, .12, { vol: .2, to: 80 }); this.tone(1400, .16, { vol: .07, type: 'triangle', to: 2100, at: .02 }); },
+    // the hammer of the Forge: a soft blow, then the metal rings
+    forge() { this.noise(.05, { f: 3200, q: 1.1, vol: .12, at: .17 }); this.tone(240, .1, { vol: .14, to: 110, at: .17 }); this.tone(1760, .5, { vol: .07, type: 'triangle', at: .18 }); this.tone(2637, .4, { vol: .035, type: 'triangle', at: .19 }); },
     zap() { this.tone(1600, .08, { vol: .03, type: 'triangle', to: 900 }); },
     hurt() { this.tone(150, .16, { vol: .17, to: 62 }); this.noise(.12, { filter: 'lowpass', f: 600, vol: .1 }); },
     coin() { this.tone(1976, .08, { vol: .07, type: 'triangle' }); this.tone(2637, .16, { vol: .06, type: 'triangle', at: .07 }); },
