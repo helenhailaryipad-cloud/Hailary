@@ -65,7 +65,7 @@ let gmlHow = null;
 function gmLobby(o) {
   gmlHow = { t: o.title, s: (o.steps || []).map(([p, h, l]) => [`<span class="gml-pict" style="${o.css || ''}">${p}</span>`, h, l]), f: o.foot || '' };
   const bar = [...(o.bar || [])]; if (o.ranked) bar.push(['cup', 'Ranking', `gmlRanking('${o.ranked}')`]); if (o.steps && !o.noRules) bar.push(['scroll', 'Rules', 'gmlRules()']);
-  $('#main').innerHTML = `<section class="gml gml-${o.id}${o.top ? '' : ' no-top'}${o.rib ? ' has-rib' : ''}" style="--ppbg:url('${artPath(o.bg)}');${o.css || ''}">
+  $('#main').innerHTML = `<section class="gml gml-${o.id}${/gml-side/.test(o.id) ? '' : ' gml-ly'}${o.top ? '' : ' no-top'}${o.rib ? ' has-rib' : ''}" style="--ppbg:url('${artPath(o.bg)}');${o.css || ''}">
    ${o.cover ? `<div class="gml-cov" style="background-image:url('${artPath(o.cover)}')"></div>` : ''}${o.wide || ''}<div class="gml-top">${o.rib ? `<div class="gml-rib">${o.title}</div>` : ''}<button data-back aria-label="Back" onclick="${o.back || "go('games')"}">‹</button>${(o.top || []).map(([i, t, f]) => `<span class="gml-w"${f ? ` role="button" onclick="${f}"` : ''}>${i}<b>${t}</b></span>`).join('')}</div>
    <div class="gml-pic">${o.rib ? '' : `<h1 class="gml-title">${o.title}</h1>`}${o.pic || ''}</div>
    <div class="gml-f">${(o.frame || []).filter(Boolean).join('')}</div>
