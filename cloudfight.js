@@ -45,12 +45,28 @@ function cloudCrawl(index,slot){
  if(b&&!b.done&&b.index===index&&b.slot===slot){const now=Date.now();if(now>b.start){frac=Math.max(.03,cloudFightHp(b,now));secs=Math.max(4,(b.start+b.dur-now)/1000)}cloudFightStop(false)}
  else if(b&&!b.done)cloudFightStop(true);
  else if(b)cloudFightStop(false);
- if(game?.running&&!game.ended&&game.mode==='cloud')cloudCrawlHand(game);
+ if(cwmFight())cloudCrawlStop(game);cwmBack='';
  const field=document.querySelector?.('.cloud-field.map-4');if(field)cloudMapOffset=[field.scrollLeft,field.scrollTop];
  $('#modal')?.open&&$('#modal').close();
  stopGame();screen='dungeon';document.body.dataset.screen=screen;nav();$('#main').scrollTop=0;
+ cloudPlayerDuel=index*10+slot;/* her allies leave him to her */
  startBattle('cloud',index,{index,slot,role,frac,secs,echo});
 }
+// She breaks a fight off for another defender (user 2027-01-01: "I need not finish the one I went into"): what she has done stays as damage, nobody fights on for her.
+function cloudCrawlStop(g){const r=g?.cloudRun;if(!r||g.ended)return;g.running=false;g.ended=true;if(r.echo)return;const lim=cloudEnemyHealth[r.role],hits=(S.cloudWarHits??={})[r.index]??=Array(10).fill(0);
+ hits[r.slot]=Math.max(hits[r.slot]||0,Math.min(lim-1,Math.floor(lim*(1-g.enemy.hp/g.enemy.maxhp))));save()}
+// The war map OVER the fight (same day: "I must always be able to open the whole map and jump from one boss to another, to help somebody"): a button under Menu opens it as one pop-up, the fight goes on
+// behind it. City -> defender -> Go jumps there at once. The cross goes one step back: city -> map -> fight.
+let cwmBack='',cwmTimer=0;
+const cwmFight=()=>screen==='dungeon'&&game?.mode==='cloud'&&!!game.cloudRun;
+const cwmNow=(index,slot)=>cwmFight()&&!game.ended&&game.cloudRun.index===index&&game.cloudRun.slot===slot;
+function cloudMapOver(){if(!cwmFight())return;if(typeof fgmToggle==='function')fgmToggle(false);{const m=cloudModeNow();cloudCount=m.n;cloudSanct=m.s||0}cloudRoundCheck();cwmBack='';
+ const board=()=>cloudFourBoard(cloudTerritories());
+ modal(`<section class="cwm"><h2>${cloudModeNow().name}</h2><div class="cloud-war"><div class="cloud-field map-4" data-n="${cloudCount}"><div class="cloud-map-plane">${board()}</div></div></div></section>`);
+ const field=document.querySelector?.('#modal .cloud-field'),pin=field?.querySelector?.('.cloud-reina-mark');
+ if(pin?.getBoundingClientRect){const a=pin.getBoundingClientRect(),b=field.getBoundingClientRect();field.scrollLeft+=a.left-b.left-b.width/2;field.scrollTop+=a.top-b.top-b.height*.5}
+ clearInterval(cwmTimer);cwmTimer=setInterval(()=>{const old=document.querySelector?.('#modal[open] .cwm .cloud-four-board');if(!old){clearInterval(cwmTimer);return}if(cloudPatrolStep())old.outerHTML=board()},1000)}
+if(typeof document!=='undefined')document.querySelector?.('#modal')?.addEventListener?.('close',()=>{const b=cwmBack;cwmBack='';if(b==='map'&&cwmFight()&&!$('#modal').open)cloudMapOver()});
 // Leaving the hall: the fight goes on in the background (old clock), the pill brings her back.
 function cloudCrawlHand(g){if(!g||g.mode!=='cloud'||g.ended)return;const r=g.cloudRun,f=Math.max(.02,g.enemy.hp/g.enemy.maxhp),secs=Math.max(4,r.secs*f/Math.max(.01,r.frac));
  g.running=false;g.ended=true;cloudBattle={index:r.index,slot:r.slot,role:r.role,hp0:f,start:Date.now(),dur:secs*1000,burstAt:0,done:false,echo:!!r.echo};cloudPlayerDuel=r.index*10+r.slot;
@@ -58,14 +74,14 @@ function cloudCrawlHand(g){if(!g||g.mode!=='cloud'||g.ended)return;const r=g.clo
 function cloudCrawlLeave(){const g=game,idx=g?.cloudRun?.index;if(g?.mode==='cloud'&&!g.ended)cloudCrawlHand(g);gamePaused=false;cloudBackToCity(idx)}
 function cloudBackToCity(index){resultClose?.();openScreen('cloudWar');if(index!=null&&typeof cloudTerritory==='function')setTimeout(()=>{if(screen==='cloudWar')cloudTerritory(index)},60)}
 // Victory or defeat in the hall.
-function endCloudCrawl(g,won){const r=g.cloudRun,{index,slot,role}=r,lim=cloudEnemyHealth[role];
+function endCloudCrawl(g,won){cloudPlayerDuel=null;const r=g.cloudRun,{index,slot,role}=r,lim=cloudEnemyHealth[role];
  let gain=0,loot=null,capped=false;
  if(won){const d=cloudDefeat(index,slot,r.echo);if(d)({gain,loot,capped}=d)}
  else if(!r.echo){const hits=(S.cloudWarHits??={})[index]??=Array(10).fill(0);hits[slot]=Math.max(hits[slot]||0,Math.min(lim-1,Math.floor(lim*(1-g.enemy.hp/g.enemy.maxhp))))}
  save();battleHUD();g.cloudRes={gain,loot,capped};
  if(won){g.particles=[];if(g.crawl)g.crawl.shots=[];g.prize={loot:null};g.victoryAt=typeof performance!=='undefined'?performance.now():Date.now();if(lootSeen(g))hallWait(g);else winWait(g,()=>{if(game===g)cloudCrawlResult(g,true)})}
  else cloudCrawlResult(g,false)}
-function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cloudRes||{},next=-1;
+function cloudCrawlResult(g,won){cwmBack='';$('#modal')?.open&&$('#modal').close();/* the map lay over the fight */const r=g.cloudRun,{index,slot,role}=r,res=g.cloudRes||{},next=-1;
  const tile=(icon,n,name,i)=>`<span class="wr-prize" style="--d:${.9+i*.12}s">${icon}<b>${n}</b><small>${name}</small></span>`;
  const tiles=r.echo||!won?[]:[tile(`<img src="${artPath(cloudDefArt(slot))}" alt="">`,'+'+cloudEnemyScore[role],'Territory',0)];
  if(won)tiles.push(tile(uiIcon('attack'),res.gain?'−'+res.gain:'0','Carnage',1));
@@ -74,14 +90,13 @@ function cloudCrawlResult(g,won){const r=g.cloudRun,{index,slot,role}=r,res=g.cl
  const buttons=won?[['City','gold',`cloudBackToCity(${index})`]]
   :[['Try again','gold',`cloudCrawl(${index},${slot})`],['City','violet',`cloudBackToCity(${index})`]];
  resultShow({title:won?'Victory!':'Retreat',kicker:'CLOUD WAR · '+(cloudTerritories()[index]?.name||''),stars:won?3:0,body,buttons,win:won})}
-// The list at the bottom right: the city's ten defenders, information only (user: "every boss a separate fight, in any order,
-// no Next"): another defender is chosen in the city window.
+// The list at the bottom right: the city's ten defenders. A tap on another one jumps to him at once (2027-01-01), nothing ever starts by itself.
 function cloudCrawlList(g){const box=$('#crawlList');if(!box)return;const r=g.cloudRun,i=r.index;box.classList?.toggle('free',!!g.free);
  // like her photo of the war hall: always the same order, the golden boss first; a beaten one shows when it returns and which faction beat it
  const ck='<u class="cl-ck"></u>';
  const rows=cloudPortalSlots.map(([role],slot)=>{const lim=cloudEnemyHealth[role],down=cloudDamage(i,slot)>=lim,now=!g.free&&slot===r.slot,cls='role-'+role.toLowerCase(),echo=g.free&&cloudEcho(i,slot),by=cloudBeater(i,slot);
   if(g.free)return hallRow({art:cloudDefArt(slot),name:esc(cloudDefName(slot)),dis:down&&!echo,cls:cls+(down&&!echo?' beat':''),act:`cloudCrawl(${i},${slot})`,st:down&&!echo?ck+(by>=0?`<s>${facEm(by)}${cloudFactions[by][0]}</s>`:''):echo?'Join':'Ready'});
-  return `<div class="cl-row ${cls} ${now?'now':''} ${down?'down':''}">${foeFace(cloudDefArt(slot))}<b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?ck:role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
+  const hop=!now&&(!down||cloudEcho(i,slot));return `<div class="cl-row ${cls} ${now?'now':''} ${down?'down':''}"${hop?` role="button" onclick="cloudCrawl(${i},${slot})" style="cursor:pointer"`:''}>${foeFace(cloudDefArt(slot))}<b>${esc(cloudDefName(slot))}</b><em>${now?'Fighting':down?ck:role==='Boss'?'Golden Boss':role}</em></div>`}).join('');
  const html=`<b class="cl-head">${esc(cloudTerritories()[i]?.name||'City')}${g.free?` <i>${Math.min(WonderGear.cloudRules.openAt,cloudFactionScores(i)[cloudMine]||0)}/${WonderGear.cloudRules.openAt}</i>`:''}</b>${rows}${g.free?hallOutBtn():''}`;if(box._clh!==html){box._clh=html;box.innerHTML=html;box.classList?.add("cloud-list");const now=!g.free&&box.querySelector?.('.now');if(now&&box.clientHeight)box.scrollTop=Math.max(0,now.offsetTop-box.clientHeight/2+now.offsetHeight/2)/* the one she fights is in sight */}
  // only the clocks run: the rows are never rebuilt under her finger
  const t=cloudClock();for(const el of box.querySelectorAll?.(".cl-ck")||[])if(el.textContent!==t)el.textContent=t}

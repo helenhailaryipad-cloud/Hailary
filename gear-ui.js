@@ -2236,6 +2236,7 @@ function cloudOwnClaim(i){
  const items=WonderGear.cloudOwnTake(S,i,place.rank);if(!items)return;WonderGear.socialNote(S,'Ownership reward of '+place.name+' collected.');
  save();if($('#modal').open)$('#modal').close();
  const board=document.querySelector('.cloud-four-board');if(board)board.outerHTML=cloudFourBoard(cloudTerritories());
+ if(cwmFight()){cwmBack='';cloudMapOver();toast(place.name+': '+Object.entries(items).map(([id,n])=>(WonderGear.bagItemById[id]?.name||id)+' ×'+n).join(', '));return}
  resultShow({title:'Congratulations!',kicker:'Ownership reward · '+place.name,win:true,body:'<div class="bag-gains">'+cloudItems(items)+'</div><p class="wr-note">'+cloudFactions[cloudMine][0]+' holds '+place.name+'. It pays again next round.</p>',buttons:[['Confirm','gold','']]});
 }
 // Light tool icons (atlas comp-cloud-tools 5 x 1: shop, faction, points, rank, guide).
@@ -2335,6 +2336,21 @@ function cloudCapturePanel(index){
  return '<p>'+(owner<0?'Unowned':cloudFactions[owner][0]+' controls this territory')+' · '+(points||'0/'+WonderGear.cloudRules.openAt+' territory points')+'</p>'+
   (target?.index===index?'<p>'+cloudPatrolText(faction,target.slot)+'</p>':'');
 }
+// The AI factions move one blow on (every 6.5 s of an open window); true when something changed.
+function cloudPatrolStep(){
+ S.cloudPatrol??={hits:{},last:Date.now()};if(document.hidden||Date.now()-S.cloudPatrol.last<6500||!WonderGear.cloudWin().open)return false;
+ let moved=false;
+ for(let faction=0;faction<cloudCount;faction++){
+  const target=cloudBotTarget(faction);
+  if(!target)continue;
+  const {index,slot}=target;
+  const hits=S.cloudPatrol.hits[index]??=Array(10).fill(0);
+  hits[slot]++;(S.cloudPatrol.by??={})[index]=faction;
+  moved=true;
+ }
+ if(moved){S.cloudPatrol.last=Date.now();save()}
+ return moved;
+}
 function startCloudPatrol(){
  clearInterval(cloudBotTimer);
  S.cloudPatrol??={hits:{},last:Date.now()};
@@ -2342,19 +2358,7 @@ function startCloudPatrol(){
   if(screen!=='cloudWar'){clearInterval(cloudBotTimer);return;}
   if(cloudRoundCheck()&&!cloudPlayerDuel){cityCloudWar();return}
   cloudHud();
-  if(document.hidden||Date.now()-S.cloudPatrol.last<6500||!WonderGear.cloudWin().open)return;
-  let moved=false;
-  for(let faction=0;faction<cloudCount;faction++){
-   const target=cloudBotTarget(faction);
-   if(!target)continue;
-   const {index,slot}=target;
-   const hits=S.cloudPatrol.hits[index]??=Array(10).fill(0);
-   hits[slot]++;(S.cloudPatrol.by??={})[index]=faction;
-   moved=true;
-  }
-  if(!moved)return;
-  S.cloudPatrol.last=Date.now();
-  save();
+  if(!cloudPatrolStep())return;
   const board=document.querySelector('.cloud-four-board');
   if(board)board.outerHTML=cloudFourBoard(cloudTerritories());
   const panel=document.querySelector('[data-patrol-zone]');
@@ -2481,7 +2485,7 @@ function cloudPill(){
 }
 function cloudStrike(index,slot){
  const defender=cloudPortalSlots[slot],place=cloudTerritories()[index];
- if(screen!=='cloudWar'||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
+ if(screen!=='cloudWar'&&!cwmFight()||!defender||!place||(Math.floor(index/6)!==cloudMine&&cloudVeiled(index)))return;
  if(cloudDamage(index,slot)>=cloudEnemyHealth[defender[0]]&&!cloudEcho(index,slot))return;
  cloudCrawl(index,slot);// the fight happens in a hall now (cloudfight.js)
 }
@@ -2568,6 +2572,7 @@ function cloudGo(index){
  if(cloudVeiled(index)){toast('Hidden in clouds: hold a city joined to it by a road first.');return}
  const slot=cloudPick?.index===index?cloudPick.slot:cloudNextPick(index);
  if(slot<0){toast('Every defender here is defeated. They return in '+cloudClock()+'.');return}
+ if(cwmNow(index,slot)){cwmBack='';$('#modal').close();return}/* he is the one she fights: back to the fight */
  cloudPick=null;cloudStrike(index,slot);
 }
 // Emblems of the four factions (own painting): beside a beaten defender = who beat him, on the map beside a city = who holds it.
@@ -2588,11 +2593,11 @@ function cloudPortalPreview(place,index){
  }
  const sector=index<24?Math.floor(index/6):-1,mine=!cloudVeiled(index),home=sector===cloudMine,owner=cloudOwner(index),scores=cloudFactionScores(index);
  if(cloudPick?.index!==index||cloudDamage(index,cloudPick.slot)>=cloudEnemyHealth[cloudPortalSlots[cloudPick.slot][0]]&&!cloudEcho(index,cloudPick.slot))cloudPick=mine&&cloudNextPick(index)>=0?{index,slot:cloudNextPick(index)}:null;
- const pick=cloudPick?.slot??-1;
+ const pick=cloudPick?.slot??-1,ally=cloudBotTarget(cloudMine);
  bagArtVars();if(typeof reinaFaceUrl==='function')reinaFaceUrl();
  // Second look (2026-12-31, her photo of the reference's city): big faces on a calm map, then who is chosen, what he may drop as squares, one button.
  const defenders=cloudPortalSlots.map(([role],slot)=>{const lim=cloudEnemyHealth[role],left=lim-cloudDamage(index,slot),join=left<=0&&cloudEcho(index,slot),down=left<=0&&!join,on=slot===pick;
-  return `<button class="cwy-d ${role.toLowerCase()}${on?' on':''}${down?' down':''}" aria-label="${cloudBossName(slot)}, ${role}${down?', defeated':''}" aria-pressed="${on}" style="left:${pads[slot][0]}%;top:${pads[slot][1]}%" onclick="cloudChoose(${index},${slot})">${denPlain}${foeFace(cloudDefArt(slot))}${on?`<i class="cwy-me"><img src="${(typeof reinaFaceUrl==='function'&&reinaFaceUrl())||artPath('reina-avatar')}" alt=""></i>`:''}${down||join?`<i class="cwy-em">${facEm(cloudBeater(index,slot))}</i>`:''}${join?'<em>Join</em>':down?`<em class="t cl-ck">${cloudClock()}</em>`:`<u><s style="width:${left/lim*100}%"></s></u>`}</button>`}).join('');
+  return `<button class="cwy-d ${role.toLowerCase()}${on?' on':''}${down?' down':''}" aria-label="${cloudBossName(slot)}, ${role}${down?', defeated':''}" aria-pressed="${on}" style="left:${pads[slot][0]}%;top:${pads[slot][1]}%" onclick="cloudChoose(${index},${slot})">${denPlain}${foeFace(cloudDefArt(slot))}${on?`<i class="cwy-me"><img src="${(typeof reinaFaceUrl==='function'&&reinaFaceUrl())||artPath('reina-avatar')}" alt=""></i>`:''}${down||join?`<i class="cwy-em">${facEm(cloudBeater(index,slot))}</i>`:''}${cwmNow(index,slot)?'<em>Fighting</em>':join?'<em>Join</em>':!down&&ally?.index===index&&ally.slot===slot?'<em class="al">Allies</em>':down?`<em class="t cl-ck">${cloudClock()}</em>`:`<u><s style="width:${left/lim*100}%"></s></u>`}</button>`}).join('');
  const need=WonderGear.cloudRules.openAt,rows=cloudFactions.map((f,i)=>[f,i,scores[i]||0]).filter(([,i,n])=>n>0||i===cloudMine).sort((a,b)=>b[2]-a[2]);
  const role=pick>=0?cloudPortalSlots[pick][0]:'Boss',joining=pick>=0&&cloudEcho(index,pick),cw=WonderGear.cloudState(S).rk[role]||0,cap=WonderGear.cloudRewardCap[role],win=WonderGear.cloudWin();
  const hint=index>=24?(mine?'':'Hold your Holy City, '+cloudSectorNames[cloudMine][0]+', to come here.'):mine?'':'First hold a city with a road to this one.';
@@ -2602,13 +2607,14 @@ function cloudPortalPreview(place,index){
   <p class="cwy-pts">${rows.map(([f,k,n])=>`<span>${facEm(k)} ${f[0]} <b>${n}</b> / ${need}</span>`).join('')}</p>
   ${hint?`<p class="cwy-hint">${hint}</p>`:''}
   <div class="cwy-pick">${foeFace(cloudDefArt(pick>=0?pick:0),role.toLowerCase())}<div><h3>${pick>=0?cloudBossName(pick):'Everybody is beaten'}</h3><p>${joining?'Join in: half the fight, your full reward':`City <b>+${cloudEnemyScore[role]}</b> · Carnage <b class="no">−${cloudCarnageCost[role]}</b>`}</p><p>Rewards today <b class="${cw>=cap?'no':''}">${cw}/${cap}</b></p></div><div class="cwy-loot">${loot}</div></div>
-  <div class="cwy-go">${cloudChestReady(index)?`<button class="shw-b" onclick="cloudOwnClaim(${index})">${denPlain}City gift</button>`:''}${win.open?`<button class="go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}${joining?'Join in':'Go'}</button>`:`<button class="go" disabled>${denPlain}Opens at ${cloudLocal(win.next)}</button>`}</div></section>`;
+  <div class="cwy-go">${cloudChestReady(index)?`<button class="shw-b" onclick="cloudOwnClaim(${index})">${denPlain}City gift</button>`:''}${win.open?`<button class="go" onclick="cloudGo(${index})" ${mine&&pick>=0?'':'disabled'}>${denPlain}${cwmNow(index,pick)?'Keep fighting':joining?'Join in':'Go'}</button>`:`<button class="go" disabled>${denPlain}Opens at ${cloudLocal(win.next)}</button>`}</div></section>`;
 }
 let cloudCityTimer=0;
 function cloudTerritory(index){
- if(cloudRoundCheck())cityCloudWar();
+ if(cloudRoundCheck()&&screen==='cloudWar')cityCloudWar();
+ cwmBack=cwmFight()?'map':'';
  const place=cloudTerritories()[index];
- modal(cloudPortalPreview(place,index));if(typeof faceWhenReady==='function')faceWhenReady('#modal .cwy-me img','cloudWar');
+ modal(cloudPortalPreview(place,index));if(typeof faceWhenReady==='function')faceWhenReady('#modal .cwy-me img',screen);
  clearInterval(cloudCityTimer);cloudCityTimer=setInterval(()=>{const l=document.querySelectorAll?.('#modal[open] .cwy .cl-ck');if(!l?.length){clearInterval(cloudCityTimer);return}const t=cloudClock();for(const el of l)if(el.textContent!==t)el.textContent=t},1000);return;
  const portraits=cloudDefenders[({Island:"Outpost",Fortress:"Stronghold"})[place.rank]||place.rank].map((role,i)=>'<span>'+artImage('guardian-t'+(7+i),'')+'<small>'+role+'</small></span>').join('');
  modal('<h2>'+place.name+'</h2><p>'+place.rank+' · '+place.owner+'</p><div class="cloud-guards">'+portraits+'</div><h3>Killing Rewards</h3><p>Territory points · 30</p>'+dailyTokens(['ui-prism','hud-gems','gear-armor-t6']));

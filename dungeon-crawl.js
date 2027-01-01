@@ -187,8 +187,7 @@ const PET_FX_MAX=48,PET_ARC={striker:26,swift:6,mystic:34,guardian:70};
 function petFxAdd(a,f){const q=a.petFx||(a.petFx=[]);f.max=f.life;q.push(f);if(q.length>PET_FX_MAX)q.splice(0,q.length-PET_FX_MAX)}
 function petFire(g,p,o){const a=g.crawl,role=p.st?p.st.role:'',x=p.x+16+(role==='swift'?26:0),y=p.y-34-(role==='mystic'?12:role==='striker'?10:0);
  a.petShots.push({x,y,tx:a.enemy.x-34+Math.random()*50,ty:a.enemy.y-(g.enemy.boss?110:70)-30+Math.random()*70,life:o.life*(role==='swift'?.7:role==='guardian'?1.25:1),max:o.life*(role==='swift'?.7:role==='guardian'?1.25:1),color:o.color,sz:o.sz||1,crit:o.crit,ult:o.ult,role,seed:Math.random()*6.3});
- p.act=role;petFxAdd(a,{k:'muzzle',x,y,col:o.color,life:.26,sz:(o.sz||1)*(o.ult?1.5:1)});if(role==='guardian')petFxAdd(a,{k:'stomp',x:p.x,y:p.y+7,col:o.color,life:.5,sz:1});
- if(role==='mystic'||o.ult)petFxAdd(a,{k:'rune',x:p.x,y:p.y+7,col:o.color,life:.6,sz:o.ult?1.3:1})}
+ p.act=role;petFxAdd(a,{k:'muzzle',x,y,col:o.color,life:.26,sz:(o.sz||1)*(o.ult?1.5:1)});}
 function petShotPos(s,t){const amp=(PET_ARC[s.role]??20)*(s.ult?1.4:1);return [s.x+(s.tx-s.x)*t,s.y+(s.ty-s.y)*t-Math.sin(t*Math.PI)*amp]}
 function petGlowDot(c,x,y,r,col,alpha){const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.4,col);gr.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
 function drawPetShot(c,g,s){
@@ -203,15 +202,9 @@ function drawPetShot(c,g,s){
  c.restore()}
 function drawPetFx(c,f){
  const t=1-f.life/f.max,sz=Math.min(1.8,f.sz||1),col=f.col||'#fff',e=1-(1-t)*(1-t);c.save();
- if(f.k==='muzzle'){petGlowDot(c,f.x,f.y,(8+12*e)*sz,col,(1-t)*.8);c.globalAlpha=(1-t)*.9;c.strokeStyle='#ffffff';c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,(6+20*e)*sz,0,Math.PI*2);c.stroke()}
- else if(f.k==='stomp'){c.globalAlpha=(1-t)*.85;c.strokeStyle=col;c.lineWidth=4*(1-t)+1;c.beginPath();c.ellipse(f.x,f.y,20+60*e,6+14*e,0,0,Math.PI*2);c.stroke();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.ellipse(f.x,f.y,14+44*e,4+10*e,0,0,Math.PI*2);c.stroke()}
- else if(f.k==='rune'){c.globalAlpha=Math.sin(Math.PI*t)*.85;c.strokeStyle=col;c.lineWidth=2.5;c.translate(f.x,f.y);c.scale(1,.32);c.rotate(t*3);const r=42*sz;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(0,0,r*.72,0,Math.PI*2);c.stroke();
-  c.lineWidth=1.6;c.beginPath();for(let k=0;k<6;k++){const an=k*2.094*1.5;c.lineTo(Math.cos(an)*r*.72,Math.sin(an)*r*.72)}c.closePath();c.stroke()}
- else if(f.k==='boom'){const R=(14+30*e)*sz;petGlowDot(c,f.x,f.y,R*.8,col,(1-t)*.55);petGlowDot(c,f.x,f.y,R*.25,'#ffffff',Math.max(0,1-t*3)*.5);
-  c.globalAlpha=(1-t)*.5;c.strokeStyle='rgba(40,20,60,.7)';c.lineWidth=6*(1-t)+2;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
-  c.globalAlpha=(1-t);c.strokeStyle=col;c.lineWidth=4*(1-t)+1.5;c.beginPath();c.arc(f.x,f.y,R,0,Math.PI*2);c.stroke();
-  const n=f.ult?14:f.crit?11:8;c.lineCap='round';for(let k=0;k<n;k++){const an=f.rot+k*6.283/n,r1=R*(.45+.5*e),r2=r1+(f.crit||f.ult?16:9)*sz*(1-t);c.strokeStyle=k%2?'#ffffff':col;c.lineWidth=(f.crit?3.2:2.4)*(1-t)+.6;c.beginPath();c.moveTo(f.x+Math.cos(an)*r1,f.y+Math.sin(an)*r1);c.lineTo(f.x+Math.cos(an)*r2,f.y+Math.sin(an)*r2);c.stroke()}
-  if(f.crit||f.ult){const L=(f.ult?70:42)*sz*(1-t*.5);c.globalAlpha=(1-t)*.8;c.strokeStyle=col;c.lineWidth=3*(1-t)+1;for(let k=0;k<4;k++){const an=f.rot*.5+k*1.571;c.beginPath();c.moveTo(f.x-Math.cos(an)*L,f.y-Math.sin(an)*L);c.lineTo(f.x+Math.cos(an)*L,f.y+Math.sin(an)*L);c.stroke()}}}
+ if(f.k==='muzzle'){petGlowDot(c,f.x,f.y,(8+12*e)*sz,col,(1-t)*.8)}
+ // no rings on the floor or around a hit: one painted burst in the pet's colour (crits and the Ultimate bigger)
+ else if(f.k==='boom'){const R=(f.ult?150:f.crit?104:74)*sz*(.7+.5*e);c.globalAlpha=Math.min(1,(1-t)*1.6)*.9;hitStar(c,col,f.x,f.y,Math.round(R/6)*6,f.rot)}
  c.restore()}
 function drawCrawlPet(c,g,p){
  const still=!motionAllowed(),f=1-p.kick/PET_KICK,ks=petKickShape(f),role=p.kick>0?p.act:'';
@@ -605,8 +598,8 @@ function drawSkillFlash(c,g){
   const o=k==='dodgeCD'?a.hero:a.enemy,ox=o.x,oy=o.y-(k==='dodgeCD'?70:(g.enemy.boss?110:75));
   const glow=c.createRadialGradient(ox,oy,0,ox,oy,420);glow.addColorStop(0,'rgba('+col+','+(.2*fade).toFixed(3)+')');glow.addColorStop(1,'rgba('+col+',0)');
   c.fillStyle=glow;c.fillRect(-1200,-1500,3200,3500);
-  c.strokeStyle='rgba('+col+','+(.9*fade).toFixed(3)+')';c.lineWidth=6*fade+1;c.beginPath();c.arc(ox,oy,30+160*f,0,Math.PI*2);c.stroke();
-  if(k!=='dodgeCD'){c.lineWidth=3;for(let i=0;i<10;i++){const r=i/10*Math.PI*2+at*3,r1=40+70*f,r2=r1+90*fade;c.strokeStyle='rgba('+col+','+(.8*fade).toFixed(3)+')';c.beginPath();c.moveTo(ox+Math.cos(r)*r1,oy+Math.sin(r)*r1);c.lineTo(ox+Math.cos(r)*r2,oy+Math.sin(r)*r2);c.stroke()}}
+  // no drawn rings and rays any more (user 2027-01-01: "this white circle looks unprofessional"): one painted burst in the colour of the skill
+  c.restore();c.save();if(k!=='dodgeCD'){c.globalAlpha=Math.min(1,fade*1.5)*.85;hitStar(c,'#'+col.split(',').map(n=>Math.round(n*.9).toString(16).padStart(2,'0')).join(''),ox,oy,Math.round((110+120*f)/8)*8,at)}
   c.restore();
  }
 }

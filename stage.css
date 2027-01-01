@@ -29031,6 +29031,16 @@ html body #stage#stage #modal#modal .fst-pop .gml-tabs{display:flex!important;ju
 /* end of prism bazaar and top-up fest */
 /* FRAMES IN A FIGHT (2027-01-01): an ivory ground of their own under the golden frame, should the iPad drop its picture for a moment */
 html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main#main :is(.crawl-list,.chat-strip.chat-strip,.fgm-box,.chat-sheet.cht){background:#fefaf0!important;background-clip:padding-box!important;border-radius:16px!important}
+/* the war map over a fight (cloudfight.js cloudMapOver) */
+html body[data-screen=dungeon] #stage#stage#stage #main#main#main .fgm-map{top:168px!important}@media (min-width:1000px){html body[data-screen=dungeon] #stage#stage#stage #main#main#main .fgm-map{top:192px!important}}@media (max-width:560px){html body[data-screen=dungeon] #stage#stage#stage #main#main#main .fgm-map{top:194px!important}}@media (max-height:480px){html body[data-screen=dungeon] #stage#stage#stage #main#main#main .fgm-map{top:84px!important;left:84px!important}}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal.bw-pop:has(.cwm){width:min(960px,calc(100vw - 20px))!important;max-width:960px!important;max-height:calc(100dvh - 40px)!important}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal:has(.cwm)>#modalBody{padding:0 8px 10px!important}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm,html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .cloud-war{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:none!important}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .cloud-field.map-4{position:relative!important;width:100%!important;height:min(80dvh,1250px)!important;overflow:auto!important;border-radius:12px!important;box-shadow:0 0 0 2px #d9b25a!important}@media (max-height:480px){html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .cloud-field.map-4{height:calc(100dvh - 120px)!important}}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .cloud-map-plane{width:max(100%,620px)!important;margin:0!important}html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .cloud-map-plane::after,html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwm .ch2-layer{display:none!important}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal:has(.cwm)::backdrop{background:#1b123a66!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (max-height:480px){html body[data-screen=dungeon] #stage#stage#stage#stage #main#main#main#main#main .crawl-list.cloud-list:not(.free){display:none!important}}
+html body[data-screen=dungeon] #stage#stage#stage #modal#modal#modal .cwy-d>em.al{color:#fff6c8!important}
 /* end of frames in a fight */
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}

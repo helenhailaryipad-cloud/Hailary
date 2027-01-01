@@ -18,22 +18,22 @@ let bgfDone = null;   // a finished fight whose loot she has not looked at yet (
 const bgfCan = () => !!(game && game.kind === 'battle' && game.mode === 'dungeon' && !game.ended && !(typeof tutActive === 'function' && tutActive()));
 // The home dock stands in the hall too (user 2026-12-28: "why not add the whole lower row while the boss is being beaten: she could change her clothes meanwhile"): pets, companion, bag, fashion, forge ...
 // She looks in, the fight goes on (go() hands it over). Rooms she has not opened yet are left out.
-function fightDock() {
+function fightDock(war) {
   const t = document.createElement?.('div'); if (!t?.querySelectorAll) return ''; t.innerHTML = homeDock();
   if (typeof unlockOfBtn === 'function') for (const b of [...t.querySelectorAll('button')]) if (unlockOfBtn(b)) b.remove();
-  return `<div class="fight-dock">${t.innerHTML}</div>${fightMenu()}`;
+  return `<div class="fight-dock">${t.innerHTML}</div>${fightMenu(war)}`;
 }
 // Menu (user 2026-12-31: "while the boss is beaten you forget him and do your upgrades; every button is there, you tap whatever is marked"): one button under her card opens
 // every door of the home screen in the golden frame, with its flames. A tap hands the fight over (go('home')) and opens the room; the cross then leads to home, the tag at the cross back into the hall.
-function fightMenu() {
+function fightMenu(war) {
   const t = document.createElement?.('div'); if (!t?.querySelectorAll) return '';
   const door = (pic, name, act) => `<button class="city-icon" onclick="${act}" aria-label="${name}"><span class="city-glyph"><img src="${homeArt(pic)}" alt=""></span><span class="city-caption">${name}</span></button>`;
   t.innerHTML = door('wing-menu-daily', 'Daily', "mustTab='daily';go('mustdo')") + door('wing-menu-gameplay', 'Gameplay', "go('cityGameplay')") + door('wing-menu-bounty', 'Bounty', "go('cityTrail')") + door('wing-menu-hunting', 'Hunting', "go('dungeons')") +
-    door('left-explore', 'Challenge', "go('cityExplore')") + door('garden-icon', 'Garden', "go('garden')") + door('drawer-yard', 'Home', "yardOpen('home')") + door('fishing-crowned-goldfish', 'Fishing', "go('fishing')") + door('comp-minigames-icon', 'Games', "go('games')") + door('cloud-war-citadel', 'Cloud War', "go('cloudWar')") +
+    door('left-explore', 'Challenge', "go('cityExplore')") + door('garden-icon', 'Garden', "go('garden')") + door('drawer-yard', 'Home', "yardOpen('home')") + door('fishing-crowned-goldfish', 'Fishing', "go('fishing')") + door('comp-minigames-icon', 'Games', "go('games')") + (war ? '' : door('cloud-war-citadel', 'Cloud War', "go('cloudWar')")) +
     cityGroups[0].map(i => cityIcon(i, 'left-')).join('') + homeGacha() + cityGroups[1].map(i => cityIcon(i, 'left-')).join('') + cityDrawerItems.map(([icon, label, target], i) => icon === 'tips' ? '' : `<button class="city-icon" data-go="${target}" onclick="cityDrawerAction(${i});returnToDrawer=false" aria-label="${label}"${!['summon', 'treasure'].includes(icon) && cityDue(icon) ? ' data-mk="1"' : ''}><span class="city-glyph"><img src="${homeArt('drawer-' + icon)}" alt=""></span><span class="city-caption">${label}</span></button>`).join('');
   for (const b of [...t.querySelectorAll('button')]) if (typeof unlockOfBtn === 'function' && unlockOfBtn(b)) b.remove(); else { if (b.querySelector('.city-notice')) b.dataset.mk = '1'; for (const x of b.querySelectorAll('.city-time,.city-notice')) x.remove(); }
   const daily = t.querySelector('[aria-label=Daily]'); try { if (daily && MustDo.due(S, level())) daily.dataset.mk = '1'; } catch { /* no plan */ }
-  return `<button class="fgm-btn" aria-label="Menu" aria-expanded="false" onclick="fgmToggle()"><img src="${homeArt('drawer-more')}" alt=""><span>Menu</span></button><div class="fgm-box" hidden><div class="fgm-in">${t.innerHTML}</div></div>`;
+  return `<button class="fgm-btn" aria-label="Menu" aria-expanded="false" onclick="fgmToggle()"><img src="${homeArt('drawer-more')}" alt=""><span>Menu</span></button>${war ? `<button class="fgm-btn fgm-map" aria-label="Map" onclick="cloudMapOver()"><img src="${homeArt('cloud-war-citadel')}" alt=""><span>Map</span></button>` : ''}<div class="fgm-box" hidden><div class="fgm-in">${t.innerHTML}</div></div>`;
 }
 function fgmToggle(open) {
   const b = document.querySelector('.fgm-btn'), x = document.querySelector('.fgm-box'); if (!b || !x) return;
