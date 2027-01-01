@@ -4196,6 +4196,15 @@ const run=s=>{n=0;for(let i=0;i<s*30;i++){for(const k in g)if(/^(burst|volley|ra
 vm.runInContext(String.raw`{const keep=[S,screen,Math.random];S=defaults();S.tut={d:1};S.xp=WonderProgress.xpAt(300);S.dungeonWins=3;const lost=(m,rec)=>{startBattle('dungeon','mistwood');const g=game;g.mode=m;g.dungeon={...g.dungeon,recommended:rec};g.enemy.attack=1;g.enemy.crit=0;g.stats={...g.stats,dodge:0};g.hp=g.maxhp=1e6;g.shield=1e9;Math.random=()=>.5;enemyStrike(1);const a=1-g.hp/g.maxhp;for(let i=0;i<60;i++)enemyStrike(1);const b=g.hp/g.maxhp;Math.random=keep[2];stopGame();return [a,b]};
 const own=lost('dungeon',300),above=lost('dungeon',400),low=lost('dungeon',150),st=lost('stage',300);if(!(own[0]>.03&&own[0]<.1)||!(low[0]>0&&low[0]<own[0]/8)||!(st[0]>.05))throw Error('Blows that cost health '+[own,low,st]);if(above[1]<STRIKE_KEEP-.01||above[1]>STRIKE_KEEP+.05||own[1]<.9||st[1]<.7)throw Error('They never decide a fight; at her own level she never stands worse than the foe '+[own,above,st]);[S,screen]=keep}`,context);
 console.log('PASS: every blow costs health, none decides the fight by itself');
+// Life in the fight (2027-01-01): wings beat, painted shots, the pet's leap, her aura only under herself.
+{
+ const src=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),run=x=>vm.runInContext(x,context);
+ const beats=run('Array.from({length:40},(_,i)=>wingBeat(i*.07))');assert.ok(beats.every(v=>v>=0&&v<=1)&&Math.max(...beats)>.9&&Math.min(...beats)<.1,'the wings open and close');
+ assert.equal(run("petAway({ult:{id:5,at:10},clock:10.4},5)&&!petAway({ult:{id:5,at:10},clock:10.4},6)&&!petAway({ult:{id:5,at:10},clock:12},5)&&!petAway({clock:1},5)"),run('motionAllowed()'),'only the leaping pet leaves its place');
+ const heroes=src('heroes.js'),shots=heroes.slice(heroes.indexOf('function boltPic'),heroes.indexOf('function drawSwordWave'));assert.ok(!/lighter|\.arc\(/.test(shots),'flying blows are painted, no drawn balls or rings');
+ assert.ok(/rival: f\.i/.test(src('arenafight.js'))&&!/live: ?1/.test(src('crowdfight.js')),'her aura never lies under a rival; still poses stay still');
+ console.log('PASS: life in the fight: beating wings, painted shots, the pet leaps, aura');
+}
 console.log('PASS: Auto off waits for the player');
 // the garden as one place (farmland.js): every thing of the game has its place on the painting, golden fish make her stronger
 vm.runInContext(String.raw`{const keep=[S,screen];S=defaults();S.xp=WonderProgress.xpAt(200);for(const w of Garden.shopsList)if(!GFL_HOUSE[w.id])throw Error('Garden: a house without a place '+w.id);for(const a of Garden.animals)if(!GFL_HERD[a.k])throw Error('Garden: a herd without a place '+a.k);for(const p of Garden.petsList)if(!GFL_PET[p.id])throw Error('Garden: a pet without a place '+p.id);if(GFL_BED.length!==Garden.beds)throw Error('Garden: beds');

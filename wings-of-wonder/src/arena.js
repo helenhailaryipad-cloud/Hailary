@@ -93,12 +93,15 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
   // cheek): the string is drawn back to that hand with an arrow on it; at each release the string snaps straight and
   // the arrow is gone for a moment. Outside a fight she stands as painted, the bow lowered.
   const age=(g.clock||0)-(g.heroShotAt??-100),fight=!bare&&age>=0&&age<REINA_AIM_HOLD,shoot=fight&&typeof registeredShootBitmap==='function'?registeredShootBitmap():null;
-  if(shoot){const im=shoot.image,sw=im.width/2,sh=im.height/2,sside=(sw-500)/2,stop=sh-800,ox=-w/2,oy=-h-40*v,P=([fx,fy])=>[ox+fx*u,oy+fy*v];
+  // In a living fight (g.live) her wings are a picture of their own that beats, with their sparks, and her aura lies under her feet.
+  const parts=g.live?heroFightParts(bare?'bare':shoot?'shoot':''):null,now=g.clock||0;if(g.live)drawHeroAura(c,now,w*.62,g.rival);
+  if(shoot){const im=parts?.body||shoot.image,sw=im.width/2,sh=im.height/2,sside=(sw-500)/2,stop=sh-800,ox=-w/2,oy=-h-40*v,P=([fx,fy])=>[ox+fx*u,oy+fy*v];
    if(shoot.glow){c.save();c.shadowBlur=0;c.globalAlpha=.6+.4*Math.sin((g.clock||0)*2.6);c.drawImage(shoot.glow,ox-sside*u,oy-stop*v,sw*u,sh*v);c.restore()}   // the bow glows, pulsing
    if(shoot.glow&&shoot.box){const [bx,by,bw,bh]=shoot.box,X=ox-sside*u,Y=oy-stop*v,W=sw*u,H=sh*v,T=g.clock||0;   // sparks rising off the bow
     c.save();c.shadowBlur=0;c.globalCompositeOperation='lighter';for(let i=0;i<REINA_SPARKS;i++){const life=1.6+(i%4)*.3,p=((T+i*.37)/life)%1,fx=bx+bw*(.15+.7*((i*.37)%1)),fy=by+bh*((i*.618)%1),x=X+fx*W+p*6,y=Y+fy*H-p*34,r=(i%3?1.6:2.6)*(1-p*.5);
      const gr=c.createRadialGradient(x,y,0,x,y,r*3);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,shoot.color||'#bfe8ff');gr.addColorStop(1,'#0000');c.globalAlpha=Math.sin(Math.PI*p);c.fillStyle=gr;c.beginPath();c.arc(x,y,r*3,0,7);c.fill()}c.restore()}
-   softImage(c,im,ox-sside*u,oy-stop*v,sw*u,sh*v);c.shadowBlur=0;
+   if(parts)drawFightWings(c,parts,now,ox-sside*u,oy-stop*v,sw*u,sh*v);
+   softImage(c,im,ox-sside*u,oy-stop*v,sw*u,sh*v);if(parts)drawWingSparks(c,parts.fx,parts.n,now,ox-sside*u,oy-stop*v,sw*u,sh*v,parts.box,w*.085);c.shadowBlur=0;
    const geo=shoot.geom,[t0,t1]=geo.tips.map(P),hand=P(geo.hand),grip=P([geo.gx,geo.gy]),snap=age<REINA_SNAP,shake=snap?Math.sin(age*120)*(1-age/REINA_SNAP)*3*u:0;
    const mid=[(t0[0]+t1[0])/2+shake,(t0[1]+t1[1])/2],pull=snap?0:Math.min(1,(age-REINA_SNAP)/.08),nock=[mid[0]+(hand[0]-mid[0])*pull,mid[1]+(hand[1]-mid[1])*pull];// drawn again at once (2026-12-30, user: "the string is not drawn"): straight only for the blink of the release
    // The release: a flash at the bow and a short light burst along the line of flight.
@@ -114,7 +117,8 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
     c.strokeStyle='#bfefff';c.lineWidth=Math.max(1,1.2*u);c.globalAlpha=.35*charge;c.beginPath();c.moveTo(...hand);c.lineTo(...tip);c.stroke();c.restore();
     c.fillStyle='#7fd3a8';for(const k of [-1,1]){c.beginPath();c.moveTo(hand[0]+ux*2*u,hand[1]+uy*2*u);c.lineTo(hand[0]+ux*14*u-uy*k*5*u,hand[1]+uy*14*u+ux*k*5*u);c.lineTo(hand[0]+ux*18*u,hand[1]+uy*18*u);c.closePath();c.fill()}}
    c.restore();c.restore();return true}
-  softImage(c,registered,-w/2-side*u,-h-(top+40)*v,iw*u,ih*v);c.restore();return true;
+  if(parts){const im=parts.body,pw=im.width/2,ph=im.height/2,X=-w/2-(pw-500)/2*u,Y=-h-(ph-800+40)*v;drawFightWings(c,parts,now,X,Y,pw*u,ph*v);softImage(c,im,X,Y,pw*u,ph*v);drawWingSparks(c,parts.fx,parts.n,now,X,Y,pw*u,ph*v,parts.box,w*.085)}
+  else softImage(c,registered,-w/2-side*u,-h-(top+40)*v,iw*u,ih*v);c.restore();return true;
  }
  if(costume!=='reina'){
   const lift=motionAllowed()&&pose.moving?Math.abs(Math.sin(g.clock*9))*3:0;
@@ -130,6 +134,8 @@ function drawReina(c,g,x,floor,width,height){if(typeof heroSaber==='function'&&h
  if(!motionAllowed()||(!pose.moving&&!pose.shooting)){if(!g.spriteIdle&&!g.crawl)return drawArtSprite(c,'reina',x,floor,width,height);pose.id='reina-shoot';pose.frame=0;}if(g.crawl&&!pose.moving&&motionAllowed())pose.frame=3;const im=artBitmap(pose.id),m=globalThis.WonderArtMeta?.[pose.id],rect=m?.frames?.[pose.frame];if(!im?.complete||!im.naturalWidth||!rect)return drawArtSprite(c,'reina',x,floor,width,height);const box=g.crawl?dungeonReinaBox(pose,rect,width,height):reinaSpriteBox(rect,width,height,m.maxFrameHeight);c.save();c.translate(x,floor);if(aim)c.scale(aim.facing,1);else if(pose.moving&&g.crawl.hero.tx<x)c.scale(-1,1);if(aim)drawAimedRanger(c,im,rect,box.w,box.h);else softImage(c,im,...rect,-box.w/2,-box.h,box.w,box.h);c.restore();return true;}
 function drawMotionSprite(c,id,row,x,floor,width,height,clock=0,cols=4,rows=3){const im=artBitmap(id);if(!im?.complete||!im.naturalWidth)return false;const frame=motionAllowed()?Math.floor(clock*7)%cols:0,sw=im.naturalWidth/cols,sh=im.naturalHeight/rows,scale=Math.min(width/sw,height/sh),w=sw*scale,h=sh*scale;softImage(c,im,frame*sw,row*sh,sw,sh,x-w/2,floor-h,w,h);return true;}
 function drawGoldenArrow(c,x,y,width,angle){if(typeof heroSaber==='function'&&heroSaber()){const b=heroPainted().bolt;return b==='orb'?drawMagicOrb(c,x,y,width*1.25,angle):b==='dagger'?drawDaggerBolt(c,x,y,width*1.25,angle):b==='spirit'?drawSpiritBolt(c,x,y,width*1.25,angle):b==='hammer'?drawHammerWave(c,x,y,width*1.25,angle):drawSwordWave(c,x,y,width*1.25,angle)}
+ // Reina's arrow is the painted winged one (2027-01-01), gold, larger for a skill.
+ if(artBitmap('arena-fx')?.naturalWidth)return boltPic(c,2,x,y,width*1.3,angle,'#ffc84a');
  c.save();
  c.translate(x,y);
  c.rotate(angle);

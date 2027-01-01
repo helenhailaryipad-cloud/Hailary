@@ -471,13 +471,14 @@ function saberDraw(c, g, x, floor, width, height) {
   const facing = g.crawl?.enemy && g.crawl?.hero ? (g.crawl.enemy.x < g.crawl.hero.x ? -1 : 1) : 1;
   const moving = !!g.crawl?.hero && Math.hypot(g.crawl.hero.tx - g.crawl.hero.x, g.crawl.hero.ty - g.crawl.hero.y) > 2;
   const P = heroPainted() || HERO_ART.saber, look = saberLook().id, at = P.fightAt()[look] || [0, 0], sheet = artBitmap(P.art + '-fights-' + at[0]), FM = P.fight(), WIND = P.wind, STRIKE = P.strike;
-  c.save(); c.translate(x, floor);
+  c.save(); c.translate(x, floor); if (g.live) drawHeroAura(c, g.clock || 0, h * .42, g.rival);
+  const sparks = () => { if (!g.live || !motionAllowed()) return; const [k, n] = paintedFx(); drawWingSparks(c, k, n, g.clock || 0, -h * .62, -h, h * 1.24, h, [0, .05, 1, .8], h * .055); };
   if (!fight || !sheet?.complete || !sheet.naturalWidth) {
     const im = artBitmap(heroArt('look'));
     if (im?.complete && im.naturalWidth) {
       const H = h * 1.02, W = H * im.naturalWidth / im.naturalHeight, lift = moving && motionAllowed() ? Math.abs(Math.sin((g.clock || 0) * 9)) * 3 : 0;
       if (moving && g.crawl.hero.tx < g.crawl.hero.x) c.scale(-1, 1);
-      softImage(c, im, -W / 2, -H - lift, W, H);
+      softImage(c, im, -W / 2, -H - lift, W, H); sparks();
     }
     c.restore(); return true;
   }
@@ -485,78 +486,23 @@ function saberDraw(c, g, x, floor, width, height) {
   const k = h * SABER_BODY / body, lunge = f === 2 ? Math.sin(Math.min(1, (age - WIND) / (STRIKE - WIND)) * Math.PI) * 14 * scale : 0;
   c.scale(facing, 1);
   const sx = sheet.naturalHeight / 3072;   // stored smaller than the 1536 x 1024 rows the meta is measured in; two looks a file
-  softImage(c, sheet, 1536 * sx * at[1], 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k);
-  if (f === 2 && g.bare && (P.bolt === 'orb' || P.bolt === 'spirit')) { /* the arena draws its own magic */ } else if (f === 2 && motionAllowed() && (P.bolt === 'orb' || P.bolt === 'spirit')) {   // the cast: a burst of light at the crystal, in the look's colour
-    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#b98cff', orb = P.bolt === 'orb', cx = orb ? (1536 - fx) * k + lunge - h * .05 : h * .42, cy = orb ? -h * .72 : -h * .56, r = h * (.08 + .14 * p);
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p * .8;
-    const gl = c.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.25, col); gl.addColorStop(1, col + '00');
-    c.fillStyle = gl; c.beginPath(); c.arc(cx, cy, r * 2.2, 0, 7); c.fill();
-    c.strokeStyle = col; c.lineWidth = 3 * scale; c.beginPath(); c.arc(cx, cy, r * 1.6, 0, 7); c.stroke(); c.restore();
-  } else if (f === 2 && motionAllowed() && P.bolt === 'dagger') {   // twin cuts: two crossing arcs in the look's colour
-    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#4fe3c8', r = h * .34, cx = h * .3, cy = -h * .5;
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p; c.lineCap = 'round';
-    for (const s of [1, -1]) for (const [w, cl] of [[14, col + '66'], [6, col], [2.5, '#ffffff']]) { c.strokeStyle = cl; c.lineWidth = w * scale; c.beginPath(); c.arc(cx, cy, r, s * -.9, s * (-.9 + 1.5 * (.4 + p)), s < 0); c.stroke(); }
-    c.restore();
-  } else if (f === 2 && motionAllowed() && P.bolt === 'hammer') {   // the smash: a golden ring spreading on the ground
-    const p = (age - WIND) / (STRIKE - WIND), col = saberLook().col || '#ffd45a', cx = h * .45, rx = h * (.15 + .4 * p);
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p;
-    for (const [w, cl] of [[16, col + '66'], [6, col], [2.5, '#ffffff']]) { c.strokeStyle = cl; c.lineWidth = w * scale; c.beginPath(); c.ellipse(cx, -h * .02, rx, rx * .28, 0, 0, 7); c.stroke(); }
-    c.restore();
-  } else if (f === 2 && motionAllowed()) {   // the slash: a bright arc where the blade passed
-    const p = (age - WIND) / (STRIKE - WIND), r = h * .5, cx = 40 * scale, cy = -h * .5;
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - p; c.lineCap = 'round';
-    for (const [w, col] of [[18, '#7fd4ff66'], [8, '#d6f3ffcc'], [3, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w * scale; c.beginPath(); c.arc(cx, cy, r, -Math.PI * .55, Math.PI * .35 * (.4 + p)); c.stroke(); }
+  softImage(c, sheet, 1536 * sx * at[1], 1024 * f * sx, 1536 * sx, 1024 * sx, -fx * k + lunge, -gy * k, 1536 * k, 1024 * k); sparks();
+  if (f === 2 && motionAllowed()) {   // the light of the strike, painted: a burst at the staff or book, crossing cuts, the smash on the ground, the sweep of the blade
+    const p = (age - WIND) / (STRIKE - WIND), B = P.bolt, orb = B === 'orb', col = saberLook().col || { orb: '#b98cff', spirit: '#7ff0c8', dagger: '#4fe3c8', hammer: '#ffd45a' }[B] || '#7fd4ff';
+    c.save(); c.shadowBlur = 0; c.globalAlpha *= Math.min(1, p * 6) * Math.min(1, (1 - p) * 1.8);
+    if (orb || B === 'spirit') { if (!g.bare) { const z = h * (.34 + .3 * p); c.translate(orb ? (1536 - fx) * k + lunge - h * .05 : h * .42, orb ? -h * .72 : -h * .56); c.rotate(p); arfPic(c, 3, col, -z / 2, -z / 2, z, z); } }
+    else if (B === 'hammer') { const z = h * (.55 + .5 * p); arfPic(c, 5, col, h * .45 - z / 2, -z * .68, z, z); }
+    else if (B === 'dagger') { for (const s of [1, -1]) { c.save(); c.translate(h * .36, -h * .48); c.scale(1, s); c.rotate(-.7 + p); const z = h * .72; arfPic(c, 4, col, -z / 2, -z / 2, z, z); c.restore(); } }
+    else { const z = h * 1.05; c.translate(h * .22, -h * .5); c.rotate(-.8 + 1.1 * p); arfPic(c, 4, col, -z / 2, -z / 2, z, z); }
     c.restore();
   }
   c.restore(); return true;
 }
-// The Caster's spell in flight: a glowing orb in her look's colour with a soft tail (swapped in by drawGoldenArrow).
-function drawMagicOrb(c, x, y, width, angle) {
-  const r = width * .22, col = saberLook().col || '#b98cff';
-  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter';
-  const tail = c.createLinearGradient(-r * 5, 0, 0, 0); tail.addColorStop(0, col + '00'); tail.addColorStop(1, col + 'aa');
-  c.fillStyle = tail; c.beginPath(); c.moveTo(-r * 5, 0); c.quadraticCurveTo(-r * 2, -r * .9, 0, -r * .8); c.lineTo(0, r * .8); c.quadraticCurveTo(-r * 2, r * .9, -r * 5, 0); c.fill();
-  const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.8); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.3, col); gl.addColorStop(1, col + '00');
-  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.8, 0, 7); c.fill(); c.restore(); return true;
-}
-// The Paladin's blow in flight: a golden crescent shockwave in the look's colour.
-function drawHammerWave(c, x, y, width, angle) {
-  const r = width * .4, col = saberLook().col || '#ffd45a';
-  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-  const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.3); gl.addColorStop(0, '#fffbe0cc'); gl.addColorStop(.4, col + '88'); gl.addColorStop(1, col + '00');
-  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.3, 0, 7); c.fill();
-  for (const [w, cl] of [[r * .5, col + '55'], [r * .22, col], [r * .08, '#ffffff']]) { c.strokeStyle = cl; c.lineWidth = w; c.beginPath(); c.arc(-r * .6, 0, r, -.9, .9); c.stroke(); }
-  c.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { const a = -.8 + i * .53; c.beginPath(); c.arc(-r * .6 + Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15, r * .06, 0, 7); c.fill(); }
-  c.restore(); return true;
-}
-// The Summoner's spirit beast in flight: a glowing head with two ears and a wispy tail in the look's colour.
-function drawSpiritBolt(c, x, y, width, angle) {
-  const r = width * .2, col = saberLook().col || '#7ff0c8', t = (typeof performance !== 'undefined' ? performance.now() : 0) / 120;
-  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter';
-  const tail = c.createLinearGradient(-r * 5, 0, 0, 0); tail.addColorStop(0, col + '00'); tail.addColorStop(1, col + 'aa');
-  c.fillStyle = tail; c.beginPath(); c.moveTo(0, -r * .7);
-  c.bezierCurveTo(-r * 2, -r * (1 + .4 * Math.sin(t)), -r * 3.5, r * .6, -r * 5, Math.sin(t * 1.3) * r * .5);
-  c.bezierCurveTo(-r * 3.4, r * 1.1, -r * 2, r * .9, 0, r * .7); c.fill();
-  const gl = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.7); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.35, col); gl.addColorStop(1, col + '00');
-  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r * 1.7, 0, 7); c.fill();
-  c.fillStyle = '#ffffffdd'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-r * .2, s * r * .45); c.lineTo(-r * .55, s * r * 1.25); c.lineTo(r * .25, s * r * .55); c.fill(); }
-  c.restore(); return true;
-}
-// The Assassin's throw: a spinning blade with a short tail in the look's colour.
-function drawDaggerBolt(c, x, y, width, angle) {
-  const r = width * .26, col = saberLook().col || '#4fe3c8', spin = (typeof performance !== 'undefined' ? performance.now() : 0) / 60;
-  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter';
-  const tail = c.createLinearGradient(-r * 4, 0, 0, 0); tail.addColorStop(0, col + '00'); tail.addColorStop(1, col + '99');
-  c.fillStyle = tail; c.beginPath(); c.moveTo(-r * 4, 0); c.lineTo(0, -r * .35); c.lineTo(0, r * .35); c.fill();
-  c.rotate(spin); c.fillStyle = '#ffffff'; c.strokeStyle = col; c.lineWidth = r * .18;
-  for (let i = 0; i < 2; i++) { c.rotate(Math.PI); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(r * .5, -r * .35, r * 1.1, 0); c.quadraticCurveTo(r * .5, r * .12, 0, 0); c.fill(); c.stroke(); }
-  c.restore(); return true;
-}
-function drawSwordWave(c, x, y, width, angle) {
-  const r = width * .42;
-  c.save(); c.translate(x, y); c.rotate(angle); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-  const glow = c.createRadialGradient(0, 0, 0, 0, 0, r * 1.4); glow.addColorStop(0, '#bfeaff88'); glow.addColorStop(1, '#4aa8ff00');
-  c.fillStyle = glow; c.beginPath(); c.arc(0, 0, r * 1.4, 0, 7); c.fill();
-  for (const [w, col] of [[r * .55, '#5ab8ff55'], [r * .26, '#bfe8ffcc'], [r * .1, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(-r * .55, 0, r, -1.05, 1.05); c.stroke(); }
-  c.restore(); return true;
-}
+// The blows of the painted classes in flight are the painted pictures of arena-fx in the look's colour (2027-01-01: a drawn ball of
+// added-up light had turned white): a star comet, a spirit fox, a crescent of the blade, a spinning cut, the hammer's crescent.
+function boltPic(c, n, x, y, z, angle, col, spin = 0) { c.save(); c.shadowBlur = 0; c.translate(x, y); c.rotate(angle + spin); arfPic(c, n, col, -z * (n < 3 ? .72 : .5), -z / 2, z, z); c.restore(); return true; }
+function drawMagicOrb(c, x, y, width, angle) { return boltPic(c, 1, x, y, width * 1.25, angle, saberLook().col || '#b98cff'); }
+function drawHammerWave(c, x, y, width, angle) { return boltPic(c, 4, x, y, width * 1.15, angle, saberLook().col || '#ffd45a'); }
+function drawSpiritBolt(c, x, y, width, angle) { return boltPic(c, 0, x, y, width * 1.35, angle, saberLook().col || '#7ff0c8'); }
+function drawDaggerBolt(c, x, y, width, angle) { return boltPic(c, 4, x, y, width * .85, angle, saberLook().col || '#4fe3c8', (typeof performance !== 'undefined' ? performance.now() : 0) / 70); }
+function drawSwordWave(c, x, y, width, angle) { return boltPic(c, 4, x, y, width * 1.15, angle, saberLook().col || '#7fd4ff'); }

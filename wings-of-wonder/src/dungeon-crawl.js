@@ -190,16 +190,14 @@ function petFire(g,p,o){const a=g.crawl,role=p.st?p.st.role:'',x=p.x+16+(role===
  p.act=role;petFxAdd(a,{k:'muzzle',x,y,col:o.color,life:.26,sz:(o.sz||1)*(o.ult?1.5:1)});}
 function petShotPos(s,t){const amp=(PET_ARC[s.role]??20)*(s.ult?1.4:1);return [s.x+(s.tx-s.x)*t,s.y+(s.ty-s.y)*t-Math.sin(t*Math.PI)*amp]}
 function petGlowDot(c,x,y,r,col,alpha){const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.4,col);gr.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+// A pet's shot is a painted picture in its colour (2027-01-01): striker a star comet, swift a winged arrow, mystic a spirit fox,
+// guardian a heavy turning burst. The Ultimate has no shot: the pet itself leaps (drawUltLeap).
+const PET_SHOT_PIC={striker:[1,74],swift:[2,70],mystic:[0,74],guardian:[3,52]};
 function drawPetShot(c,g,s){
- const t=1-s.life/s.max,[x,y]=petShotPos(s,t),sz=Math.min(1.8,s.sz||1),col=s.color||'#fff';c.save();
- if(s.role==='swift'){const [bx,by]=petShotPos(s,Math.max(0,t-.22)),gr=c.createLinearGradient(bx,by,x,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,col);
-  c.strokeStyle=gr;c.lineCap='round';c.lineWidth=7*sz;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2.4*sz;c.beginPath();c.moveTo((bx+x)/2,(by+y)/2);c.lineTo(x,y);c.stroke();petGlowDot(c,x,y,10*sz,col,1)}
- else{const n=s.role==='striker'?7:s.role==='mystic'?5:4;for(let k=n;k>=1;k--){const [px,py]=petShotPos(s,Math.max(0,t-k*.045));petGlowDot(c,px,py,(s.role==='striker'?13:9)*sz*(1-k/(n+1)),col,.5*(1-k/(n+1)))}
-  const r=(s.role==='guardian'?17:s.role==='striker'?14:13)*sz;petGlowDot(c,x,y,r,col,.75);petGlowDot(c,x,y,r*.5,col,1);
-  if(s.role==='mystic')for(let k=0;k<3;k++){const an=s.seed+t*14+k*2.094,ox=x+Math.cos(an)*r*.9,oy=y+Math.sin(an)*r*.5;petGlowDot(c,ox,oy,5*sz,'#ffffff',.9)}
-  if(s.role==='striker'){c.globalAlpha=.8;c.fillStyle='#fff6d0';c.beginPath();c.arc(x,y,r*.22,0,Math.PI*2);c.fill()}}
- if(s.ult){c.globalAlpha=.55;c.strokeStyle=col;c.lineWidth=2;for(let k=0;k<6;k++){const an=g.clock*4+k*1.047;c.beginPath();c.moveTo(x+Math.cos(an)*14*sz,y+Math.sin(an)*14*sz);c.lineTo(x+Math.cos(an)*26*sz,y+Math.sin(an)*26*sz);c.stroke()}}
- c.restore()}
+ if(s.ult&&motionAllowed())return;
+ const t=1-s.life/s.max,[x,y]=petShotPos(s,t),[u,v]=petShotPos(s,Math.max(0,t-.06)),[n,z0]=PET_SHOT_PIC[s.role]||PET_SHOT_PIC.striker,z=z0*Math.min(1.8,s.sz||1);
+ c.save();c.globalAlpha=Math.min(1,t*7);boltPic(c,n,x,y,z,n===3?g.clock*7:Math.atan2(y-v,x-u),petHex(s.color));c.restore()}
+function petHex(col){return /^#[0-9a-f]{6}$/i.test(col)?col:'#9fd8ff'}
 function drawPetFx(c,f){
  const t=1-f.life/f.max,sz=Math.min(1.8,f.sz||1),col=f.col||'#fff',e=1-(1-t)*(1-t);c.save();
  if(f.k==='muzzle'){petGlowDot(c,f.x,f.y,(8+12*e)*sz,col,(1-t)*.8)}
@@ -207,6 +205,7 @@ function drawPetFx(c,f){
  else if(f.k==='boom'){const R=(f.ult?150:f.crit?104:74)*sz*(.7+.5*e);c.globalAlpha=Math.min(1,(1-t)*1.6)*.9;hitStar(c,col,f.x,f.y,Math.round(R/6)*6,f.rot)}
  c.restore()}
 function drawCrawlPet(c,g,p){
+ if(petAway(g,p.id))return;/* it leaps at the foe just now (drawUltLeap) */
  const still=!motionAllowed(),f=1-p.kick/PET_KICK,ks=petKickShape(f),role=p.kick>0?p.act:'';
  let hop=still?0:p.moving?Math.abs(Math.sin(g.clock*9+p.i*1.7))*7:0,lunge=still?0:ks.lunge*14;
  if(!still&&p.kick>0){const L=ks.lunge;if(role==='striker'){hop+=L*28;lunge=L*22}else if(role==='swift'){lunge=Math.sin(Math.PI*Math.min(1,f*1.6))*34}
@@ -490,7 +489,7 @@ if(g.mode!=='dungeon'&&g.mode!=='exp'&&g.mode!=='cloud'&&g.mode!=='wboss'&&g.mod
 c.restore();
 
 if(g.mode==='chest'){chhGate(c,g);chhChests(c,g)}
-if(g.enemy.hp>0)drawSkillBack(c,g);if(g.mode==='wboss')drawRallyAllies(c,g,e,false);if(g.enemy.hp>0){crawlShade(c,e.x,e.y-2,g.enemy.boss?112:82);c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss')drawRallyAllies(c,g,e,true);
+g.live=1;drawSkyDragon(c,g);if(g.enemy.hp>0)drawSkillBack(c,g);if(g.mode==='wboss')drawRallyAllies(c,g,e,false);if(g.enemy.hp>0){crawlShade(c,e.x,e.y-2,g.enemy.boss?112:82);c.save();c.shadowColor='rgba(255,250,235,.95)';c.shadowBlur=CRAWL_RIM;c.translate(e.x,e.y);c.scale(g.enemy.boss?.88:.68,g.enemy.boss?.88:.68);c.translate(-520,-290);drawDungeonCreature(c,{...g,clock:motionAllowed()?g.clock:0});c.restore();}if(g.mode==='wboss')drawRallyAllies(c,g,e,true);
 
 // Pets standing farther back are drawn before Reina, nearer ones after her.
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='stomp'||f.k==='rune')drawPetFx(c,f);
@@ -502,9 +501,9 @@ c.shadowBlur=CRAWL_RIM;
 const ryLeft=typeof rallyDownLeft==='function'?rallyDownLeft(g):0;if(ryLeft>0)drawRallyDown(c,g,h,ryLeft);else drawReina(c,g,h.x,h.y+5,135,180);
 c.restore();
 for(const p of crew)if(p.y>h.y)drawCrawlPet(c,g,p);
-for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawPetShot(c,g,shot);continue}const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;c.save();c.globalCompositeOperation='lighter';for(const [r0,alpha] of [[20,.55],[11,1]]){const r=r0*(shot.sz||1),glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'#ffffff');glow.addColorStop(.4,shot.color);glow.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=alpha;c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}c.restore();}
+for(const shot of motionAllowed()?a.petShots:[]){if(shot.role!==undefined){drawPetShot(c,g,shot);continue}const t=1-shot.life/shot.max,x=shot.x+(shot.tx-shot.x)*t,y=shot.y+(shot.ty-shot.y)*t-Math.sin(t*Math.PI)*20;boltPic(c,1,x,y,64*Math.min(1.8,shot.sz||1),Math.atan2(shot.ty-shot.y-60*Math.cos(t*Math.PI),shot.tx-shot.x),petHex(shot.color))}
 for(const f of motionAllowed()&&a.petFx?a.petFx:[])if(f.k==='boom'||f.k==='muzzle')drawPetFx(c,f);
-if(g.expRun)expAllies(c,g,h,true);else if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
+drawUltLeap(c,g);if(g.expRun)expAllies(c,g,h,true);else if(g.ally){drawArtSprite(c,g.ally.id,h.x-55,h.y,65,105);}
 for(const p of motionAllowed()?a.shots:[]){if(!p.enemy&&p.life>.37)continue;const t=p.enemy?1-p.life/p.max:Math.max(0,1-p.life/.37),x=p.x+(p.tx-p.x)*t,dy=p.ty-p.y,initial=bowSlope*Math.abs(p.tx-p.x),y=p.y+(p.enemy?dy*t:initial*t+(dy-initial)*t*t);drawSpell(c,p.enemy?'fire':'arrow',x,y,p.burst?98:70,45,g.clock,Math.atan2(p.enemy?dy:initial+2*(dy-initial)*t,p.tx-p.x));}
 const beam=g.effects.findLast?.(f=>f.type==='beam');/* only the newest hit light: several on one spot added up to a white ball that swallowed the foe */for(const fx of motionAllowed()?g.effects:[]){if(fx.type==='dodge'||fx.type==='beam'&&beam&&fx!==beam)continue;c.save();c.globalAlpha=Math.min(1,fx.life*2)*(fx.type==='beam'?.5:1);if(fx.type==='beam'){hitStar(c,'#ffb43a',e.x,e.y-60,110,g.clock*.7);}else drawSpell(c,fx.type==='heal'?'heal':'wind',h.x,h.y-45,150,130,g.clock);c.restore();}paintImpacts(c,g);drawSkillFlash(c,g);drawBattleAtmosphere(c,g);c.globalAlpha=1;if(g.mode==='chest')chhWords(c,g);
 for(const p of g.particles){
@@ -549,13 +548,10 @@ function drawPetUlt(c,g,LH,OY){
  c.beginPath();c.moveTo(-10,cy-30);c.lineTo(740,cy-40);c.lineTo(740,cy+36);c.lineTo(-20,cy+30);c.closePath();
  const band=c.createLinearGradient(-20,0,740,0);band.addColorStop(0,'rgba('+rgb+',0)');band.addColorStop(.3,'rgba('+rgb+',.6)');band.addColorStop(.8,'rgba('+rgb+',.85)');band.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=band;c.fill();
  {const l=c.createLinearGradient(-20,0,740,0);l.addColorStop(0,'rgba(255,236,170,0)');l.addColorStop(.2,'rgba(255,236,170,.9)');l.addColorStop(.85,'rgba(255,236,170,.9)');l.addColorStop(1,'rgba(255,236,170,0)');c.strokeStyle=l;c.lineWidth=3;c.beginPath();c.moveTo(-10,cy-30);c.lineTo(740,cy-40);c.moveTo(-20,cy+30);c.lineTo(740,cy+36);c.stroke()}
- // the pet, with a glow
- c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(610,cy-20,0,610,cy-20,110);gl.addColorStop(0,'rgba(255,255,255,.7)');gl.addColorStop(.4,'rgba('+rgb+',.5)');gl.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=gl;c.beginPath();c.arc(610,cy-20,110,0,7);c.fill();c.restore();
- drawPetAnim(c,u.id,610,cy+40,140,140,g.clock,.6);
  // name
- c.textAlign='center';c.lineJoin='round';c.font='italic 900 40px WonderDisplay,Arial Black,sans-serif';c.lineWidth=8;c.strokeStyle='#4a1a06';c.strokeText(u.name,320,cy+16,420);
- const tg=c.createLinearGradient(0,cy-18,0,cy+16);tg.addColorStop(0,'#fffbe6');tg.addColorStop(1,'#ffc94a');c.fillStyle=tg;c.fillText(u.name,320,cy+16,420);
- c.font='bold 17px WonderStory';c.lineWidth=5;c.strokeStyle='#3a1e08';const lab=u.pet+"'s Ultimate";c.strokeText(lab,320,cy-24);c.fillStyle='#ffe7a6';c.fillText(lab,320,cy-24);
+ c.textAlign='center';c.lineJoin='round';c.font='italic 900 40px WonderDisplay,Arial Black,sans-serif';c.lineWidth=8;c.strokeStyle='#4a1a06';c.strokeText(u.name,360,cy+16,420);
+ const tg=c.createLinearGradient(0,cy-18,0,cy+16);tg.addColorStop(0,'#fffbe6');tg.addColorStop(1,'#ffc94a');c.fillStyle=tg;c.fillText(u.name,360,cy+16,420);
+ c.font='bold 17px WonderStory';c.lineWidth=5;c.strokeStyle='#3a1e08';const lab=u.pet+"'s Ultimate";c.strokeText(lab,360,cy-24);c.fillStyle='#ffe7a6';c.fillText(lab,360,cy-24);
  c.restore();
 }
 // Light hall HUD (QA 2026-12-03, visual rule): two ivory glass cards with a gold rim float on the painting (no dark band):
@@ -590,6 +586,85 @@ function crawlFoeFace(c,g,x,y,size){const boss=g.enemy.boss,k=size*(boss?1.5/285
 const SKILL_FLASH_S=.95,SKILL_FX={ultCD:['#ffb04a',6,1.25],burstCD:['#ffcf5a',6,1],volleyCD:['#7ee07a',7,1],rainCD:['#ffe08a',6,.8],falconCD:['#5fe0c0',7,.85],thornCD:['#ff7fb0',10,1],cometCD:['#a78bff',6,1.1],dodgeCD:['#9fe4ff',7,.45]};
 function skillMoments(g,f){const a=g.crawl;if(!motionAllowed()||!g.skillAt||!a||typeof fxRays!=='function'||!artBitmap('arena-fx')?.naturalWidth)return;
  for(const [k,at] of Object.entries(g.skillAt)){const p=(g.clock-at)/SKILL_FLASH_S,m=SKILL_FX[k];if(!m||p<0||p>1)continue;const o=k==='dodgeCD'?a.hero:a.enemy,hi=k==='dodgeCD'?70:g.enemy.boss?125:80;f(k,p,k==='ultCD'&&g.ult?.col||m[0],m,o.x,o.y-hi,o.y,hi)}}
+// LIFE IN THE FIGHT (2027-01-01, the user: "nothing has to be switched off, I would rather add: that one sees all the auras, that the
+// wings beat, that little stars fly out of them"). Picture only, no number changes. g.live (a hall or the arena) = drawn; the still poses
+// of crowdfight.js stay without.
+// heroFightParts(pose): her look and her wings apart ('' standing, 'shoot', 'bare' = gathering), the wings cut at their root into two
+// halves that fade into each other, so each can beat about the shoulder. Null until painted (then the whole picture is drawn as before).
+const fightPartCache=new Map();
+function heroFightParts(pose){
+ if(typeof document==='undefined'||typeof WonderWardrobe==='undefined'||!motionAllowed())return null;
+ const wings=fashionWing()?.id||'';if(!wings||!wingFlap(wings))return null;
+ const {dress,hair}=registeredLook(),weapon=S.atelier?.weapon||((S.reinaFashion?.equipped&4)?12:13),tag=wardrobeExtrasTag(),key=[pose,dress,hair,weapon,wings,tag].join('/');
+ if(!fightPartCache.has(key)){
+  if(fightPartCache.size>3)fightPartCache.delete(fightPartCache.keys().next().value);
+  const e={body:null};fightPartCache.set(key,e);ensureWardrobeCatalog();
+  const no=pose==='bare'?['wingsBack','weapon','weaponBack','gripFingers']:['wingsBack'],sh=pose==='shoot'?'shoot':'',fire=wingFire(wings);
+  Promise.all([composeWardrobeCanvas(dress,hair,weapon,wings,tag,WonderWardrobe.slots.filter(s=>!no.includes(s)),sh),composeWardrobeCanvas(dress,hair,weapon,wings,tag,['wingsBack'],sh),fire?composeWardrobeCanvas(dress,hair,weapon,fire,tag,['wingsBack'],sh):null]).then(([body,wing,hot])=>{
+   const gl=bowGlow(wing),o=wingFlapOrigin(gl.bowBox,wings);e.root=[o[0]/100,o[1]/100];e.box=gl.bowBox;e.glow=gl.glowCanvas;e.col=gl.glowColor;e.fx=supWingFxKind(wings)||'spark';e.n=wingFxN(wings)+6;
+   e.halves=wingHalves(wing,e.root[0],e.box);e.hot=hot?wingHalves(hot,e.root[0],e.box):null;e.body=body}).catch(()=>fightPartCache.delete(key));
+ }
+ const e=fightPartCache.get(key);return e?.body?e:null;
+}
+function wingHalves(im,rx,box){// each half only as big as its wing (at = its place in the picture, in shares)
+ const W=im.width*.6,H=im.height*.6,y0=Math.max(0,box[1]-.01),y1=Math.min(1,box[1]+box[3]+.01);
+ return [-1,1].map(s=>{const x0=s<0?Math.max(0,box[0]-.01):rx-.05,x1=s<0?rx+.05:Math.min(1,box[0]+box[2]+.01),v=document.createElement('canvas');v.width=Math.max(2,Math.round((x1-x0)*W));v.height=Math.max(2,Math.round((y1-y0)*H));
+  const x=v.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,-x0*W,-y0*H,W,H);const e=.045*W,m=(rx-x0)*W,a=x.createLinearGradient(m-e,0,m+e,0);
+  a.addColorStop(s<0?.55:0,s<0?'#000':'#0000');a.addColorStop(s<0?1:.45,s<0?'#0000':'#000');x.globalCompositeOperation='destination-in';x.fillStyle=a;x.fillRect(0,0,v.width,v.height);return {im:v,at:[x0,y0,x1-x0,y1-y0]}});
+}
+// One beat of the wings: a slow raise, a quick stroke down (0 folded ... 1 wide).
+const WING_BEAT_S=1.35;
+function wingBeat(t){const p=(t/WING_BEAT_S)%1;return p<.62?.5-.5*Math.cos(Math.PI*p/.62):.5+.5*Math.cos(Math.PI*(p-.62)/.38)}
+function drawFightWings(c,e,t,X,Y,W,H){
+ const b=wingBeat(t),rx=X+e.root[0]*W,ry=Y+e.root[1]*H;
+ if(e.glow){c.save();c.shadowBlur=0;c.globalAlpha*=.3+.3*b;c.drawImage(e.glow,X,Y,W,H);c.restore()}
+ const hot=e.hot?.5+.5*Math.sin(t*.63):0;
+ e.halves.forEach(({im,at},i)=>{const s=i?1:-1,A=[X-rx+at[0]*W,Y-ry+at[1]*H,at[2]*W,at[3]*H];c.save();c.translate(rx,ry);c.rotate(s*(.1-.2*b));c.scale(.84+.18*b,1);softImage(c,im,...A);if(hot>.02){c.globalAlpha*=hot;c.shadowBlur=0;c.drawImage(e.hot[i].im,...A)}c.restore()});
+}
+// What flies out of the wings: the painted particles of supfx-parts, their kind by the worn wings; feathers and snow sink, the rest rises.
+function drawWingSparks(c,kind,n,t,X,Y,W,H,box,z){
+ const im=artBitmap('supfx-parts'),k=Math.max(0,SUPFX_KINDS.indexOf(kind));if(!im?.naturalWidth)return;const q=im.naturalHeight,sink=kind==='snow'||kind==='feather';
+ c.save();c.shadowBlur=0;const al=c.globalAlpha;
+ for(let i=0;i<n;i++){const life=1.5+(i*.37%1)*1.3,p=((t+i*.618*life)/life)%1,side=i%2?1:-1,u=.14+.36*((i*.377)%1),v=(i*.618)%1;
+  const x=X+(box[0]+box[2]*(.5+side*u))*W+side*p*z*4.2,y=Y+(box[1]+box[3]*(sink?.1+.45*v:.25+.6*v))*H+(sink?1:-1)*p*z*5.5+Math.sin(p*7+i)*z*.25,r=z*(.95+.8*((i*.53)%1))*(1-p*.35);
+  c.globalAlpha=al*Math.min(1,p*6,(1-p)*2.2);c.save();c.translate(x,y);c.rotate((kind==='spark'||kind==='star'?.5:1.4)*side*p+i);c.drawImage(im,k*q,0,q,q,-r,-r,r*2,r*2);c.restore()}
+ c.restore();
+}
+// The aura of Star Rites and the Sunring she wears lie under her feet in a fight too, as on the home screen.
+function drawHeroAura(c,t,w,rival){
+ if(rival)return;/* hers, not the rival's */const a=S.rites?.aura,sun=typeof RadRoom!=='undefined'&&S.radiance&&!RadRoom.data(S).hide?RadRoom.look(S):'';if(!a&&!sun)return;
+ c.save();c.shadowBlur=0;const al=c.globalAlpha,pul=motionAllowed()?Math.sin(t*2.1):0;
+ if(sun){const im=artBitmap('radiance-'+sun);if(im?.naturalWidth){const W=w*1.25*(1+.02*pul),H=W*im.naturalHeight/im.naturalWidth*.42;c.globalAlpha=al*(.82+.12*pul);c.drawImage(im,-W/2,-H*.52,W,H)}}
+ if(a){const im=artBitmap('comp-rites-aura-'+a);if(im?.naturalWidth){const W=w*1.35*(1+.03*pul),H=W*im.naturalHeight/im.naturalWidth*.8;c.globalAlpha=al*(.88+.12*pul);c.drawImage(im,-W/2,-H*.56,W,H)}}
+ c.restore();
+}
+// Painted heroes carry their wings in the painting: their own sparks (a Crown Set look: those of the set).
+function paintedFx(){const id=typeof saberLook==='function'?saberLook().id:'',set=(WonderGear.supremeSets||[]).find(s=>'sup'+s.id===id);return set?[set.fx||'star',16]:['spark',10]}
+// The pet's Ultimate: the pet itself, grown big, leaps over the hall onto the foe and bursts in its own light.
+const ULT_LEAP=[.12,.72];
+function petAway(g,id){const u=g.ult,t=u?g.clock-u.at:9;return !!u&&u.id===id&&motionAllowed()&&t>ULT_LEAP[0]&&t<1.15}
+function drawUltLeap(c,g){
+ const u=g.ult,a=g.crawl;if(!u||!a||!motionAllowed())return;const t=g.clock-u.at;if(t<ULT_LEAP[0]||t>1.25)return;
+ const from=(a.pets||[]).find(p=>p.id===u.id)||{x:a.hero.x-80,y:a.hero.y},e=a.enemy,q=Math.min(1,(t-ULT_LEAP[0])/(ULT_LEAP[1]-ULT_LEAP[0])),k=q*q*(3-2*q),d=e.x<from.x?-1:1,z=76+120*Math.sin(Math.PI*Math.min(1,q*.72));
+ const x=from.x+(e.x-d*46-from.x)*k,y=from.y+(e.y-20-from.y)*k-Math.sin(Math.PI*Math.pow(q,.8))*215,out=Math.max(0,(t-ULT_LEAP[1])/.4),col=/^#[0-9a-f]{6}$/i.test(u.col)?u.col:'#ffb050';
+ if(t>ULT_LEAP[1]-.04)fxRays(c,6,col,e.x,e.y-90,210,Math.min(1,(t-ULT_LEAP[1]+.04)/.56));
+ c.save();if(q<1)for(const s of [.16,.08]){const Q=Math.max(0,q-s),K=Q*Q*(3-2*Q);c.globalAlpha=.3;drawPetAnim(c,u.id,from.x+(e.x-d*46-from.x)*K,from.y+(e.y-20-from.y)*K-Math.sin(Math.PI*Math.pow(Q,.8))*215,z*.9,z*.9,g.clock,0)}
+ c.globalAlpha=Math.max(0,1-out);c.translate(x,y);if(d<0)c.scale(-1,1);c.rotate(-.22+.44*q);if(out<1)drawPetAnim(c,u.id,0,0,z,z,g.clock,1);c.restore();
+ if(t>ULT_LEAP[1]){const p=Math.min(1,(t-ULT_LEAP[1])/.5),Z=150+150*p;c.save();c.globalAlpha=1-p;arfPic(c,3,col,e.x-Z/2,e.y-90-Z/2,Z,Z);c.restore()}
+}
+// The Spirit Dragon flies through the fight: in from the left above her, breathes painted comets at the foe, flies on. Every SKY_DRAGON s.
+const SKY_DRAGON=15,SKY_DRAGON_S=3.1,SKY_DRAGON_COL={amethyst:'#c04bff',dawn:'#ffc64a',jade:'#3fdc78',mist:'#8fd6ff',night:'#ff5a2a'};
+function drawSkyDragon(c,g){
+ const a=g.crawl;if(!a||!motionAllowed()||typeof DragonRoom==='undefined'||!S.sdragon)return;
+ if(!a.exitReady&&g.enemy.hp>0&&a.engaged){if(g.dragonAt==null)g.dragonAt=g.clock+2.4;else if(g.clock>g.dragonAt+SKY_DRAGON)g.dragonAt=g.clock}
+ const t=g.clock-(g.dragonAt??1e9);if(t<0||t>SKY_DRAGON_S)return;const id=DragonRoom.look(S),im=artBitmap('sdragon-'+id);if(!im?.naturalWidth)return;
+ const e=a.enemy,{OX,OY}=crawlView(),col=SKY_DRAGON_COL[id]||'#8fd6ff',ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},inn=ease(t/.9),out=ease((t-2.2)/.9),top=crawlSafe().t-OY,z=top>-60?250:310,hx=Math.max(150,e.x-330),hy=Math.max(70,top+z*.5);
+ const x=-OX-220+(hx+OX+220)*inn+(1000+OX-hx)*out,y=hy-90*(1-inn)-170*out+Math.sin(g.clock*3.2)*9,w=z*im.naturalWidth/Math.max(im.naturalWidth,im.naturalHeight),h=z*im.naturalHeight/Math.max(im.naturalWidth,im.naturalHeight),b=Math.sin(g.clock*6.4);
+ c.save();c.globalAlpha=Math.min(1,t*4);c.translate(x,y);c.rotate(-.1+.1*inn-.2*out+.02*b);c.scale(1+.035*b,1-.035*b);c.shadowColor=col;c.shadowBlur=14;softImage(c,im,-w/2,-h/2,w,h);c.restore();
+ const mx=x+z*.24,my=y-z*.26,tx=e.x,ty=e.y-95;
+ for(let i=0;i<3;i++){const q=(t-1.05-i*.28)/.34;if(q<0)continue;if(q<1){const Z=120+40*q,X=mx+(tx-mx)*q,Y=my+(ty-my)*q;c.save();c.globalAlpha=Math.min(1,q*6);c.translate(X,Y);c.rotate(Math.atan2(ty-my,tx-mx));arfPic(c,1,col,-Z*.62,-Z/2,Z,Z);c.restore()}
+  else if(q<2.4){const p=(q-1)/1.4,Z=130+120*p;if(i===2)fxRays(c,6,col,tx,ty,190,p);c.save();c.globalAlpha=1-p;c.translate(tx,ty);c.rotate(i*2);arfPic(c,3,col,-Z/2,-Z/2,Z,Z);c.restore()}}
+}
 function drawSkillBack(c,g){skillMoments(g,(k,p,col,m,x,y,foot,hi)=>{
  if(k==='thornCD'){fxRays(c,6,col,x,y,hi*1.9,p);const z=hi*3.5*(.5+.5*Math.min(1,p*3));c.save();c.globalAlpha=Math.min(1,p*5,(1-p)*2.2);arfPic(c,10,col,x-z/2,foot+hi*.12-z*.94,z,z);c.restore();return}
  fxRays(c,m[1],/^#[0-9a-f]{6}$/i.test(col)?col:m[0],x,y,hi*2.3*m[2],p)})}
