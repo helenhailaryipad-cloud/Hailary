@@ -645,7 +645,7 @@ const ULT_LEAP=[.12,.72];
 function petAway(g,id){const u=g.ult,t=u?g.clock-u.at:9;return !!u&&u.id===id&&motionAllowed()&&t>ULT_LEAP[0]&&t<1.15}
 function drawUltLeap(c,g){
  const u=g.ult,a=g.crawl;if(!u||!a||!motionAllowed())return;const t=g.clock-u.at;if(t<ULT_LEAP[0]||t>1.25)return;
- const from=(a.pets||[]).find(p=>p.id===u.id)||{x:a.hero.x-80,y:a.hero.y},e=a.enemy,q=Math.min(1,(t-ULT_LEAP[0])/(ULT_LEAP[1]-ULT_LEAP[0])),k=q*q*(3-2*q),d=e.x<from.x?-1:1,z=76+120*Math.sin(Math.PI*Math.min(1,q*.72));
+ const from=(a.pets||[]).find(p=>p.id===u.id)||{x:a.hero.x-80,y:a.hero.y},e=a.enemy,q=Math.min(1,(t-ULT_LEAP[0])/(ULT_LEAP[1]-ULT_LEAP[0])),k=q*q*(3-2*q),d=e.x<from.x?-1:1,z=76+46*Math.sin(Math.PI*Math.min(1,q*.72))/* never as big as the hero (user) */;
  const x=from.x+(e.x-d*46-from.x)*k,y=from.y+(e.y-20-from.y)*k-Math.sin(Math.PI*Math.pow(q,.8))*215,out=Math.max(0,(t-ULT_LEAP[1])/.4),col=/^#[0-9a-f]{6}$/i.test(u.col)?u.col:'#ffb050';
  if(t>ULT_LEAP[1]-.04)fxRays(c,6,col,e.x,e.y-90,210,Math.min(1,(t-ULT_LEAP[1]+.04)/.56));
  c.save();if(q<1)for(const s of [.16,.08]){const Q=Math.max(0,q-s),K=Q*Q*(3-2*Q);c.globalAlpha=.3;drawPetAnim(c,u.id,from.x+(e.x-d*46-from.x)*K,from.y+(e.y-20-from.y)*K-Math.sin(Math.PI*Math.pow(Q,.8))*215,z*.9,z*.9,g.clock,0)}
