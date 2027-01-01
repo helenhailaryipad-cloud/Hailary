@@ -873,7 +873,7 @@ const bagItems=[
  {id:'sdLotus',name:'Lotus Crystal',kind:'Spirit Dragon Crystal',rarity:'r',mat:true,art:true,droom:true,text:'ARP +6, DEF +6, Dragon Bonus +2% for good; limit 1 per 5 dragon tiers. Dragon\'s Lair, now and then.'},
  {id:'sdAmethyst',name:'Amethyst Blaze Dragon',kind:'Spirit Dragon Skin · UR',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the UR dragon Amethyst Blaze; each copy adds a star (max 10), Dragon Bonus +10%. Dragon\'s Lair.'},
  {id:'sdDawn',name:'Dawnlight Dragon',kind:'Spirit Dragon Skin · UR',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the UR dragon Dawnlight; each copy adds a star, Dragon Bonus +10%. Dragon\'s Lair, guardians.'},
- {id:'sdJade',name:'Jadecrown Dragon',kind:'Spirit Dragon Skin · SP',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the SP dragon Jadecrown: huge stats, ATK / HP Bonus; copies add stars. Dragon Scale Exchange.'},
+ {id:'sdJade',name:'Jadecrown Dragon',kind:'Spirit Dragon Skin · SP',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the SP dragon Jadecrown: huge stats, ATK / HP Bonus; copies add stars. Wyrm’s Hoard, in Star Rites.'},
  {id:'sdNight',name:'Nightfire Dragon',kind:'Spirit Dragon Skin · SP',rarity:'r',mat:true,art:true,droom:true,text:'Unlocks the SP dragon Nightfire: huge stats, DMG / ATK Bonus; copies add stars. Star Rites (Dragon Hoard).'},
  {id:'hwEssence',name:'Hallowed Essence',kind:'Hallowed Weapon Material',rarity:'p',mat:true,art:true,hroom:true,text:'+10 Glow Points for the Hallowed Weapon. From Hallowed Grove (Material).'},
  {id:'hwSilver',name:'Silverleaf Emblem',kind:'Hallowed Weapon Emblem',rarity:'o',mat:true,art:true,hroom:true,text:'Crit Rate +0.02% for good (Hallowed Weapon room). Limit rises with the weapon\'s level.'},

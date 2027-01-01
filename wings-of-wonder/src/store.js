@@ -164,6 +164,7 @@ const SHOPS = {
       const vn = Rites.vouchers(S), vou = vn ? [shopTickets(rite, vn, { k: 'vou', sub: 'for vouchers', price: vn, cur: riteVoucherIcon(), have: vn, buy: () => !!Rites.redeem(S, vn) || 'No Starlit Vouchers yet.' })] : [];
       return deal.concat(vou, Rites.packs.map((p, i) => shopTickets(rite, Rites.packTickets, { k: 'p' + i, left: v.ev.packs.includes(i) ? 0 : 1, lim: 1, price: p, off: `-${Math.round((1 - p / Rites.packTickets) * 100)}%`, cur: uiIcon('prism'), have: S.scales || 0, buy: () => !!Rites.buyPack(S, i) || 'Not enough prisms.' })).sort((a, b) => b.left - a.left),
         [shopTickets(rite, Rites.packTickets, { k: 'more', price: Rites.packMore, many: true, cur: uiIcon('prism'), have: S.scales || 0, buy: () => !!Rites.buyPack(S, Rites.packs.length) || 'Not enough prisms.' }), shopTickets(rite, Rites.cost, { k: 'one', price: Rites.cost, many: true, cur: uiIcon('prism'), have: S.scales || 0, buy: () => !!Rites.exchange(S, Rites.cost) || 'Not enough prisms.' })]); } },
+  scales: { name: 'Wyrm’s Hoard', bar: 'Hoard', art: 'shop-scales', shut: () => shopRite().extra !== 'dragon', ico: () => riteScaleIcon(), money: () => [[riteScaleIcon(), Rites.state(S).sc || 0]], time: () => `${Rites.scalesPerPull} scales with every pull of ${shopRite().name}`, wares: () => riteScaleWares() },
   svip: { name: 'Star Salon', bar: 'SVIP', art: 'patron-banner', side: 'rt', ico: () => `<img src="${artPath('patron-badge')}" alt="">`, money: shopPrism, tabs: () => [['week', 'Weekly'], ['day', 'Daily']], time: () => shopTab.svip === 'day' ? shopDaily() : shopWeekly(),
     wares: tab => tab === 'day'
       ? Patron.mats.map(w => { const m = WonderGear.materialDefs.find(x => x.id === w.mat), k = Patron.matBought(S, w.id), price = Patron.matPrice(S, w); return { k: w.id, ico: equipmentIcon(m.icon), hue: '#b784ff', name: m.name, text: m.text || 'For Gear Crafting.', own: WonderGear.state(S).materials[w.mat] || 0, n: w.n, left: Patron.matMax - k, lim: Patron.matMax, price: price ?? 0, off: price != null && Patron.matSteps[k] < 1 ? `-${Math.round((1 - Patron.matSteps[k]) * 100)}%` : '', cur: uiIcon('prism'), have: S.scales || 0, lock: Patron.level(S) < w.need ? 'SVIP ' + w.need : '', buy: () => Patron.matBuy(S, w.id) || 'Not enough prisms.' }; })
@@ -212,9 +213,9 @@ const SHOPS = {
   bazaar: { name: 'Prism Bazaar', bar: 'Prisms', ico: () => uiIcon('prism'), dot: () => !!Topup.festDue?.(S), open: () => { topupTab = 'prisms'; go('topup'); }, screen: 'topup' }
 };
 // not on the bar while its system is closed (home hides closed systems too)
-function shopShut(id) { const at = SHOPS[id]?.at; return !!at && typeof unlockOfCall === 'function' && !!storeTry(() => unlockOfCall(at)); }
+function shopShut(id) { const at = SHOPS[id]?.at; if (SHOPS[id]?.shut && storeTry(SHOPS[id].shut)) return true; return !!at && typeof unlockOfCall === 'function' && !!storeTry(() => unlockOfCall(at)); }
 // a flame for what can be bought with a currency one plays for; prisms and pearls never call
-function shopDue(id) { const s = SHOPS[id]; if (s.dot) return !!storeTry(s.dot); if (['secret', 'svip', 'talent', 'dust'].includes(id)) return false; return !!storeTry(() => s.wares(shopSel(id)).some(w => !w.lock && w.left !== 0 && w.price > 0 && w.price <= w.have && w.cur !== uiIcon('prism'))); }
+function shopDue(id) { const s = SHOPS[id]; if (s.dot) return !!storeTry(s.dot); if (['secret', 'svip', 'talent', 'dust', 'scales'].includes(id)) return false; return !!storeTry(() => s.wares(shopSel(id)).some(w => !w.lock && w.left !== 0 && w.price > 0 && w.price <= w.have && w.cur !== uiIcon('prism'))); }
 const shopList = () => Object.keys(SHOPS).filter(id => !shopShut(id));
 function shopSel(id) { const t = SHOPS[id].tabs?.(); return t ? (t.some(x => x[0] === shopTab[id]) ? shopTab[id] : (shopTab[id] = t[0][0])) : ''; }
 // open a shop from anywhere; `back` = where its cross leads (else one step back like everywhere)

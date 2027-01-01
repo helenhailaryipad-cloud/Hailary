@@ -105,7 +105,7 @@ function shopShow(o) {
    <div class="shw-scene">${o.time ? `<p class="shw-time">${o.time}</p>` : ''}<div class="shw-big k-${o.kind || 'item'}" role="button" aria-label="What it gives" onclick="shwInfo()">${o.pic}</div>${o.cp ? `<b class="shw-cp">⚔ +${fmt(Math.round(o.cp))}</b>` : ''}</div>
    <div class="kit-one"><div class="shw-hd"><h1>${o.rar ? `<i>${o.rar}</i> ` : ''}${o.name}${o.sub ? `<small>${o.sub}</small>` : ''}</h1>${o.pack ? `<span class="shw-pack">${pack.map(([h, n]) => `<button onclick="shwInfo()" aria-label="What it gives">${denPlain}${h}${n > 1 ? `<b>${fmt(n)}</b>` : ''}</button>`).join('')}</span>` : ''}${o.more?.length ? `<span class="shw-more">${o.more.map(x => btn(x)).join('')}</span>` : ''}${o.buy ? btn(o.buy, 'go') : ''}</div>
     ${o.stats?.length || o.text ? `<div class="shw-stats" onclick="shwInfo()">${(o.stats || []).map(([a, b, g]) => `<div><span>${a}</span><b>${b}</b>${g ? `<em>▲ ${g}</em>` : ''}</div>`).join('')}${o.text || ''}</div>` : ''}
-    ${o.thumbs && o.thumbs.length > 1 ? `<div class="shw-thumbs">${o.thumbs.map(([h, f, on, got, l]) => `<button class="${on ? 'on' : ''}${got ? ' got' : ''}" onclick="${on ? 'shwInfo()' : f}" aria-label="${l || ''}" aria-pressed="${!!on}">${denPlain}${h}</button>`).join('')}</div>` : ''}</div>
+    ${o.tabs || ''}${o.thumbs && o.thumbs.length > 1 ? `<div class="shw-thumbs">${o.thumbs.map(([h, f, on, got, l]) => `<button class="${on ? 'on' : ''}${got ? ' got' : ''}" onclick="${on ? 'shwInfo()' : f}" aria-label="${l || ''}" aria-pressed="${!!on}">${denPlain}${h}</button>`).join('')}</div>` : ''}</div>
    ${o.bar || ''}</section>`;
   const t = document.querySelector('#main .shw-thumbs'), on = t?.querySelector?.('.on'); if (t) { t.scrollLeft = keep; if (on && (on.offsetLeft - t.offsetLeft < t.scrollLeft || on.offsetLeft - t.offsetLeft + on.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = on.offsetLeft - t.offsetLeft - t.clientWidth / 2; }
 }
@@ -114,7 +114,7 @@ function shwInfo() {
   const o = shwNow; if (!o) return; const [t, f, off] = o.buy || [];
   const pic = o.on && !(typeof heroPainted === 'function' && heroPainted()) ? `<img src="${o.on}" alt="">` : o.pic;
   popup(`<div class="den-item shp-card shw-card"><div class="shw-on k-${o.kind || 'item'}" style="--shwbg:url('${artPath(o.bg || 'elite-hall')}')${o.glow ? ';--glow:' + o.glow : ''}">${pic}</div><div class="den-item-head bag-head" style="--rarity:${o.hue || '#f0a040'}"><i class="shp-t">${o.pack[0][0]}</i><div><b>${o.full || o.name}</b><small>${o.rar || ''}${o.cp ? ` · ⚔ +${fmt(Math.round(o.cp))}` : ''}</small>${o.sub ? `<small>${o.sub}</small>` : ''}</div></div>
-    ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
+    ${o.stats?.length ? `<dl>${o.stats.map(([a, b, g]) => `<dt>${a}</dt><dd>${b}${g ? `<em>▲ ${g}</em>` : ''}</dd>`).join('')}</dl>` : ''}${o.text || ''}${o.info || ''}${o.set ? `<p class="shw-set"><b>${o.set[0]} ${o.set[1]}/${o.set[2]}</b> All ${o.set[2]}: ${o.set[3]}</p>` : ''}
     ${t ? `<div class="den-actions"><button class="den-gold" ${off ? 'disabled' : ''} onclick="${f}">${denPlain}${t}</button></div>` : ''}</div>`);
 }
 // How the thing looks on HER, in what she wears now (user's photo of the reference's item card, 2026-12-30): [kind, id] -> the picture.

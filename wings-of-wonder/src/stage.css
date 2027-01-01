@@ -28621,9 +28621,9 @@ html body #stage#stage#stage#stage #main#main#main#main .lby-exp .gfl-foot{paddi
 /* SKY PASS (2027-01-01): the terrace, she in the gown of the season, the whole way of ten levels at one glance (.skp-*, skypass.js) */
 body[data-screen=skyPass] #stage{width:min(100%,86dvh)!important;max-width:none!important}body[data-screen=skyPass] #stage>:is(header,nav,footer),body[data-screen=skyPass] .return-to-menu{display:none!important}body[data-screen=skyPass] #stage>#main{inset:0!important;width:100%;height:100%;padding:0!important;display:block;overflow:hidden}
 html body #stage#stage#stage#stage #main#main#main#main .gml.gml-skp{background-position:50% 24%!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-f{padding:12px 22px 10px!important;gap:8px!important;max-height:none!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-pic{overflow:visible!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-count{position:relative!important;z-index:4!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-f{padding:12px 22px 10px!important;gap:8px!important;max-height:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-pic{overflow:visible!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-count{position:relative!important;z-index:4!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-sc{position:relative!important;flex:1 1 0!important;min-height:0!important;width:100%!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-me{height:104%!important;width:auto!important;max-width:none!important;object-fit:contain!important;object-position:50% 100%!important;margin:0 0 -3px!important;filter:saturate(1.06) drop-shadow(0 0 5px #fff9) drop-shadow(0 7px 6px #3a240a55)!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-ch{position:absolute!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;right:5%!important;bottom:2%!important;width:calc(var(--u)*17)!important;height:calc(var(--u)*17)!important}
@@ -28661,13 +28661,13 @@ html body #stage#stage#stage#stage #main#main#main#main .skp-tick{position:absol
 html body #stage#stage#stage#stage #main#main#main#main .skp-q.got>b{display:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-all{--tw:min(calc((var(--sw,814px)*.78 - 108px)/7),calc(var(--u)*7.6));display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:9px!important;width:100%!important;flex:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-nm{margin:0!important;font:900 max(22px,calc(var(--u)*3))/1.1 Georgia,serif!important;color:#5a2a06!important;text-shadow:none!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-line{padding:2px 0!important;font-size:max(15px,calc(var(--u)*1.75))!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-two .gml-play{width:min(47%,262px)!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-two .gml-play>b{font-size:max(16px,calc(var(--u)*2.05))!important;white-space:nowrap!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .wing-bar .wb-ic>i{display:block!important;width:100%!important;height:100%!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .wing-bar .wb-ic img{width:100%!important;height:100%!important;object-fit:contain!important}
-html body #stage#stage#stage#stage #main#main#main#main .skp-tasks .gml-pic{flex:none!important}
-html body #stage#stage#stage#stage #main#main#main#main .skp-tasks .gml-f{flex:1 1 0!important;height:auto!important;margin-top:12px!important;gap:8px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-line{padding:2px 0!important;font-size:max(15px,calc(var(--u)*1.75))!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-two .gml-play{width:min(47%,262px)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-two .gml-play>b{font-size:max(16px,calc(var(--u)*2.05))!important;white-space:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .wing-bar .wb-ic>i{display:block!important;width:100%!important;height:100%!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .wing-bar .wb-ic img{width:100%!important;height:100%!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-long .gml-pic{flex:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-long .gml-f{flex:1 1 0!important;height:auto!important;margin-top:12px!important;gap:8px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-ls{flex:1 1 0!important;min-height:0!important;width:100%!important;overflow:hidden auto!important;scrollbar-width:thin!important;scrollbar-color:#d9b25c transparent!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;align-items:center!important;gap:12px!important;padding:7px 6px!important;box-sizing:border-box!important;width:100%!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk+.skp-tk{border-top:1.5px solid #ead7a6!important}
@@ -28684,7 +28684,7 @@ html body #stage#stage#stage#stage #main#main#main#main .skp-tk.shut .mu-pic{fil
 html body #stage#stage#stage#stage .skp-art,html body #stage#stage#stage#stage #modal .skp-art,#modal .skp-art,#resultCard .skp-art{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;overflow:hidden!important;border-radius:16%!important}.skp-art>*{max-width:100%!important;max-height:100%!important}.skp-art .fx-dcard{display:block!important;width:100%!important;height:100%!important}.skp-art .pb{display:grid!important;place-items:center!important;width:100%!important;height:72%!important;font-size:10px!important;margin:0!important}
 #modal .skp-all.pop{--tw:58px;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:9px!important;margin:6px 0 10px!important}#modal .skp-all .twg-t>svg{display:none!important}
 @media (min-width:900px) and (min-height:1100px){html body #stage#stage#stage#stage #main#main#main#main .skp-tr{--lb:66px}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-two .gml-play{width:min(47%,310px)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-two .gml-play{width:min(47%,310px)!important}
 }
 @media (max-width:560px){html body #stage#stage#stage#stage #main#main#main#main .skp-me{height:98%!important;transform:translateX(-5%)!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tr{--tk:min(54px,calc(var(--sh,800px)*.062));--g:5px}
@@ -28693,36 +28693,199 @@ html body #stage#stage#stage#stage #main#main#main#main .skp-ch{width:calc(var(-
 html body #stage#stage#stage#stage #main#main#main#main .skp-fr{width:calc(var(--u)*11)!important;left:2%!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-fr .skp-frame{width:calc(var(--u)*10)!important;height:calc(var(--u)*10)!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-fr .pb{width:calc(var(--u)*10.5)!important;height:calc(var(--u)*6.6)!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml.gml-skp .gml-f{padding:12px 14px 8px!important;gap:6px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-side .gml-f{padding:12px 14px 8px!important;gap:6px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk{gap:8px!important;padding:6px 2px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-f{min-width:54px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk .twg-act{min-width:62px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk .twg-b{min-width:60px!important;padding:0 10px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-all{gap:7px!important;--tw:54px}
 }
-@media (max-height:500px) and (min-aspect-ratio:11/10){html body[data-screen=skyPass] #stage#stage#stage#stage#stage:has(.gml-skp){width:100%!important}html body #stage#stage#stage#stage #main#main#main#main .gml.gml-skp{--u:5px;display:block!important;background-position:50% 30%!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-top{position:static!important;min-height:0!important;padding:0!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-w{position:absolute!important;left:6px!important;bottom:84px!important;z-index:5!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-pic{position:absolute!important;left:0!important;top:0!important;bottom:78px!important;width:37%!important;flex:none!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-title{font-size:28px!important;margin-top:4px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-count{font-size:14px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .skp-fr{display:none!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .skp-ch{width:84px!important;height:84px!important;right:0!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .skp-me{transform:translateX(-8%)!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .gml-f{position:absolute!important;left:37%!important;right:74px!important;top:8px!important;bottom:84px!important;height:auto!important;max-height:none!important;width:auto!important;margin:0!important;padding:8px 14px 6px!important;gap:5px!important;justify-content:space-evenly!important;border-image-width:36px!important}
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage#stage:has(.gml-side){width:100%!important}html body #stage#stage#stage#stage #main#main#main#main .gml.gml-side{--u:5px;display:block!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-top{position:static!important;min-height:0!important;padding:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-w{position:absolute!important;left:6px!important;bottom:84px!important;z-index:5!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-pic{position:absolute!important;left:0!important;top:0!important;bottom:78px!important;width:37%!important;flex:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-title{font-size:28px!important;margin-top:4px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-count{font-size:14px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .skp-fr{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .skp-ch{width:84px!important;height:84px!important;right:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .skp-me{transform:translateX(-8%)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .gml-f{position:absolute!important;left:37%!important;right:74px!important;top:8px!important;bottom:84px!important;height:auto!important;max-height:none!important;width:auto!important;margin:0!important;padding:8px 14px 6px!important;gap:5px!important;justify-content:space-evenly!important;border-image-width:36px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tr{--tk:min(46px,calc((var(--sh,390px) - 246px)/3));--lb:46px;--nh:24px;--g:3px}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .twg-two .gml-play{width:190px!important;aspect-ratio:auto!important;height:44px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .twg-two .gml-play{width:190px!important;aspect-ratio:auto!important;height:44px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-all{--tw:min(48px,7.2cqw);gap:7px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-nm{font-size:20px!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tk .mu-pic{height:44px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .wing-bar{--h:74px;position:absolute!important;left:50%!important;translate:-50% 0!important;bottom:2px!important;width:min(64%,560px)!important;height:74px!important;margin:0!important;padding:0 46px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .wing-bar button:not([data-back]){font-size:13px!important;gap:1px!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-skp .wing-bar button:not([data-back])>.wb-ic{width:30px!important;height:30px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .wing-bar{--h:74px;position:absolute!important;left:50%!important;translate:-50% 0!important;bottom:2px!important;width:min(64%,560px)!important;height:74px!important;margin:0!important;padding:0 46px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .wing-bar button:not([data-back]){font-size:13px!important;gap:1px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-side .wing-bar button:not([data-back])>.wb-ic{width:30px!important;height:30px!important}
 }
 @media (max-height:380px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main .skp-tr~.skp-say{display:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .skp-tr{--tk:min(46px,calc((var(--sh,354px) - 226px)/3))}
 }
 /* end of sky pass */
+/* STAR RITES, THE PAGES (2027-01-01): Prizes (shopShow), Gifts (a list), Next (four pictures), the Stone Dragon; .rte-*, rites.js */
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-rte{background-position:50% 30%!important}
+html body #stage#stage#stage#stage #main#main#main#main .wing-bar .wb-ic>.rte-i{display:block!important;width:100%!important;height:100%!important}
+html body #stage#stage#stage#stage #main#main#main#main .wing-bar .wb-ic>.rte-i>*{width:100%!important;height:100%!important;margin:0!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-sq1{--tw:max(50px,calc(var(--u)*6));display:flex!important;gap:6px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-gifts .skp-tk{grid-template-columns:auto minmax(0,1fr) auto!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-gifts .skp-tk .twg-act{min-width:calc(var(--u)*11)!important}
+html body #stage#stage#stage#stage #main#main#main#main .skp-tk.old .twg-t>:not(b){opacity:.55!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-gifts .twg-done{font-size:max(24px,calc(var(--u)*3))!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-gifts .skp-lv>.rt-ico{width:max(28px,calc(var(--u)*3.6))!important;height:max(28px,calc(var(--u)*3.6))!important;flex:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-next .gml-f{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-next .gml-pic{justify-content:flex-start!important;padding-bottom:10px!important;box-sizing:border-box!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-four{flex:1 1 0!important;min-height:0!important;width:calc(100% - 44px)!important;display:grid!important;grid-template:1fr 1fr/1fr 1fr!important;gap:16px!important;padding:12px 0 6px!important;box-sizing:border-box!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:20px!important;overflow:hidden!important;background-size:cover!important;background-position:50% 42%!important;box-shadow:0 0 0 2.5px #e0b04a,0 6px 16px #3b245455!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card.on{box-shadow:0 0 0 4px #ffdb63,0 0 26px 4px #ffd25a!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>svg{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card::after{content:""!important;position:absolute!important;inset:auto 0 0!important;height:46%!important;background:linear-gradient(#2c145000,#2c1450c8)!important;z-index:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>.w{position:absolute!important;inset:13% 6% 30%!important;display:grid!important;place-items:center!important;z-index:1!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>.w img{width:100%!important;height:100%!important;object-fit:contain!important;filter:drop-shadow(0 0 12px #fffc) drop-shadow(0 4px 8px #2c145066)!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>.n{position:absolute!important;z-index:2!important;left:0!important;right:0!important;top:3.5%!important;text-align:center!important;font:900 max(20px,calc(var(--u)*3.1))/1.1 Georgia,serif!important;color:#fff4d2!important;-webkit-text-fill-color:#fff4d2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>small{position:absolute!important;z-index:2!important;left:4%!important;right:4%!important;bottom:calc(var(--u)*4.6 + 4px)!important;text-align:center!important;background:none!important;padding:0!important;font:800 max(16px,calc(var(--u)*2))/1.2 WonderRound,Arial!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>em{position:absolute!important;z-index:2!important;left:4%!important;right:4%!important;bottom:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-style:normal!important;white-space:nowrap!important;font:800 max(16px,calc(var(--u)*2))/1.2 WonderRound,Arial!important;color:#ffe28a!important;-webkit-text-fill-color:#ffe28a!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>em .rt-ico{width:1.5em!important;height:1.5em!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-rte.rte-resonance{background-position:50% 0!important;background-size:cover!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-pic{position:static!important;overflow:visible!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance :is(.gml-title,.twg-count,.gml-top,.gml-f,.wing-bar){z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-title,html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .twg-count{position:absolute!important;left:0!important;right:auto!important;text-align:left!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-title{top:58px!important;left:16px!important;font-size:max(24px,calc(var(--u)*3.4))!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .twg-count{top:calc(62px + max(24px,calc(var(--u)*3.4))*1.1)!important;left:16px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-drag{position:absolute!important;z-index:1!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;width:max(100%,calc(var(--sh,900px)*.48))!important;aspect-ratio:2/3!important;height:auto!important;background-size:100% 100%!important;container-type:inline-size!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-drag .dr-sock{width:10.5%!important;aspect-ratio:1!important;height:auto!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-f{flex:none!important;height:auto!important;min-height:0!important;padding:12px 20px 10px!important;gap:5px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-pic{flex:1 1 0!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .skp-q.on{box-shadow:0 0 0 3px #fff3c4,0 0 0 6px #e8a51c!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .rte-th{position:absolute!important;inset:3px!important;display:grid!important;place-items:center!important;border-radius:16%!important;overflow:hidden!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .rte-th>*{width:100%!important;height:100%!important;margin:0!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big>:is(.rt-ico,.ff-pair){width:min(62%,calc(var(--sh,900px)*.4))!important;height:auto!important;aspect-ratio:1!important;flex:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big>.ff-pair{position:relative!important;width:96%!important;height:100%!important;aspect-ratio:auto!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big>.ff-pair>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big.k-weapon>img,html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big.k-aura>img,html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .shw-big.k-footprint>img{width:74%!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .gml-tabs{gap:4px!important;padding:2px 0!important;flex-wrap:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .gml-tabs button{height:36px!important;padding:0 16px!important;font-size:17px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room:not(.ss-room){background:var(--rtbg) 50% 30%/cover no-repeat!important;--foot-tone:picture}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room:not(.ss-room)::before,html body #stage#stage#stage#stage #main#main#main#main .ra-room:not(.ss-room)::after{content:none!important;display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-top{justify-content:flex-start!important;padding-left:12px!important;min-height:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .rt-wallet{margin:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head{position:relative!important;display:grid!important;grid-template-columns:86px minmax(0,1fr) 86px!important;align-items:center!important;justify-items:center!important;margin:0!important;padding:0 14px!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head h1{grid-column:2!important;grid-row:1!important;position:static!important;margin:0!important;text-align:center!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-rec{position:static!important;grid-column:3!important;grid-row:1/4!important;display:grid!important;justify-items:center!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-rec.l{grid-column:1!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-rec :is(.gpt-icon,w-i){width:42px!important;height:42px!important;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fffa)!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-rec span:not(.gpt-icon),html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-left2{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font:800 15px/1.2 WonderRound,Arial!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-left2{grid-column:2!important;grid-row:2!important;font-size:17px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed{grid-column:2!important;grid-row:3!important;display:flex!important;width:auto!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed *{color:#ffe9a8!important;-webkit-text-fill-color:#ffe9a8!important;font:700 14px/1.2 WonderRound,Arial!important;font-style:normal!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed .rf-txt{display:flex!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed .rf-txt b+small{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>small,html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>em{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding:0!important;max-width:none!important;white-space:nowrap!important;font:800 15px/1.2 WonderRound,Arial!important;letter-spacing:0!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>em{font-size:13px!important;color:#ffe28a!important;-webkit-text-fill-color:#ffe28a!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb .ra-cp{background:none!important;border:0!important;box-shadow:none!important;font:800 15px/1 WonderRound,Arial!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack{width:auto!important;max-width:96%!important;margin:0 auto!important;padding:0 10px!important;background:none!important;border:0!important;box-shadow:none!important;justify-content:center!important;gap:10px!important;flex-wrap:wrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack>*,html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack em{background:none!important;font:800 15px/1.3 WonderRound,Arial!important;font-style:normal!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-it>.ra-ico{border:0!important;border-radius:22%!important;background:radial-gradient(120% 105% at 50% 22%,color-mix(in srgb,var(--c) 58%,#fff) 0,var(--c) 62%,color-mix(in srgb,var(--c) 78%,#2a1036) 100%)!important;box-shadow:inset 0 0 0 1.5px #fff3cf,0 0 0 1.5px #a8742a!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-tier.t-legend{--c:#f08ac0}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-tier.t-rare{--c:#f0a848}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-tier.t-ord{--c:#9a8cf0}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-tier>p>b{background:none!important;clip-path:none!important;padding:0!important;border:0!important;box-shadow:none!important;font:900 19px/1.1 Georgia,serif!important;color:#8a4a10!important;-webkit-text-fill-color:#8a4a10!important;text-shadow:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-it>small{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#8a6236!important;font:700 13px/1.2 Arial!important}
+html body #stage#stage #modal#modal .rte-sqs{--tw:60px;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important;margin:8px 0 6px!important;padding:4px!important}
+html body #stage#stage #modal#modal .rte-sqs>.twg-t>svg{display:none!important}
+html body #stage#stage #modal#modal .rte-sqs>.twg-t{cursor:pointer!important;min-width:0!important;min-height:0!important}
+html body #stage#stage #modal#modal .rte-sqs>.twg-t.on{box-shadow:0 0 0 2.5px #fff3c4,0 0 0 5px #e8a51c!important}
+html body #stage#stage #modal#modal .rte-nm{margin:6px 0 4px!important;text-align:center!important}
+html body #stage#stage #modal#modal .rte-nm b{font:800 19px/1.2 WonderRound,Arial!important;color:#5a2a06!important}
+html body #stage#stage #modal#modal .rte-pop .den-actions{display:flex!important;justify-content:center!important;gap:10px!important}
+html body #stage#stage #modal#modal .rf-facs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:6px!important;overflow:visible!important}
+html body #stage#stage #modal#modal .rf-facs button{display:grid!important;justify-items:center!important;gap:2px!important;padding:6px 2px!important;min-width:0!important}
+html body #stage#stage #modal#modal .rf-facs button .fac-em,.rf-facs button>img{width:38px!important;height:38px!important}
+html body #stage#stage #modal#modal .rf-facs button span{font:800 13px/1.1 WonderRound,Arial!important;color:#5a3206!important}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head{grid-template-columns:58px minmax(0,1fr) 58px!important;padding:0 6px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-rec :is(.gpt-icon,w-i){width:34px!important;height:34px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tier{display:block!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tier>p{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;justify-content:flex-start!important;gap:8px!important;width:auto!important;max-width:none!important;flex:none!important;margin:0 0 1px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tier>p>*,html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tier>p *{white-space:nowrap!important;display:inline!important;width:auto!important;margin:0!important;font-size:15px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tier{padding:3px 0!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .kit-one .ra-tiers{flex:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack{flex-wrap:nowrap!important;gap:7px!important;white-space:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack>*,html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-jack em{font-size:14px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-it>small{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>small{font-size:13px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-luck>b{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-luck button{padding:4px 7px!important;font-size:13px!important;white-space:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-four{width:calc(100% - 20px)!important;gap:10px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>.n{font-size:18px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>small,html body #stage#stage#stage#stage #main#main#main#main .rte-card>em{font-size:14px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>small{bottom:34px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-prizes .gml-tabs button{padding:0 9px!important;font-size:15px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-gifts .skp-tk .twg-act{min-width:78px!important}
+}
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main .rte-next .gml-pic{width:100%!important;bottom:80px!important;padding:0 74px 0 10px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-four{width:100%!important;grid-template:1fr/repeat(4,1fr)!important;gap:10px!important;padding:6px 0!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>.n{font-size:17px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>small,html body #stage#stage#stage#stage #main#main#main#main .rte-card>em{font-size:13px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-card>small{bottom:30px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-drag{left:0!important;transform:none!important;width:36%!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-title{top:6px!important;left:10px!important;font-size:22px!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .twg-count{top:32px!important;left:10px!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-rte.rte-resonance{background-size:36% auto!important;background-position:0 0!important;background-color:#8a78c0!important}
+html body #stage#stage#stage#stage #main#main#main#main .rte-resonance .gml-f{position:absolute!important;height:auto!important}
+}
+/* end of star rites pages */
+/* A LYING PHONE, PAGES THAT SELL (2027-01-01): shopShow, the shops and the altar: the scene at the left, the frame at the right, one low bar */
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage#stage:has(:is(.shw,.shp,.ra-room)){width:100%!important}html body #stage#stage#stage#stage #main#main#main#main :is(.shw,.shp,.ra-room)>.wing-bar{--h:74px !important;position:absolute!important;left:50%!important;right:auto!important;translate:-50% 0!important;transform:none!important;bottom:2px!important;width:min(66%,580px)!important;height:74px!important;min-height:0!important;margin:0!important;padding:0 46px!important;z-index:6!important}
+html body #stage#stage#stage#stage #main#main#main#main :is(.shw,.shp,.ra-room)>.wing-bar button:not([data-back]){font-size:13px!important;gap:1px!important;height:auto!important}
+html body #stage#stage#stage#stage #main#main#main#main :is(.shw,.shp,.ra-room)>.wing-bar button:not([data-back])>.wb-ic{width:30px!important;height:30px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw{--u:5px;display:block!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw>.kit-one,html body #stage#stage#stage#stage #main#main#main#main .ra-room>.kit-one,html body #stage#stage#stage#stage #main#main#main#main .shp>.shp-f{position:absolute!important;left:42%!important;right:auto!important;top:8px!important;bottom:84px!important;width:calc(58% - 74px)!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;overflow:hidden auto!important;border-width:12px!important;padding:2px 10px!important;box-sizing:border-box!important;border-image-width:36px!important;scrollbar-width:none!important;transform:none!important;translate:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw>.kit-one{gap:4px!important;display:flex!important;flex-direction:column!important;justify-content:safe space-evenly!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw>.shw-scene{position:absolute!important;left:0!important;top:0!important;bottom:80px!important;width:42%!important;height:auto!important;padding:44px 0 0!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-top{position:static!important;height:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-top>strong{font-size:17px!important;top:6px!important;left:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-time{font-size:14px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-thumbs>button{width:46px!important;height:46px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .gml-tabs button{height:30px!important;padding:0 9px!important;font-size:14px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-hd{width:100%!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-hd h1{font-size:18px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw>.kit-one>*{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-hd{grid-template-columns:auto minmax(0,1fr) auto!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .shw-hd h1{white-space:normal!important}
+html body #stage#stage#stage#stage #main#main#main#main .shw .gml-w{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp{--u:6px;display:block!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp .shp-c>small{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp .shp-c>strong{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp .shp-c>u{font-size:13px!important;height:20px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp>h1{position:absolute!important;left:12px!important;top:50px!important;width:38%!important;font-size:26px!important;margin:0!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp>.shp-time{position:absolute!important;left:12px!important;top:112px!important;width:36%!important;margin:0!important;font-size:14px!important;z-index:3!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp>.shp-sc{position:absolute!important;inset:0!important;height:100%!important;background-position:50% 20%!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp .shp-g{max-height:none!important;overflow:visible!important;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))!important;gap:8px 4px!important}
+html body #stage#stage#stage#stage #main#main#main#main .shp .shp-c .shp-t{width:52px!important;height:52px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room{display:block!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-top{position:absolute!important;left:0!important;bottom:80px!important;width:42%!important;z-index:5!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-head{position:absolute!important;left:0!important;top:4px!important;width:42%!important;grid-template-columns:54px minmax(0,1fr) 54px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-head h1{font-size:21px!important;line-height:1.05!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-head h1 small,html body #stage#stage#stage#stage #main#main#main#main .ra-room .rite-feed{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-show{position:absolute!important;left:0!important;top:66px!important;bottom:120px!important;width:42%!important;height:auto!important;margin:0!important;--od0:0}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-jack{position:absolute!important;left:0!important;bottom:120px!important;width:42%!important;max-width:none!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-jack>*,html body #stage#stage#stage#stage #main#main#main#main .ra-room>.ra-jack em{font-size:13px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .rt-chip{padding:0 14px!important;height:32px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>em{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb>small{font-size:12px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb .ra-cp{font-size:12px!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.kit-one{display:flex!important;flex-direction:column!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.kit-one .ra-btns{order:-2!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room>.kit-one .ra-auto{order:-1!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-head .rite-feed,html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-it>small{display:none!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-show{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)!important;gap:0!important;align-items:center!important;justify-items:center!important;padding:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-show>.ra-orb.grand>span:first-of-type{width:min(118px,17cqw)!important;height:auto!important;aspect-ratio:1!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-show>.ra-orb.side>span:first-of-type{width:min(72px,10.5cqw)!important;height:auto!important;aspect-ratio:1!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-show>.ra-orb{flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important}
+html body #stage#stage#stage#stage #main#main#main#main .ra-room .ra-orb.side>small{max-width:84px!important;white-space:normal!important;text-align:center!important;line-height:1.05!important}
+}
+/* end of lying sale pages */
 /* SKY FLIGHT (2026-12-31): the whole window is the sky (one canvas); only the counter on the slim wings and the cross stand on it. Words are cream letters with a plum edge. */
 body[data-screen=skyflight] #stage#stage{width:100%!important;max-width:none!important}
 body[data-screen=skyflight] #stage>:is(header,nav,footer),body[data-screen=skyflight] .return-to-menu{display:none!important}
