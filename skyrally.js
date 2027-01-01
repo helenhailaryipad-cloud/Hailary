@@ -317,7 +317,7 @@ function drawRallyAllies(c, g, e) {
   const here = SkyRally.present(S, g.ryA, SkyRally.sec(g.ryA, Date.now())).slice(0, 5), spots = [[-135, 165], [45, 185], [-250, 145], [160, 130], [-70, -195]], K = crawlHudK(), fs = Math.round(15 * K);
   here.forEach((b, i) => {
     const x = e.x + spots[i][0], y = e.y + spots[i][1] + Math.sin(t * 3 + i) * 2; c.save(); c.globalAlpha = b.dn ? .35 : 1;
-    crawlSpot(c, x, y + 2, 34, b.role === 'mender' ? '130,230,150' : b.role === 'guard' ? '120,170,255' : '255,210,140');
+    crawlShade(c, x, y + 1, 32);
     drawArtSprite(c, 'arena-fig-' + b.fig, x, y, 78, 116); c.globalAlpha = 1;
     // a small light flies from each ally: fighters at the boss, menders to the hero
     if (!b.dn && t) { const q = (t * .9 + i * .37) % 1; if (q < .55) { const k = q / .55, m = b.role === 'mender', h = g.crawl.hero, x0 = x + 14, y0 = y - 70, x1 = m ? h.x : e.x - 10 + i * 12, y1 = m ? h.y - 70 : e.y - 90 + i * 14, col = m ? '#8ee6a4' : '#ffd66e'; for (let n = 2; n >= 0; n--) { const u = Math.max(0, k - n * .07); petGlowDot(c, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 26, 13 - n * 3, col, .9 - n * .28); } } }
