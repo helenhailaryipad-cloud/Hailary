@@ -264,11 +264,9 @@ function simSpend() {
   simTry('vip', () => { for (let lv = 1; lv <= Patron.vipLevel(S); lv++) if (!(S.patron?.vip || []).includes(lv)) Patron.vipClaim(S, lv); if (Patron.dailyReady(S)) Patron.dailyClaim(S); });
   simTry('guild', () => { const G = WonderGear; if (!S.guild) return; G.guildSign(S); let k = 0; while (k++ < 3 && G.guildDonate(S, 'gold')); k = 0; while (k++ < 200) { if (!G.guildAcademy.some(a => G.guildLearn(S, a.key))) break; } });
   simTry('grace', () => { let k = 0; while (k++ < 50) { const f = Grace.first(S); if (!f || !Grace.up(S, f)) break; } });
-  simTry('mind', () => { if (!Mind.open(S)) return; const G = WonderGear;
+  simTry('mind', () => { if (!Mind.open(S)) return;
     for (const w of Mind.market) { let k = 0; while (k++ < w.max && (S.pearls || 0) > 5000 && Mind.buy(S, w.id)); }
-    const c = G.bagCount(S, 'mindChest'); for (let i = 0; i < c; i++) { G.bagTake(S, 'mindChest', 1); Mind.chestRoll(S, simRand); }
-    Mind.quick(S); const sp = Mind.spares(S).map(p => p.u); if (sp.length) Mind.smelt(S, sp);
-    for (let i = 0; i < 9; i++) { let k = 0; while (k++ < 10 && Mind.advance(S, i)); k = 0; while (k++ < 10 && Mind.temperUp(S, i)); Mind.enhance(S, i, 200); } });
+    Mind.all(S); });
   // Elder Glyphs (2026-12-18): both isle runs, the Dew Orb with gold above a reserve, a set of four of one kind, Advance, Tier-up, dust, essences
   simTry('glyphs', () => { if (typeof Glyphs === 'undefined' || !Glyphs.open(S)) return; const G = Glyphs, now = Date.now(), pw = simPower();
     let k = 0; while (k++ < 3 && G.isleRun(S, pw, simRand, now));

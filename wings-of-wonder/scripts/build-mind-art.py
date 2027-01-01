@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mind art (image model, sources in art-source/mind/): bg.webp -> mind-bg 1024 x 1536 q93 (the goddess with her
-halos); pieces.webp (3 x 3 sheet) -> atlas mind-pieces 3 x 3 of 320 px q95 in the order of Mind.cell; items.webp
-(2 x 2) -> forge-mindEssence / mindFlame / mindPrism / mindChest 384 px q95. Faint glow haze (alpha < 48) is cleared."""
+"""Dreamlight art (image model, sources in art-source/mind/): bg.webp (1920 x 2400, the goddess of dreams on a quiet dusk sky) -> mind-bg
+1728 x 2160; pieces.webp (3 x 3 sheet, 1920) -> atlas mind-pieces 3 x 3 of 480 px in the order of Mind.cell; items.webp (2 x 2, cells 0 and
+3) -> forge-mindEssence / mindChest 384 px. Faint glow haze (alpha < 48) is cleared. The Ram's Cloud: build-shops-art.py dream."""
 from pathlib import Path
 from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,17 +40,17 @@ def square(im, size, pad=1.06):
             if px[x, y][3] == 0: px[x, y] = (0, 0, 0, 0)
     return sq
 
-Image.open(SRC / 'bg.webp').convert('RGB').resize((1024, 1536), Image.LANCZOS).save(OUT / 'mind-bg.webp', quality=93, method=6)
-sheet = clean(Image.open(SRC / 'pieces.webp').convert('RGBA')); w = sheet.width / 3; C = 320
+Image.open(SRC / 'bg.webp').convert('RGB').resize((1728, 2160), Image.LANCZOS).save(OUT / 'mind-bg.webp', quality=88, method=6)
+sheet = clean(Image.open(SRC / 'pieces.webp').convert('RGBA')); w = sheet.width / 3; C = 480
 atlas = Image.new('RGBA', (C * 3, C * 3))
 for k in range(9):
     x, y = k % 3, k // 3
     cell = sheet.crop((int(x * w), int(y * w), int((x + 1) * w), int((y + 1) * w)))
     atlas.alpha_composite(square(cell, C), (x * C, y * C))
-atlas.save(OUT / 'mind-pieces.webp', quality=95, method=6)
+atlas.save(OUT / 'mind-pieces.webp', quality=82, method=6)
 items = clean(Image.open(SRC / 'items.webp').convert('RGBA')); h = items.width / 2
-for k, name in enumerate(['mindEssence', 'mindFlame', 'mindPrism', 'mindChest']):
+for k, name in ((0, 'mindEssence'), (3, 'mindChest')):
     x, y = k % 2, k // 2
     square(items.crop((int(x * h), int(y * h), int((x + 1) * h), int((y + 1) * h))), 384).save(OUT / f'forge-{name}.webp', quality=95, method=6)
-for f in ['mind-bg', 'mind-pieces'] + ['forge-' + n for n in ['mindEssence', 'mindFlame', 'mindPrism', 'mindChest']]:
+for f in ['mind-bg', 'mind-pieces'] + ['forge-' + n for n in ['mindEssence', 'mindChest']]:
     print(f, (OUT / f'{f}.webp').stat().st_size)

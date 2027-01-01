@@ -203,7 +203,7 @@ const Marks = {
     ['get', "guildGo('Beast')", () => Marks.beast()],
   ],
   // The last step: the button that does it. Rooms disable it when it cannot be done, so an enabled one is ready.
-  actUp: /^(?:lookParts\([^)]*\);)?(syMake|syAll|\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindEnh|mindTemper|mindAdv|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|fgTierUp|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
+  actUp: /^(?:lookParts\([^)]*\);)?(syMake|syAll|\w+(Upgrade|Ascend|Improve|Feed)|cuCharmUse|mbPlantAll|mbPlant|svSend|tiTier|tiUnlock|cuEnhGo|glEnh|glEssUp|glAdv|glTierUp|agBreak|agBsUp|albumAscend|apparelActivate|advActivate|cuTier|cuBackUp|cuBsUp|cuEnh|cuGearEnh|devourGo|fgEnhance|fgEnhAll|fgAwaken|fgForge|forgePetBadge|graceUp|guildLearnNow|guildUpNow|loomSpinAll|catLight|mindUpgrade|mindAll|mindWear|mirUp|mrUp|petEvoGo|petFeed|petRebirthGo|starPet|talentLearn|rbwStep|rbwTrial|relicGo|smkEnhance|smkTier|smkCultUp|svStep|tiEnh|fgTierUp|wingUpGo|wingUpStar|zephyrStep|zephyrEven)\(/,
   actGet: /^(\w+(Claim|ClaimAll|ClaimNow)|blessLevel|claimQuest|claimContract|albumClaimSet|albumClaimMile|bossStep|chIdleTake|chObjTake|chPassTake|chTaskTake|cuPrivClaim|festClaimGo|galaTake|featTake|gardenCollect|gardenCollectAll|gardenShopCollect|ggChestOpen|guildClaimBoss|guildClaimNow|loginIdleTake|mailTake|mbHarvestAll|mindOpenChests|pcExCollect|questClaimAll|rrClaimAll|skpClaimRows|skpClaimTasks|storeGift|svCollectAll|titleActivate|tzOpenAll)\(/,
   // empty open beds she can plant something in
   // friends' gardens still to water today; pulls paid by tickets or free pulls in hand
@@ -351,7 +351,7 @@ const Marks = {
     forgePetBadge: [s => WonderGear.badgeRank(s, petFocus), s => { if (!Marks.badge(petFocus)) return 0; WonderGear.bagTake(s, 'badgeOre', WonderGear.badgeCost(s, petFocus)); return (s.petBadges ??= {})[petFocus] = WonderGear.badgeRank(s, petFocus) + 1; }],
     talentLearn: [s => WonderGear.talentIds(s, talentSlotPick).length, s => WonderGear.talentIds(s, talentSlotPick).length < WonderGear.talentState(s).slots[talentSlotPick].open && WonderGear.learnTalent(s, talentSlotPick)],
     petGearUp: [s => WonderGear.petGearLevels(s, WonderGear.petTeam(s).indexOf(petFocus))[gearPick], s => WonderGear.upgradePetGear(s, WonderGear.petTeam(s).indexOf(petFocus), gearPick)], gemQuick: null, gemSynthAll: null,
-    guildLearnNow: [s => WonderGear.guildState(s).academy[guildPick] || 0, s => WonderGear.guildLearn(s, guildPick)], glEnh: [(s, i) => Glyphs.enh(s, +i), (s, i) => Glyphs.enhance(s, +i)], mindEnh: [(s, i) => Mind.enh(s, +i), (s, i) => Mind.enhance(s, +i, 1)],
+    guildLearnNow: [s => WonderGear.guildState(s).academy[guildPick] || 0, s => WonderGear.guildLearn(s, guildPick)], glEnh: [(s, i) => Glyphs.enh(s, +i), (s, i) => Glyphs.enhance(s, +i)], mindUpgrade: [s => Mind.enh(s, mindSel), s => Mind.step(s, mindSel)],
     albumAscend: [s => Album.lv(s, albumSel), s => Album.ascend(s, albumSel)], mirUp: [s => Mirage.level(s), s => Mirage.up(s, false)],
   },
   worn(s) { const e = WonderGear.state(s), on = new Set(Object.values(e.equipped)); return e.items.filter(x => on.has(x.uid)); },
