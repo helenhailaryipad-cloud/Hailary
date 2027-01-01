@@ -84,6 +84,9 @@ function kitItem(id, n) { const i = WonderGear.bagItemById[id]; return kitSq(bag
 function kitItems(it) { return Object.entries(it || {}).map(([id, n]) => kitItem(id, n)).join(''); }
 // the line of progress every page uses: picture, words, bar, number
 function kitLine(ico, text, n, of, more = '') { return `<div class="skp-lv">${ico}<b>${text}</b><span><i style="width:${Math.min(100, of ? n / of * 100 : 100)}%"></i></span><em>${of ? fmt(Math.min(n, of)) + '/' + fmt(of) : 'Full'}</em>${more}</div>`; }
+// a tall painting (2:3) as a map behind the frame: things stand on it in %, the finger slides it, `see` = the height (share) that is looked at first
+function kitMap(art, inner, see) { return `<div class="kmap${see === undefined ? ' still' : ''}" ${see === undefined ? '' : `data-see="${see}"`}><div><img src="${artPath(art)}" alt="">${inner}</div>${see === undefined ? '' : `<i style="background-image:url('${artPath(art)}')"></i>`}</div>`; }
+function kitMapLook(keep) { const m = document.querySelector('#main .kmap[data-see]'), f = document.querySelector('#main .gml-f'); if (!m?.clientHeight || !m.firstElementChild) return; const h = m.firstElementChild.clientHeight, side = m.clientWidth < m.parentNode.clientWidth * .7, free = side ? m.clientHeight : f.getBoundingClientRect().top - m.getBoundingClientRect().top; m.scrollTop = keep ?? Math.max(0, m.dataset.see * h - free * .55); }
 function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
 // one cell of an atlas as a picture of the step size
 function gmlCell(id, c, r, n, cls = '') { return `<i class="gm-s ${cls}" style="background-image:url('${artPath(id)}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}%"></i>`; }

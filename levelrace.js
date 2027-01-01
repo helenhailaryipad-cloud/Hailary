@@ -100,19 +100,13 @@ const LevelRace = {
 if (typeof globalThis !== 'undefined') globalThis.LevelRace = LevelRace;
 
 // ---------------------------------------------------------------------------------------------------- LEVELRACE_UI
-// Screen `levelRace` (light, full screen): the painted sky course behind, her card (face, Lv. n / 300, bar, rank, the
-// racer just ahead), seven milestone rows (Claim / Claimed / locked), bottom bar Ranking / Rank rewards / Gain EXP / ?.
+// Screen `levelRace` (2027-01-01): the painted way IS the page: seven islands with their levels, the racers' faces and hers where they
+// stand now; below it only the chosen level: what it gives and one button. Prizes = a page of rows, Ranking a window.
+let lrPick = -1, lrPage = 'way';
+const LR_AT = [[1, 50, 78], [30, 32, 64.5], [60, 68, 57.5], [100, 28, 46.5], [150, 65, 39], [200, 45, 28.5], [250, 68, 21.5], [300, 63, 12.5]];
+function lrAt(lv) { let i = 1; while (i < LR_AT.length - 1 && lv > LR_AT[i][0]) i++; const [a, x, y] = LR_AT[i - 1], [b, u, w] = LR_AT[i], k = Math.max(0, Math.min(1, (lv - a) / (b - a))); return [x + (u - x) * k, y + (w - y) * k]; }
 function lrClock(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h + 'h ' + String(m).padStart(2, '0') + 'm'; }
-function lrPop(html) { popup(html); $('#modal').classList.add('bw-pop', 'lr-pop'); }
-function lrPrism() { return typeof prismIcon === 'function' ? prismIcon() : uiIcon('prism'); }
-function lrGains(g) {
-  if (typeof bagArtVars === 'function') bagArtVars();
-  const pe = typeof pearlIcon === 'function' ? pearlIcon() : '';
-  return (g.gold ? bagGain({ kind: 'gold', n: g.gold }) : '')
-    + (g.prisms ? `<span class="bag-gain" style="--rarity:#a35ee8">${lrPrism()}<b>+${fmt(g.prisms)}</b><small>Prisms</small></span>` : '')
-    + (g.pearls ? `<span class="bag-gain" style="--rarity:#5aa8e8">${pe}<b>+${fmt(g.pearls)}</b><small>Moon Pearls</small></span>` : '')
-    + Object.entries(g.items || {}).map(([id, n]) => bagGain({ kind: 'item', id, n })).join('');
-}
+function lrTiles(g) { return (g.gold ? kitSq(uiIcon('gold'), g.gold, '#f0b43a', 'Gold') : '') + (g.pearls ? kitSq(uiIcon('pearl'), g.pearls, '#7fb4ea', 'Moon Pearls') : '') + kitItems(g.items); }
 function levelRaceState() {
   const d = LevelRace.takeDue(S), v = S.lrace;
   if (d) {
@@ -123,54 +117,34 @@ function levelRaceState() {
   }
   return v;
 }
-function lrFace() { const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; return u || artPath('reina-avatar'); }
+function lrGo(p) { lrPage = p; showLevelRace(); }
 function showLevelRace() {
-  const now = Date.now(); LevelRace.state(S, now); const v = levelRaceState(), G = LevelRace.goal, end = LevelRace.ends(v), live = !v.done && now < end;
-  const rank = LevelRace.rankOf(v, Math.min(now, end)), list = LevelRace.board(v, Math.min(now, end)), i = list.findIndex(x => x.you), ahead = i > 0 ? list[i - 1] : null;
-  const pct = Math.min(100, v.top / G * 100), lvNow = LevelRace.level(S);
-  const rows = LevelRace.miles.map(([lv, g], k) => {
-    const got = v.got.includes(k), ok = !v.done && v.top >= lv;
-    const btn = got ? `<span class="lr-done">Claimed ✓</span>` : ok ? `<button class="lr-claim" onclick="lrClaim(${k})">${denPlain}Claim</button>` : `<span class="lr-need">${v.done ? '—' : 'Lv. ' + lv}</span>`;
-    return `<div class="lr-row${ok && !got ? ' ready' : ''}${got ? ' got' : ''}"><span class="lr-flag"><b>${lv}</b><small>Lv.</small></span><div class="lr-gains">${lrGains(g)}</div>${btn}</div>`;
-  }).join('');
-  const status = v.done ? 'Your hero was already past Lv. ' + G + ' when the race began.' : !live ? 'The race is over: No.' + rank + '.'
-    : v.fin ? 'Finished! Your place holds unless faster racers come in.' : ahead ? `Ahead of you: <b>${esc(ahead.name)}</b> <i class="lr-ai">AI</i> · Lv. ${ahead.lv}` : 'You are leading the race!';
-  $('#main').innerHTML = `<section class="lr-room">
-    <img class="lr-bg" src="${artPath('race-bg')}" alt="">
-    <div class="lr-top"><button class="lr-back" data-back aria-label="Back" onclick="go('home')">‹</button>
-      <div class="lr-title"><b>Skyward Sprint</b><small>Race to Lv. ${G}</small></div>
-      <span class="lr-time">${live ? wico('time') + ' <b>' + lrClock(end - now) + '</b>' : '<b>Ended</b>'}</span></div>
-    <div class="lr-me"><img class="lr-face" src="${lrFace()}" alt="">
-      <div class="lr-mid"><div class="lr-line"><b>${esc(heroNm())}</b><span>Lv. ${Math.min(lvNow, 1500)}</span></div>
-        <div class="lr-bar"><i style="width:${pct}%"></i>${[100, 200].map(x => `<em style="left:${x / G * 100}%"></em>`).join('')}</div>
-        <small>${status}</small></div>
-      <div class="lr-rank"><small>Rank</small><b>${rank}</b></div></div>
-    <div class="lr-list">${rows}</div>
-    <div class="lr-bottom"><button onclick="lrRanking()">${denPlain}Ranking</button><button onclick="lrRewards()">${denPlain}Rank rewards</button>
-      <button class="gold" onclick="go('expLobby')">${denPlain}Gain EXP</button><button class="lr-q" onclick="lrRules()" aria-label="Rules">${denPlain}?</button></div>
-  </section>`;
-  if (!lrFace().includes('reina-avatar')) return;
-  setTimeout(() => { const img = document.querySelector('.lr-face'), u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; if (img && u && screen === 'levelRace') img.src = u; }, 900);
+  if (typeof bagArtVars === 'function') bagArtVars();
+  const now = Date.now(); LevelRace.state(S, now); const v = levelRaceState(), end = LevelRace.ends(v), at = Math.min(now, end), live = !v.done && now < end, M = LevelRace.miles;
+  const list = LevelRace.board(v, at), me = list.findIndex(x => x.you), ahead = me > 0 ? list[me - 1] : null, ready = v.done ? [] : LevelRace.ready(v), keep = document.querySelector('#main .gml-lrs .kmap')?.scrollTop;
+  let frame, wide = '';
+  if (lrPage === 'prizes') {
+    frame = [`<p class="gml-line">${v.done ? '' : 'By mail when the race ends'}</p>`, `<div class="skp-ls">${LevelRace.ranks.map(r => `<div class="skp-tk lrs-p${!v.done && me + 1 >= r.from && me + 1 <= r.to ? ' ready' : ''}"><em>${r.from === r.to ? 'No. 1' : r.from + '-' + r.to}</em><span class="gqs-s">${kitItems(r.items)}</span><div class="twg-act"></div></div>`).join('')}</div>`];
+  } else {
+    const next = M.findIndex(([lv], k) => v.top < lv), k = lrPick >= 0 ? lrPick : ready[0] ?? (next < 0 ? M.length - 1 : next), [lv, g] = M[k], got = v.got.includes(k), ok = ready.includes(k);
+    const near = list.map((x, i) => ({ x, i })).filter(({ i }) => i < 2 || Math.abs(i - me) < 3).filter(({ x }) => !x.you);
+    const folk = near.map(({ x, i }, n) => { const [px, py] = lrAt(x.lv); const a = arfOf(x.name); return `<img class="lrs-f" style="left:${px + [-11, 11, -17, 17, -6, 6][n % 6]}%;top:${py + [1, 1.4, 2.4, 2.8, 3.6, 3.9][n % 6]}%" src="${artPath(HERO_ART[a.cls].art + '-face-' + a.look)}" alt="${esc(x.name)}">`; }).join('');
+    const pins = M.map(([l], i) => { const [, x, y] = LR_AT[i + 1]; return `<button class="lrs-m${i === k ? ' on' : ''}${v.got.includes(i) ? ' got' : ''}" style="left:${x}%;top:${y}%" ${ready.includes(i) ? 'data-mk="1"' : ''} onclick="lrPick=${i};showLevelRace()">${denPlain}<b>Lv. ${l}${v.got.includes(i) ? ' <u>✓</u>' : ''}</b></button>`; }).join('');
+    const [hx, hy] = lrAt(Math.max(1, Math.min(LevelRace.goal, v.top)));
+    wide = kitMap('race-bg', `${folk}${v.done ? '' : `<img class="lrs-f me" style="left:${hx}%;top:${hy - 1}%" src="${lrFace()}" alt="">`}${pins}`, (LR_AT[k + 1][2] * .6 + (v.done ? LR_AT[k + 1][2] : hy) * .4) / 100 - .02);
+    frame = [`<h2 class="skp-nm">Level ${lv}</h2>`, `<div class="skp-all lrs-g">${lrTiles(g)}</div>`,
+      `<p class="gml-line cup-l">${v.done ? `<span>You were past Lv. ${LevelRace.goal} before the race began</span>` : `<span>${live ? 'Left <b>' + lrClock(end - now) + '</b>' : 'The race is over'}</span><span>You <b>No. ${me + 1}</b></span>${ahead ? `<span>${esc(ahead.name)} <b>${ahead.fin ? 'at the goal' : 'Lv. ' + ahead.lv}</b></span>` : ''}`}</p>`,
+      `<div class="twg-two">${got ? '<span class="twg-done">✓ Taken</span>' : ok ? `<button class="gml-play" data-mk="1" onclick="lrClaim(${k})">${denPlain}<b>Take</b></button>` : skpBtn('Get EXP', "go('expLobby')")}</div>`];
+  }
+  gmLobby({ id: 'lrs twg gml-side' + (lrPage === 'prizes' ? ' gml-long gml-fit' : ''), title: 'Skyward Sprint', rib: 1, bg: 'race-bg', back: "go('home')", wide, top: [], pic: '', frame,
+    bar: [['flag', 'Race', "lrGo('way')", ready.length, lrPage !== 'prizes'], ['cup', 'Ranking', 'lrRanking()'], ['gift', 'Prizes', "lrGo('prizes')", 0, lrPage === 'prizes']],
+    steps: [[wico('flag'), `Race to Lv. ${LevelRace.goal}`, `${LevelRace.days} days from your hero's first day.`], [wico('gift'), 'A gift on every island', 'Tap it when you are there.'], [wico('cup'), 'Your place', 'Prizes come by mail at the end.']], foot: 'The other racers are AI adventurers.' });
+  if (typeof kitMapLook === 'function' && lrPage !== 'prizes') kitMapLook(lrPick >= 0 ? keep : undefined);
+  if (typeof faceWhenReady === 'function') faceWhenReady('#main .lrs-f.me', 'levelRace');
 }
-function lrClaim(k) {
-  const g = LevelRace.claim(S, k); if (!g) return;
-  save(); showLevelRace();
-  resultShow({ title: 'Milestone!', kicker: 'Skyward Sprint · Lv. ' + LevelRace.miles[k][0], win: true, stars: 3, body: `<div class="bag-gains">${lrGains(g)}</div>`, buttons: [['Confirm', 'gold', 'resultClose()']] });
-}
+function lrFace() { const u = typeof reinaFaceUrl === 'function' ? reinaFaceUrl() : ''; return u || artPath('reina-avatar'); }
+function lrClaim(k) { if (LevelRace.claim(S, k)) { lrPick = -1; save(); showLevelRace(); } }
 function lrRanking() {
-  const v = S.lrace, now = Math.min(Date.now(), LevelRace.ends(v)), list = LevelRace.board(v, now);
-  const row = (x, n) => `<div class="lr-rk${x.you ? ' you' : ''}"><span class="n">${n}</span><b>${x.you ? esc(heroNm()) : esc(x.name)}${x.ai ? ' <i class="lr-ai">AI</i>' : ''}</b><span>${x.fin ? 'Finished' : 'Lv. ' + x.lv}</span></div>`;
-  const me = list.findIndex(x => x.you);
-  lrPop(`<h2>Racers</h2><p class="lr-sub">Finishers by time, then by level. Racers marked AI are simulated.</p><div class="lr-rks">${list.map((x, k) => x.you ? '' : row(x, k + 1)).join('')}</div><div class="lr-pin">${row(list[me], me + 1)}</div>`);
-  if (me > 9) setTimeout(() => { const r = document.querySelectorAll('.lr-rks .lr-rk')[me - 4]; r?.scrollIntoView?.({ block: 'start' }); }, 60);
-}
-function lrRewards() {
-  lrPop(`<h2>Rank rewards</h2><p class="lr-sub">Paid once when the race ends, by mail.</p>${LevelRace.ranks.map(t => `<div class="lr-tier"><b>${t.from === t.to ? 'No.' + t.from : 'No.' + t.from + '-' + t.to}</b><div class="lr-gains">${lrGains({ items: t.items })}</div></div>`).join('')}`);
-}
-function lrRules() {
-  howPop('Skyward Sprint', [
-    [howPic('left-race'), `Race to Lv. ${LevelRace.goal}`, `${LevelRace.days} days from your hero's start.`],
-    [uiIcon('gift'), 'Claim milestones', 'Each milestone level pays a reward.'],
-    [uiIcon('ranking'), 'Rank rewards', 'Paid when the race ends.']],
-    'The other racers are AI.');
+  const v = S.lrace, list = LevelRace.board(v, Math.min(Date.now(), LevelRace.ends(v))), me = list.findIndex(x => x.you), show = list.map((x, i) => ({ x, i })).filter(({ i }) => i < 10 || Math.abs(i - me) < 4);
+  popup(`<h2>Ranking</h2>${lbyRows(show.map(({ x, i }) => ({ me: x.you, n: i + 1, name: x.name, v: x.fin ? 'Goal' : 'Lv. ' + x.lv })))}`);
 }
