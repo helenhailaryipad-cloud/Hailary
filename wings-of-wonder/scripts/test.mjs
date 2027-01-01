@@ -2604,7 +2604,7 @@ vm.runInContext(`
 `,context);
 console.log('PASS: Pet Merge (party): lobby with How to play, board with the finger hint, swipe, items, Point Rewards, mini game rotation (turns, rankings, rewards, closed Gala), ranking, rewards, gallery, packs, Mini Games card, validation.');
 vm.runInContext(`
-{S=defaults();S.scales=3000;go('rites');let h=$('#main').innerHTML;if(!h.includes('STAR RITES')||!h.includes('Pull ×10')||!S.rites||!valid(S))throw Error('Star Rites room');
+{S=defaults();S.scales=3000;go('rites');let h=$('#main').innerHTML;if(!h.includes('rte-altar')||!h.includes('Pull ×10')||!S.rites||!valid(S))throw Error('Star Rites room');
  const r=Rites.rite(Rites.period());ritePull(10);if(S.rites.ev.pulls!==10||!$('#modalBody').innerHTML.includes('rt-card'))throw Error('Ten pulls and the result window');
  S.rites.t[r.id]=0;ritePull(1,true);if(S.rites.ev.pulls!==11)throw Error('Free pull');ritePull(1);if(!$('#modalBody').innerHTML.includes('Not enough'))throw Error('Short of tickets offers an exchange');
  {const sc=S.scales;riteExchange(50,1);if(S.rites.ev.pulls!==12||S.scales!==sc-50)throw Error('Exchange and pull');}
