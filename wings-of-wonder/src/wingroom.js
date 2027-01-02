@@ -143,7 +143,7 @@ function wgCP(o) {
   return wgCPFixed(o || {});
 }
 function wgSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('wingroom-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
-function wgWorn() { const w = S.reinaFashion?.wingSkin; return w && /^fashion-wing-/.test(w) ? w : (WingRoom.morph.find(m => WingRoom.stars(S, m.id))?.id || WingRoom.morph[1].id); }
+function wgWorn() { const w = S.reinaFashion?.wingSkin; return w && /^fashion-wing-/.test(w) ? w : (WingRoom.morph.find(m => WingRoom.stars(S, m.id))?.id || (/^w\d$/.test(S.wings || '') ? S.wings : 'w0')); }   // what she really wears, a new hero her first wings
 function wgName(id) { return (WingRoom.getMorph(id)?.name || (typeof fashionWings !== 'undefined' && fashionWings.find(w => w.id === id)?.name) || 'Wings').replace(/ Wings$/, '') + ' Wings'; }
 // MR = the Star Rites wings (rite grand wings, Moonwell's set, old Dragon Hoard wings, golden ultra): stars = copies won.
 function wgMRList() {

@@ -15,13 +15,13 @@ function kitPicture(name) {
 function kitBar(nav) {
   const buttons = [...nav.querySelectorAll('button')].filter(b => !b.hasAttribute('data-back')), old = nav.classList[0];
   for (const b of buttons) {
-    const on = /(^|\s)(on|page)(\s|$)/.test(b.className) || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page', lock = /\blocked\b/.test(b.className), mark = b.querySelector('.mk'), extra = b.querySelector('.rr-tabtag');
+    const on = /(^|\s)(on|page)(\s|$)/.test(b.className) || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page', lock = /\blocked\b/.test(b.className), mark = b.querySelector('.mk'), extra = b.querySelector('.rr-tabtag'), chip = b.querySelector('.ul-chip');
     let label = b.querySelector(':scope>span:not(.gpt-icon),:scope>small')?.textContent || [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' '); label = label.replace(/\s+/g, ' ').trim(); if (!label) continue;
-    const pic = b.dataset.pic ? wico(b.dataset.pic) : b.dataset.own ? '' : kitPicture(label), kept = pic ? '' : [...b.children].find(e => !e.matches('svg,em,.mk,span:not(.gpt-icon),small,[class$="-dot"],.sk2-lock,.rr-tabtag,.tp-badge'));
+    const pic = b.dataset.pic ? wico(b.dataset.pic) : b.dataset.own ? '' : kitPicture(label), kept = pic ? '' : [...b.children].find(e => !e.matches('svg,em,.mk,span:not(.gpt-icon),small,[class$="-dot"],.sk2-lock,.rr-tabtag,.ul-chip,.tp-badge'));
     const box = document.createElement('span'); box.className = 'wb-ic'; if (pic) box.innerHTML = pic; else if (kept) box.append(kept);
     for (const m of box.querySelectorAll('img')) { m.loading = 'eager'; m.decoding = 'sync'; }   // else the picture is missing for a moment after every redraw
     b.className = lock ? 'wb-lock' : ''; b.removeAttribute('style'); b.setAttribute('aria-pressed', on); b.innerHTML = denPlain; b.append(box, KIT_NAME[label] || (/Rank/.test(label) && label !== 'Rankings' ? 'Ranking' : label)); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', label);
-    if (extra) b.append(extra); if (mark) b.append(mark);
+    if (extra) b.append(extra); if (chip) { chip.innerHTML = chip.innerHTML.replace('Lv.', ''); b.append(chip); } if (mark) b.append(mark);
   }
   nav.className = 'wing-bar kit-' + old + (old === 'spirit-nav' ? ' spirit-nav' : '') + (buttons.length > 4 ? ' wb-many' : ''); nav.removeAttribute('style'); nav.insertAdjacentHTML('afterbegin', wingBar());
 }
@@ -207,10 +207,10 @@ function grmSkill(o, i) {
 }
 function grmSweep(id) { const d = MatDun.get(id), lv = level(), best = MatDun.best(S, id, lv), all = []; while (best >= 0 && MatDun.left(S, id) > 0) { const r = MatDun.raid(S, id, best, 0, lv); if (!r) break; all.push({ id, ...r }); if (typeof trailTick === 'function') trailTick('matdun'); } if (!all.length) return skinDunGo(id); save(); render(); matSweepShow(all, {}); }
 // the bar of the seven rooms: the open ones and the next one
-const GRM_ORDER = ['aegis', 'soul', 'dragon', 'aura', 'holy', 'radiance', 'wings'];   // our own order
+const GRM_ORDER = ['wings', 'aura', 'soul', 'radiance', 'holy', 'aegis', 'dragon'];   // in the order in which they open
 function skinBar(here) {
-  skinLast = here; const ok = q => typeof Unlocks === 'undefined' || Unlocks.open(S, q.unl), next = SKIN_ROOMS.filter(q => !ok(q)).sort((a, b) => Unlocks.get(a.unl).lv - Unlocks.get(b.unl).lv)[0];
-  return GRM_ORDER.map(k => SKIN_ROOMS.find(q => q.k === k)).filter(q => ok(q) || q === next || q.k === here).map(q => { const open = ok(q), on = q.k === here; return `<button class="${on ? 'on' : ''}${open ? '' : ' locked'}"${!on && open && skinTry(() => q.R().due(S), false) ? ' data-mk="1"' : ''} onclick="${on ? '' : q.open.replace(",'home'", '')}">${denPlain}<img src="${artPath(skinTry(q.art, 'hud-skin'))}" alt=""><span>${q.name}</span></button>`; }).join('');
+  skinLast = here; const ok = q => typeof Unlocks === 'undefined' || Unlocks.open(S, q.unl);   // every room stands there, a closed one with its lock and level (user, 2027-01-02: she looked for the Starforge and could not find it)
+  return GRM_ORDER.map(k => SKIN_ROOMS.find(q => q.k === k)).map(q => { const open = ok(q), on = q.k === here; return `<button class="${on ? 'on' : ''}${open ? '' : ' locked'}"${!on && open && skinTry(() => q.R().due(S), false) ? ' data-mk="1"' : ''} data-own="1" onclick="${on ? '' : q.open.replace(",'home'", '')}">${denPlain}<img src="${artPath(skinTry(q.art, 'hud-skin'))}" alt=""><span>${q.name}</span></button>`; }).join('');
 }
 // end of the spirit rooms
 function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
