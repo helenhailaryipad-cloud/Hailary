@@ -3,7 +3,7 @@
 const WARM = {
  "*":["ui-wico","ui-icons","kit-bar","kit-frame","ui-close","comp-bag-items"],
  "cityAction('blessings','Blessings')":["blessings-banner","room-hall"],
- "cityAction('cityBag','Bag')":["room-workshop","comp-bag-maw","utility-icons","grace-seal"],
+ "cityAction('cityBag','Bag')":["room-forge","comp-bag-maw","utility-icons","grace-seal"],
  "cityAction('cityCompanion','Companion')":["compup-skills","room-terrace","familiar-46","mount-icon-silver-tabby"],
  "cityAction('cityForge','Forge')":["room-forge","hud-reinforce","hud-gems","hud-gear"],
  "cityAction('cityPet','Pet')":["room-petgarden"],
