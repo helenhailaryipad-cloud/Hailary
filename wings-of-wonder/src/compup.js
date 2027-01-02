@@ -847,23 +847,18 @@ function cmpBig(key, id, alone) {
   if (key === 'footprint') return `<span class="cmp-foot"><img src="${registeredLookPath(look.dress, look.hair, bow, '', '')}" alt="">${stepTrack(id, 'room-steps')}</span>`;
   return img(registeredLookPath(look.dress, look.hair, bow, '', wardrobeExtrasTag({ [key]: id })));
 }
+// three feeds at the left; the dungeon, the Sky Cup day (and the special skills of a back accessory) at the right; the skills are tiny balls under the thing
 function cmpRail(key, pick) {
-  const C = CompUp, lv = C.comp(S, key).level, out = [], R = WonderGear;
-  if (key === 'back') {
-    const own = companionOwns('back', pick.id);
-    C.backTierSk(pick).forEach((k, i) => { const on = own && C.backTierSkOn(S, pick, i); out.push(grmTile(cuSkillArt('back', k.art), on ? '' : wico('lock') + 'T' + k.at, `cuBackTierCard('${pick.id}',${i})`, k.name, { cls: 'grm-k' + (on ? '' : ' shut'), hue: '#6f7fd8' })); });
-    out.push(grmTile(cuBsArt(C.backSkills(pick)[0]), 'Skills', 'cuBackSkills()', 'Special Skills', { cls: 'grm-k', hue: '#b0553f', mk: C.backSkillDue(S) }));
-    for (const [id] of C.back.ess) out.push(grmTile(bagIcon(id), fgShort(R.bagCount(S, id)), `bagOpen('i:${id}')`, R.bagItemById[id].name, { hue: bagHue(R.bagItemById[id].rarity), cls: R.bagCount(S, id) ? '' : 'none' }));
-  } else {
-    C.skills[key].forEach((sk, i) => { const n = C.skillLv(lv, i, key); out.push(grmTile(cuSkillArt(key, i), n ? C.fixed(key) ? '' : 'Lv.' + n : wico('lock') + C.skillAtOf(key, i), `cuSkillCard('${key}',${i})`, sk[0], { cls: 'grm-k' + (n ? '' : ' shut'), hue: '#6f7fd8' })); });
-    C.charmsOf(key).forEach((ch, i) => { const n = R.bagCount(S, ch.id), why = C.charmWhy(S, key, i); out.push(grmTile(bagIcon(ch.id), fgShort(n), why ? `cuCharmCard('${key}',${i})` : `cuCharmUse('${key}',${i},${Math.min(n, C.limit(S, key, i) - C.used(S, key, i))})`, ch.name, { mk: !why, hue: bagHue(R.bagItemById[ch.id].rarity), cls: n ? '' : 'none' })); });
-  }
-  const d = typeof MatDun !== 'undefined' && MatDun.list.find(x => x.comp === key);
-  return [...out, ...grmDun(d && d.id), ...grmCup(key === 'back' ? 'matBack' : R.companionMat[key])];
+  const C = CompUp, lv = C.comp(S, key).level, R = WonderGear, back = key === 'back', d = typeof MatDun !== 'undefined' && MatDun.list.find(x => x.comp === key);
+  const feeds = back ? C.back.ess.map(([id]) => grmTile(bagIcon(id), fgShort(R.bagCount(S, id)), `bagOpen('i:${id}')`, R.bagItemById[id].name, { hue: bagHue(R.bagItemById[id].rarity), cls: R.bagCount(S, id) ? '' : 'none' }))
+    : C.charmsOf(key).map((ch, i) => { const n = R.bagCount(S, ch.id), why = C.charmWhy(S, key, i); return grmTile(bagIcon(ch.id), fgShort(n), why ? `cuCharmCard('${key}',${i})` : `cuCharmUse('${key}',${i},${Math.min(n, C.limit(S, key, i) - C.used(S, key, i))})`, ch.name, { mk: !why, hue: bagHue(R.bagItemById[ch.id].rarity), cls: n ? '' : 'none' }); });
+  const balls = back ? C.backTierSk(pick).map((k, i) => grmBall(cuSkillArt('back', k.art), companionOwns('back', pick.id) && C.backTierSkOn(S, pick, i), `cuBackTierCard('${pick.id}',${i})`, k.name)) : C.skills[key].map((sk, i) => grmBall(cuSkillArt(key, i), C.skillLv(lv, i, key), `cuSkillCard('${key}',${i})`, sk[0]));
+  return { left: feeds.length, balls, rail: [...feeds, ...grmDun(d && d.id), ...grmCup(back ? 'matBack' : R.companionMat[key]), ...(back ? [grmTile(cuBsArt(C.backSkills(pick)[0]), '', 'cuBackSkills()', 'Special Skills', { cls: 'grm-k', hue: '#b0553f', mk: C.backSkillDue(S) })] : [])] };
 }
+const CMP_ORDER = ['tail', 'cloak', 'elf', 'footprint', 'mount', 'back'];   // our own order, not that of another game
 const cmpTabDue = (key, m) => { const C = CompUp; return m === 'Upgrade' ? C.due(S, key) && (!C.upgradeWhy(S, key) && rushHave(S, WonderGear.companionMat[key]) > 0 || C.charmsOf(key).some((_, i) => !C.charmWhy(S, key, i))) : m === 'Tier-up' ? key === 'back' ? C.backDue(S) || C.backSkillDue(S) : !C.tierWhy(S, key) : m === 'Equip' ? C.gearDue(S, key) : C.lookDue(S, key); };
 const cmpTabs = key => `<div class="gml-tabs">${companionModes(key).map(m => `<button class="${m === companionMode ? 'on' : ''}" aria-pressed="${m === companionMode}"${m !== companionMode && cmpTabDue(key, m) ? ' data-mk="1"' : ''} onclick="companionTab('${key}','${m}')">${denPlain}${m}</button>`).join('')}</div>`;
-const cmpPts = (x, need, more = '') => `<div class="grm-pt"><span><i style="width:${Math.min(100, x / need * 100)}%"></i></span><em>${fmt(x)}/${fmt(need)}</em>${more}</div>`;
+
 const cmpStrip = tiles => `<div class="frg-bag grm-ls">${tiles.map(l => `<button class="twg-t frg-t ${l.on ? 'on' : ''}${l.got ? '' : ' none'}" style="--rarity:${l.hue}" aria-label="${esc(l.name)}" aria-pressed="${!!l.on}"${l.mk ? ' data-mk="1"' : ''} onclick="${l.act}">${denPlain}<img src="${l.pic}" alt="">${l.em ? `<em>${l.em}</em>` : ''}${l.used ? '<i class="grm-on"></i>' : ''}</button>`).join('')}</div>`;
 const cmpSlot = st => ({ ...st.stats, pct: st.pct });
 function cmpUpgrade(key) {
@@ -871,7 +866,7 @@ function cmpUpgrade(key) {
   if (c.level >= C.lvMax) return [`<h2 class="frg-h">${name} <b>Lv.${c.level}</b></h2>`, grmRows(o, now), '<p class="frg-why"><span>The highest level there is.</span></p>'];
   const x = C.state(S).x[key] || 0, need = C.need(c.level), have = WonderGear.bagCount(S, mat), n = Math.ceil((need - x) / C.essPts), price = 100 * c.level, gold = !have && c.level < C.goldUnder && S.gold >= price, why = C.upgradeWhy(S, key);
   const next = cmpSlot(cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...C.comp(t, key), level: c.level + 1 } }; }));
-  return [`<h2 class="frg-h">${fgStep(name, 'Lv.' + c.level, 'Lv.' + (c.level + 1))}</h2>`, grmRows(o, now, next), cmpPts(x, need, grmKeep(mat)),
+  return [`<h2 class="frg-h">${fgStep(name, 'Lv.' + c.level, 'Lv.' + (c.level + 1))}</h2>`, grmRows(o, now, next), grmPts(x, need, grmKeep(mat)),
     grmGo(gold ? `<span class="frg-c" role="button" onclick="goldInfo()">${fgCost(uiIcon('gold'), S.gold, price)}</span>` : grmCost(mat, have, n), why ? grmBtn('Get more', `bagOpen('i:${mat}')`) : grmBtn('Upgrade', 'cuUpgrade()', !S.rkeep?.[mat]))];
 }
 function cmpTier(key) {
@@ -882,7 +877,7 @@ function cmpTier(key) {
   if (c.tier >= C.tierMax) return [...out, `<h2 class="frg-h">${name} <b>T${c.tier}</b>${form}</h2>`, grmRows(o, now), grmGo('', '<i></i>', side)];
   const x = C.state(S).tp[key] || 0, need = C.tierNeed(c.tier), have = WonderGear.bagCount(S, 'compStone'), at2 = C.tierLv(c.tier), low = c.level < at2, why = C.tierWhy(S, key);
   const next = cmpSlot(cuPreview(key, t => { t.companions = { ...(t.companions || {}), [key]: { ...C.comp(t, key), tier: c.tier + 1 } }; }));
-  return [...out, `<h2 class="frg-h">${fgStep(name, 'T' + c.tier, 'T' + (c.tier + 1))}${form}</h2>`, grmRows(o, now, next), low ? `<p class="frg-why"><span>Opens at ${name} Lv.${at2}, now Lv.${c.level}</span></p>` : cmpPts(x, need),
+  return [...out, `<h2 class="frg-h">${fgStep(name, 'T' + c.tier, 'T' + (c.tier + 1))}${form}</h2>`, grmRows(o, now, next), low ? `<p class="frg-why"><span>Opens at ${name} Lv.${at2}, now Lv.${c.level}</span></p>` : grmPts(x, need),
     grmGo(grmCost('compStone', have, Math.ceil((need - x) / C.stonePts)), low ? grmBtn('To Upgrade', `companionTab('${key}','Upgrade')`) : why ? grmBtn('Get more', "bagOpen('i:compStone')") : grmBtn('Tier up', 'cuTier()', 1), side)];
 }
 const cmpHue = (key, x) => GRM_RAR[cuRarOf(key, x)] || '#a45cf0';
@@ -918,7 +913,7 @@ function cmpBack(pick) {
   const C = CompUp, o = cmpO('back'), own = companionOwns('back', pick.id), rar = C.rarOf(pick), t = C.backTier(S, pick.id), strip = cmpLooks('back', pick, 1), ess = C.back.ess[0];
   if (!own) return [strip, `<h2 class="frg-h"><i class="grm-r" style="--rarity:${cmpHue('back', pick)}">${rar}</i>${esc(pick.name)}</h2>`, grmRows(o, null, C.backTierStats(pick, 1)), grmGo('', grmBtn('To Looks', "companionTab('back','Looks')"))];
   const now = C.backTierStats(pick, t), pts = C.backPts(S, pick.id), need = C.backNeed(rar, t), why = C.backWhy(S, pick), max = t >= C.back.max;
-  return [strip, `<h2 class="frg-h">${fgStep(esc(pick.name), 'T' + t, max ? '' : 'T' + (t + 1))}</h2>`, grmRows(o, now, max ? null : C.backTierStats(pick, t + 1)), max ? '' : cmpPts(pts, need, grmKeep('matBack')),
+  return [strip, `<h2 class="frg-h">${fgStep(esc(pick.name), 'T' + t, max ? '' : 'T' + (t + 1))}</h2>`, grmRows(o, now, max ? null : C.backTierStats(pick, t + 1)), max ? '' : grmPts(pts, need, grmKeep('matBack')),
     max ? grmGo('', '<i></i>') : grmGo(grmCost(ess[0], Math.floor(C.backEssPts(S) / ess[1]), Math.ceil((need - pts) / ess[1])), why ? grmBtn('Get more', `bagOpen('i:${ess[0]}')`) : grmBtn('Tier up', 'cuBackUp()', !S.rkeep?.matBack))];
 }
 function cmpEquipRail(key) {
@@ -938,8 +933,9 @@ function cityCompanion() {
   const forms = mode === 'Tier-up' && key !== 'back' ? CompUp.formsOf(key) : [], own = companionChoices(key).find(x => x.id === (key === 'mount' ? chosenMount().id : R.companionSkin(S, key)?.id)) || pick;
   const shown = forms.length ? forms[cuForm[key] ?? CompUp.formAt(key, CompUp.comp(S, key).tier)][1] : mode === 'Looks' || key === 'back' && mode !== 'Equip' ? pick.id : own.id;
   const body = mode === 'Equip' ? cmpEquip(key) : mode === 'Looks' ? cmpLook(key, pick) : key === 'back' ? cmpBack(pick) : mode === 'Tier-up' ? cmpTier(key) : cmpUpgrade(key);
-  fgRoom({ id: 'grm cmp cmp-' + mode.toLowerCase(), title: cmpName(key).replace(' Accessory', ''), bg: 'room-forge', back: "go('home')", rail: mode === 'Equip' ? cmpEquipRail(key) : cmpRail(key, pick), mid: `<div class="grm-m">${cmpBig(key, shown, forms.length > 0 || key === 'back' && mode !== 'Equip')}</div>`, frame: [cmpTabs(key), ...body],
-    bar: Object.entries(R.companionTypes).map(([k, x]) => `<button class="${k === key ? 'on' : ''}"${k !== key && CompUp.due(S, k) ? ' data-mk="1"' : ''} onclick="companionTab('${k}',companionMode)">${denPlain}<img src="${companionIcon(k, k === 'mount' ? chosenMount().id : R.companionSkin(S, k).id)}" alt=""><span>${x.name}</span></button>`).join('') });
+  const r = mode === 'Equip' ? null : cmpRail(key, pick);
+  fgRoom({ id: 'grm cmp cmp-' + mode.toLowerCase(), title: cmpName(key).replace(' Accessory', ''), bg: 'room-forge', back: "go('home')", ...(mode === 'Equip' ? { rail: cmpEquipRail(key) } : { rail: r.rail, left: r.left }), mid: `<div class="grm-m${mode === 'Upgrade' || mode === 'Tier-up' ? ' up' : ''}">${cmpBig(key, shown, forms.length > 0 || key === 'back' && mode !== 'Equip')}</div>${r && mode !== 'Looks' ? grmBalls(r.balls) : ''}`, frame: [cmpTabs(key), ...body],
+    bar: CMP_ORDER.map(k => [k, R.companionTypes[k]]).map(([k, x]) => `<button class="${k === key ? 'on' : ''}"${k !== key && CompUp.due(S, k) ? ' data-mk="1"' : ''} onclick="companionTab('${k}',companionMode)">${denPlain}<img src="${companionIcon(k, k === 'mount' ? chosenMount().id : R.companionSkin(S, k).id)}" alt=""><span>${x.name}</span></button>`).join('') });
   const sec = document.querySelector('#main .cmp'), ls = document.querySelector('#main .grm-ls'), on = ls?.querySelector?.('.on'); if (sec?.dataset) sec.dataset.k = key + mode;
   if (ls) { ls.scrollLeft = same ? keep : 0; if (on && (on.offsetLeft < ls.scrollLeft || on.offsetLeft + on.offsetWidth > ls.scrollLeft + ls.clientWidth)) ls.scrollLeft = on.offsetLeft - ls.clientWidth / 2; }
 }

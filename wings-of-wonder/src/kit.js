@@ -135,6 +135,10 @@ function grmRows(o, now, next) {
 const grmBtn = (text, act, mk, off) => `<button class="gml-play${off ? ' off' : ''}" ${mk ? 'data-mk="1"' : ''} onclick="${act}">${denPlain}<b>${text}</b></button>`;
 const grmGo = (cost, btn, side) => `<div class="gml-go frg-go">${cost || '<i></i>'}${btn}${side || '<i></i>'}</div>`;
 const grmCost = (id, have, need) => `<span class="frg-c" role="button" onclick="bagOpen('i:${id}')">${fgCost(bagIcon(id), have, need)}</span>`;
+// a skill works by itself: a tiny ball without words, grey until it is open (user, 2027-01-02: "nobody looks at which one is active"); a tap says what it is
+const grmBall = (pic, open, act, name) => `<button class="grm-ball${open ? '' : ' shut'}" aria-label="${esc(name)}" onclick="${act}">${denPlain}${pic}</button>`;
+const grmBalls = list => list.length ? `<div class="grm-balls">${list.join('')}</div>` : '';
+const grmPts = (x, need, more = '') => `<div class="grm-pt"><span><i style="width:${Math.min(100, x / need * 100)}%"></i><em>${fmt(x)} / ${fmt(need)}</em></span>${more}</div>`;
 const grmTile = (pic, em, act, name, o2 = {}) => `<button class="twg-t frg-t ${o2.cls || ''}" style="--rarity:${o2.hue || '#8d7bd0'}" aria-label="${esc(name)}"${o2.mk ? ' data-mk="1"' : ''} onclick="${act}">${denPlain}${pic}${o2.n ? `<b>${o2.n}</b>` : ''}${em ? `<em class="${o2.em || ''}">${em}</em>` : ''}</button>`;
 // the room's own dungeon (a tap sweeps it, else opens it) and its day in the Sky Cup
 function grmDun(dun) {
@@ -156,11 +160,11 @@ function grmShow(o) {
   const R = o.R, lv = R.level(S), list = grmLooks(o), up = o.tab !== 'morph', keep = document.querySelector('#main .grm-ls')?.scrollLeft || 0;
   let x = list.find(l => l.id === o.sel); if (!up && !x) { x = list.find(l => l.mk) || list.find(l => l.id === o.worn) || list.find(l => l.st) || list[0]; o.pick(x.id); }
   const shown = up ? o.on || o.worn : x.id;
-  const rail = R.skills.map((k, i) => { const n = R.skillLv(lv, k); return grmTile(o.icon(i), n ? 'Lv.' + n : wico('lock') + o.at(k.at), `${o.f.skill}(${i})`, k.name, { cls: 'grm-k' + (n ? '' : ' shut'), hue: '#6f7fd8' }); });
+  const rail = [], balls = R.skills.map((k, i) => grmBall(o.icon(i), R.skillLv(lv, k), `${o.f.skill}(${i})`, k.name));
   for (const f of o.feeds) { const n = R.have(S, f.id), why = o.why(S, f.id); rail.push(grmTile(bagIcon(f.id), n ? fgShort(n) : '0', why ? `${o.f.card}('${f.id}')` : `${o.f.feed}('${f.id}',${Math.min(n, o.left(S, f.id))})`, f.name, { mk: !why, hue: bagHue(WonderGear.bagItemById[f.id].rarity), cls: n ? '' : 'none' })); }
   rail.push(...grmDun(o.dun), ...(o.cup ? grmCup(R.ess) : []));
   const tabs = gmlTabs([['Upgrade', `${o.tv}='up';${o.show}()`, up], ['Looks', `${o.tv}='morph';${o.show}()`, !up]]);
-  fgRoom({ id: 'grm grm-' + o.id, title: o.title, bg: 'room-forge', back: o.back, rail, mid: `<div class="grm-m">${o.mid(shown)}</div>`, frame: [list.some(l => l.mk) && up ? tabs.replace(`aria-pressed="false"`, 'aria-pressed="false" data-mk="1"') : tabs, ...(up ? grmUpgrade(o, lv) : grmLook(o, x, list))], bar: o.bar });
+  fgRoom({ id: 'grm grm-' + o.id, title: o.title, bg: 'room-forge', back: o.back, rail, left: o.feeds.length, mid: `<div class="grm-m${up ? ' up' : ''}">${o.mid(shown)}</div>${up ? grmBalls(balls) : ''}`, frame: [list.some(l => l.mk) && up ? tabs.replace(`aria-pressed="false"`, 'aria-pressed="false" data-mk="1"') : tabs, ...(up ? grmUpgrade(o, lv) : grmLook(o, x, list))], bar: o.bar });
   const ls = document.querySelector('#main .grm-ls'), on = ls?.querySelector?.('.on'); if (ls) { ls.scrollLeft = keep; if (on && (on.offsetLeft < ls.scrollLeft || on.offsetLeft + on.offsetWidth > ls.scrollLeft + ls.clientWidth)) ls.scrollLeft = on.offsetLeft - ls.clientWidth / 2; }
 }
 function grmUpgrade(o, lv) {
@@ -169,7 +173,7 @@ function grmUpgrade(o, lv) {
   if (o.gate) return o.gate(lv);
   const n = Math.ceil((need - pts) / R.essPts), keep = grmKeep(R.ess);
   return [`<h2 class="frg-h">${fgStep(o.title, o.lvl(lv), o.lvl(lv + 1))}</h2>`, grmRows(o, now, o.next ? o.next(lv) : R.growth(S, lv + 1)),
-    `<div class="grm-pt"><span><i style="width:${Math.min(100, pts / need * 100)}%"></i></span><em>${fmt(pts)}/${fmt(need)}</em>${keep}</div>`,
+    grmPts(pts, need, keep),
     grmGo(grmCost(R.ess, have, n), have ? grmBtn('Upgrade', o.f.up + '()', !held) : grmBtn('Get more', `bagOpen('i:${R.ess}')`), o.more)];
 }
 function grmLook(o, x, list) {
@@ -201,9 +205,10 @@ function grmSkill(o, i) {
 }
 function grmSweep(id) { const d = MatDun.get(id), lv = level(), best = MatDun.best(S, id, lv), all = []; while (best >= 0 && MatDun.left(S, id) > 0) { const r = MatDun.raid(S, id, best, 0, lv); if (!r) break; all.push({ id, ...r }); if (typeof trailTick === 'function') trailTick('matdun'); } if (!all.length) return skinDunGo(id); save(); render(); matSweepShow(all, {}); }
 // the bar of the seven rooms: the open ones and the next one
+const GRM_ORDER = ['aegis', 'soul', 'dragon', 'aura', 'holy', 'radiance', 'wings'];   // our own order
 function skinBar(here) {
   skinLast = here; const ok = q => typeof Unlocks === 'undefined' || Unlocks.open(S, q.unl), next = SKIN_ROOMS.filter(q => !ok(q)).sort((a, b) => Unlocks.get(a.unl).lv - Unlocks.get(b.unl).lv)[0];
-  return SKIN_ROOMS.filter(q => ok(q) || q === next || q.k === here).map(q => { const open = ok(q), on = q.k === here; return `<button class="${on ? 'on' : ''}${open ? '' : ' locked'}"${!on && open && skinTry(() => q.R().due(S), false) ? ' data-mk="1"' : ''} onclick="${on ? '' : q.open.replace(",'home'", '')}">${denPlain}<img src="${artPath(skinTry(q.art, 'hud-skin'))}" alt=""><span>${q.name}</span></button>`; }).join('');
+  return GRM_ORDER.map(k => SKIN_ROOMS.find(q => q.k === k)).filter(q => ok(q) || q === next || q.k === here).map(q => { const open = ok(q), on = q.k === here; return `<button class="${on ? 'on' : ''}${open ? '' : ' locked'}"${!on && open && skinTry(() => q.R().due(S), false) ? ' data-mk="1"' : ''} onclick="${on ? '' : q.open.replace(",'home'", '')}">${denPlain}<img src="${artPath(skinTry(q.art, 'hud-skin'))}" alt=""><span>${q.name}</span></button>`; }).join('');
 }
 // end of the spirit rooms
 function gmlLeft(id) { return `${typeof runsLeft === 'function' ? runsLeft(id) : 2}/${typeof RUN_DAILY === 'number' ? RUN_DAILY : 2}`; }
