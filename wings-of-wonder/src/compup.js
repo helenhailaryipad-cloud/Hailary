@@ -838,12 +838,13 @@ function cuHide(key, on) { const c = CompUp.comp(S, key); CompUp.put(S, key, { .
 // COMPANIONS IN THE ONE FORMAT (2027-01-02, her photo of the Elf page: things ran over the frame, round skills, half the page empty): the same page as the spirit rooms (kit.js, grm*): the companion big in the middle,
 // five skills at the left, its three feeds, dungeon and Sky Cup day at the right, one low frame: Upgrade | Tier-up | Looks | Equip, now and the gain, one button. CSS .gml-frg.grm.cmp.
 const cmpName = key => WonderGear.companionTypes[key].name;
-const cmpO = key => ({ stat: k => k === 'pct' ? cmpName(key) + ' Stats' : (CU_LABEL[k] || k).replace(/ %$/, ''), val: (k, n) => k === 'pct' || /Percent|damageReduction|damageBonus|accuracy|dodge/.test(k) ? +n.toFixed(2) + '%' : n >= 1e6 ? fgShort(Math.round(n)) : cuNum(n >= 100 ? Math.round(n) : n) });
+const cmpO = key => ({ stat: k => k === 'pct' ? 'Bonus' : (CU_LABEL[k] || k).replace(/ %$/, ''), val: (k, n) => k === 'pct' || /Percent|damageReduction|damageBonus|accuracy|dodge/.test(k) ? +n.toFixed(2) + '%' : n >= 1e6 ? fgShort(Math.round(n)) : cuNum(n >= 100 ? Math.round(n) : n) });
 function cmpBig(key, id, alone) {
   const look = registeredLook(), bow = S.atelier?.weapon || ((S.reinaFashion?.equipped & 4) ? 12 : 13), img = src => `<img class="grm-big" src="${src}" alt="">`;
+  // while it is raised the thing stands there alone (a cloak behind her was only seen as a rim); only in Looks she wears it
+  if (alone) return key === 'mount' ? cuMountArt(id, 'cmp-mart') : img(key === 'back' ? artPath('comp-big-back-' + id) : companionIcon(key, id));
   if (key === 'elf') return img(companionIcon(key, id));
-  if (key === 'mount') return alone ? cuMountArt(id, 'cmp-mart') : img(mountedLookPath(id));
-  if (key === 'back' && alone) return img(artPath('comp-big-back-' + id));
+  if (key === 'mount') return img(mountedLookPath(id));
   if (key === 'footprint') return `<span class="cmp-foot"><img src="${registeredLookPath(look.dress, look.hair, bow, '', '')}" alt="">${stepTrack(id, 'room-steps')}</span>`;
   return img(registeredLookPath(look.dress, look.hair, bow, '', wardrobeExtrasTag({ [key]: id })));
 }
@@ -934,7 +935,7 @@ function cityCompanion() {
   const shown = forms.length ? forms[cuForm[key] ?? CompUp.formAt(key, CompUp.comp(S, key).tier)][1] : mode === 'Looks' || key === 'back' && mode !== 'Equip' ? pick.id : own.id;
   const body = mode === 'Equip' ? cmpEquip(key) : mode === 'Looks' ? cmpLook(key, pick) : key === 'back' ? cmpBack(pick) : mode === 'Tier-up' ? cmpTier(key) : cmpUpgrade(key);
   const r = mode === 'Equip' ? null : cmpRail(key, pick);
-  fgRoom({ id: 'grm cmp cmp-' + mode.toLowerCase(), title: cmpName(key).replace(' Accessory', ''), bg: 'room-forge', back: "go('home')", ...(mode === 'Equip' ? { rail: cmpEquipRail(key) } : { rail: r.rail, left: r.left }), mid: `<div class="grm-m${mode === 'Upgrade' || mode === 'Tier-up' ? ' up' : ''}">${cmpBig(key, shown, forms.length > 0 || key === 'back' && mode !== 'Equip')}</div>${r && mode !== 'Looks' ? grmBalls(r.balls) : ''}`, frame: [cmpTabs(key), ...body],
+  fgRoom({ id: 'grm cmp cmp-' + mode.toLowerCase(), title: cmpName(key).replace(' Accessory', ''), bg: 'room-forge', back: "go('home')", ...(mode === 'Equip' ? { rail: cmpEquipRail(key) } : { rail: r.rail, left: r.left }), mid: `<div class="grm-m${mode === 'Upgrade' || mode === 'Tier-up' ? ' up' : ''}">${cmpBig(key, shown, mode === 'Upgrade' || mode === 'Tier-up' || key === 'back' && mode !== 'Equip')}</div>${r && mode !== 'Looks' ? grmBalls(r.balls) : ''}`, frame: [cmpTabs(key), ...body],
     bar: CMP_ORDER.map(k => [k, R.companionTypes[k]]).map(([k, x]) => `<button class="${k === key ? 'on' : ''}"${k !== key && CompUp.due(S, k) ? ' data-mk="1"' : ''} onclick="companionTab('${k}',companionMode)">${denPlain}<img src="${companionIcon(k, k === 'mount' ? chosenMount().id : R.companionSkin(S, k).id)}" alt=""><span>${x.name}</span></button>`).join('') });
   const sec = document.querySelector('#main .cmp'), ls = document.querySelector('#main .grm-ls'), on = ls?.querySelector?.('.on'); if (sec?.dataset) sec.dataset.k = key + mode;
   if (ls) { ls.scrollLeft = same ? keep : 0; if (on && (on.offsetLeft < ls.scrollLeft || on.offsetLeft + on.offsetWidth > ls.scrollLeft + ls.clientWidth)) ls.scrollLeft = on.offsetLeft - ls.clientWidth / 2; }
