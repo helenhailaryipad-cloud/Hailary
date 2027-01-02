@@ -37,16 +37,6 @@ const Shards = {
   }
 };
 // SYNTHHUB_UI
-// The row under a look in every upgrade room: the copy (or how many of its shards she has) and the button; enough shards = the button makes the copy and uses it in the same tap
-function lookUp(m, st, have, need, why, fn) {
-  const sh = WonderGear.bagItemById[m.item + 'Sh'], short = need && have < need, part = short && sh, ready = WonderGear.shardReady(S, m.item), can = !why || part && have + ready >= need, n = part ? WonderGear.bagCount(S, sh.id) : have, of = part ? sh.parts * (need - have) : need;
-  return `<div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${part ? sh.id : m.item}')">${denPlain}${bagIcon(part ? sh.id : m.item)}<b class="${n < of ? 'low' : ''}">${fmt(n)}/${of || '—'}</b></button><button class="wg-gold" ${can ? '' : 'disabled'} onclick="${part && can ? `lookParts('${m.item}',${need - have});` : ''}${fn}('${m.id}')">${denPlain}${st ? 'Ascend' : 'Activate'}</button></div>`;
-}
-function lookParts(copy, n) { while (n-- > 0 && WonderGear.shardTake(S, copy)); }
-function lookWhy(why, item) {
-  const sh = WonderGear.bagItemById[item + 'Sh'], m = Spares.find(item); if (!sh || !m || !/^Need/.test(why)) return whyGet(why, item);
-  const st = m.r.stars(S, m.m.id), left = (Spares.needAt(m.r, m.m, st) - m.r.have(S, item)) * sh.parts - WonderGear.bagCount(S, sh.id); return left > 0 ? whyGet('Need ' + left + ' shard' + (left > 1 ? 's' : '') + '.', sh.id) : '<p class="wg-why ok">All shards are there.</p>';
-}
 let syId = '', syMade = null;
 const SY_PET = { Common: '#8fa3b5', Rare: '#4f86f5', Epic: '#a45cf0', 'Super Rare': '#f0a23e' };
 const syPets = e => WonderGear.familiars.filter(p => p.rarity === e.from).flatMap(p => Array(WonderGear.petSpares(S, p.id)).fill(p.id));   // the spare copies themselves, one by one

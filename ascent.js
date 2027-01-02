@@ -229,12 +229,12 @@ if (typeof module !== 'undefined') module.exports = ASCENT;
 // ---------------------------------------------------------------------------------------------------- ASCENT_UI
 // Screens `<room>Room`: the Starforge room's look (wg-* / sf-*): the object floating on the stage, Upgrade (skills, feeds, stats ▲,
 // Blessing bar, essence) and Looks (SSR / UR / MR), a switch between the five Ascent rooms at the bottom.
-let ascTab = 'up', ascRar = 'SSR', ascSel = '', ascFrom = 'home', ascKey = 'crown';
+let ascTab = 'up', ascSel = '', ascFrom = 'home', ascKey = 'crown';
 function ascOpen(key, tab, from) {
   const c = ASCENT.get(key); if (!c) return; if (tab) ascTab = tab;
   const here = typeof screen !== 'undefined' ? screen : '';
   if (!ASCENT.screens[here]) ascFrom = from || here || 'home';
-  if (ascKey !== key) { ascSel = ''; ascRar = 'SSR'; } ascKey = key; go(c.screen);
+  if (ascKey !== key) ascSel = ''; ascKey = key; go(c.screen);
 }
 function crownRoomOpen(tab, from) { ascOpen('crown', tab, from); }
 function heartRoomOpen(tab, from) { ascOpen('heart', tab, from); }
@@ -246,72 +246,19 @@ function ascArt(c, id) { return artPath('ascent-' + c.id + '-' + id); }
 function ascSkillIcon(c, i) { return `<i class="wg-sk" style="background-image:url('${artPath('ascent-' + c.id + '-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
 function ascStat(c, k) { return k === 'roomPct' ? c.bonusName : (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF' }[k] || k; }
 function ascVal(k, n) { return k === 'roomPct' ? +n.toFixed(2) + '%' : wgVal(k, n); }
-function ascSwitch(here) {
-  return `<div class="wg-rooms as-rooms">${ASCENT.all().map(c => `<button class="${here === c.id ? 'on' : ''}" onclick="${here === c.id ? '' : c.id + "RoomOpen('up')"}">${denPlain}${c.name}${c.due(S) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
+function ascBar(here) { return ASCENT.all().map(c => `<button class="${here === c.id ? 'on' : ''}"${here !== c.id && c.due(S) ? ' data-mk="1"' : ''} onclick="${here === c.id ? '' : c.id + "RoomOpen('up')"}">${denPlain}${c.name}</button>`).join(''); }
+function ascO() {
+  const c = ASCENT.get(ascKey);
+  return grmOf({ id: c.id, title: c.name, R: c, tab: ascTab, sel: ascSel, pick: id => { ascSel = id; }, show: 'showAscent', tv: 'ascTab', sv: 'ascSel', back: 'ascBack()', f: { up: 'ascUpgrade', asc: 'ascAscend', wear: 'ascWear', card: 'ascFeedPop', feed: 'ascFeed', skill: 'ascSkill' }, art: id => ascArt(c, id), icon: i => ascSkillIcon(c, i), stat: k => ascStat(c, k), val: ascVal, dun: c.dunId,
+    get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: ascBar(c.id) });
 }
-function showAscent(key) {
-  const c = ASCENT.get(key || ascKey); ascKey = c.id; c.state(S);
-  const lv = c.level(S), v = c.data(S), all = wgCP(c.bonus(S));
-  if (ascTab === 'morph' && !c.looks.some(m => m.id === ascSel && m.rar === ascRar)) { const l = c.looks.filter(m => m.rar === ascRar); ascSel = (l.find(m => c.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="ascBack()" aria-label="Back">‹</button><b class="wg-ribbon">${c.name}</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
-  const m = ascTab === 'morph' ? c.getLook(ascSel) : null, st = m ? c.stars(S, m.id) : 0, shown = m ? m.id : c.look(S);
-  const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${c.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? pipRow(st) : '';
-  const worn = c.look(S) === shown, owns = shown === c.basic.id || c.stars(S, shown);
-  const stage = `<div class="wg-stage sf-stage as-stage as-${c.id}"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(c.lookStats(m.id, Math.max(1, st))) : all)}</b><img class="wg-art sf-art as-art" src="${ascArt(c, shown)}" alt="">
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="ascWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${c.privOn(S) ? 'on' : ''}" onclick="${c.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${c.privPct}%</b><em>${c.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
-  const body = ascTab === 'morph' ? ascMorphPanel(c) : ascUpPanel(c, lv, v);
-  const upDue = lv < c.maxLv && c.have(S, c.ess) || c.feeds.some(f => !c.feedWhy(S, f.id)), mDue = c.looks.some(x => WonderGear.lookCan(c, S, x));
-  $('#main').innerHTML = `<section class="wg-room sf-room as-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${ascTab === 'up' ? 'on' : ''}" onclick="ascTab='up';showAscent()">${denPlain}Upgrade${upDue ? '<i class="wg-dot"></i>' : ''}</button><button class="${ascTab === 'morph' ? 'on' : ''}" onclick="ascTab='morph';showAscent()">${denPlain}Looks${mDue ? '<i class="wg-dot"></i>' : ''}</button></div>${ascSwitch(c.id)}</section>`;
-}
-function ascUpPanel(c, lv, v) {
-  const now = c.growth(S, lv), next = lv < c.maxLv ? c.growth(S, lv + 1) : null, need = c.need(lv), pts = v.pts || 0;
-  const skills = c.skills.map((k, i) => { const n = c.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="ascSkill(${i})" aria-label="${k.name}">${denPlain}${ascSkillIcon(c, i)}<small>Lv.${n || k.at}</small></button>`; }).join('');
-  const feeds = c.feeds.map(f => `<button class="wg-fe" onclick="ascFeedPop('${f.id}')">${denPlain}${bagIcon(f.id)}<small>Lv.${fmt(c.used(S, f.id))}</small>${!c.feedWhy(S, f.id) ? '<i class="wg-dot"></i>' : ''}</button>`).join('');
-  const rows = Object.keys(c.perLv).map(k => `<li><span>${ascStat(c, k)}</span><b>${ascVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${ascVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
-  const p0 = c.pct(S), why = c.upgradeWhy(S), ess = c.have(S, c.ess);
-  return `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${feeds}</div></div>
-   <div class="wg-row2"><ul class="wg-stats">${rows}${p0 ? `<li class="wg-pc"><span>${c.bonusName}</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
-    <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= c.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= c.maxLv ? 100 : pts / need * 100}%"></s></i>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${c.ess}')">${denPlain}${bagIcon(c.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, c.ess) : `<p class="wg-why ok">Each ${c.essName()}: +${c.essPts} Glow Points</p>`}</div></div></div>`;
-}
-function ascMorphPanel(c) {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${ascRar === r ? 'on' : ''}" onclick="ascRar='${r}';ascSel='';showAscent()">${denPlain}${r}${c.looks.some(x => x.rar === r && WonderGear.lookCan(c, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const m = c.getLook(ascSel), st = c.stars(S, m.id), have = c.have(S, m.item), need = c.need2(m.id, st), now = c.lookStats(m.id, Math.max(1, st)), up = st && st < c.starMax;
-  const cards = c.looks.filter(x => x.rar === ascRar).map(x => { const s2 = c.stars(S, x.id); return `<button class="wg-card sf-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="ascSel='${x.id}';showAscent()">${denPlain}<i class="wg-rr">${x.rar}</i>${c.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${ascArt(c, x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? c.dun.short : 'Star Rites'}</small>${WonderGear.lookCan(c, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(m.stats).map(k => `<li><span>${ascStat(c, k)}</span><b>${st ? ascVal(k, now[k]) : '+' + ascVal(k, now[k])}</b>${up ? `<em>▲ ${ascVal(k, m.stats[k])}</em>` : ''}</li>`).join('');
-  const why = c.ascWhy(S, m.id);
-  return `<div class="wg-panel sd-mp">${tabs}<div class="wg-cards">${cards}</div>
-   <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + c.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     ${lookUp(m, st, have, need, why, 'ascAscend')}
-     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
-}
-function ascUpgrade() { const c = ASCENT.get(ascKey), lv0 = c.level(S), n = c.upgrade(S); if (!n) return toast(c.upgradeWhy(S) || 'Nothing to do'); save(); showAscent(); toast(c.level(S) > lv0 ? c.name + ' Lv.' + c.level(S) + '!' : '+' + n * c.essPts + ' Glow Points'); }
-function ascAscend(id) {
-  const c = ASCENT.get(ascKey), st0 = c.stars(S, id); if (!c.ascend(S, id)) return toast(c.ascWhy(S, id));
-  save(); showAscent(); const m = c.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : c.name + ' Look Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${ascArt(c, id)}" alt=""><p>${st0 + 1} / ${c.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(c.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
-}
-function ascWear(id) { const c = ASCENT.get(ascKey); if (!c.wear(S, id)) return toast('Not activated yet'); save(); showAscent(); toast(c.lookName(id) + ' shown'); }
-function ascFeedPop(id) {
-  const c = ASCENT.get(ascKey), f = c.feed(id), it = WonderGear.bagItemById[id], have = c.have(S, id), left = c.feedLeft(S, id), why = c.feedWhy(S, id);
-  const gv = Object.entries(f.give).map(([k, n]) => `${ascStat(c, k)} +${ascVal(k, n)}`).join(', ') + (f.pct ? `, ${c.bonusName} +${f.pct}%` : '');
-  popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(c.used(S, id))}/${fmt(c.cap(f, c.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the ${c.name} level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
-   <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="ascFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
-function ascFeed(id, n) { const c = ASCENT.get(ascKey), k = c.useFeed(S, id, n); if (!k) return toast(c.feedWhy(S, id)); save(); $('#modal').close(); showAscent(); toast('Used ' + k + ' × ' + c.feed(id).name); }
-function ascSkill(i) {
-  const c = ASCENT.get(ascKey), k = c.skills[i], lv = c.level(S), n = c.skillLv(lv, k), fx = mul => Object.entries(k.fx).map(([key, x]) => `${ascStat(c, key)} +${ascVal(key, x * mul)}`).join(', ');
-  const nextAt = n ? (n < c.skillMax ? k.at + n * c.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${ascSkillIcon(c, i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + c.skillMax : 'Opens at ' + c.name + ' Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at ${c.name} Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
+function showAscent(key) { const c = ASCENT.get(key || ascKey); ascKey = c.id; c.state(S); grmShow(ascO()); }
+function ascUpgrade() { grmUp(ascO()); }
+function ascAscend(id) { grmAsc(ascO(), id); }
+function ascWear(id) { grmWear(ascO(), id); }
+function ascFeedPop(id) { grmCard(ascO(), id); }
+function ascFeed(id, n) { grmFeed(ascO(), id, n); }
+function ascSkill(i) { grmSkill(ascO(), i); }
 
 // Spare look copies (2026-12-15, one-year sim: SSR copies of the room looks piled past their top star, e.g. 200+ Lotus Heart).
 // A copy beyond what the look still needs for its last star can be dismantled into that room's essence: Glow Points
