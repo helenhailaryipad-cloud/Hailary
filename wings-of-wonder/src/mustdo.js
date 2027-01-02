@@ -306,7 +306,7 @@ function showMustDo() {
   if (mustTab === 'timed') { const y = $('.mu-room .mu-tlist')?.scrollTop || 0; $('#main').innerHTML = `<section class="mu-room">${mustTimed(back, wallet)}${nav}</section>`; const l = $('.mu-room .mu-tlist'); if (l) l.scrollTop = y; mustTimedStart(); return; }
   const chests = MustDo.track.map(([need], k) => { const got = v.got.includes(k), ready = !got && pts >= need;
     return `<button class="mu-chest ${got ? 'got' : ready ? 'ready' : ''}" style="left:${need / top * 100}%" onclick="mustClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 4 ? 'chest2' : 'chest3')}<small>${ready && !got ? 'Open' : need}</small></button>`; }).join('');
-  const cards = MustDo.list(S, lv).sort((a, b) => MustDo.shut(S, a) - MustDo.shut(S, b)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
+  const cards = MustDo.list(S, lv).filter(r => !MustDo.shut(S, r)).map(r => `<div class="mu-card ${r.done ? 'done' : ''} ${r.lock ? 'lock' : ''}">
       ${muPic(r.id, r.mat)}
       <div class="mu-txt"><b>${esc(r.name)}</b><span>Times <i>${fmt(r.n)}/${fmt(r.times)}</i></span><span>Activity <i>${r.pts}/${r.act}</i></span></div>
       ${r.lock ? `<span class="mu-lock">Lv. ${r.lock}</span>` : r.done ? '<span class="mu-stamp">Completed</span>' : `<button class="mu-go" onclick="${r.go}">${denPlain}Go</button>`}</div>`).join('');
@@ -331,7 +331,7 @@ function mustSweep(back, wallet) {
   const lv = level(), o = MatDun.state(S).opt || {}, plan = MatDun.plan(S, lv, Date.now(), { buy: !!o.buy, double: !!o.dbl });
   const rushTh = typeof RankRush !== 'undefined' ? RankRush.theme() : null, rushMat = rushTh && rushTh.item, tix = WonderGear.bagCount(S, 'superTicket'), sup = MatDun.superPlan(S, lv);
   const ord = d => d.open[0];   // in the order in which they open
-  const rows = MatDun.list.slice().sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat) || ord(a) - ord(b)).map(d => {
+  const rows = MatDun.list.filter(d => lv >= d.open[0]).sort((a, b) => (b.mat === rushMat) - (a.mat === rushMat) || ord(a) - ord(b)).map(d => {
     const best = MatDun.best(S, d.id, lv), left = MatDun.left(S, d.id), v = MatDun.state(S), p = plan.rows.find(r => r.id === d.id), l = MatDun.lootOf(d.id, Math.max(0, best));
     const locked = lv < d.open[0], rush = rushMat === d.mat;
     return `<div class="mu-sw ${p ? 'ok' : ''} ${rush ? 'rush' : ''}"><div class="mu-swh"><b>${esc(d.name)}${best >= 0 ? ' · ' + MatDun.diffs[best] : locked ? '' : ' · ' + MatDun.diffs[d.open.filter(x => lv >= x).length - 1]}</b>${rush ? `<em class="mu-rushtag" onclick="rankRushOpen('rank','mustdo')">Cup today</em>` : ''}<span class="mu-swa">Attempts: <i class="${left > 0 ? '' : 'no'}">${Math.max(0, left)}/${MatDun.free}</i>${locked ? '' : `<button onclick="matBuyPop('${d.id}')">${denPlain}+</button>`}</span></div>
@@ -340,7 +340,7 @@ function mustSweep(back, wallet) {
   }).join('');
   const box = (k, label, on) => `<button class="mu-check ${on ? 'on' : ''}" onclick="mustOpt('${k}')">${denPlain}<i>${on ? '✓' : ''}</i>${label}</button>`;
   return `<div class="mu-banner sw"><img src="${artPath('mustdo-banner')}" alt="">${back}<div class="mu-wallet">${wallet}</div><h2>Sweep</h2><div class="mu-super"><span>Grand Sweep Ticket: ${bagIcon('superTicket')}<b>${fmt(tix)}</b></span><button ${tix && sup.length ? '' : 'disabled'} onclick="mustSuperGo()">${denPlain}Use</button></div><p>${tix ? sup.length ? 'Use = free sweep ×' + MatDun.superMul + ' of ' + sup.length + ' dungeons, attempts stay' : 'Win three stars in a dungeon first' : 'One ticket a day from the last chest'}</p></div>
-    <div class="mu-list">${rows}</div>
+    <div class="mu-list">${rows || `<p class="ph-none">The first material dungeon opens at Lv. ${Math.min(...MatDun.list.map(d => d.open[0]))}.</p>`}</div>
     <div class="mu-swfoot"><div>${box('buy', 'Auto-purchase', o.buy)}${box('dbl', 'Sweep ×3', o.dbl)}</div>
       <div class="mu-cost">${plan.prisms ? `<span>${uiIcon('prism')}${fmt(plan.prisms)}</span>` : ''}${plan.pearls ? `<span>${typeof pearlIcon === 'function' ? pearlIcon() : ''}${fmt(plan.pearls)}</span>` : ''}${!plan.prisms && !plan.pearls ? '<span>Free</span>' : ''}
       <button class="mu-sweep" ${plan.runs ? '' : 'disabled'} onclick="mustSweepGo()">${denPlain}Auto Sweep${plan.runs ? ' ×' + plan.runs : ''}</button></div>
@@ -432,7 +432,7 @@ function mustTimed(back, wallet) {
   const steps = MustDo.timedTrack.map(([need], k) => { const got = t.got.includes(k), ready = !got && n >= need;
     return `<button class="mu-tlstep ${got ? 'got' : ready ? 'ready' : ''}" onclick="mustTimedClaim(${k})">${denPlain}${bagIcon(k < 2 ? 'chest1' : k < 3 ? 'chest2' : 'chest3')}<small>${got ? 'Claimed ✓' : ready ? 'Claim!' : `Join ${need}`}</small></button>`; }).join('');
   const order = { live: 0, soon: 1, ended: 2 };   // live first, then today's later ones, then those already over
-  const cards = MustDo.timed.map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => MustDo.shut(S, a[0]) - MustDo.shut(S, b[0]) || order[a[1].st] - order[b[1].st]).map(([w, st]) => {
+  const cards = MustDo.timed.filter(w => !MustDo.shut(S, w)).map(w => [w, MustDo.timedStatus(S, w, now)]).sort((a, b) => order[a[1].st] - order[b[1].st]).map(([w, st]) => {
     const sp = MustDo.timedSpan(w, now), tx = mustTimedText(st);
     const right = st.st === 'ended' ? `<span class="mu-tlnext">Tomorrow</span>` : `<button class="mu-go" onclick="${w.go}">${denPlain}Go</button>`;
     return `<div class="mu-card mu-tl ${tx.cls}" data-tlc="${w.id}">${muPic(w.id)}
