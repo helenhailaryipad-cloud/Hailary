@@ -141,7 +141,7 @@ const euroG = v => '€' + (+v).toFixed(2).replace(/\.00$/, '');
 function graceUp(k) { if (!kitUp(() => Grace.up(S, k), () => { if (screen === 'grace') showGrace(); })) toast(Grace.why(S, k) || 'Not now'); }
 // the Bag's seal tile: a light tooltip card with every emblem and Enhance
 function graceTile() {
-  return `<button class="gr-bagtile" onclick="graceTip()" aria-label="Starlight Grace">${denPlain}<img src="${artPath('grace-seal')}" alt="">${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}</button>`;
+  return `<button class="gr-bagtile" onclick="graceTip()" aria-label="Starlight Grace">${denPlain}<img src="${artPath('grace-seal')}" alt=""><span>Grace</span>${Grace.due(S) ? '<i class="gr-dot"></i>' : ''}</button>`;
 }
 function graceTip() {
   popup(`<div class="ghl-got gqs-p spr-w"><h2>Starlight Grace</h2><p>Emblems active <b>${Grace.active(S)}/7</b></p>${kitStats(Object.keys(Grace.bonus(S)).length ? Grace.bonus(S) : Grace.stats('a', 0))}<div class="twg-two">${screen === 'grace' ? '' : `<button class="twg-b" onclick="graceOpen('bag')">${denPlain}Open</button>`}</div></div>`);
