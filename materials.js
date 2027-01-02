@@ -219,12 +219,12 @@ function matDunRoom(tabs) {
     <div class="rl-act"><span>${go ? two('Fight', 'matFight()') : ''}</span>${go ? `<button class="rl-go" onclick="matSweepOne()">${denPlain}Sweep ×${MatDun.sweepMul}</button>` : fight}<span>${go ? two(`×${MatDun.doubleMul} ${pearlIcon()}${MatDun.doublePrice}`, 'matDouble()') : ''}</span></div>
    </div>${tabs}</section>`;
 }
-// the dungeons in the order in which they open: the open ones and the next to come; the chosen one is kept in view
+// the open dungeons in the order in which they open; the chosen one is kept in view
 const MAT_TAB_NAME = { wing: 'Wings', holy: 'Weapon', rad: 'Sunring', aura: 'Pawlight' };
 function matStrip(cur, lv) {
   setTimeout(() => { const st = document.querySelector('.md-hall .rl-floors'), b = st?.querySelector?.('.on'); if (b) st.scrollLeft = b.offsetLeft - (st.clientWidth - b.offsetWidth) / 2; }, 0);
-  const all = MatDun.list.slice().sort((a, b) => a.open[0] - b.open[0]), is = x => x.open[0] <= lv || !!window.WOW_NO_GATE, next = all.find(x => !is(x));
-  return all.filter(x => is(x) || x === next || x.id === cur).map(x => { const open = is(x);
+  const all = MatDun.list.slice().sort((a, b) => a.open[0] - b.open[0]), is = x => x.open[0] <= lv || !!window.WOW_NO_GATE;
+  return all.filter(x => is(x) || x.id === cur).map(x => { const open = is(x);
     return `<button class="rl-ft ${x.id === cur ? 'on' : ''} ${open ? '' : 'lock'}" ${open ? '' : 'disabled'} onclick="matPick='${x.id}';matDiff=-1;cityGameplay()">${denPlain}${MAT_TAB_NAME[x.id] || x.short || x.name.replace(/ (Dungeon|Spire|Hall|Grove|Falls|Lair|Bastion|Sanctum)$/, '')}${open ? '' : ` <small>Lv.${x.open[0]}</small>`}</button>`; }).join('');
 }
 // Where the material of a dungeon is spent, and the time until the free attempts are back.

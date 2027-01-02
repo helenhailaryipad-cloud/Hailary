@@ -176,7 +176,7 @@ function cityTrail() {
     const target = Trail.goal(tier.id, key), n = Math.min(target, v.c[key] || 0), done = n >= target, got = v.got[tier.id].includes(key);
     const btn = got ? `<button class="tq-btn got" disabled>${denPlain}Claimed</button>` : done ? `<button class="tq-btn claim" onclick="trailClaim('${key}')">${denPlain}Claim</button>` : `<button class="tq-btn go" onclick="go('${dest}')">${denPlain}Go</button>`;
     return { got, done, shut: typeof MustDo !== 'undefined' && MustDo.shut(S, { go: `go('${dest}')` }), html: `<article class="tq-row ${got ? 'got' : done ? 'done' : ''}"><h3>${text} <em class="${done ? '' : 'no'}">(${fmt(n)}/${fmt(target)})</em></h3><div class="tq-gifts">${trailGive(tier.give)}</div>${btn}</article>` };
-  }).sort((a, b) => (a.got - b.got) || (a.shut - b.shut) || (b.done - a.done)).map(r => r.html).join('');
+  }).filter(r => !r.shut || r.done).sort((a, b) => (a.got - b.got) || (b.done - a.done)).map(r => r.html).join('');
   $('#main').innerHTML = `<section class="tq-room tq-${tier.id} " style="--tqbg:url('${artPath('comp-trail-banner')}')">
    <div class="tq-top"><button data-back aria-label="Back" onclick="go('home')">‹</button><span class="tq-wallet">${uiIcon('gold')}<b>${fmt(S.gold)}</b></span><span class="tq-wallet">${uiIcon('prism')}<b>${fmt(S.scales || 0)}</b></span></div>
    <div class="tq-banner"><h1>Wayfarer Quests</h1><p>New tasks and chests in ${riteClock(Trail.nextDay() - Date.now())}</p></div>

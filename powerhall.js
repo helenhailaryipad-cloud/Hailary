@@ -73,13 +73,13 @@ function hallCard(e) {
 function showPowerHall() {
   hallOn = true;
   const all = hallEntries(), open = all.filter(e => !hallLocked(e)), ready = open.filter(e => e.due);
-  if (hallTab === 'ready' && !ready.length) hallTab = 'gear';
-  const rows = hallTab === 'ready' ? ready : all.filter(e => e.tab === hallTab).sort((a, b) => hallLocked(a) - hallLocked(b));
+  if (hallTab === 'ready' ? !ready.length : !open.some(e => e.tab === hallTab)) hallTab = 'gear';   // only what is open: a closed system appears on its day
+  const rows = hallTab === 'ready' ? ready : open.filter(e => e.tab === hallTab);
   const dot = t => t === 'ready' ? ready.length : open.some(e => e.tab === t && e.due);
   $('#main').innerHTML = `<section class="ph-room">
     <div class="ph-top"><button class="ph-back" data-back aria-label="Back" onclick="go('home')">‹</button><h2>Upgrades</h2><span class="ph-cp">⚔ ${fmtPower()}</span></div>
     <div class="ph-grid">${rows.map(hallCard).join('') || '<p class="ph-none">Nothing to do here right now.</p>'}${hallTab === 'ready' && hallTry(() => UpAll.ready()) ? `<button class="upa-b" onclick="upAllGo()">${denPlain}<b>Upgrade all</b></button>` : ''}</div>
-    <div class="ph-tabs">${HALL_TABS.filter(([t]) => t !== 'ready' || ready.length).map(([t, n]) => `<button class="${t === hallTab ? 'on' : ''}" onclick="hallTab='${t}';showPowerHall()">${denPlain}${n}${t === 'ready' ? ` <em>${ready.length}</em>` : dot(t) ? '<i class="ph-dot"></i>' : ''}</button>`).join('')}</div>
+    <div class="ph-tabs">${HALL_TABS.filter(([t]) => t === 'ready' ? ready.length : t === 'gear' || open.some(e => e.tab === t)).map(([t, n]) => `<button class="${t === hallTab ? 'on' : ''}" onclick="hallTab='${t}';showPowerHall()">${denPlain}${n}${t === 'ready' ? ` <em>${ready.length}</em>` : dot(t) ? '<i class="ph-dot"></i>' : ''}</button>`).join('')}</div>
   </section>`;
   if (typeof unlockChips === 'function') requestAnimationFrame(unlockChips);
 }
