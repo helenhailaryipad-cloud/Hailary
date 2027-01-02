@@ -154,7 +154,7 @@ function rxSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('
 function rxHeroSrc() { return typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar'); }
 // the shown radiance under the hero's feet on the home screen (nothing on a save that never opened the room, nothing when hidden)
 function radianceHome() { const v = RadRoom.data(S); if (!S.radiance || v.hide) return ''; return `<img class="rx-home" src="${rxArt(RadRoom.look(S))}" alt="" aria-hidden="true">`; }
-const rxO = () => grmOf({ id: 'radiance', title: 'Sunring', R: RadRoom, tab: rxTab, sel: rxSel, pick: id => { rxSel = id; }, show: 'showRadRoom', tv: 'rxTab', sv: 'rxSel', back: 'radBack()', f: { up: 'rxUpgrade', asc: 'rxAscend', wear: 'rxWear', card: 'rxSoul', feed: 'rxFeed', skill: 'rxSkill' }, art: rxArt, icon: rxSkillIcon, stat: rxStat, val: rxVal, dun: 'rad', mid: id => `<div class="grm-ring me"><img src="${rxArt(id)}" alt=""><img class="on" src="${rxHeroSrc()}" alt=""></div>`,
+const rxO = () => grmOf({ id: 'radiance', title: 'Sunring', R: RadRoom, tab: rxTab, sel: rxSel, pick: id => { rxSel = id; }, show: 'showRadRoom', tv: 'rxTab', sv: 'rxSel', back: 'radBack()', f: { up: 'rxUpgrade', asc: 'rxAscend', wear: 'rxWear', card: 'rxSoul', feed: 'rxFeed', skill: 'rxSkill' }, art: rxArt, icon: rxSkillIcon, stat: rxStat, val: rxVal, dun: 'rad', 
   hide: [RadRoom.data(S).hide, `rxHide(${!RadRoom.data(S).hide})`], get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('radiance') });
 function showRadRoom() { RadRoom.state(S); grmShow(rxO()); }
 function rxUpgrade() { grmUp(rxO()); }
