@@ -235,7 +235,6 @@ let agTab = 'up', agSel = '', agFrom = 'home';
 function aegisRoomOpen(tab, from) { if (tab) agTab = tab; const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'aegisRoom') agFrom = roomFromOf(here) || from || here || 'home'; go('aegisRoom'); }
 function aegisBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay'].includes(agFrom) ? agFrom : 'home'); }
 function agArt(id) { return artPath('aegis-' + id); }
-function agTS(lv) { const n = AegisRoom.star(lv); return 'T' + AegisRoom.tier(lv) + (n ? ' ' + pipBadge(n) : ''); }
 function agSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('aegis-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
 // next level's stats without the breakthrough that the gate still asks for (the row shows what one level gives)
 function agNextLv(lv) { const n = AegisRoom.growth(S, lv + 1); if (AegisRoom.gate(S, lv)) { const m = 1 + AegisRoom.pct(S) / 100; for (const [k, x] of Object.entries(AegisRoom.breakGive)) if (n[k] != null) n[k] -= x * m * (k === 'shieldHealth' ? 1 + AegisRoom.shieldPct(S) / 100 : 1); } return n; }
@@ -245,7 +244,7 @@ function agGate(lv) {
   return [`<h2 class="frg-h">${fgStep('Breakthrough', b, b + 1)}</h2>`, grmRows(o, mul(b), mul(b + 1)), grmGo(grmCost(AegisRoom.breakItem, have, n), have >= n ? grmBtn('Break through', 'agBreak()', 1) : grmBtn('Get more', `agStoneCard(${n - have})`), o.more)];
 }
 function agO() {
-  const o = grmOf({ id: 'aegis', title: 'Aegis', R: AegisRoom, tab: agTab, sel: agSel, pick: id => { agSel = id; }, show: 'showAegisRoom', tv: 'agTab', sv: 'agSel', back: 'aegisBack()', f: { up: 'agUpgrade', asc: 'agAscend', wear: 'agWear', card: 'agSoul', feed: 'agFeed', skill: 'agSkill' }, art: agArt, icon: agSkillIcon, lvl: agTS, at: lv => 'T' + AegisRoom.tier(lv), next: agNextLv, dun: 'aegis', cup: 'shield', get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('aegis'), stat: k => WG_STAT[k] || { elementalDefense: 'ELEM. DEF', elementalAttack: 'ELEM. ATK' }[k] || k,
+  const o = grmOf({ id: 'aegis', title: 'Aegis', R: AegisRoom, tab: agTab, sel: agSel, pick: id => { agSel = id; }, show: 'showAegisRoom', tv: 'agTab', sv: 'agSel', back: 'aegisBack()', f: { up: 'agUpgrade', asc: 'agAscend', wear: 'agWear', card: 'agSoul', feed: 'agFeed', skill: 'agSkill' }, art: agArt, icon: agSkillIcon, next: agNextLv, dun: 'aegis', cup: 'shield', get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('aegis'), stat: k => ({ shieldConv: 'HP Shield', shieldHealthPercent: 'Shield Bonus' })[k] || WG_STAT[k] || { elementalDefense: 'ELEM. DEF', elementalAttack: 'ELEM. ATK' }[k] || k,
     more: `<button class="gml-2"${AegisRoom.bskills.some(k => !AegisRoom.bsWhy(S, k.id)) ? ' data-mk="1"' : ''} onclick="agSkills()">${denPlain}<span>Skills</span></button>` });
   if (AegisRoom.gate(S)) o.gate = agGate; return o;
 }
@@ -262,7 +261,7 @@ let agBuyN = 1;
 function agStoneCard(n) {
   agBuyN = Math.max(1, Math.min(999, Math.floor(n) || 1)); const it = WonderGear.bagItemById[AegisRoom.breakItem], c = agBuyN * AegisRoom.breakPearls, ok = (S.pearls || 0) >= c;
   popup(`<div class="wg-pop ag-stone"><div class="ag-sthead">${bagIcon(AegisRoom.breakItem)}<div><b>${it ? it.name : 'Barrier Breakthrough Stone'}</b><small>Item type: Barrier breakthrough material</small><small>In the bag: ${fmt(AegisRoom.have(S, AegisRoom.breakItem))}</small></div></div>
-   <p class="ag-stdesc">Breaks the barrier that holds the Aegis every four tiers, so it can keep rising.</p>
+   <p class="ag-stdesc">Breaks the barrier that holds the Aegis every 40 levels, so it can keep rising.</p>
    <div class="ag-stamt"><span>Amount</span><button onclick="agStoneCard(agBuyN-1)">${denPlain}−</button><b>${agBuyN}</b><button onclick="agStoneCard(agBuyN+1)">${denPlain}+</button></div>
    <p class="ag-stprice"><span>Price</span><img class="pearl-ico" src="${artPath('ui-pearl')}" alt=""><b class="${ok ? '' : 'low'}">${fmt(c)}</b><small>Moon Pearls: ${fmt(S.pearls || 0)}</small></p>
    <div class="ag-stbtn"><button class="ag-stback" onclick="document.querySelector('#modal').close()">${denPlain}Back</button><button class="wg-gold" ${ok ? '' : 'disabled'} onclick="agStoneBuy()">${denPlain}Buy</button></div>${ok ? '' : '<p class="wg-why">Not enough Moon Pearls: guardians, Wayfarer tasks and prism packs bring them.</p>'}</div>`);

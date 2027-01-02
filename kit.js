@@ -128,10 +128,12 @@ function grmLooks(o) { return [...(o.R.looks || o.R.morph).map(m => ({ id: m.id,
 const GRM_RAR = { SR: '#5a9bf0', SSR: '#a45cf0', UR: '#f0a23e', MR: '#ef5a86', SP: '#3fb7a8' };
 const grmNum = (o, k, n) => { const t = o.val(k, n); return /%$/.test(t) || Math.abs(n) < 1e6 ? t : fgShort(Math.round(n)); };
 // name | now | what the next step adds
-function grmRows(o, now, next) {
+function grmRows(o, now, next, gain) {
   const keys = Object.keys({ ...now, ...next }), rows = keys.map(k => { const a = now?.[k] || 0, b = next?.[k] || 0, up = next && b - a > .004; return [k, a, up ? b - a : 0]; }), some = rows.some(r => r[2]), seen = rows.filter(r => !some || r[2] && !/^0%?$/.test(grmNum(o, r[0], r[2])));
-  return `<div class="grm-st${seen.length > 6 ? ' many' : ''}">${seen.map(([k, a, g]) => `<p><span>${o.stat(k)}</span><b>${now ? grmNum(o, k, a) : ''}</b><b class="up">${g ? '+' + grmNum(o, k, g) : ''}</b></p>`).join('')}</div>`;
+  return `<div class="grm-st${seen.length > 6 ? ' many' : ''}">${seen.map(([k, a, g]) => `<p><span>${/Pct$/.test(k) ? 'Bonus' : o.stat(k)}</span><b>${now ? grmNum(o, k, a) : ''}</b><b class="up">${g ? '+' + grmNum(o, k, g) : ''}</b></p>`).join('')}${gain > 0 ? `<p class="grm-pw"><span>Power</span><b></b><b class="up">+${fgShort(gain)}</b></p>` : ''}</div>`;
 }
+// what one change would do to her power: played on a copy of the save
+const grmPower = change => { try { const t = JSON.parse(JSON.stringify(S)); change(t); return Math.round(WonderGear.stats(t).power - WonderGear.stats(S).power); } catch (e) { return 0; } };
 const grmBtn = (text, act, mk, off) => `<button class="gml-play${off ? ' off' : ''}" ${mk ? 'data-mk="1"' : ''} onclick="${act}">${denPlain}<b>${text}</b></button>`;
 const grmGo = (cost, btn, side) => `<div class="gml-go frg-go">${cost || '<i></i>'}${btn}${side || '<i></i>'}</div>`;
 const grmCost = (id, have, need) => `<span class="frg-c" role="button" onclick="bagOpen('i:${id}')">${fgCost(bagIcon(id), have, need)}</span>`;
@@ -180,8 +182,8 @@ function grmLook(o, x, list) {
   const owns = x.own ?? o.owns(x.id), worn = o.worn === x.id, strip = `<div class="frg-bag grm-ls">${list.map(l => `<button class="twg-t frg-t ${l === x ? 'on' : ''}${l.st ? '' : ' none'}" style="--rarity:${GRM_RAR[l.rar] || '#a45cf0'}" aria-label="${esc(l.name)}" aria-pressed="${l === x}"${l.mk ? ' data-mk="1"' : ''} onclick="${o.sv}='${l.id}';${o.show}()">${denPlain}<img src="${o.art(l.id)}" alt="">${l.st ? `<em>${pipBadge(l.st)}</em>` : ''}${o.worn === l.id ? '<i class="grm-on"></i>' : ''}</button>`).join('')}</div>`;
   const side = !owns ? '' : !worn ? `<button class="gml-2" onclick="${o.f.wear}('${x.id}')">${denPlain}<span>Use</span></button>` : o.hide ? `<button class="gml-2" onclick="${o.hide[1]}">${denPlain}<span>${o.hide[0] ? 'Show' : 'Hide'}</span></button>` : '<span class="grm-w">In use</span>';
   const head = `<h2 class="frg-h"><i class="grm-r" style="--rarity:${GRM_RAR[x.rar] || '#a45cf0'}">${x.rar}</i>${x.st ? fgStep(esc(x.name), pipBadge(x.st), x.st < x.max ? pipBadge(x.st + 1) : '') : esc(x.name)}</h2>`;
-  if (x.rite) return [strip, head, grmRows(o, x.st ? x.now : null, x.next), grmGo('', grmBtn('Star Rites', x.rite), side)];
-  const m = x.m, st = x.st, max = st >= x.max, rows = grmRows(o, st ? o.stats(x.id, st) : null, max ? null : o.stats(x.id, st + 1));
+  if (x.rite) return [strip, head, grmRows(o, x.st ? x.now : null, x.next, x.next ? Math.round(wgCP(x.next) - (x.st && x.now ? wgCP(x.now) : 0)) : 0), grmGo('', grmBtn('Star Rites', x.rite), side)];
+  const m = x.m, st = x.st, max = st >= x.max, rows = grmRows(o, st ? o.stats(x.id, st) : null, max ? null : o.stats(x.id, st + 1), max ? 0 : grmPower(t => { const v = o.R.state(t); v.ms = { ...(v.ms || {}), [x.id]: st + 1 }; }));
   if (max) return [strip, head, rows, grmGo('', '<i></i>', side)];
   const need = o.need(x.id, st), have = o.R.have(S, m.item), sh = WonderGear.bagItemById[m.item + 'Sh'], part = have < need && sh, id = part ? sh.id : m.item, a = part ? WonderGear.bagCount(S, sh.id) : have, b = part ? sh.parts * (need - have) : need, get = o.get?.(m);
   return [strip, head, rows, grmGo(grmCost(id, a, b), x.mk ? grmBtn(st ? 'Light up' : 'Activate', `${o.f.asc}('${x.id}')`, 1) : get ? grmBtn(get[0], get[1]) : grmBtn('Get more', `bagOpen('i:${id}')`), side)];

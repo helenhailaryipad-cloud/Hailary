@@ -897,7 +897,7 @@ function cmpUse(key, pick) {
 }
 function cmpLook(key, pick) {
   const C = CompUp, o = cmpO(key), own = companionOwns(key, pick.id), rar = cuRarOf(key, pick), st = cmpStars(key, pick), side = cmpUse(key, pick), sk = pick.rite && Rites.skinOf?.(pick.id), max = sk ? Rites.skinTiers : C.starMax;
-  const head = `<h2 class="frg-h"><i class="grm-r" style="--rarity:${cmpHue(key, pick)}">${rar}</i>${st && !pick.ed ? fgStep(esc(pick.name), pipBadge(st), st < max ? pipBadge(st + 1) : '') : esc(pick.name)}</h2>`, page = (now, next, go) => [cmpLooks(key, pick), head, grmRows(o, now, next), go];
+  const head = `<h2 class="frg-h"><i class="grm-r" style="--rarity:${cmpHue(key, pick)}">${rar}</i>${st && !pick.ed ? fgStep(esc(pick.name), pipBadge(st), st < max ? pipBadge(st + 1) : '') : esc(pick.name)}</h2>`, gain = next => !next ? 0 : pick.rite ? 0 : grmPower(t => { if (!own) { if (key === 'mount') t.mountsOwned = [...(t.mountsOwned || []), pick.id]; else t.companionSkins = [...(t.companionSkins || []), key + ':' + pick.id]; } else { const v = C.state(t); v.st = { ...(v.st || {}), [key + ':' + pick.id]: st }; } }), page = (now, next, go) => [cmpLooks(key, pick), head, grmRows(o, now, next, gain(next)), go];
   if (pick.rite) {
     const base = sk ? { ...Rites.skinStatsOf(sk), ...(Rites.skinPct?.[sk.kind + '-' + sk.rar] ? { pct: Rites.skinPct[sk.kind + '-' + sk.rar] } : {}) } : {}, by = m => Object.fromEntries(Object.entries(base).map(([k, n]) => [k, n * m]));
     return page(st ? by(Rites.starMul(st)) : null, st < max ? by(Rites.starMul(st + 1)) : null, grmGo('', grmBtn('Star Rites', "go('rites')"), side));
