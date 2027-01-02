@@ -120,7 +120,7 @@ function kitRoom(o) {
 const grmFn = (R, ...names) => names.find(n => typeof R[n] === 'function' || Array.isArray(R[n]));
 function grmOf(o) {
   const R = o.R, call = (...n) => { const k = grmFn(R, ...n); return (...a) => R[k](...a); };
-  return { stat: k => WG_STAT[k] || k, val: wgVal, name: id => R.lookName(id), lvl: lv => 'Lv.' + lv, at: lv => lv, mid: id => `<img class="grm-big" src="${o.art(id)}" alt="">`, feeds: R[grmFn(R, 'feathers', 'souls', 'feeds')], feed: call('feather', 'soul', 'feed'), why: call('featherWhy', 'soulWhy', 'feedWhy'), left: call('featherLeft', 'soulLeft', 'feedLeft'), use: call('useFeather', 'useSoul', 'useFeed'),
+  return { stat: k => WG_STAT[k] || k, val: wgVal, name: id => R.lookName(id), lvl: lv => 'Lv.' + lv, at: lv => lv, mid: id => `<img class="grm-big" src="${o.art(id)}"${o.solid ? ` style="background-image:url('${o.art(id)}')"` : ''} alt="">`, feeds: R[grmFn(R, 'feathers', 'souls', 'feeds')], feed: call('feather', 'soul', 'feed'), why: call('featherWhy', 'soulWhy', 'feedWhy'), left: call('featherLeft', 'soulLeft', 'feedLeft'), use: call('useFeather', 'useSoul', 'useFeed'),
     cap: (f, lv) => f.cap ? f.cap(lv) : R.cap(f, lv), need: (id, st) => R.need2 ? R.need2(id, st) : R.ascNeed[st] || 0, stats: (id, st) => (R.lookStats || R.morphStats).call(R, id, st), worn: R.look ? R.look(S) : '', owns: id => id === R.basic?.id || R.stars(S, id) > 0, ...o };
 }
 // every look of the room as one row: a look that is won elsewhere (Star Rites wings) comes ready made in o.looks
