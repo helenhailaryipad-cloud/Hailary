@@ -1677,7 +1677,7 @@ function citySkin(){
  skinTab=Math.max(0,Math.min(SKIN_ROOMS.length-1,skinTab|0));
  const p=SKIN_ROOMS[skinTab],R=skinTry(p.R,null);
  const open=typeof Unlocks==='undefined'||Unlocks.open(S,p.unl),u=typeof Unlocks!=='undefined'?Unlocks.get(p.unl):null;
- const lv=R?skinTry(()=>R.level(S),0):0,lvTxt=!lv?'Not started':p.key==='AegisRoom'&&typeof agTS==='function'?agTS(lv):'Lv. '+lv;
+ const lv=R?skinTry(()=>R.level(S),0):0,lvTxt=!lv?'Not started':'Lv. '+lv;
  const bonus=R?skinTry(()=>R.bonus(S),{}):{},keys=Object.keys(bonus).filter(k=>bonus[k]&&typeof WG_STAT!=='undefined'&&WG_STAT[k]);
  const cp=keys.length&&typeof wgCP==='function'?wgCP(bonus):0;
  const rows=keys.slice(0,6).map(k=>'<li><span>'+WG_STAT[k]+'</span><b>+'+wgVal(k,bonus[k])+'</b></li>').join('');

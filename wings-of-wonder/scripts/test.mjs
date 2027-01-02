@@ -934,7 +934,7 @@ vm.runInContext(`{
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='mist'||!valid(S))throw Error('Fresh save: no Spirit Dragon data, basic look, valid');
  const a0=stats().attack;g.bagAdd(S,'sdStone',10);if(F.upgrade(S)!==4||F.level(S)!==1||F.data(S).pts!==175)throw Error('Stone +300 points to the next step');
  if(stats().attack<=a0||stats().elementalDefense===undefined)throw Error('Spirit Dragon adds ATK / ELEM. DEF through stats()');
- S.sdragon.lv=43;S.sdragon.pts=0;if(!sdTS(43).startsWith('T5 3')||F.tier(43)!==5)throw Error('Tier / star display');
+ S.sdragon.lv=43;S.sdragon.pts=0;if(F.tier(43)!==5)throw Error('Tier of a level');
  if(F.pct(S)!==2)throw Error('Dragon Bonus 0.5% a tier above T1');
  g.bagAdd(S,'sdVirid',350);if(F.useSoul(S,'sdVirid',350)!==300)throw Error('Virid limit 60 a tier');
  g.bagAdd(S,'sdLotus',3);if(F.useSoul(S,'sdLotus',3)!==1||F.pct(S)!==4)throw Error('Lotus 1 per five tiers, Dragon Bonus +2%');
@@ -951,7 +951,7 @@ vm.runInContext(`{
  if(!Rites.relicBy.ember.some(([id])=>id==='sdNight'))throw Error('Nightfire in the Dragon Hoard draws');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('dragon copy item '+m.item);
  if(!homePowers().some(([n])=>n==='Spirit Dragon'))throw Error('Power Up row Spirit Dragon');
- dragonRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-dragon')||!$('#main').innerHTML.includes('T5'))throw Error('Spirit Dragon room opens');
+ dragonRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-dragon')||!$('#main').innerHTML.includes('Lv.'))throw Error('Spirit Dragon room opens');
  if(!$("#main").innerHTML.includes("aegisRoomOpen"))throw Error("Room switch");holyRoomOpen("up");if(!$("#main").innerHTML.includes("dragonRoomOpen"))throw Error("Room switch has Dragon");dragonRoomOpen("up");
  sdTab='morph';sdSel=DragonRoom.looks.find(x=>x.rar==='SP'&&x.id!=='jade').id;showDragonRoom();if(!$('#main').innerHTML.includes('Nightfire')||!$('#main').innerHTML.includes('Star Rites'))throw Error('SP tab');
  sdSoul('sdVirid');$('#modal').close();sdSkill(0);$('#modal').close();sdTab='up';sdRar='UR';

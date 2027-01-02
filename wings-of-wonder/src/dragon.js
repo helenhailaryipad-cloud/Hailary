@@ -147,8 +147,7 @@ function dragonRoomOpen(tab, from) { if (tab) sdTab = tab; const here = typeof s
 function dragonBack() { go(['fashion', 'citySkin', 'cityBag', 'cityGameplay', 'riteScale'].includes(sdFrom) ? sdFrom : 'home'); }
 function sdArt(id) { return artPath('sdragon-' + id); }
 function sdSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('${artPath('sdragon-skills')}');background-position:${i / 4 * 100}% 0"></i>`; }
-function sdTS(lv) { const n = DragonRoom.star(lv); return 'T' + DragonRoom.tier(lv) + (n ? ' ' + pipBadge(n) : ''); }
-const sdO = () => grmOf({ id: 'dragon', title: 'Spirit Dragon', R: DragonRoom, tab: sdTab, sel: sdSel, pick: id => { sdSel = id; }, show: 'showDragonRoom', tv: 'sdTab', sv: 'sdSel', back: 'dragonBack()', f: { up: 'sdUpgrade', asc: 'sdAscend', wear: 'sdWear', card: 'sdSoul', feed: 'sdFeed', skill: 'sdSkill' }, art: sdArt, icon: sdSkillIcon, stat: sdStat, val: sdVal, lvl: sdTS, at: lv => 'T' + DragonRoom.tier(lv), dun: 'dragon',
+const sdO = () => grmOf({ id: 'dragon', title: 'Spirit Dragon', R: DragonRoom, tab: sdTab, sel: sdSel, pick: id => { sdSel = id; }, show: 'showDragonRoom', tv: 'sdTab', sv: 'sdSel', back: 'dragonBack()', f: { up: 'sdUpgrade', asc: 'sdAscend', wear: 'sdWear', card: 'sdSoul', feed: 'sdFeed', skill: 'sdSkill' }, art: sdArt, icon: sdSkillIcon, stat: sdStat, val: sdVal, dun: 'dragon',
   get: m => m.rar !== 'SP' ? null : [m.id === 'jade' ? 'Wyrm’s Hoard' : 'Star Rites', `sdGet('${m.id}')`], bar: skinBar('dragon') });
 function showDragonRoom() { grmShow(sdO()); }
 function sdUpgrade() { grmUp(sdO()); }

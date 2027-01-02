@@ -29663,6 +29663,7 @@ html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-st>p{d
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-st>p>*{font:inherit!important;color:inherit!important;margin:0!important;padding:0!important;background:none!important;border:0!important;text-align:right!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-st>p>span{color:#7a5a34!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-st>p>.up{color:#2f7d2a!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-st>.grm-pw>span{color:#4a2b10!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-pt{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:min(100%,calc(var(--u)*58))!important;margin:0 auto!important;flex:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-pt>span{position:relative!important;flex:1 1 0!important;height:max(24px,calc(var(--u)*2.6))!important;border-radius:14px!important;background:#e9dab9!important;box-shadow:inset 0 0 0 2px #c9973f,inset 0 2px 4px #8a6a3a66!important;overflow:hidden!important;display:block!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-pt>span>i{position:absolute!important;inset:0 auto 0 0!important;display:block!important;height:100%!important;border-radius:14px!important;background:linear-gradient(#ffe08a,#eab043)!important;box-shadow:inset 0 0 0 2px #c9973f!important}
@@ -29672,7 +29673,8 @@ html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.cmp-foot{height:80cqh!important;max-width:none!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring{width:min(58%,74cqh)!important;height:84%!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring>img:not(.on){width:min(56cqw,80cqh)!important}
-html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring:not(.me)>img.on{height:min(50cqh,38cqw)!important;bottom:calc(min(56cqw,80cqh)*.14)!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring:not(.me)>img:not(.on){transform:translateX(-50%) scaleY(.46)!important;transform-origin:50% 100%!important}
+html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring:not(.me)>img.on{height:min(56cqh,44cqw)!important;bottom:calc(min(56cqw,80cqh)*.13)!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-m.up>.grm-ring.me>img.on{height:66cqh!important;bottom:calc(min(56cqw,80cqh)*.1)!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-balls{display:flex!important;justify-content:center!important;gap:max(8px,calc(var(--u)*.9))!important;flex:none!important;margin:0 0 calc(var(--u)*.6)!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm .grm-ball{position:relative!important;width:max(28px,calc(var(--u)*3.3))!important;height:max(28px,calc(var(--u)*3.3))!important;min-width:0!important;min-height:0!important;border-radius:50%!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;background:#2b2150!important;box-shadow:0 0 0 1.5px #f4d98c,0 2px 5px #1b123f88!important;outline:0!important;transform:none!important}
@@ -29745,22 +29747,24 @@ html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm.cmp .cmp-op
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm.cmp .cmp-ops>button>span{font-size:12.5px!important;letter-spacing:-.02em!important}
 html body #stage#stage#stage#stage #main#main#main#main .gml-frg.grm.cmp .cmp-ops>button>:is(img,.w-i,.bag-ico){min-width:30px!important;min-height:30px!important;width:30px!important;height:30px!important}
 }
-@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st,html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st.many{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 22px!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st>p,html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st.many>p{font-size:13.5px!important;line-height:1.2!important;padding:0!important;grid-template-columns:minmax(max-content,1fr) auto auto!important;gap:0 5px!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .gml-f{gap:3px!important;justify-content:center!important}
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st,html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st.many{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 22px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st>p,html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st.many>p{font-size:13.5px!important;line-height:1.2!important;padding:0!important;grid-template-columns:minmax(max-content,1fr) auto auto!important;gap:0 5px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .gml-f{gap:3px!important;justify-content:center!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .frg-why{margin:0!important;font-size:13.5px!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .cmp-ops>button>:is(img,.w-i,.bag-ico){width:30px!important;height:30px!important;min-height:30px!important;min-width:30px!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .cmp-bag{max-height:52px!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .frg-side:last-child{margin-right:16px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .frg-side:last-child{margin-right:16px!important}
 }
 @media (max-height:500px) and (max-width:700px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .gml-tabs{gap:0!important;justify-content:space-between!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .gml-tabs>button{padding-left:8px!important;padding-right:8px!important;font-size:14px!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st,html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st.many{gap:0 12px!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st>p,html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-st.many>p{font-size:12.5px!important;letter-spacing:-.02em!important;gap:0 4px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st,html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st.many{gap:0 12px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st>p,html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st.many>p{font-size:12.5px!important;letter-spacing:-.02em!important;gap:0 4px!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-st>p>span{text-overflow:clip!important;overflow:visible!important}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm:not(.cmp) .wing-bar button:not([data-back]){font-size:11.5px!important;letter-spacing:-.045em!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .cmp-ops{width:100%!important;gap:0!important;justify-content:space-between!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .cmp-ops>button{min-width:0!important;padding-left:1px!important;padding-right:1px!important}
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .cmp-ops>button>span{font-size:11.5px!important;letter-spacing:-.03em!important}
-html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm.cmp .grm-ls{--tw:33px}
+html body #stage#stage#stage#stage #main#main#main#main#main#main#main .gml-frg.grm .grm-ls{--tw:33px}
 }
 /* end of the spirit rooms */
 /* A LYING PHONE, ALL OTHER ROOMS (2027-01-01): the scene at the left, the golden frame at the right, one low bar */
