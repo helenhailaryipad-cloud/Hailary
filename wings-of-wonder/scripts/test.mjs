@@ -874,7 +874,7 @@ vm.runInContext(`{
  if(!r||!r.more||!r.more.featherHawk||!r.more.wsDuskmothSh||!r.more.featherSun)throw Error('Skyplume Spire pays feathers and dungeon wing copies');
  if(!WonderGear.bossRare.some(x=>x.id==='wsDuskmothSh')||!WonderGear.bossRare.some(x=>x.id==='wsPolarSh'))throw Error('Guardians drop dungeon wings');
  if(!homePowers().some(([n])=>n==='Wings'))throw Error('Power Up row Wings');
- wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('wg-room'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Looks lists the dungeon wings');
+ wingRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-wings'))throw Error('Wings room opens');wingTab='morph';showWingRoom();if(!$('#main').innerHTML.includes('Duskmoth'))throw Error('Looks lists the dungeon wings');
  wingFeather('featherHawk');$('#modal').close();wingSkill(0);$('#modal').close();wingRar='MR';showWingRoom();wingRar='UR';wingTab='up';
 }`,context);
 console.log('PASS: Wings room: one wings level for plumes, feathers with limits, skills, dungeon wings activated and ascended by copies.');
@@ -902,7 +902,7 @@ vm.runInContext(`{
  if(F.looks.filter(m=>m.rar==='UR').length!==3||F.looks.filter(m=>m.rar==='MR').length!==7)throw Error('3 UR, 7 MR');
  {const mr=F.looks.filter(m=>m.rar==='MR');for(let i=1;i<mr.length;i++)if(mr[i].stats.health<=mr[i-1].stats.health)throw Error('MR rise with their number')}
  if(!homePowers().some(([n])=>n==='Starforge'))throw Error('Power Up row Starforge');
- soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('sf-room'))throw Error('Starforge room opens');
+ soulRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-soul'))throw Error('Starforge room opens');
  sfTab='morph';for(const r of ['SSR','UR','MR']){sfRar=r;sfSel='';showSoulRoom();}if(!$('#main').innerHTML.includes('Celestial Orrery'))throw Error('MR tab');
  sfSoul('soulKnight');$('#modal').close();sfSkill(1);$('#modal').close();sfTab='up';sfRar='SSR';
 }`,context);
@@ -924,7 +924,7 @@ vm.runInContext(`{
  if(!g.bossRare.some(x=>x.id==='hwVerdantSh'))throw Error('Guardians drop SSR bows');
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Rites.isRelicItem(m.item)))throw Error('bow copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Hallowed Weapon'))throw Error('Power Up row Hallowed Bow');
- holyRoomOpen('up','home');if(!$('#main').innerHTML.includes('hw-room')||!$('#main').innerHTML.includes('Hallowed Bow'))throw Error('Hallowed Bow room opens');
+ holyRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-holy')||!$('#main').innerHTML.includes('Bow'))throw Error('Hallowed Bow room opens');
  hwTab='morph';for(const r of ['SSR','UR']){hwRar=r;hwSel='';showHolyRoom();}if(!$('#main').innerHTML.includes('Cinderbark'))throw Error('UR tab');
  hwSoul('hwSilver');$('#modal').close();hwSkill(3);$('#modal').close();hwTab='up';hwRar='SSR';
 }`,context);
@@ -934,7 +934,7 @@ vm.runInContext(`{
  if(Object.keys(F.bonus(S)).length||F.level(S)!==0||F.look(S)!=='mist'||!valid(S))throw Error('Fresh save: no Spirit Dragon data, basic look, valid');
  const a0=stats().attack;g.bagAdd(S,'sdStone',10);if(F.upgrade(S)!==4||F.level(S)!==1||F.data(S).pts!==175)throw Error('Stone +300 points to the next step');
  if(stats().attack<=a0||stats().elementalDefense===undefined)throw Error('Spirit Dragon adds ATK / ELEM. DEF through stats()');
- S.sdragon.lv=43;S.sdragon.pts=0;if(sdTS(43)!=='T5 3-star'||F.tier(43)!==5)throw Error('Tier / star display');
+ S.sdragon.lv=43;S.sdragon.pts=0;if(!sdTS(43).startsWith('T5 3')||F.tier(43)!==5)throw Error('Tier / star display');
  if(F.pct(S)!==2)throw Error('Dragon Bonus 0.5% a tier above T1');
  g.bagAdd(S,'sdVirid',350);if(F.useSoul(S,'sdVirid',350)!==300)throw Error('Virid limit 60 a tier');
  g.bagAdd(S,'sdLotus',3);if(F.useSoul(S,'sdLotus',3)!==1||F.pct(S)!==4)throw Error('Lotus 1 per five tiers, Dragon Bonus +2%');
@@ -951,9 +951,9 @@ vm.runInContext(`{
  if(!Rites.relicBy.ember.some(([id])=>id==='sdNight'))throw Error('Nightfire in the Dragon Hoard draws');
  for(const m of F.looks)if(!g.bagItemById[m.item])throw Error('dragon copy item '+m.item);
  if(!homePowers().some(([n])=>n==='Spirit Dragon'))throw Error('Power Up row Spirit Dragon');
- dragonRoomOpen('up','home');if(!$('#main').innerHTML.includes('sd-room')||!$('#main').innerHTML.includes('T5 3-star'))throw Error('Spirit Dragon room opens');
+ dragonRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-dragon')||!$('#main').innerHTML.includes('T5'))throw Error('Spirit Dragon room opens');
  if(!$("#main").innerHTML.includes("aegisRoomOpen"))throw Error("Room switch");holyRoomOpen("up");if(!$("#main").innerHTML.includes("dragonRoomOpen"))throw Error("Room switch has Dragon");dragonRoomOpen("up");
- sdTab='morph';for(const r of ['UR','SP']){sdRar=r;sdSel='';showDragonRoom();}if(!$('#main').innerHTML.includes('Nightfire')||!$('#main').innerHTML.includes('Star Rites'))throw Error('SP tab');
+ sdTab='morph';sdSel=DragonRoom.looks.find(x=>x.rar==='SP'&&x.id!=='jade').id;showDragonRoom();if(!$('#main').innerHTML.includes('Nightfire')||!$('#main').innerHTML.includes('Star Rites'))throw Error('SP tab');
  sdSoul('sdVirid');$('#modal').close();sdSkill(0);$('#modal').close();sdTab='up';sdRar='UR';
  g.bagAdd(S,'sdJade',1);bagOpen('i:sdJade');if(!$('#modalBody').innerHTML.includes('Spirit Dragon'))throw Error('Bag card opens the room');$('#modal').close();
 }`,context);
@@ -978,7 +978,7 @@ vm.runInContext(`{
  if(!r||r.mat!=='paEssence'||!r.more||!r.more.paOcean||!r.more.paStarglintSh)throw Error('Aura Sanctum pays essence, spirits and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar==='UR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('aura copy item / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Pawlight'))throw Error('Power Up row Pawlight');
- auraRoomOpen('up','home');if(!$('#main').innerHTML.includes('pa-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Pawlight room opens');
+ auraRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-aura'))throw Error('Pawlight room opens');
  paTab='morph';for(const r of ['SSR','UR']){paRar=r;paSel='';showAuraRoom();}if(!$('#main').innerHTML.includes('Abyss Wyrm'))throw Error('UR tab');
  paSoul('paOcean');$('#modal').close();paSkill(0);$('#modal').close();paTab='up';paRar='SSR';
 }`,context);
@@ -1004,7 +1004,7 @@ vm.runInContext(`{
  if(!r||r.mat!=='rxEssence'||!r.more||!r.more.rxFallen||!r.more.rxLotusSh)throw Error('Radiant Spire pays essence, inscriptions and SSR copies '+JSON.stringify(r));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('radiance copy item / UR-MR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Sunring'))throw Error('Power Up row Sunring');
- radRoomOpen('up','home');if(!$('#main').innerHTML.includes('rx-room')||!$('#main').innerHTML.includes('Hide'))throw Error('Sunring room opens');
+ radRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-radiance'))throw Error('Sunring room opens');
  holyRoomOpen('up');if(!$('#main').innerHTML.includes("radRoomOpen('up')"))throw Error('Room switch has Sunring');
  rxTab='morph';for(const r of ['SSR','UR','MR']){rxRar=r;rxSel='';radRoomOpen();}if(!$('#main').innerHTML.includes('Seraph Halo'))throw Error('MR tab');
  rxSoul('rxFallen');$('#modal').close();rxSkill(0);$('#modal').close();g.bagAdd(S,'rxLotus',1);bagOpen('i:rxLotus');if(!$('#modalBody').innerHTML.includes('radRoomOpen'))throw Error('Bag card opens the room');$('#modal').close();rxTab='up';rxRar='SSR';
@@ -1225,11 +1225,11 @@ vm.runInContext(`{
  if(!rr||rr.mat!=='agEssence'||!rr.more||!rr.more.agSun||!rr.more.agGlacierSh)throw Error('Aegis Bastion pays essence, elixirs, SSR copies '+JSON.stringify(rr));
  for(const m of F.looks)if(!g.bagItemById[m.item]||(m.rar!=='SSR'&&!Object.values(Rites.relicBy).some(l=>l.some(([id])=>id===m.item))))throw Error('shield copy / UR in Star Rites '+m.item);
  if(!homePowers().some(([n])=>n==='Aegis'))throw Error('Power Up row Aegis');
- aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('ag-room')||!$('#main').innerHTML.includes('Sky Cup'))throw Error('Aegis room opens');
+ aegisRoomOpen('up','home');if(!$('#main').innerHTML.includes('grm-aegis')||!$('#main').innerHTML.includes('Sky Cup'))throw Error('Aegis room opens');
  {const keep=JSON.stringify(S.aegis);S.aegis.lv=930;S.aegis.pts=0;S.aegis.bt=30;
   if(!F.gate(S)||F.breakNeed(930)!==17||F.upgradeWhy(S)!=='Breakthrough needed first.')throw Error('T93 10-star: breakthrough for 17 stones');
-  g.bagAdd(S,'agEssence',200);if(F.upgrade(S))throw Error('No level past the barrier');showAegisRoom();if(!$('#main').innerHTML.includes('Go to Breakthrough'))throw Error('Go to Breakthrough button');
-  agBreakPop();if(!$('#modalBody').innerHTML.includes('Breakthrough Stats'))throw Error('Breakthrough window');$('#modal').close();
+  g.bagAdd(S,'agEssence',200);if(F.upgrade(S))throw Error('No level past the barrier');showAegisRoom();if(!$('#main').innerHTML.includes('Breakthrough'))throw Error('Go to Breakthrough button');
+  agStoneCard(3);$('#modal').close();
   const hp0=F.growth(S).health;g.bagAdd(S,'agBreak',17);const p0=stats().power;if(!F.breakthrough(S)||F.breaks(S)!==31||F.gate(S)||!(F.growth(S).health>hp0)||!(stats().power>p0))throw Error('Breakthrough: stats, gate open');
   if(F.upgrade(S)<1||F.level(S)!==931)throw Error('Upgrade goes on after the breakthrough');agUpgrade();
   S.aegis={lv:950,pts:0,f:{},ms:{}};if(F.gate(S)||F.breaks(S)!==31)throw Error('Old saves past gates count them');
@@ -1237,7 +1237,7 @@ vm.runInContext(`{
   {const r=k=>Math.round(F.lvSum(k,948)*40);if(Math.abs(r('attack')-60904)>200||Math.abs(r('health')-2502814)>8000||Math.abs(r('penetration')-51429)>200||r('shieldHealth')!==331800)throw Error('Aegis level sums follow the reference '+[r('attack'),r('health'),r('penetration'),r('shieldHealth')]);
    const st0=F.have(S,'agBreak');S.pearls=9000;if(!F.buyBreak(S,3)||S.pearls!==1200||F.have(S,'agBreak')!==st0+3||F.buyBreak(S,1))throw Error('Breakthrough stones for Moon Pearls');agStoneCard(2);if(!$('#modalBody').innerHTML.includes('Moon Pearls'))throw Error('stone card');$('#modal').close();}
   S.aegis=JSON.parse(keep);if(!g.bagItemById.agBreak||!F.hall.agBreak)throw Error('Breakthrough stones exist and drop');}
- agSkills();if(!$('#modalBody').innerHTML.includes('Grand Skills'))throw Error('Shield Skills popup');$('#modal').close();agRush();$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
+ agSkills();if(!$('#modalBody').innerHTML.includes('Grand Skills'))throw Error('Shield Skills popup');$('#modal').close();agTab='morph';agRar='UR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Sunlion'))throw Error('UR tab');agRar='MR';agSel='';showAegisRoom();if(!$('#main').innerHTML.includes('Dragonflame'))throw Error('MR tab');agTab='up';agRar='SSR';
 }`,context);
 console.log('PASS: Aegis room: tiers and stars, Shield HP, elixirs with limits, skills, daily Sky Cup paid once, 20-star shields with HP Conversion, Shield Skills by tomes, Bastion and Star Rites.');
 vm.runInContext(`{
@@ -2759,7 +2759,7 @@ vm.runInContext(`{
  let n=0;for(let i=0;i<4000;i++)n+=r.dropRoll(1.44,Math.random);if(Math.abs(n/4000-1.44)>.05)throw Error('Roll '+n);
  r.bagAdd(S,'hwLilySh',7);let e=SynthHub.list(S).find(x=>x.id==='lhwLily');if(!e||e.ok||SynthHub.due(S))throw Error('Seven of eight');r.bagAdd(S,'hwLilySh',2);e=SynthHub.list(S).find(x=>x.id==='lhwLily');if(!e.ok||!SynthHub.due(S)||!HolyRoom.due(S))throw Error('Ready');
  syId='lhwLily';citySynth();const h=$('#main').innerHTML;if(!h.includes('Frostlily Grace')||!h.includes('syAll()'))throw Error('Page');syMake();const id=Spares.find('hwLily').m.id;if(HolyRoom.stars(S,id)!==1||r.bagCount(S,'hwLilySh')!==1||r.bagCount(S,'hwLily'))throw Error('The look is hers');
- r.bagAdd(S,'hwLilySh',7+8);const st=HolyRoom.need2(id,1);HolyRoom.state(S);if(!lookUp(HolyRoom.getLook('hwLily'),1,0,st,'Need','hwAscend').includes("lookParts('hwLily',"+st))throw Error('Room button');lookParts('hwLily',st);if(!HolyRoom.ascend(S,id)||HolyRoom.stars(S,id)!==2)throw Error('Room makes and uses them');
+ r.bagAdd(S,'hwLilySh',7+8);const st=HolyRoom.need2(id,1);HolyRoom.state(S);hwAscend(id);if(HolyRoom.stars(S,id)!==2)throw Error('Room makes and uses them');
  r.bagAdd(S,'wsPolarSh',24);SynthHub.all(S);if(WingRoom.stars(S,Spares.find('wsPolar').m.id)<2||!valid(JSON.parse(JSON.stringify(S))))throw Error('Make all, wings');S=keep;
 }`,context);
 vm.runInContext(`{const r=WonderGear,keep=S,T=Date.UTC(2027,0,5,20);S=defaults();S.xp=WonderProgress.xpAt(1300);const a=r.cloudShards(S,T),b=r.cloudShards(S,T+864e5),L=new Set();if(a.length!==2||a.map(x=>x.id).join()!==b.map(x=>x.id).join())throw Error('Two looks a week '+JSON.stringify(a));
@@ -3004,7 +3004,7 @@ for(const c of A.all()){
  if(!r||r.mat!==c.ess||!r.more||!r.more[plain.id]||!r.more[ssr.item+'Sh'])throw Error('dungeon pays '+c.id+' '+JSON.stringify(r));
  if(!Unlocks.list.some(u=>u.id===c.id&&u.lv===c.lv&&u.screens.includes(c.screen)))throw Error('level road '+c.id);
  if(!homePowers().some(([n])=>n===c.name))throw Error('Power Up row '+c.id);
- ascOpen(c.id,'up','home');if(!$('#main').innerHTML.includes('as-room'))throw Error('room opens '+c.id);
+ ascOpen(c.id,'up','home');if(!$('#main').innerHTML.includes('grm-'+c.id))throw Error('room opens '+c.id);
  ascTab='morph';ascRar='MR';showAscent(c.id);if(!$('#main').innerHTML.includes(mr.name))throw Error('MR tab '+c.id);ascTab='up';ascRar='SSR';
 }
 const before=stats().attack;S.scrown.lv=500;S.scrown.pts=0;if(!(stats().attack>before))throw Error('stats() adds the Ascent rooms');

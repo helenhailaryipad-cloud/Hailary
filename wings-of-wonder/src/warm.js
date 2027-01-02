@@ -7,7 +7,7 @@ const WARM = {
  "cityAction('cityCompanion','Companion')":["compup-skills","room-terrace","familiar-46","mount-icon-silver-tabby"],
  "cityAction('cityForge','Forge')":["room-forge","hud-reinforce","hud-gems","hud-gear"],
  "cityAction('cityPet','Pet')":["room-petgarden"],
- "cityAction('citySkin','Skin')":["room-terrace","sdragon-mist","aegis-oak","petaura-dew"],
+ "cityAction('citySkin','Skin')":["room-forge","wingroom-skills","fashion-wing-38"],
  "cityAction('citySummon','Summon')":["comp-summon-glade","comp-summon-wood-wide","familiar-10","familiar-6"],
  "cityAction('cloudWar','Cloud War')":["guardian-t10","guardian-t9","cloud-war-aurora","comp-cloud-tools"],
  "cityAction('fashion','Fashion')":["fashion-cards","room-dusk","mount-icon-moon-unicorn","fit-icon-hair-12"],

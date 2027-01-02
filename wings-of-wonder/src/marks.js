@@ -121,7 +121,6 @@ const Marks = {
     ['get', 'cloudRankShow(', () => cloudTeamDue()],
     ['get', 'cloudHuntShow(', () => Marks.beasts()],
     ['get', 'rallyJoin(', () => SkyRally.due(S)],
-    ['get', /^skinDunSweep\('(\w+)'\)/, k => Marks.sweep(k)],
     ['get', /^skinDunGo\('([\w-]+)'\)/, id => MatDun.left(S, id) > 0],
     ['get', /^(\w+Open)\(/, f => Marks.sweep(Marks.sweepRoom[f])],
     // --- friends: candies to give and to receive ---

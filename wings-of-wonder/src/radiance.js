@@ -143,7 +143,7 @@ if (typeof module !== 'undefined') module.exports = RadRoom;
 // ---------------------------------------------------------------------------------------------------- RADIANCE_UI
 // Screen `radRoom`: the Pawlight room's look (wg-* / sf-*), title "Lv.N <radiance>" / "N-star <radiance>", Hide, the hero standing
 // on the radiance disc, Transform, Privilege; Upgrade (skills, inscriptions, stats ▲, Blessing bar, essence); Looks (SSR / UR / MR).
-let rxTab = 'up', rxRar = 'SSR', rxSel = '', rxFrom = 'home';
+let rxTab = 'up', rxSel = '', rxFrom = 'home';
 const RX_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', radPct: 'Sunring Bonus' };
 function rxStat(k) { return RX_STAT[k] || (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || k; }
 function rxVal(k, n) { return k === 'radPct' ? +n.toFixed(2) + '%' : wgVal(k, n); }
@@ -154,69 +154,13 @@ function rxSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('
 function rxHeroSrc() { return typeof reinaWorldLookPath === 'function' ? reinaWorldLookPath() : artPath('reina-avatar'); }
 // the shown radiance under the hero's feet on the home screen (nothing on a save that never opened the room, nothing when hidden)
 function radianceHome() { const v = RadRoom.data(S); if (!S.radiance || v.hide) return ''; return `<img class="rx-home" src="${rxArt(RadRoom.look(S))}" alt="" aria-hidden="true">`; }
-function showRadRoom() {
-  RadRoom.state(S);
-  const lv = RadRoom.level(S), v = RadRoom.data(S), all = wgCP(RadRoom.bonus(S));
-  if (rxTab === 'morph' && !RadRoom.looks.some(m => m.id === rxSel && m.rar === rxRar)) { const l = RadRoom.looks.filter(m => m.rar === rxRar); rxSel = (l.find(m => RadRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="radBack()" aria-label="Back">‹</button><b class="wg-ribbon">Sunring</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
-  const m = rxTab === 'morph' ? RadRoom.getLook(rxSel) : null, st = m ? RadRoom.stars(S, m.id) : 0, shown = m ? m.id : RadRoom.look(S);
-  const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${RadRoom.lookName(shown)}`;
-  const moon = st > 10, starRow = m ? pipRow(st) : '';
-  const worn = RadRoom.look(S) === shown, owns = shown === RadRoom.basic.id || RadRoom.stars(S, shown);
-  const stage = `<div class="wg-stage sf-stage rx-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(RadRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
-    <label class="rx-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="rxHide(this.checked)"><span>Hide</span></label>
-    <div class="rx-show"><img class="rx-ring" src="${rxArt(shown)}" alt=""><img class="rx-hero" src="${rxHeroSrc()}" alt=""></div>
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="rxWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${RadRoom.privOn(S) ? 'on' : ''}" onclick="${RadRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${RadRoom.privPct}%</b><em>${RadRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
-  const body = rxTab === 'morph' ? rxMorphPanel() : rxUpPanel(lv, v);
-  $('#main').innerHTML = `<section class="wg-room sf-room rx-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${rxTab === 'up' ? 'on' : ''}" onclick="rxTab='up';showRadRoom()">${denPlain}Upgrade${RadRoom.level(S) < RadRoom.maxLv && RadRoom.have(S, RadRoom.ess) || RadRoom.souls.some(f => !RadRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${rxTab === 'morph' ? 'on' : ''}" onclick="rxTab='morph';showRadRoom()">${denPlain}Looks${RadRoom.looks.some(x => WonderGear.lookCan(RadRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('radiance')}</section>`;
-}
-function rxUpPanel(lv, v) {
-  const now = RadRoom.growth(S, lv), next = lv < RadRoom.maxLv ? RadRoom.growth(S, lv + 1) : null, need = RadRoom.need(lv), pts = v.pts || 0;
-  const skills = RadRoom.skills.map((k, i) => { const n = RadRoom.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="rxSkill(${i})" aria-label="${k.name}">${denPlain}${rxSkillIcon(i)}<small>Lv.${n || k.at}</small></button>`; }).join('');
-  const souls = RadRoom.souls.map(f => { const due = !RadRoom.soulWhy(S, f.id); return `<button class="wg-fe" onclick="rxSoul('${f.id}')">${denPlain}${bagIcon(f.id)}<small>Lv.${fmt(RadRoom.used(S, f.id))}</small>${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(RadRoom.perLv).map(k => `<li><span>${rxStat(k)}</span><b>${rxVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${rxVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
-  const p0 = RadRoom.pct(S, lv), why = RadRoom.upgradeWhy(S), ess = RadRoom.have(S, RadRoom.ess);
-  return `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${souls}</div></div>
-   <div class="wg-row2"><ul class="wg-stats rx-many">${rows}${p0 ? `<li class="wg-pc"><span>Sunring Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
-    <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= RadRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= RadRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${RadRoom.ess}')">${denPlain}${bagIcon(RadRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, RadRoom.ess) : `<p class="wg-why ok">Each Luminous Essence: +${RadRoom.essPts} Glow Points</p>`}</div></div></div>`;
-}
-function rxMorphPanel() {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR', 'MR'].map(r => `<button class="${rxRar === r ? 'on' : ''}" onclick="rxRar='${r}';rxSel='';showRadRoom()">${denPlain}${r}${RadRoom.looks.some(x => x.rar === r && WonderGear.lookCan(RadRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const m = RadRoom.getLook(rxSel), st = RadRoom.stars(S, m.id), have = RadRoom.have(S, m.item), need = RadRoom.need2(m.id, st);
-  const now = RadRoom.lookStats(m.id, Math.max(1, st)), up = st && st < RadRoom.starMax;
-  const cards = RadRoom.looks.filter(x => x.rar === rxRar).map(x => { const s2 = RadRoom.stars(S, x.id); return `<button class="wg-card sf-card rx-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="rxSel='${x.id}';showRadRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${RadRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${rxArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Radiant Spire' : 'Star Rites'}</small>${WonderGear.lookCan(RadRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(m.stats).map(k => `<li><span>${rxStat(k)}</span><b>${st ? rxVal(k, now[k]) : '+' + rxVal(k, now[k])}</b>${up ? `<em>▲ ${rxVal(k, m.stats[k] * RadRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
-  const why = RadRoom.ascWhy(S, m.id);
-  return `<div class="wg-panel sd-mp rx-mp">${tabs}<div class="wg-cards">${cards}</div>
-   <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + RadRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     ${lookUp(m, st, have, need, why, 'rxAscend')}
-     ${m.rar !== 'SSR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
-}
-function rxHide(on) { RadRoom.state(S).hide = !!on; save(); toast(on ? 'Sunring hidden on the home screen' : 'Sunring shown under your hero'); }
-function rxUpgrade() { const lv0 = RadRoom.level(S), n = RadRoom.upgrade(S); if (!n) return toast(RadRoom.upgradeWhy(S) || 'Nothing to do'); save(); showRadRoom(); toast(RadRoom.level(S) > lv0 ? 'Sunring Lv.' + RadRoom.level(S) + '!' : '+' + n * RadRoom.essPts + ' Glow Points'); }
-function rxAscend(id) {
-  const st0 = RadRoom.stars(S, id); if (!RadRoom.ascend(S, id)) return toast(RadRoom.ascWhy(S, id));
-  save(); showRadRoom(); const m = RadRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Sunring Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${rxArt(id)}" alt=""><p>${st0 + 1} / ${RadRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(RadRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
-}
-function rxWear(id) { if (!RadRoom.wear(S, id)) return toast('Not activated yet'); save(); showRadRoom(); toast(RadRoom.lookName(id) + ' shown'); }
-function rxSoul(id) {
-  const f = RadRoom.soul(id), it = WonderGear.bagItemById[id], have = RadRoom.have(S, id), left = RadRoom.soulLeft(S, id), why = RadRoom.soulWhy(S, id);
-  const gv = Object.entries(f.give).map(([k, n]) => `${rxStat(k)} +${rxVal(k, n)}`).join(', ') + (f.pct ? `, Sunring Bonus +${f.pct}%` : '');
-  popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(RadRoom.used(S, id))}/${fmt(f.cap(RadRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Sunring level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
-   <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="rxFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
-function rxFeed(id, n) { const k = RadRoom.useSoul(S, id, n); if (!k) return toast(RadRoom.soulWhy(S, id)); save(); $('#modal').close(); showRadRoom(); toast('Used ' + k + ' × ' + RadRoom.soul(id).name); }
-function rxSkill(i) {
-  const k = RadRoom.skills[i], lv = RadRoom.level(S), n = RadRoom.skillLv(lv, k), fx = (m) => Object.entries(k.fx).map(([key, x]) => `${rxStat(key)} +${rxVal(key, x * m)}`).join(', ');
-  const nextAt = n ? (n < RadRoom.skillMax ? k.at + n * RadRoom.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${rxSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + RadRoom.skillMax : 'Opens at Sunring Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Sunring Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
+const rxO = () => grmOf({ id: 'radiance', title: 'Sunring', R: RadRoom, tab: rxTab, sel: rxSel, pick: id => { rxSel = id; }, show: 'showRadRoom', tv: 'rxTab', sv: 'rxSel', back: 'radBack()', f: { up: 'rxUpgrade', asc: 'rxAscend', wear: 'rxWear', card: 'rxSoul', feed: 'rxFeed', skill: 'rxSkill' }, art: rxArt, icon: rxSkillIcon, stat: rxStat, val: rxVal, dun: 'rad', mid: id => `<div class="grm-ring me"><img src="${rxArt(id)}" alt=""><img class="on" src="${rxHeroSrc()}" alt=""></div>`,
+  hide: [RadRoom.data(S).hide, `rxHide(${!RadRoom.data(S).hide})`], get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('radiance') });
+function showRadRoom() { RadRoom.state(S); grmShow(rxO()); }
+function rxUpgrade() { grmUp(rxO()); }
+function rxAscend(id) { grmAsc(rxO(), id); }
+function rxWear(id) { grmWear(rxO(), id); }
+function rxSoul(id) { grmCard(rxO(), id); }
+function rxFeed(id, n) { grmFeed(rxO(), id, n); }
+function rxSkill(i) { grmSkill(rxO(), i); }
+function rxHide(on) { RadRoom.state(S).hide = !!on; save(); showRadRoom(); }   // on the home screen

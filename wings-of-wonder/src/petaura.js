@@ -141,7 +141,7 @@ if (typeof module !== 'undefined') module.exports = AuraRoom;
 // ---------------------------------------------------------------------------------------------------- PETAURA_UI
 // Screen `auraRoom`: the Spirit Dragon room's look (wg-* / sf-*), title "Lv.N <aura>" / "N-star <aura>", Hide, the lead pet standing
 // in the aura circle, Transform, Privilege; Upgrade (skills, ring spirits, stats ▲, Blessing bar, essence); Looks (SSR / UR).
-let paTab = 'up', paRar = 'SSR', paSel = '', paFrom = 'home';
+let paTab = 'up', paSel = '', paFrom = 'home';
 const PA_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', auraPct: 'Pawlight Bonus' };
 function paStat(k) { return PA_STAT[k] || (typeof WG_STAT !== 'undefined' && WG_STAT[k]) || k; }
 function paVal(k, n) { return k === 'auraPct' ? +n.toFixed(2) + '%' : wgVal(k, n); }
@@ -152,69 +152,13 @@ function paSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('
 function paPetSrc() { const id = WonderGear.petTeam(S)[0] || 'd0'; return artPath(typeof petArtId === 'function' ? petArtId(id) : id); }
 // the shown aura under each home pet (nothing on a save that never opened the room, nothing when hidden)
 function petAuraHome() { const v = AuraRoom.data(S); if (!S.paura || v.hide) return ''; return `<img class="pa-home" src="${paArt(AuraRoom.look(S))}" alt="" aria-hidden="true">`; }
-function showAuraRoom() {
-  AuraRoom.state(S);
-  const lv = AuraRoom.level(S), v = AuraRoom.data(S), all = wgCP(AuraRoom.bonus(S));
-  if (paTab === 'morph' && !AuraRoom.looks.some(m => m.id === paSel && m.rar === paRar)) { const l = AuraRoom.looks.filter(m => m.rar === paRar); paSel = (l.find(m => AuraRoom.stars(S, m.id)) || l[0]).id; }
-  const top = `<div class="wg-top"><button class="wg-back" data-back onclick="auraBack()" aria-label="Back">‹</button><b class="wg-ribbon">Pawlight</b><span class="wg-wal">${uiIcon('gold')}${fmt(S.gold || 0)}</span><span class="wg-wal">${uiIcon('prism')}${fmt(S.scales || 0)}</span></div>`;
-  const m = paTab === 'morph' ? AuraRoom.getLook(paSel) : null, st = m ? AuraRoom.stars(S, m.id) : 0, shown = m ? m.id : AuraRoom.look(S);
-  const title = m ? `${st ? st + '-star ' : ''}${m.name}` : `Lv.${lv} ${AuraRoom.lookName(shown)}`;
-  const starRow = m ? pipRow(st) : '';
-  const worn = AuraRoom.look(S) === shown, owns = shown === AuraRoom.basic.id || AuraRoom.stars(S, shown);
-  const stage = `<div class="wg-stage sf-stage pa-stage"><h2>${title}</h2>${starRow}<b class="wg-cp">⚔ ${fmt(m ? wgCP(AuraRoom.lookStats(m.id, Math.max(1, st))) : all)}</b>
-    <label class="pa-hide"><input type="checkbox" ${v.hide ? 'checked' : ''} onchange="paHide(this.checked)"><span>Hide</span></label>
-    <div class="pa-show"><img class="pa-ring" src="${paArt(shown)}" alt=""><img class="pa-pet" src="${paPetSrc()}" alt=""></div>
-    <div class="wg-side">${owns ? `<button class="wg-tf ${worn ? 'on' : ''}" onclick="paWear('${shown}')">${denPlain}<span>${worn ? 'Shown' : 'Transform'}</span></button>` : ''}<button class="wg-priv ${AuraRoom.privOn(S) ? 'on' : ''}" onclick="${AuraRoom.privOn(S) ? '' : "typeof cuOffers==='function'&&cuOffers('priv')"}">${denPlain}<small>Privilege Bonus</small><b>${AuraRoom.privPct}%</b><em>${AuraRoom.privOn(S) ? 'Active' : 'Go Now'}</em></button></div></div>`;
-  const body = paTab === 'morph' ? paMorphPanel() : paUpPanel(lv, v);
-  $('#main').innerHTML = `<section class="wg-room sf-room pa-room">${top}${stage}${body}
-   <div class="wg-tabs"><button class="${paTab === 'up' ? 'on' : ''}" onclick="paTab='up';showAuraRoom()">${denPlain}Upgrade${AuraRoom.level(S) < AuraRoom.maxLv && AuraRoom.have(S, AuraRoom.ess) || AuraRoom.souls.some(f => !AuraRoom.soulWhy(S, f.id)) ? '<i class="wg-dot"></i>' : ''}</button><button class="${paTab === 'morph' ? 'on' : ''}" onclick="paTab='morph';showAuraRoom()">${denPlain}Looks${AuraRoom.looks.some(x => WonderGear.lookCan(AuraRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button></div>${sfSwitch('aura')}</section>`;
-}
-function paUpPanel(lv, v) {
-  const now = AuraRoom.growth(S, lv), next = lv < AuraRoom.maxLv ? AuraRoom.growth(S, lv + 1) : null, need = AuraRoom.need(lv), pts = v.pts || 0;
-  const skills = AuraRoom.skills.map((k, i) => { const n = AuraRoom.skillLv(lv, k); return `<button class="wg-skb ${n ? '' : 'off'}" onclick="paSkill(${i})" aria-label="${k.name}">${denPlain}${paSkillIcon(i)}<small>Lv.${n || k.at}</small></button>`; }).join('');
-  const souls = AuraRoom.souls.map(f => { const due = !AuraRoom.soulWhy(S, f.id); return `<button class="wg-fe" onclick="paSoul('${f.id}')">${denPlain}${bagIcon(f.id)}<small>Lv.${fmt(AuraRoom.used(S, f.id))}</small>${due ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(AuraRoom.perLv).map(k => `<li><span>${paStat(k)}</span><b>${paVal(k, now[k] || 0)}</b>${next && (next[k] || 0) > (now[k] || 0) ? `<em>▲ ${paVal(k, (next[k] || 0) - (now[k] || 0))}</em>` : ''}</li>`).join('');
-  const p0 = AuraRoom.pct(S, lv), why = AuraRoom.upgradeWhy(S), ess = AuraRoom.have(S, AuraRoom.ess);
-  return `<div class="wg-panel"><div class="wg-row1"><div class="wg-skills">${skills}</div><div class="wg-feathers">${souls}</div></div>
-   <div class="wg-row2"><ul class="wg-stats pa-many">${rows}${p0 ? `<li class="wg-pc"><span>Pawlight Bonus</span><b>+${+p0.toFixed(2)}%</b></li>` : ''}</ul>
-    <div class="wg-lv"><p><b>Lv.${lv}</b><span>${lv >= AuraRoom.maxLv ? 'MAX' : fmt(pts) + '/' + fmt(need)}</span></p><i class="wg-bar"><s style="width:${lv >= AuraRoom.maxLv ? 100 : pts / need * 100}%"></s></i>
-     <div class="wg-up"><button class="wg-ess" onclick="bagOpen('i:${AuraRoom.ess}')">${denPlain}${bagIcon(AuraRoom.ess)}<b>${fmt(ess)}</b></button><button class="wg-gold" ${why ? 'disabled' : ''} onclick="paUpgrade()">${denPlain}Upgrade</button></div>
-     ${why ? whyGet(why, AuraRoom.ess) : `<p class="wg-why ok">Each Pawlight Essence: +${AuraRoom.essPts} Glow Points</p>`}</div></div></div>`;
-}
-function paMorphPanel() {
-  const tabs = `<div class="wg-rar">${['SSR', 'UR'].map(r => `<button class="${paRar === r ? 'on' : ''}" onclick="paRar='${r}';paSel='';showAuraRoom()">${denPlain}${r}${AuraRoom.looks.some(x => x.rar === r && WonderGear.lookCan(AuraRoom, S, x)) ? '<i class="wg-dot"></i>' : ''}</button>`).join('')}</div>`;
-  const m = AuraRoom.getLook(paSel), st = AuraRoom.stars(S, m.id), have = AuraRoom.have(S, m.item), need = AuraRoom.need2(m.id, st);
-  const now = AuraRoom.lookStats(m.id, Math.max(1, st)), up = st && st < AuraRoom.starMax;
-  const cards = AuraRoom.looks.filter(x => x.rar === paRar).map(x => { const s2 = AuraRoom.stars(S, x.id); return `<button class="wg-card sf-card pa-card r-${x.rar.toLowerCase()} ${x.id === m.id ? 'sel' : ''} ${s2 ? '' : 'locked'}" onclick="paSel='${x.id}';showAuraRoom()">${denPlain}<i class="wg-rr">${x.rar}</i>${AuraRoom.look(S) === x.id ? '<i class="wg-used">used</i>' : ''}<img src="${paArt(x.id)}" alt=""><b>${x.name}</b><small>${s2 ? pipBadge(s2) : x.rar === 'SSR' ? 'Aura Sanctum' : 'Star Rites'}</small>${WonderGear.lookCan(AuraRoom, S, x) ? '<i class="wg-dot"></i>' : ''}</button>`; }).join('');
-  const rows = Object.keys(m.stats).map(k => `<li><span>${paStat(k)}</span><b>${st ? paVal(k, now[k]) : '+' + paVal(k, now[k])}</b>${up ? `<em>▲ ${paVal(k, m.stats[k] * AuraRoom.step(m.id, k))}</em>` : ''}</li>`).join('');
-  const why = AuraRoom.ascWhy(S, m.id);
-  return `<div class="wg-panel sd-mp pa-mp">${tabs}<div class="wg-cards">${cards}</div>
-   <div class="wg-row2"><ul class="wg-stats ${Object.keys(m.stats).length > 5 ? 'sd-many' : ''}">${rows}</ul>
-    <div class="wg-lv"><p><b>${st ? st + ' / ' + AuraRoom.starMax + ' ' + pipImg(pipKind(st)) : 'Not activated'}</b></p>
-     ${lookUp(m, st, have, need, why, 'paAscend')}
-     ${m.rar === 'UR' && why && !why.startsWith('All') ? `<button class="sd-go" onclick="go('rites')">${denPlain}Get it: Star Rites ›</button>` : (why ? lookWhy(why, m.item) : `<p class="wg-why ok">${(st ? 'Each star adds its stats once more' : 'Activates it for good: its full stats')}</p>`)}</div></div></div>`;
-}
-function paHide(on) { AuraRoom.state(S).hide = !!on; save(); toast(on ? 'Aura hidden on the home screen' : 'Aura shown under your pets'); }
-function paUpgrade() { const lv0 = AuraRoom.level(S), n = AuraRoom.upgrade(S); if (!n) return toast(AuraRoom.upgradeWhy(S) || 'Nothing to do'); save(); showAuraRoom(); toast(AuraRoom.level(S) > lv0 ? 'Pawlight Lv.' + AuraRoom.level(S) + '!' : '+' + n * AuraRoom.essPts + ' Glow Points'); }
-function paAscend(id) {
-  const st0 = AuraRoom.stars(S, id); if (!AuraRoom.ascend(S, id)) return toast(AuraRoom.ascWhy(S, id));
-  save(); showAuraRoom(); const m = AuraRoom.getLook(id);
-  resultShow({ title: st0 ? 'Star Lit!' : 'Aura Activated!', kicker: m.name, stars: Math.min(3, Math.ceil((st0 + 1) / 3.4)), body: `<div class="wg-res"><img src="${paArt(id)}" alt=""><p>${st0 + 1} / ${AuraRoom.starMax} ${pipImg(pipKind(st0 + 1))} · ⚔ ${fmt(wgCP(AuraRoom.lookStats(id, st0 + 1)))}</p></div>`, buttons: [['Confirm', 'gold', '']], win: true });
-}
-function paWear(id) { if (!AuraRoom.wear(S, id)) return toast('Not activated yet'); save(); showAuraRoom(); toast(AuraRoom.lookName(id) + ' shown'); }
-function paSoul(id) {
-  const f = AuraRoom.soul(id), it = WonderGear.bagItemById[id], have = AuraRoom.have(S, id), left = AuraRoom.soulLeft(S, id), why = AuraRoom.soulWhy(S, id);
-  const gv = Object.entries(f.give).map(([k, n]) => `${paStat(k)} +${paVal(k, n)}`).join(', ') + (f.pct ? `, Pawlight Bonus +${f.pct}%` : '');
-  popup(`<div class="wg-pop"><div class="wg-ph r-${it.rarity}">${bagIcon(id)}<div><b>${f.name}</b><small>In use ${fmt(AuraRoom.used(S, id))}/${fmt(f.cap(AuraRoom.level(S)))}</small></div></div>
-   <p>After use, for good: <b>${gv}</b>. The higher the Pawlight level, the higher the limit.</p><p class="wg-small">In the bag: ${fmt(have)}</p>${getRow(id)}
-   <div class="wg-pb">${[1, 10].map(n => `<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${n})">${denPlain}Use ${n}</button>`).join('')}<button class="wg-gold" ${why ? 'disabled' : ''} onclick="paFeed('${id}',${Math.max(1, Math.min(have, left))})">${denPlain}Use all</button></div>${why ? `<p class="wg-why">${why}</p>` : ''}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
-function paFeed(id, n) { const k = AuraRoom.useSoul(S, id, n); if (!k) return toast(AuraRoom.soulWhy(S, id)); save(); $('#modal').close(); showAuraRoom(); toast('Used ' + k + ' × ' + AuraRoom.soul(id).name); }
-function paSkill(i) {
-  const k = AuraRoom.skills[i], lv = AuraRoom.level(S), n = AuraRoom.skillLv(lv, k), fx = (m) => Object.entries(k.fx).map(([key, x]) => `${paStat(key)} +${paVal(key, x * m)}`).join(', ');
-  const nextAt = n ? (n < AuraRoom.skillMax ? k.at + n * AuraRoom.skillStep : 0) : k.at;
-  popup(`<div class="wg-pop"><div class="wg-ph r-o">${paSkillIcon(i)}<div><b>${k.name}</b><small>${n ? 'Lv.' + n + ' / ' + AuraRoom.skillMax : 'Opens at Pawlight Lv.' + k.at}</small></div></div><p>${k.text}</p>
-   <p>${n ? 'Now: <b>' + fx(n) + '</b>' : 'Lv.1: <b>' + fx(1) + '</b>'}</p>${nextAt ? `<p class="wg-small">Next level at Pawlight Lv.${nextAt}: ${fx(n + 1)}</p>` : '<p class="wg-small">Highest level.</p>'}</div>`);
-  $('#modal').classList.add('bw-pop');
-}
+const paO = () => grmOf({ id: 'aura', title: 'Pawlight', R: AuraRoom, tab: paTab, sel: paSel, pick: id => { paSel = id; }, show: 'showAuraRoom', tv: 'paTab', sv: 'paSel', back: 'auraBack()', f: { up: 'paUpgrade', asc: 'paAscend', wear: 'paWear', card: 'paSoul', feed: 'paFeed', skill: 'paSkill' }, art: paArt, icon: paSkillIcon, stat: paStat, val: paVal, dun: 'aura', mid: id => `<div class="grm-ring"><img src="${paArt(id)}" alt=""><img class="on" src="${paPetSrc()}" alt=""></div>`,
+  hide: [AuraRoom.data(S).hide, `paHide(${!AuraRoom.data(S).hide})`], get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('aura') });
+function showAuraRoom() { AuraRoom.state(S); grmShow(paO()); }
+function paUpgrade() { grmUp(paO()); }
+function paAscend(id) { grmAsc(paO(), id); }
+function paWear(id) { grmWear(paO(), id); }
+function paSoul(id) { grmCard(paO(), id); }
+function paFeed(id, n) { grmFeed(paO(), id, n); }
+function paSkill(i) { grmSkill(paO(), i); }
+function paHide(on) { AuraRoom.state(S).hide = !!on; save(); showAuraRoom(); }   // on the home screen
