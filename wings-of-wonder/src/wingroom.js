@@ -163,7 +163,7 @@ function wgMul(o, n) { const x = {}; for (const k in o) x[k] = o[k] * n; return 
 function wgRiteLooks() {
   return wgMRList().map(w => { const t = w.tier, mul = n => wgMul(w.stats, Math.max(1, Rites.starMul(n))); return { id: w.id, rar: w.rar, name: w.title, st: t, max: w.max, own: t > 0, now: mul(t), next: t < w.max ? t ? wgMul(w.stats, Rites.starMul(t) + Rites.dupStep) : mul(1) : null, rite: `riteLook('wing','${w.id}')` }; });
 }
-const wingO = () => grmOf({ id: 'wings', title: 'Wings', R: WingRoom, tab: wingTab, sel: wingSel, pick: id => { wingSel = id; }, show: 'showWingRoom', tv: 'wingTab', sv: 'wingSel', back: 'wingBack()', f: { up: 'wingUpgrade', asc: 'wingAscend', wear: 'wingWear', card: 'wingFeather', feed: 'wingFeed', skill: 'wingSkill' }, art: id => artPath(id), icon: wgSkillIcon, name: wgName,
+const wingO = () => grmOf({ id: 'wings', solid: true, title: 'Wings', R: WingRoom, tab: wingTab, sel: wingSel, pick: id => { wingSel = id; }, show: 'showWingRoom', tv: 'wingTab', sv: 'wingSel', back: 'wingBack()', f: { up: 'wingUpgrade', asc: 'wingAscend', wear: 'wingWear', card: 'wingFeather', feed: 'wingFeed', skill: 'wingSkill' }, art: id => artPath(id), icon: wgSkillIcon, name: wgName,
   dun: 'wing', cup: 'wings', worn: S.reinaFashion?.wingSkin || '', on: wgWorn(), owns: id => (S.reinaFashion?.wingSkins || []).includes(id), looks: wgRiteLooks(), bar: skinBar('wings') });
 function showWingRoom() { grmShow(wingO()); }
 function wingUpgrade() { grmUp(wingO()); }
