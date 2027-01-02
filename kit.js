@@ -129,8 +129,8 @@ const GRM_RAR = { SR: '#5a9bf0', SSR: '#a45cf0', UR: '#f0a23e', MR: '#ef5a86', S
 const grmNum = (o, k, n) => { const t = o.val(k, n); return /%$/.test(t) || Math.abs(n) < 1e6 ? t : fgShort(Math.round(n)); };
 // name | now | what the next step adds
 function grmRows(o, now, next) {
-  const keys = Object.keys({ ...now, ...next }), rows = keys.map(k => { const a = now?.[k] || 0, b = next?.[k] || 0, up = next && b - a > .004; return [k, a, up ? b - a : 0]; }), some = rows.some(r => r[2]);
-  return `<div class="grm-st${keys.length > 6 ? ' many' : ''}">${rows.filter(r => !some || r[2] && !/^0%?$/.test(grmNum(o, r[0], r[2]))).map(([k, a, g]) => `<p><span>${o.stat(k)}</span><b>${now ? grmNum(o, k, a) : ''}</b><b class="up">${g ? '+' + grmNum(o, k, g) : ''}</b></p>`).join('')}</div>`;
+  const keys = Object.keys({ ...now, ...next }), rows = keys.map(k => { const a = now?.[k] || 0, b = next?.[k] || 0, up = next && b - a > .004; return [k, a, up ? b - a : 0]; }), some = rows.some(r => r[2]), seen = rows.filter(r => !some || r[2] && !/^0%?$/.test(grmNum(o, r[0], r[2])));
+  return `<div class="grm-st${seen.length > 6 ? ' many' : ''}">${seen.map(([k, a, g]) => `<p><span>${o.stat(k)}</span><b>${now ? grmNum(o, k, a) : ''}</b><b class="up">${g ? '+' + grmNum(o, k, g) : ''}</b></p>`).join('')}</div>`;
 }
 const grmBtn = (text, act, mk, off) => `<button class="gml-play${off ? ' off' : ''}" ${mk ? 'data-mk="1"' : ''} onclick="${act}">${denPlain}<b>${text}</b></button>`;
 const grmGo = (cost, btn, side) => `<div class="gml-go frg-go">${cost || '<i></i>'}${btn}${side || '<i></i>'}</div>`;
