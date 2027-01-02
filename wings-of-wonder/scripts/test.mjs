@@ -2135,7 +2135,7 @@ s.scales=0;A.spendStamina(s,t,264);if(A.dealRoll(s,()=>0,t))throw Error('No Racc
  vaultTap('b','g:'+piece);if(!r.state(S).items.find(e=>e.uid===piece).stored)throw Error('Second tap deposits');
  vaultTap('v','g:'+piece);vaultTap('v','g:'+piece);if(r.state(S).items.find(e=>e.uid===piece).stored)throw Error('Withdraw by taps');
  vaultTap('b','i:chest1');vaultShift();if(r.vaultCount(S,'i:chest1')!==1)throw Error('Deposit button');
- openScreen('cityDevour');devourToggle(piece);if(!document.querySelector('#main').innerHTML.includes('Chosen: 1'))throw Error('Devour pick');
+ openScreen('cityDevour');devourToggle(piece);if(!document.querySelector('#main').innerHTML.includes('1 chosen'))throw Error('Devour pick');
  devourFeed();if(r.state(S).items.some(e=>e.uid===piece)||!document.querySelector('#main').innerHTML.includes('Glimmer Maw'))throw Error('Devour room');
 }
 `,context);
