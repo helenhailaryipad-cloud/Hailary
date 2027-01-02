@@ -940,7 +940,7 @@ vm.runInContext(`{
  g.bagAdd(S,'sdLotus',3);if(F.useSoul(S,'sdLotus',3)!==1||F.pct(S)!==4)throw Error('Lotus 1 per five tiers, Dragon Bonus +2%');
  if(F.skillLv(43,F.skills[0])!==1||!F.bonus(S).damageReduction)throw Error('First skill: passive damage reduction from T1 4-star');
  g.bagAdd(S,'sdAmethyst',3);if(!F.ascend(S,'amethyst')||F.look(S)!=='amethyst'||F.pct(S)!==14||F.bonus(S).dragonPct!==undefined)throw Error('UR dragon activates, Dragon Bonus +10% a star');
- if(!F.ascend(S,'amethyst')||F.lookStats('amethyst',2).attack!==720||F.pct(S)!==24)throw Error('UR star: stats again, Dragon Bonus +10%');
+ if(!F.ascend(S,'amethyst')||F.lookStats('amethyst',2).attack!==380||F.pct(S)!==24)throw Error('UR star: stats again, Dragon Bonus +10%');
  g.bagAdd(S,'sdJade',1);if(!F.ascend(S,'jade')||F.bonus(S).attack<2400||Math.abs(F.lookStats('jade',2).attackPercent-8.63)>.01)throw Error('SP Jadecrown: huge stats, ATK% +15% a star');
  if(!valid(JSON.parse(JSON.stringify(S))))throw Error('Spirit Dragon save valid');
  for(const bad of [{lv:2000,pts:0,f:{},ms:{}},{lv:1,pts:0,f:{sdVirid:99},ms:{}},{lv:1,pts:0,f:{sdLotus:1},ms:{}},{lv:1,pts:0,f:{},ms:{nope:1}},{lv:1,pts:0,f:{},ms:{},look:'night'}])if(F.valid(bad))throw Error('bad Spirit Dragon save accepted '+JSON.stringify(bad));

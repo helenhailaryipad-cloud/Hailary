@@ -207,7 +207,7 @@ function grmSkill(o, i) {
 }
 function grmSweep(id) { const d = MatDun.get(id), lv = level(), best = MatDun.best(S, id, lv), all = []; while (best >= 0 && MatDun.left(S, id) > 0) { const r = MatDun.raid(S, id, best, 0, lv); if (!r) break; all.push({ id, ...r }); if (typeof trailTick === 'function') trailTick('matdun'); } if (!all.length) return skinDunGo(id); save(); render(); matSweepShow(all, {}); }
 // the bar of the seven rooms: the open ones and the next one
-const GRM_ORDER = ['wings', 'aura', 'soul', 'radiance', 'holy', 'aegis', 'dragon'];   // in the order in which they open
+const GRM_ORDER = ['wings', 'soul', 'aura', 'holy', 'radiance', 'aegis', 'dragon'];   // in the order in which they open
 function skinBar(here) {
   skinLast = here; const ok = q => typeof Unlocks === 'undefined' || Unlocks.open(S, q.unl);   // every room stands there, a closed one with its lock and level (user, 2027-01-02: she looked for the Starforge and could not find it)
   return GRM_ORDER.map(k => SKIN_ROOMS.find(q => q.k === k)).map(q => { const open = ok(q), on = q.k === here; return `<button class="${on ? 'on' : ''}${open ? '' : ' locked'}"${!on && open && skinTry(() => q.R().due(S), false) ? ' data-mk="1"' : ''} data-own="1" onclick="${on ? '' : q.open.replace(",'home'", '')}">${denPlain}<img src="${artPath(skinTry(q.art, 'hud-skin'))}" alt=""><span>${q.name}</span></button>`; }).join('');
