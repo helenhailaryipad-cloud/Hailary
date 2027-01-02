@@ -502,7 +502,7 @@ function cityDevour(){
  ${satchelNav('Devour')}</section>`;
 }
 
-function satchelNav(here=''){return ` <div class="satchel-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['hud-bag','Bag',"go('cityBag')"],['hud-forge','Gear Crafting',"go('cityCraft')"],['hud-shop','Warehouse',"go('cityVault')"],['comp-bag-maw','Devour',"go('cityDevour')"]].map(([icon,n,action])=>`<button ${n===here?'aria-current="page"':''} onclick="${action}">${artImage(icon,'')}${n.replace('Gear Crafting','Crafting')}</button>`).join('')}</div>`;}
+function satchelNav(here=''){return ` <div class="satchel-nav"><button data-back aria-label="Back to city" onclick="go('home')">‹</button>${[['hud-bag','Bag',"go('cityBag')"],['comp-bag-maw','Devour',"go('cityDevour')"],['hud-shop','Warehouse',"go('cityVault')"],['hud-forge','Gear Crafting',"go('cityCraft')"]].map(([icon,n,action])=>`<button ${n===here?'aria-current="page"':''} onclick="${action}">${artImage(icon,'')}${n.replace('Gear Crafting','Crafting')}</button>`).join('')}</div>`;}
 // ---- Gear Crafting: pieces of one quality make one piece of the next (WonderGear.gearRanks) --------------------------
 let craftRank=3,craftTier=null,craftGroup='Equipment',craftSlot=null,craftInputs=[],craftRoute=0,craftCore=null;
 function craftFilter(rank,tier,group){if(rank!==craftRank)craftRoute=0;craftRank=rank;craftTier=tier;craftGroup=group;craftInputs=[];craftCore=null;cityCraft()}
@@ -1552,7 +1552,7 @@ function cityPet(){petFill();
 
 let companionKey='elf',companionKeyNext='',companionMode='Upgrade',companionPick={};
 const companionForms=['Classic','Moonlight','Sunfire'];
-function companionModes(key){return key==='back'?['Tier-up','Looks','Equip']:['Upgrade','Tier-up','Looks','Equip']}
+function companionModes(key){return key==='back'?['Tier-up','Equip','Looks']:['Upgrade','Looks','Equip','Tier-up']}
 function companionTab(key,mode){
  if(!WonderGear.companionTypes[key])return;
  companionKey=key;
@@ -1790,7 +1790,7 @@ function gpDoors(list){return list.map(([art,name,line,js,id,who])=>{const u=id&
 function challengeCards(){const n=S.exploreCleared||0,w=Gallop.waits(S);return gpDoors([['challenge-bg-'+Challenge.themes[Math.floor(n/9)%Challenge.themes.length].id,'Challenge','Next stage '+(Math.floor(n/9)+1)+'-'+(n%9+1),"go('cityExplore')",'',exploreBosses[n%9]],['gallop-hub','Treasure Gallop',w?(w==='boss'?'The boss waits':'A chest waits'):Gallop.left(S)+' today',"gallopOpen('cityGameplay')",'gallop',stgFoeArt(tglFoeId())]])}
 function cityGameplay(){
  const GP_TAB_ART=['material','challenge','team','arena','contest'];
- const nav=(names,current,state)=>names.map((n,i)=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
+ const nav=(names,current,state)=>(state==='playSection'?[1,3,0,4,2]:names.map((_,i)=>i)).map(i=>[names[i],i]).map(([n,i])=>`<button aria-pressed="${current===i}" onclick="${state}=${i};cityGameplay()">${state==='playSection'?`<img class="gp-tab-ic" src="${artPath('gp-tab-'+GP_TAB_ART[i])}" alt="">`:''}${n}</button>`).join('');
  if(playSection===0){if(matPick==='realms')matPick='mount';$('#main').innerHTML=matDunRoom(`<div class="gfl-bar">${nav(playSections,playSection,'playSection')}</div>`);return}
  if(playSection===3&&typeof ladderRoom==='function'){ladderRoom(`<nav class="spirit-nav">${nav(playSections,playSection,'playSection')}</nav>`);return}
  if([1,2,4].includes(playSection)){$('#main').innerHTML=`<section class="gfl-room gp-all"><div class="gp-doors">${[challengeCards,teamDungeonList,contestList][[1,2,4].indexOf(playSection)]()}</div><button data-back aria-label="Back to city" onclick="go('home')">‹</button><div class="gfl-foot"><div class="gfl-bar">${nav(playSections,playSection,'playSection')}</div></div></section>`;return}
