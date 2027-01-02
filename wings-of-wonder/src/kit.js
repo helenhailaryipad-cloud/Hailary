@@ -135,25 +135,39 @@ function grmRows(o, now, next) {
 const grmBtn = (text, act, mk, off) => `<button class="gml-play${off ? ' off' : ''}" ${mk ? 'data-mk="1"' : ''} onclick="${act}">${denPlain}<b>${text}</b></button>`;
 const grmGo = (cost, btn, side) => `<div class="gml-go frg-go">${cost || '<i></i>'}${btn}${side || '<i></i>'}</div>`;
 const grmCost = (id, have, need) => `<span class="frg-c" role="button" onclick="bagOpen('i:${id}')">${fgCost(bagIcon(id), have, need)}</span>`;
+const grmTile = (pic, em, act, name, o2 = {}) => `<button class="twg-t frg-t ${o2.cls || ''}" style="--rarity:${o2.hue || '#8d7bd0'}" aria-label="${esc(name)}"${o2.mk ? ' data-mk="1"' : ''} onclick="${act}">${denPlain}${pic}${o2.n ? `<b>${o2.n}</b>` : ''}${em ? `<em class="${o2.em || ''}">${em}</em>` : ''}</button>`;
+// the room's own dungeon (a tap sweeps it, else opens it) and its day in the Sky Cup
+function grmDun(dun) {
+  const d = dun && typeof MatDun !== 'undefined' && MatDun.get(dun); if (!d) return [];
+  const shut = level() < d.open[0], n = Math.max(0, MatDun.left(S, d.id)), best = MatDun.best(S, d.id, level()), foe = typeof matRun === 'function' ? stgFoeArt(matRun(d.id, Math.max(0, best)).md.boss) : '';
+  return [grmTile(foe ? foeFace(foe, 'grm-foe') : wico('swords'), shut ? wico('lock') + d.open[0] : n + '/' + MatDun.free, !shut && best >= 0 && n ? `grmSweep('${d.id}')` : `skinDunGo('${d.id}')`, d.name, { mk: !shut && n > 0, hue: '#b06a52', cls: 'grm-d' + (shut ? ' shut' : '') })];
+}
+const grmCupOn = () => typeof RankRush !== 'undefined' && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, 'rush'));
+function grmCup(ess) {
+  const d = grmCupOn() ? RankRush.daysTo(S, ess) : -1; if (d < 0) return [];
+  return [grmTile(wico('cup'), d ? RR_DAYS[(RankRush.day() + d) % 7] : 'Today', `rankRushOpen('rank','${typeof screen !== 'undefined' ? screen : 'home'}')`, 'Sky Cup', { hue: '#d9a441', em: d ? '' : 'ok' })];
+}
+// "Keep for Wed": the flames for this essence wait for its day in the Sky Cup
+function grmKeep(ess) {
+  const d = grmCupOn() ? RankRush.daysTo(S, ess) : -1, held = !!S.rkeep?.[ess];
+  return d > 0 ? `<button class="rk-keep${held ? ' on' : ''}" aria-pressed="${held}" onclick="rushKeepSet('${ess}',${!held})">${denPlain}<i></i><span>Keep for ${RR_DAYS[(RankRush.day() + d) % 7]}</span></button>` : '';
+}
 function grmShow(o) {
   const R = o.R, lv = R.level(S), list = grmLooks(o), up = o.tab !== 'morph', keep = document.querySelector('#main .grm-ls')?.scrollLeft || 0;
   let x = list.find(l => l.id === o.sel); if (!up && !x) { x = list.find(l => l.mk) || list.find(l => l.id === o.worn) || list.find(l => l.st) || list[0]; o.pick(x.id); }
-  const shown = up ? o.on || o.worn : x.id, tile = (pic, em, act, name, o2 = {}) => `<button class="twg-t frg-t ${o2.cls || ''}" style="--rarity:${o2.hue || '#8d7bd0'}" aria-label="${esc(name)}"${o2.mk ? ' data-mk="1"' : ''} onclick="${act}">${denPlain}${pic}${o2.n ? `<b>${o2.n}</b>` : ''}${em ? `<em class="${o2.em || ''}">${em}</em>` : ''}</button>`;
-  const rail = R.skills.map((k, i) => { const n = R.skillLv(lv, k); return tile(o.icon(i), n ? 'Lv.' + n : wico('lock') + o.at(k.at), `${o.f.skill}(${i})`, k.name, { cls: 'grm-k' + (n ? '' : ' shut'), hue: '#6f7fd8' }); });
-  for (const f of o.feeds) { const n = R.have(S, f.id), why = o.why(S, f.id); rail.push(tile(bagIcon(f.id), n ? fgShort(n) : '0', why ? `${o.f.card}('${f.id}')` : `${o.f.feed}('${f.id}',${Math.min(n, o.left(S, f.id))})`, f.name, { mk: !why, hue: bagHue(WonderGear.bagItemById[f.id].rarity), cls: n ? '' : 'none' })); }
-  const d = o.dun && typeof MatDun !== 'undefined' && MatDun.get(o.dun);
-  if (d) { const shut = level() < d.open[0], n = Math.max(0, MatDun.left(S, d.id)), best = MatDun.best(S, d.id, level()), foe = typeof matRun === 'function' ? stgFoeArt(matRun(d.id, Math.max(0, best)).md.boss) : ''; rail.push(tile(foe ? foeFace(foe, 'grm-foe') : wico('swords'), shut ? wico('lock') + d.open[0] : n + '/' + MatDun.free, !shut && best >= 0 && n ? `grmSweep('${d.id}')` : `skinDunGo('${d.id}')`, d.name, { mk: !shut && n > 0, hue: '#b06a52', cls: 'grm-d' + (shut ? ' shut' : '') })); }
-  const cup = o.cup && typeof RankRush !== 'undefined' && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, 'rush')) ? RankRush.themes.findIndex(t => t.id === o.cup) : -1;
-  if (cup >= 0) { const now = RankRush.theme().id === o.cup; rail.push(tile(wico('cup'), now ? 'Today' : RR_DAYS[cup], `rankRushOpen('rank','${typeof screen !== 'undefined' ? screen : 'home'}')`, 'Sky Cup', { hue: '#d9a441', em: now ? 'ok' : '' })); }
+  const shown = up ? o.on || o.worn : x.id;
+  const rail = R.skills.map((k, i) => { const n = R.skillLv(lv, k); return grmTile(o.icon(i), n ? 'Lv.' + n : wico('lock') + o.at(k.at), `${o.f.skill}(${i})`, k.name, { cls: 'grm-k' + (n ? '' : ' shut'), hue: '#6f7fd8' }); });
+  for (const f of o.feeds) { const n = R.have(S, f.id), why = o.why(S, f.id); rail.push(grmTile(bagIcon(f.id), n ? fgShort(n) : '0', why ? `${o.f.card}('${f.id}')` : `${o.f.feed}('${f.id}',${Math.min(n, o.left(S, f.id))})`, f.name, { mk: !why, hue: bagHue(WonderGear.bagItemById[f.id].rarity), cls: n ? '' : 'none' })); }
+  rail.push(...grmDun(o.dun), ...(o.cup ? grmCup(R.ess) : []));
   const tabs = gmlTabs([['Upgrade', `${o.tv}='up';${o.show}()`, up], ['Looks', `${o.tv}='morph';${o.show}()`, !up]]);
   fgRoom({ id: 'grm grm-' + o.id, title: o.title, bg: 'room-forge', back: o.back, rail, mid: `<div class="grm-m">${o.mid(shown)}</div>`, frame: [list.some(l => l.mk) && up ? tabs.replace(`aria-pressed="false"`, 'aria-pressed="false" data-mk="1"') : tabs, ...(up ? grmUpgrade(o, lv) : grmLook(o, x, list))], bar: o.bar });
   const ls = document.querySelector('#main .grm-ls'), on = ls?.querySelector?.('.on'); if (ls) { ls.scrollLeft = keep; if (on && (on.offsetLeft < ls.scrollLeft || on.offsetLeft + on.offsetWidth > ls.scrollLeft + ls.clientWidth)) ls.scrollLeft = on.offsetLeft - ls.clientWidth / 2; }
 }
 function grmUpgrade(o, lv) {
-  const R = o.R, max = lv >= R.maxLv, now = R.growth(S, lv), pts = R.data(S).pts || 0, need = R.need(lv), have = R.have(S, R.ess), rush = typeof RankRush !== 'undefined' ? RankRush.daysTo(S, R.ess) : -1, held = !!S.rkeep?.[R.ess];
+  const R = o.R, max = lv >= R.maxLv, now = R.growth(S, lv), pts = R.data(S).pts || 0, need = R.need(lv), have = R.have(S, R.ess), held = !!S.rkeep?.[R.ess];
   if (max) return [`<h2 class="frg-h">${o.title} <b>${o.lvl(lv)}</b></h2>`, grmRows(o, now), '<p class="frg-why"><span>The highest level there is.</span></p>'];
   if (o.gate) return o.gate(lv);
-  const n = Math.ceil((need - pts) / R.essPts), keep = rush > 0 && (typeof Unlocks === 'undefined' || globalThis.WOW_NO_GATE || Unlocks.open(S, 'rush')) ? `<button class="rk-keep${held ? ' on' : ''}" aria-pressed="${held}" onclick="rushKeepSet('${R.ess}',${!held})">${denPlain}<i></i><span>Keep for ${RR_DAYS[(RankRush.day() + rush) % 7]}</span></button>` : '';
+  const n = Math.ceil((need - pts) / R.essPts), keep = grmKeep(R.ess);
   return [`<h2 class="frg-h">${fgStep(o.title, o.lvl(lv), o.lvl(lv + 1))}</h2>`, grmRows(o, now, o.next ? o.next(lv) : R.growth(S, lv + 1)),
     `<div class="grm-pt"><span><i style="width:${Math.min(100, pts / need * 100)}%"></i></span><em>${fmt(pts)}/${fmt(need)}</em>${keep}</div>`,
     grmGo(grmCost(R.ess, have, n), have ? grmBtn('Upgrade', o.f.up + '()', !held) : grmBtn('Get more', `bagOpen('i:${R.ess}')`), o.more)];
