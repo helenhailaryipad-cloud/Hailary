@@ -23,7 +23,7 @@ const RankRush = {
     { id: 'bow', name: 'Hallowed Weapon Ranking', item: 'hwEssence', art: 'holyweapon-verdant', open: "holyRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['hwVerdant', 2], second: ['hwLily', 1], mats: [['hwSeraph', [3, 2, 1, 1]], ['hwSilver', [4, 3, 2, 1]], ['hwEssence', [25, 15, 10, 5]]] },
     { id: 'mount', name: 'Mount Ranking', item: 'matMount', art: 'forge-fruitDrake', open: "companionKeyNext='mount';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['fruitDrake', 6], second: ['fruitDrake', 3], mats: [['fruitWind', [4, 3, 2, 1]], ['fruitDusk', [4, 3, 2, 1]], ['matMount', [25, 15, 10, 5]]] },
     { id: 'shield', name: 'Shield Ranking', item: 'agEssence', art: 'aegis-sunlion', open: "aegisRoomOpen('up')", k: 1, task: 7, pp: 2000, top: ['agSunlion', 1], second: ['agAbyss', 1], mats: [['agDual', [2, 1, 1, 0]], ['agTome1', [3, 2, 1, 1]], ['agEssence', [25, 15, 10, 5]]] }],
-  // Before a room of the week has opened (Starforge Lv. 500, Wings 100, Hallowed Weapon 700, Aegis 800) its day belongs to one of these
+  // Before a room of the week has opened (see unlocks.js) its day belongs to one of these
   // (2026-12-25: the event opens at Lv. 40, and four days of seven were a race a new hero could not enter). The day keeps its theme (`v.th`).
   early: [
     { id: 'elf', name: 'Elf Ranking', item: 'matElf', art: 'comp-elf-bluebell', open: "companionKeyNext='elf';go('cityCompanion')", k: 1, task: 7, pp: 1600, top: ['charmSun', 6], second: ['charmSun', 3], mats: [['charmDust', [4, 3, 2, 1]], ['charmMist', [4, 3, 2, 1]], ['matElf', [25, 15, 10, 5]]] },

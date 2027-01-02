@@ -199,7 +199,7 @@ for (const key of ASCENT.order) {
   c.ess = P + 'Essence';
   // Ember Heart / Tide Heart had the id of Ember Core / Tide Core: every core in the bag counted as a copy of the look (found 2027-01-01)
   c.looks = c.looks.map(([id, name, rar]) => ({ id, name, rar, item: P + cap(id) + (c.feeds.some(f => f.id === P + cap(id)) ? 'Look' : ''), stats: { ...ASCENT.lookStats[rar] } }));
-  // late rooms open when the hero is already many times stronger than at Sunring (Lv. 600): flat stats x `ASCENT.mul[room]`
+  // late rooms open when the hero is already many times stronger than at Sunring: flat stats x `ASCENT.mul[room]`
   // (2026-12-15, 365-day sim: at Sunring scale Starcrown gave 1.7% of power after 115 days); percent lines unchanged
   const m = ASCENT.mul[key], up = o => { for (const k of ASCENT.flat) if (o[k]) o[k] = Math.round(o[k] * m); };
   up(c.perLv); for (const f of c.feeds) up(f.give); for (const l of c.looks) up(l.stats);
