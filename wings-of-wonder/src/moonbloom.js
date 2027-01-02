@@ -165,140 +165,99 @@ if (typeof Rites !== 'undefined' && Rites.rareBy?.bloom && !Rites.rareBy.bloom.i
 
 
 // ---------------------------------------------------------------------------------------------------- MOONBLOOM_UI
-// Screen `moonRoom`: the terrace painting with six beds (live timers patched every second, no full redraw), a light panel with the
-// seeds, Plant all / Harvest all and one clear hint; the Moon Vase tab; the Moonlit Grove button opens the dungeon.
-let mbTab = 'terrace', mbFrom = 'home', mbTimer = 0, mbBusy = false;
+// Screen `moonRoom` (2027-01-02, kitRoom): the whole terrace as a map, the six beds stand on it. A tap does the thing at once: an empty bed is
+// planted with the chosen seed, a ripe one is gathered, a growing one is chosen (Moon Dew). One low frame: what is next, the seeds, one button.
+// The Vase: one flower big, its stats now and with the next star, all twelve as squares. Timers are patched every second, no full redraw.
+let mbTab = 'terrace', mbFrom = 'home', mbTimer = 0, mbSel = -1, mbSeed = 0, mbFl = -1;
 // bed centres on the painting (% of its width / height) and the bed width (% of the painting width)
 const MB_BEDS = [[34.2, 48.2, 22], [66.4, 47.9, 22], [21.5, 57.5, 26], [80, 57.5, 26], [30.9, 69, 29], [70.3, 69, 29]];
-const MB_STAT = { elementalAttack: 'ELEM. ATK', elementalDefense: 'ELEM. DEF', penetration: 'ARP', health: 'HP', attack: 'ATK', defense: 'DEF', healthPercent: 'HP Bonus', defensePercent: 'DEF Bonus', attackPercent: 'ATK Bonus', penetrationPercent: 'ARP Bonus', finalPercent: 'All Stats Bonus' };
-const MB_PCT = new Set(['healthPercent', 'defensePercent', 'attackPercent', 'penetrationPercent', 'finalPercent']);
-function mbStatLine(o) { return Object.entries(o).map(([k, n]) => `${MB_STAT[k] || k} +${MB_PCT.has(k) ? (+n.toFixed(2)) + '%' : fmt(Math.round(n))}`).join(' · '); }
-function moonbloomOpen(from, tab) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'moonRoom') mbFrom = from || here || 'home'; if (tab) mbTab = tab; go('moonRoom'); }
-function mbBack() { clearInterval(mbTimer); mbTimer = 0; go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo', 'starRoom'].includes(mbFrom) ? mbFrom : 'home'); }
+const MB_HUE = ['#a9b4dc', '#4f9dee', '#eaa53a', '#ee6f9c'];
+function moonbloomOpen(from, tab) { const here = typeof screen !== 'undefined' ? screen : ''; if (here !== 'moonRoom') { mbFrom = from || here || 'home'; mbSel = mbFl = -1; } if (tab) mbTab = tab; go('moonRoom'); }
+function mbBack() { mbStop(); go(['cityBag', 'cityGameplay', 'powerHall', 'guide', 'mustdo', 'starRoom'].includes(mbFrom) ? mbFrom : 'home'); }
+function mbStop() { clearInterval(mbTimer); mbTimer = 0; }
 function mbClock(ms) { const m = Math.ceil(ms / 60e3); if (m >= 60) { const h = Math.floor(m / 60); return h + 'h ' + String(m % 60).padStart(2, '0') + 'm'; } if (ms >= 60e3) return m + 'm'; return Math.max(1, Math.ceil(ms / 1e3)) + 's'; }
-function mbFlowerPic(i, cls = '') { return `<i class="mbl-fl ${cls}" style="background-image:url('${artPath('moonbloom-flowers')}');background-position:${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%"></i>`; }
-function mbStagePic(c, st) { return `<i class="mbl-fl mbl-stg" style="background-image:url('${artPath('moonbloom-stages')}');background-position:${c / 3 * 100}% ${st === 'bud' ? 100 : 0}%"></i>`; }
-function mbStars(n, len = Moonbloom.STAR_MAX) { let h = ''; for (let k = 0; k < len; k++) h += `<i class="${k < n ? 'on' : ''}">★</i>`; return `<span class="mbl-stars">${h}</span>`; }
+function mbFlowerPic(i, cls = '') { return gmlCell('moonbloom-flowers', 4, 3, i, cls); }
+function mbStagePic(c, st) { return gmlCell('moonbloom-stages', 4, 2, c + (st === 'bud' ? 4 : 0)); }
 function mbHeroLv() { return typeof level === 'function' ? level() : Moonbloom.heroLv(S); }
-function mbHint(lv, now) {
-  const r = Moonbloom.ripe(S, now), open = Moonbloom.beds(lv), empty = [...Array(open).keys()].filter(i => !Moonbloom.bed(S, i)).length, seeds = Moonbloom.seeds.reduce((a, x) => a + Moonbloom.have(S, x.id), 0);
-  if (r) return `${r === 1 ? 'A bloom is' : r + ' blooms are'} ripe: tap ${r === 1 ? 'it' : 'them'} to harvest.`;
-  if (empty && seeds) return `Tap an empty bed to plant a Star Seed (${seeds} in the bag).`;
-  if (empty) return 'No Star Seeds: Moonlit Grove gives them every day.';
-  const nx = Moonbloom.nextIn(S, now); return nx ? `Next bloom in <b data-mbn>${mbClock(nx)}</b>. Moon Dew makes it come sooner.` : '';
-}
-function mbBedHtml(i, lv, now) {
-  const [x, y, w] = MB_BEDS[i], open = i < Moonbloom.beds(lv), b = Moonbloom.bed(S, i), st = Moonbloom.stage(b, now), f = b ? Moonbloom.flower(b.f) : null;
-  const pic = !b ? '' : st === 'ripe' ? `<i class="mbl-glow c-${Moonbloom.colours[f.c].id}"></i>${mbFlowerPic(b.f)}` : mbStagePic(f.c, st);
-  const tag = !open ? `${wico('lock')} Lv. ${Moonbloom.BED_LV[i]}` : !b ? '+ Plant' : st === 'ripe' ? 'Ripe!' : mbClock(Moonbloom.left(b, now));
-  return `<button class="mbl-bed ${open ? '' : 'lk'} ${b ? 'g-' + st : 'empty'}" style="left:${x}%;top:${y}%;--w:${w}" onclick="mbBedTap(${i})" aria-label="Bed ${i + 1}">${denPlain}<span class="mbl-plant">${pic}</span><span class="mbl-tag ${st === 'ripe' ? 'ok' : ''}" data-mbt="${i}">${tag}</span></button>`;
+// the seed a tap on an empty bed plants: the chosen one, else the first she has (-1 = none)
+function mbSeedNow() { const has = k => Moonbloom.have(S, Moonbloom.seeds[k].id) > 0; return has(mbSeed) ? mbSeed : Moonbloom.seeds.findIndex((x, k) => has(k)); }
+function mbGrows(i, now) { const b = Moonbloom.bed(S, i); return b && Moonbloom.left(b, now) > 0 ? b : null; }
+function mbBedHtml(i, lv, now, sel) {
+  const [x, y, w] = MB_BEDS[i], open = i < Moonbloom.beds(lv), b = Moonbloom.bed(S, i), st = Moonbloom.stage(b, now), c = b ? Moonbloom.flower(b.f).c : 0;
+  const tag = !open ? wico('lock') + Moonbloom.BED_LV[i] : !b ? 'Plant' : st === 'ripe' ? 'Ripe' : mbClock(Moonbloom.left(b, now));
+  return `<button class="mbm-b${open ? '' : ' shut'}${st === 'ripe' ? ' ripe' : ''}${i === sel ? ' on' : ''}" style="left:${x}%;top:${y}%;width:${w}%" onclick="mbBedTap(${i})" aria-label="Bed ${i + 1}">${denPlain}<span>${!b ? '' : st === 'ripe' ? mbFlowerPic(b.f) : mbStagePic(c, st)}</span><b${b && st !== 'ripe' ? ` data-mbt="${i}"` : ''}>${tag}</b></button>`;
 }
 function showMoonRoom() {
-  Moonbloom.state(S);
-  const now = Date.now(), lv = mbHeroLv(), all = typeof wgCP === 'function' ? wgCP(Moonbloom.bonus(S)) : 0, own = Moonbloom.owned(S);
-  const dew = Moonbloom.have(S, 'mbDew');
-  const top = `<div class="mbl-top"><button class="mbl-back" data-back onclick="mbBack()" aria-label="Back">‹</button><b class="mbl-ribbon">Moonbloom Terrace</b><button class="mbl-wal" onclick="bagOpen('i:mbDew')">${denPlain}<img src="${artPath('forge-mbDew')}" alt="">${fmt(dew)}</button><button class="mbl-help" onclick="mbRules()" aria-label="Rules">${denPlain}?</button></div>`;
-  const keeper = own === Moonbloom.flowers.length ? '<span class="mbl-keeper">✦ Moon Vase Keeper ✦</span>' : '';
-  let body;
-  if (mbTab === 'vase') body = mbVaseHtml();
-  else {
-    const field = `<div class="mbl-stage"><div class="mbl-field" style="background-image:url('${artPath('moonbloom-bg')}')">${MB_BEDS.map((q, i) => mbBedHtml(i, lv, now)).join('')}</div><b class="mbl-cp">⚔ ${fmt(all)}</b><span class="mbl-own">Moon Vase ${own}/${Moonbloom.flowers.length}</span>${keeper}</div>`;
-    const seeds = Moonbloom.seeds.map((x, k) => `<button class="mbl-seed r-${x.rarity}" onclick="mbSeedInfo(${k})">${denPlain}<img src="${artPath('forge-' + x.id)}" alt=""><b>${fmt(Moonbloom.have(S, x.id))}</b><small>${x.h}h</small></button>`).join('');
-    const canPlant = [...Array(Moonbloom.beds(lv)).keys()].some(i => !Moonbloom.bed(S, i)) && Moonbloom.seeds.some(x => Moonbloom.have(S, x.id) > 0), ripe = Moonbloom.ripe(S, now);
-    body = `${field}<div class="mbl-panel"><div class="mbl-seeds">${seeds}<button class="mbl-seed r-p dew" onclick="bagOpen('i:mbDew')">${denPlain}<img src="${artPath('forge-mbDew')}" alt=""><b>${fmt(dew)}</b><small>Dew</small></button></div>
-      <div class="mbl-acts"><button class="mbl-gold" ${canPlant ? '' : 'disabled'} onclick="mbPlantAll()">${denPlain}Plant all</button><button class="mbl-gold" ${ripe ? '' : 'disabled'} onclick="mbHarvestAll()">${denPlain}Harvest all${ripe ? ' · ' + ripe : ''}</button></div>
-      <p class="mbl-hint" data-mbh>${mbHint(lv, now)}</p></div>`;
-  }
-  const bar = `<div class="mbl-bar"><button class="${mbTab === 'terrace' ? 'on' : ''}" onclick="mbTab='terrace';showMoonRoom()">${denPlain}<img src="${artPath('forge-mbSilver')}" alt=""><span>Terrace</span></button><button class="${mbTab === 'vase' ? 'on' : ''}" onclick="mbTab='vase';showMoonRoom()">${denPlain}${mbFlowerPic(9, 'mini')}<span>Moon Vase</span></button><button onclick="mbGrove()">${denPlain}<img src="${artPath('forge-mbDew')}" alt=""><span>Moonlit Grove</span>${typeof MatDun !== 'undefined' && lv >= MatDun.get('moonbloom').open[0] && MatDun.left(S, 'moonbloom') > 0 ? '<em></em>' : ''}</button></div>`;
-  $('#main').innerHTML = `<section class="mbl-room ${mbTab === 'vase' ? 'mbl-v' : ''}" style="--mbl-bg:url('${artPath('moonbloom-bg')}')">${top}${body}${bar}</section>`;
+  const M = Moonbloom; M.state(S); const o = mbTab === 'vase' ? mbVaseO() : mbTerraceO();
+  kitRoom({ id: 'moon', title: 'Moonbloom Terrace', bg: 'moonbloom-bg', back: 'mbBack()', ...o,
+    bar: [[gmlImg('forge-mbSilver'), 'Terrace', "mbTab='terrace';showMoonRoom()", 0, mbTab !== 'vase'], [mbFlowerPic(9), 'Vase', "mbTab='vase';showMoonRoom()", 0, mbTab === 'vase'], kitDun('moonbloom', 'Grove')],
+    steps: [[gmlImg('forge-mbSilver'), 'Plant seeds', 'They grow on the real clock.'], [mbFlowerPic(6), 'Gather blooms', 'Every flower stands in the Vase for good.'], [mbFlowerPic(0), 'Raise the stars', 'The same flower again makes it stronger.']],
+    foot: `All ${M.flowers.length} flowers: ${kitFx(M.ALL_SET)}.` });
   mbTick();
 }
-// every second: patch the bed timers and the hint; redraw only when a bed turns ripe
+function mbTerraceO() {
+  const M = Moonbloom, now = Date.now(), lv = mbHeroLv(), n = M.beds(lv), ripe = M.ripe(S, now), k = mbSeedNow(), grow = [...Array(n).keys()].filter(i => mbGrows(i, now)), empty = [...Array(n).keys()].some(i => !M.bed(S, i));
+  if (!mbGrows(mbSel, now)) mbSel = -1;
+  const sel = mbSel >= 0 ? mbSel : !ripe && !empty ? grow.sort((a, b) => M.left(M.bed(S, a), now) - M.left(M.bed(S, b), now))[0] ?? -1 : -1;
+  let head, go;
+  if (sel >= 0) {
+    const b = M.bed(S, sel), f = M.flower(b.f), need = M.dewToRipe(b, now), have = M.have(S, 'mbDew');
+    head = kitHead(M.colours[f.c].name + ' bloom', `<u data-mbt="${sel}">${mbClock(M.left(b, now))}</u>`);
+    go = kitPay('mbDew', 1, 'Pour dew', `mbDew(${sel},1)`, have > 1 && need > 1 ? gmlSide(bagIcon('mbDew'), need <= have ? 'Ripe ×' + need : 'All ×' + have, `mbDew(${sel},${Math.min(need, have)})`) : '');
+  } else if (ripe) {
+    head = kitHead(ripe === 1 ? 'A bloom is ripe' : ripe + ' blooms are ripe');
+    go = `<div class="gml-go"><i></i><button class="gml-play" data-mk="1" onclick="mbHarvestAll()">${denPlain}<b>Gather</b></button><i></i></div>`;
+  } else {
+    head = k < 0 ? kitHead('No Star Seeds') : kitHead(M.seeds[k].name, M.seeds[k].h + 'h');
+    go = `<div class="gml-go"><i></i><button class="gml-play" ${k < 0 ? '' : 'data-mk="1"'} onclick="${k < 0 ? "bagOpen('i:mbSilver')" : 'mbPlantAll()'}">${denPlain}<b>${k < 0 ? 'Get more' : 'Plant all'}</b></button><i></i></div>`;
+  }
+  const seeds = `<div class="spr-3">${M.seeds.map((x, j) => { const c = M.have(S, x.id); return `<button class="twg-t kit-sq gly-q${j === k && sel < 0 && !ripe ? ' on' : ''}${c ? '' : ' shut'}" style="--rarity:${bagHue(x.rarity)}" aria-label="${x.name}" onclick="mbSeedPick(${j})">${denPlain}${bagIcon(x.id)}<b>${fmt(c)}</b></button>`; }).join('')}</div>`;
+  return { mats: ['mbDew'], wide: kitMap('moonbloom-bg', MB_BEDS.map((q, i) => mbBedHtml(i, lv, now, sel)).join(''), .56), frame: [head, seeds, go] };
+}
+// every second: patch the clocks; redraw only when a bed turns ripe
 function mbTick() {
-  clearInterval(mbTimer);
+  mbStop();
   mbTimer = setInterval(() => {
-    if (typeof screen !== 'undefined' && screen !== 'moonRoom') { clearInterval(mbTimer); mbTimer = 0; return; }
-    if (typeof document === 'undefined' || document.hidden || mbBusy) return;
+    if (typeof screen !== 'undefined' && screen !== 'moonRoom') return mbStop();
+    if (typeof document === 'undefined' || document.hidden) return;
     const now = Date.now();
     for (const el of document.querySelectorAll('[data-mbt]')) {
-      const b = Moonbloom.bed(S, +el.dataset.mbt); if (!b) continue; const l = Moonbloom.left(b, now);
-      if (l <= 0 && !el.classList.contains('ok')) { if (!document.querySelector('#modal')?.open && !document.getElementById('resultCard')) showMoonRoom(); return; }
-      if (l > 0) el.textContent = mbClock(l);
+      const b = Moonbloom.bed(S, +el.dataset.mbt), l = b ? Moonbloom.left(b, now) : 0;
+      if (l <= 0) { if (!document.querySelector('#modal')?.open) showMoonRoom(); return; }
+      const t = mbClock(l); if (el.textContent !== t) el.textContent = t;
     }
-    const n = document.querySelector('[data-mbn]'); if (n) { const x = Moonbloom.nextIn(S, now); if (x) n.textContent = mbClock(x); }
   }, 1000);
 }
-function mbGrove() { clearInterval(mbTimer); mbTimer = 0; if (typeof skinDunGo === 'function') skinDunGo('moonbloom'); else go('cityGameplay'); }
+function mbSeedPick(k) { if (!Moonbloom.have(S, Moonbloom.seeds[k].id)) return bagOpen('i:' + Moonbloom.seeds[k].id); mbSeed = k; mbSel = -1; showMoonRoom(); }
 function mbBedTap(i) {
   const lv = mbHeroLv(), now = Date.now(), b = Moonbloom.bed(S, i);
   if (i >= Moonbloom.beds(lv)) return toast('This bed opens at Lv. ' + Moonbloom.BED_LV[i] + '.');
-  if (!b) return mbSeedPick(i);
-  if (Moonbloom.left(b, now) <= 0) return mbHarvest(i);
-  mbDewPop(i);
+  if (b && Moonbloom.left(b, now) <= 0) return mbTake(() => [Moonbloom.harvest(S, i, now)]);
+  if (b) { mbSel = i; return showMoonRoom(); }
+  const k = mbSeedNow(); if (k < 0) return bagOpen('i:mbSilver');
+  if (Moonbloom.plant(S, i, k, now, lv)) { mbSel = -1; save(); showMoonRoom(); }
 }
-function mbSeedPick(i) {
-  const rows = Moonbloom.seeds.map((x, k) => { const n = Moonbloom.have(S, x.id); return `<li class="r-${x.rarity}"><img src="${artPath('forge-' + x.id)}" alt=""><span><b>${x.name}</b><small>Blooms in ${x.h}h · ${x.what}</small></span><em>×${fmt(n)}</em><button class="mbl-gold" ${n ? '' : 'disabled'} onclick="mbPlant(${i},${k})">${denPlain}Plant</button></li>`; }).join('');
-  popup(`<div class="mbl-pop"><h3>Plant a Star Seed</h3><p class="mbl-small">Bed ${i + 1} · the seed grows on the real clock, even while you are away.</p><ul class="mbl-list">${rows}</ul><p class="mbl-small">Moonlit Grove (Gameplay → Material) gives Silver and Azure seeds every day.</p><div class="mbl-pb"><button class="mbl-soft" onclick="$('#modal').close();mbGrove()">${denPlain}Moonlit Grove</button></div></div>`);
-}
-function mbPlant(i, k) { if (!Moonbloom.plant(S, i, k, Date.now(), mbHeroLv())) return toast(Moonbloom.plantWhy(S, i, k, mbHeroLv())); save(); $('#modal').close(); showMoonRoom(); }
-function mbPlantAll() { const n = Moonbloom.plantAll(S, Date.now(), mbHeroLv()); if (!n) return toast('No empty bed or no seeds.'); save(); showMoonRoom(); }
-function mbDewPop(i) {
-  const now = Date.now(), b = Moonbloom.bed(S, i), f = Moonbloom.flower(b.f), c = Moonbloom.colours[f.c], st = Moonbloom.stage(b, now), have = Moonbloom.have(S, 'mbDew'), need = Moonbloom.dewToRipe(b, now), why = Moonbloom.dewWhy(S, i, now);
-  popup(`<div class="mbl-pop"><div class="mbl-ph">${mbStagePic(f.c, st)}<div><b>A ${c.name.toLowerCase()} bloom is growing</b><small>${Moonbloom.seed(b.s).name} · ${st === 'bud' ? 'bud' : 'sprout'}</small></div></div>
-   <p>Ripe in <b>${mbClock(Moonbloom.left(b, now))}</b>.</p><p class="mbl-small">Each Moon Dew takes 30% of the time left (at least 10 minutes). You have ${fmt(have)} · ${need} make it ripe now.</p>
-   <div class="mbl-pb"><button class="mbl-gold" ${why ? 'disabled' : ''} onclick="mbDew(${i},1)">${denPlain}Use 1 Moon Dew</button><button class="mbl-gold" ${why || have < 1 ? 'disabled' : ''} onclick="mbDew(${i},${need})">${denPlain}Until ripe · ${Math.min(need, have)}</button></div>${why ? `<p class="mbl-why">${why}</p>` : ''}</div>`);
-}
-function mbDew(i, n) { const k = Moonbloom.dew(S, i, n, Date.now()); if (!k) return toast(Moonbloom.dewWhy(S, i)); save(); $('#modal').close(); showMoonRoom(); }
-function mbGainHtml(r) {
-  const f = Moonbloom.flower(r.f), c = Moonbloom.colours[f.c];
-  return `<div class="mbl-win c-${c.id}">${mbFlowerPic(r.f)}<b>${f.name}${r.twin ? ' ×2' : ''}</b><small>${r.isNew ? 'New in the Moon Vase!' : r.s1 > r.s0 ? '★' + r.s1 + ' reached!' : r.dew ? '+' + r.dew + ' Moon Dew (already 10★)' : 'Toward ★' + (r.s1 + 1)}</small>${mbStars(r.s1)}</div>`;
-}
-function mbBloomMoment(rs, then) {
-  const st = document.querySelector('.mbl-room'); if (!st || typeof st.appendChild !== 'function' || typeof document.createElement !== 'function') return then();
-  const el = document.createElement('div'); el.className = 'mbl-bloom'; el.innerHTML = `<i class="mbl-rays"></i>${rs.slice(0, 3).map(r => mbFlowerPic(r.f)).join('')}`;
-  st.appendChild(el); mbBusy = true; setTimeout(() => { el.remove(); mbBusy = false; then(); }, 1100);
-}
-function mbHarvest(i) {
-  const r = Moonbloom.harvest(S, i, Date.now()); if (!r) return; save();
-  if (typeof trailTick === 'function') trailTick('moonbloom');
-  showMoonRoom();
-  const f = Moonbloom.flower(r.f);
-  mbBloomMoment([r], () => resultShow({ title: 'Moonbloom!', kicker: f.name, win: r.isNew || r.s1 > r.s0, body: `<div class="mbl-wins">${mbGainHtml(r)}</div><p class="wr-note">${mbStatLine(Moonbloom.flowerStats(S, r.f))}</p>`, buttons: [['Moon Vase', 'violet', "mbTab='vase';showMoonRoom()"], ['Collect', 'gold', '']] }));
-}
-function mbHarvestAll() {
-  const rs = Moonbloom.harvestAll(S, Date.now()); if (!rs.length) return; save();
+function mbPlantAll() { const k = mbSeedNow(); if (k < 0 || !Moonbloom.plantAll(S, Date.now(), mbHeroLv(), Moonbloom.rng, [k, 0, 1, 2, 3])) return; mbSel = -1; save(); showMoonRoom(); }
+function mbDew(i, n) { if (!Moonbloom.dew(S, i, n, Date.now())) return toast(Moonbloom.dewWhy(S, i)); save(); if (typeof WowAudio !== 'undefined') WowAudio.sfx('tap'); showMoonRoom(); }
+function mbHarvestAll() { mbTake(() => Moonbloom.harvestAll(S, Date.now())); }
+// what was gathered rises over the terrace: the flower, its new star, the power
+function mbTake(act) {
+  const p = stats().power, rs = act().filter(Boolean); if (!rs.length) return;
   if (typeof trailTick === 'function') trailTick('moonbloom', rs.length);
-  showMoonRoom();
-  mbBloomMoment(rs, () => resultShow({ title: 'Moonblooms!', kicker: rs.length + ' harvested', win: rs.some(r => r.isNew || r.s1 > r.s0), body: `<div class="mbl-wins">${rs.map(mbGainHtml).join('')}</div>`, buttons: [['Moon Vase', 'violet', "mbTab='vase';showMoonRoom()"], ['Collect', 'gold', '']] }));
+  save(); const up = Math.round(stats().power - p), seen = {};
+  for (const r of rs) seen[r.f] = { n: (seen[r.f]?.n || 0) + (r.twin ? 2 : 1), isNew: seen[r.f]?.isNew || r.isNew, star: seen[r.f]?.star || r.s1 > r.s0, s: r.s1, dew: (seen[r.f]?.dew || 0) + (r.dew || 0) };
+  kitUps = [...Object.entries(seen).map(([f, r]) => `${mbFlowerPic(+f)}${Moonbloom.flower(+f).name}${r.n > 1 ? ' ×' + r.n : ''}${r.isNew ? ', new' : r.star ? ' ★' + r.s : r.dew ? ', Moon Dew +' + r.dew : ''}`), up > 0 ? 'Power +' + fgShort(up) : ''].filter(Boolean);
+  mbFl = rs[0].f; mbSel = -1; if (typeof WowAudio !== 'undefined') WowAudio.sfx('prism'); showMoonRoom();
 }
-function mbSeedInfo(k) { bagOpen('i:' + Moonbloom.seeds[k].id); }
-function mbVaseHtml() {
-  const all = typeof wgCP === 'function' ? wgCP(Moonbloom.bonus(S)) : 0, own = Moonbloom.owned(S), full = own === Moonbloom.flowers.length;
-  const rows = Moonbloom.colours.map((c, ci) => {
-    const on = Moonbloom.setOn(S, ci), set = on ? Moonbloom.setStats(S, ci) : c.set;
-    const cards = Moonbloom.flowers.map((f, i) => ({ f, i })).filter(x => x.f.c === ci).map(({ f, i }) => {
-      const n = Moonbloom.blooms(S, i), s = Moonbloom.starsOf(n), nx = Moonbloom.toNext(n);
-      return `<button class="mbl-card ${n ? '' : 'no'}" onclick="mbFlowerPop(${i})">${denPlain}${mbFlowerPic(i)}<b>${f.name}</b>${n ? mbStars(s) : '<small>Not bloomed yet</small>'}<small>${n ? (nx ? 'Next ★ ' + nx[0] + '/' + nx[1] : 'Full bloom') : 'Plant ' + c.name.toLowerCase() + ' seeds'}</small></button>`;
-    }).join('');
-    return `<div class="mbl-row c-${c.id}"><p class="mbl-rh"><b>${c.name}</b><span class="${on ? 'on' : ''}">${on ? '✓ ' : ''}Set: ${mbStatLine(set)}${on ? '' : ' (all 3 kinds)'}</span></p><div class="mbl-cards">${cards}</div></div>`;
-  }).join('');
-  return `<div class="mbl-vase"><div class="mbl-vh"><b>Moon Vase</b><span>${own}/${Moonbloom.flowers.length} flowers · ⚔ ${fmt(all)}</span></div>
-    <p class="mbl-small">Every flower adds its stats for good; every star adds them again. A colour set lights up when all three of its kinds have bloomed and grows +${Moonbloom.SET_STEP}% for each star of its lowest kind.</p>
-    ${rows}<p class="mbl-all ${full ? 'on' : ''}">${full ? '✦ Moon Vase Keeper: ' : 'All 12 flowers: '}${mbStatLine(Moonbloom.ALL_SET)}</p></div>`;
+function mbVaseO() {
+  const M = Moonbloom; if (mbFl < 0) mbFl = Math.max(0, M.flowers.findIndex((f, i) => M.blooms(S, i) > 0));
+  const i = mbFl, f = M.flower(i), c = M.colours[f.c], n = M.blooms(S, i), s = M.starsOf(n), nx = M.toNext(n), now = M.flowerStats(S, i), plus = Object.fromEntries(Object.entries(f.give).map(([k, x]) => [k, (now[k] || 0) + x]));
+  const zero = Object.fromEntries(Object.keys(f.give).map(k => [k, 0])), mine = M.flowers.filter((q, j) => q.c === f.c && M.blooms(S, j) > 0).length, on = mine === 3, own = M.owned(S), set = on ? M.setStats(S, f.c) : c.set;
+  const from = M.seeds.filter(x => x.odds[f.c] >= 20).map(x => x.name.split(' ')[0]).join(', ');
+  const tiles = M.flowers.map((q, j) => { const m = M.blooms(S, j), t = M.starsOf(m); return `<button class="twg-t kit-sq gly-q${j === i ? ' on' : ''}${m ? '' : ' shut'}" style="--rarity:${MB_HUE[q.c]}" aria-label="${q.name}" onclick="mbFlowerPick(${j})">${denPlain}${mbFlowerPic(j)}${t ? `<b>${pipBadge(t)}</b>` : ''}</button>`; }).join('');
+  return { cls: 'vase', pic: mbFlowerPic(i, 'mbm-big'),
+    frame: [kitHead(f.name), s ? pipRow(s) : '', n && !nx ? kitStats(now) : kitStats(n ? now : zero, plus),
+      n ? (nx ? kitLine(mbFlowerPic(i), 'Next star', nx[0], nx[1]) : '') : gmlLine(`From ${from} seeds`),
+      `<div class="mbm-g">${tiles}</div>`, `<p class="mbm-s"><span class="${on ? 'ok' : ''}">${c.name} ${mine}/3 <b>${kitFx(set)}</b></span><span class="${own === M.flowers.length ? 'ok' : ''}">All ${own}/${M.flowers.length} <b>${kitFx(M.ALL_SET)}</b></span></p>`] };
 }
-function mbFlowerPop(i) {
-  const f = Moonbloom.flower(i), c = Moonbloom.colours[f.c], n = Moonbloom.blooms(S, i), s = Moonbloom.starsOf(n), nx = Moonbloom.toNext(n);
-  const now = Moonbloom.flowerStats(S, i), per = mbStatLine(f.give);
-  popup(`<div class="mbl-pop"><div class="mbl-ph big c-${c.id}">${mbFlowerPic(i)}<div><b>${f.name}</b><small>${c.name} flower · ${n ? s + '★ · ' + n + ' bloom' + (n > 1 ? 's' : '') : 'not bloomed yet'}</small>${mbStars(s)}</div></div>
-   <p>${n ? 'Now, for good: <b>' + mbStatLine(now) + '</b>' : 'First bloom gives: <b>' + per + '</b>'}</p>
-   <p class="mbl-small">${n ? (nx ? `Next star: ${nx[0]}/${nx[1]} blooms · adds ${per} again.` : 'Full bloom: all ten stars.') : `Comes from ${c.name.toLowerCase()} blooms: ${Moonbloom.seeds.filter(x => x.odds[f.c] >= 20).map(x => x.name).join(', ') || 'Golden and Prism Star Seeds'}.`}</p></div>`);
-}
-function mbRules() {
-  const fl = i => `<span style="display:block;width:62px;height:62px;background:url('${artPath('moonbloom-flowers')}') ${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 2 * 100}%/400% 300% no-repeat"></span>`;
-  howPop('Moonbloom Terrace', [
-    [howPic('forge-mbSilver'), 'Plant Star Seeds', 'They grow on the real clock.'],
-    [fl(6), 'Harvest blooms', 'Each flower joins the Moon Vase.'],
-    [fl(0) + fl(9), 'Raise the stars', 'More blooms raise its stars to 10.']],
-    'Moon Dew ripens a bed sooner · Moonlit Grove gives seeds.',
-    Moonbloom.seeds.map(x => [x.name.split(' ')[0], x.h + 'h']));
-}
+function mbFlowerPick(i) { mbFl = i; showMoonRoom(); }

@@ -29775,6 +29775,69 @@ html body #stage#stage#stage#stage #main#main#main#main .wing-bar button>.ul-chi
 html body #stage#stage#stage#stage #main#main#main#main#main#main#main#main .gml-frg.grm:not(.cmp) .wing-bar button:not([data-back]){letter-spacing:-.055em!important}
 }
 /* end of the spirit rooms */
+/* MOONBLOOM TERRACE, WISHWELL (2027-01-02): .spr-moon (kitRoom, the beds stand on the map), .gml-wel (gmLobby) */
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b{min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;border-radius:0!important;position:absolute!important;aspect-ratio:1/1.16!important;transform:translate(-50%,-76%)!important;z-index:3!important;pointer-events:auto!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b>svg{display:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b>span{position:absolute!important;left:24%!important;right:24%!important;bottom:22%!important;aspect-ratio:1!important;display:block!important;z-index:1!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b .gm-s{width:100%!important;height:100%!important;margin:0!important;display:block!important;background-repeat:no-repeat!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px #2c1d5577)!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.ripe>span{left:10%!important;right:10%!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.ripe .gm-s{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #fff6c4)!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b>b{position:absolute!important;left:50%!important;bottom:-2%!important;transform:translateX(-50%)!important;font:800 max(15px,calc(var(--u)*2.1))/1 WonderRound,Arial!important;color:#fff8e2!important;-webkit-text-fill-color:#fff8e2!important;text-shadow:-1.5px 0 #4a2f63,1.5px 0 #4a2f63,0 -1.5px #4a2f63,0 1.5px #4a2f63,0 2px 5px #2c1d5599!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;gap:4px!important;z-index:2!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b>b w-i{width:20px!important;height:20px!important;margin:0!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.ripe>b{color:#ffe27a!important;-webkit-text-fill-color:#ffe27a!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.shut>b{color:#dcd6f2!important;-webkit-text-fill-color:#dcd6f2!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.on>b{color:#9fe9ff!important;-webkit-text-fill-color:#9fe9ff!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b.on .gm-s{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #9fe9ff)!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .skp-nm u{text-decoration:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up{display:flex!important;align-items:center!important;gap:6px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up .gm-s{width:max(38px,calc(var(--u)*6))!important;height:max(38px,calc(var(--u)*6))!important;margin:0!important;background-repeat:no-repeat!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(1){top:72%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(2){top:61%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(3){top:50%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(4){top:39%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(5){top:28%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(6){top:17%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .spr-up:nth-last-of-type(7){top:6%!important;animation-duration:3.2s!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml.spr-moon{background-position:50% 20%!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .mbm-big{position:absolute!important;left:50%!important;bottom:2%!important;height:88%!important;width:auto!important;aspect-ratio:1!important;margin:0!important;transform:translateX(-50%)!important;background-repeat:no-repeat!important;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 20px #fffb)!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-g{--tw:max(40px,calc(var(--u)*6));display:grid!important;grid-template-columns:repeat(6,var(--tw))!important;gap:8px!important;justify-content:center!important;flex:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-g .kit-sq>b .wpip{width:15px!important;height:15px!important;margin:0 0 0 1px!important;vertical-align:-2px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-s{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:4px 26px!important;margin:0!important;font:700 max(14px,calc(var(--u)*1.7))/1.15 Arial!important;color:#8a6236!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-s b{font-weight:800!important;color:#5a3206!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-s .ok,html body #stage#stage#stage#stage #main#main#main#main .mbm-s .ok b{color:#1f7a2e!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .wg-stars{margin:0!important;justify-content:center!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-wel{background-position:50% 19%!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-s{flex:1 1 0!important;min-height:0!important;width:100%!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs{--tw:max(54px,calc(var(--u)*9.4));display:flex!important;justify-content:center!important;gap:max(8px,calc(var(--u)*2))!important;width:100%!important;flex:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs:has(>:nth-child(5)){--tw:max(44px,calc(var(--u)*7.6));gap:max(7px,calc(var(--u)*1.5))!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g{display:grid!important;justify-items:center!important;gap:5px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g .kit-sq{width:var(--tw)!important;height:var(--tw)!important;min-width:0!important;min-height:0!important;flex:none!important;aspect-ratio:1!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g .kit-sq>:is(i,img,span):not(.mk){width:84%!important;height:84%!important;margin:0!important;object-fit:contain!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g>b{font:800 max(16px,calc(var(--u)*2))/1 WonderRound,Arial!important;color:#6b4614!important;white-space:nowrap!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g.ready>b,html body #stage#stage#stage#stage #main#main#main#main .wel-g.got>b{color:#1f7a2e!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g.ready .kit-sq{box-shadow:0 0 0 3px #fff6d0,0 0 0 5px #b5761a,0 0 16px 4px #ffd34e!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-g.got .kit-sq>:not(b,.mk){opacity:.5!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml-wel .ww-coin{width:100%!important;height:auto!important;position:static!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml-wel .gml-w .ww-coin{width:26px!important;height:26px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml-wel .wing-bar .rt-ico,html body #stage#stage#stage#stage #main#main#main#main .gml-wel .wing-bar button>i>i{width:100%!important;height:100%!important;margin:0!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-g .kit-sq.shut>:not(b,svg){filter:none!important;opacity:.5!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml-wel .gml-f{height:auto!important;min-height:0!important;}
+@media (max-width:560px){html body #stage#stage#stage#stage #main#main#main#main .gml-wel .gml-top>.gml-w:nth-of-type(1){display:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs{--tw:64px;gap:10px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs:has(>:nth-child(5)){--tw:52px;gap:8px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-g{--tw:42px;gap:6px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-s{gap:3px 14px!important;}
+}
+@media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage #main#main#main#main .mbm-g{--tw:36px;gap:5px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-b>b{font-size:13px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .mbm-s{font-size:13px!important;gap:2px 14px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .spr-moon .wg-stars{display:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs{--tw:58px;gap:12px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .wel-gs:has(>:nth-child(5)){--tw:50px;gap:10px!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml-wel .gml-top>.gml-w{display:none!important;}
+html body #stage#stage#stage#stage #main#main#main#main .gml.gml-wel{background-position:0 38%!important;}
+}
+/* end of moonbloom, wishwell */
 /* A LYING PHONE, ALL OTHER ROOMS (2027-01-01): the scene at the left, the golden frame at the right, one low bar */
 @media (max-height:500px) and (min-aspect-ratio:11/10){html body #stage#stage#stage#stage#stage:has(:is(.wg-room,.comp-room,.fx-room,.reina-sheet,.satchel:not(.cht),.den,.mu-room,.tq-room,.gq-room,.zc-room,.rbw-room,.cat-room,.sl-room,.ssv-room,.mbl-room,.tt-room,.gd2-room,.rc-room,.av-room,.gr-room,.pc-room,.rr-room,.lr-room,.al-room,.qj-room,.sch-room,.ph-room,.sup-room,.pt-room,.gl-room,.ww-room,.bw-room,.bl-room)){width:100%!important;max-width:none!important}html body #stage#stage#stage#stage#stage#stage#stage#stage #main#main#main#main#main#main#main#main#main#main :is(.wg-room,.comp-room,.fx-room,.reina-sheet,.satchel:not(.cht),.den,.mu-room,.tq-room,.gq-room,.zc-room,.rbw-room,.cat-room,.sl-room,.ssv-room,.mbl-room,.tt-room,.gd2-room,.rc-room,.av-room,.gr-room,.pc-room,.rr-room,.lr-room,.al-room,.qj-room,.sch-room,.ph-room,.sup-room,.pt-room,.gl-room,.ww-room,.bw-room,.bl-room){display:block!important;position:relative!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important;margin:0!important;overflow:hidden!important}
 html body #stage#stage#stage#stage#stage#stage#stage#stage #main#main#main#main#main#main#main#main#main#main :is(.wg-room,.comp-room,.fx-room,.reina-sheet,.satchel:not(.cht),.den,.mu-room,.tq-room,.gq-room,.zc-room,.rbw-room,.cat-room,.sl-room,.ssv-room,.mbl-room,.tt-room,.gd2-room,.rc-room,.av-room,.gr-room,.pc-room,.rr-room,.lr-room,.al-room,.qj-room,.sch-room,.ph-room,.sup-room,.pt-room,.gl-room,.ww-room,.bw-room,.bl-room)>.wing-bar{--h:74px !important;position:absolute!important;left:calc(50% - min(33%,290px))!important;right:auto!important;top:auto!important;translate:none!important;transform:none!important;bottom:2px!important;width:min(66%,580px)!important;height:74px!important;min-height:0!important;margin:0!important;padding:0 46px!important;z-index:6!important}

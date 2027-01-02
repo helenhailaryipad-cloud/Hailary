@@ -1074,9 +1074,10 @@ vm.runInContext(`{
  if(p.mat!=='mbSilver'||p.n!==2||!p.more||p.more.mbDew!==4||!p.more.mbAzure||!p.more.mbPrism)throw Error('Moonlit Grove pays seeds and Moon Dew');
  if(!D.drops('moonbloom',3).some(x=>x[0]==='mbGolden')||D.drops('moonbloom',0).some(x=>x[0]==='mbPrism'))throw Error('Drops list');
  S.moonbloom.b=[null,null,null,null,null,null];g.bagAdd(S,'mbAzure',2);if(M.plantAll(S,t0,560,z)!==3||M.bed(S,0).s!==0)throw Error('Plant all: shortest seeds first');
- moonbloomOpen('home');if(!$('#main').innerHTML.includes('mbl-room')||!$('#main').innerHTML.includes('Moonlit Grove'))throw Error('Room opens');
- mbBedTap(0);$('#modal').close();S.moonbloom.b[0]=null;mbBedTap(0);if(!$('#modalBody').innerHTML.includes('Plant a Star Seed'))throw Error('Seed picker');$('#modal').close();
- mbTab='vase';showMoonRoom();if(!$('#main').innerHTML.includes('mbl-vase'))throw Error('Moon Vase tab');mbFlowerPop(4);$('#modal').close();mbRules();$('#modal').close();mbTab='terrace';
+ moonbloomOpen('home');if(!$('#main').innerHTML.includes('spr-moon')||($('#main').innerHTML.match(/class="mbm-b/g)||[]).length!==6||!$('#main').innerHTML.includes("skinDunGo('moonbloom')"))throw Error('Room opens');
+ S.moonbloom.b[0]={s:0,f:0,at:Date.now(),d:0};mbBedTap(0);if(!$('#main').innerHTML.includes('Pour dew'))throw Error('A growing bed asks for dew');S.moonbloom.b[0]=null;g.bagAdd(S,'mbSilver',1);mbBedTap(0);if(!S.moonbloom.b[0])throw Error('A tap plants at once');S.moonbloom.b[0].at=Date.now()-99*3600e3;mbBedTap(0);if(S.moonbloom.b[0])throw Error('A tap gathers a ripe bloom');
+ mbTab='vase';showMoonRoom();if(!$('#main').innerHTML.includes('mbm-g'))throw Error('Moon Vase tab');mbFlowerPick(4);if(!$('#main').innerHTML.includes('Skyglass Iris'))throw Error('Flower shown');gmlRules();$('#modal').close();mbTab='terrace';
+ for(const tab of ['goals','tasks']){wellTab=tab;go('wishwell');if(!$('#main').innerHTML.includes('gml-wel')||!$('#main').innerHTML.includes('wel-gs'))throw Error('Wishwell page '+tab)}wellTab='goals';
  bagOpen('i:mbSilver');if(!$('#modalBody').innerHTML.includes('moonbloomOpen'))throw Error('Bag card opens the room');$('#modal').close();
  if(!hallEntries().some(e=>e.name==='Moonbloom Terrace'))throw Error('Upgrade Hall card');
  clearInterval(mbTimer);

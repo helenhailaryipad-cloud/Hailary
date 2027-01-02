@@ -106,54 +106,47 @@ const Wishwell = {
 if (typeof module !== 'undefined') module.exports = { Wishwell };
 
 // WISHWELL_UI
+// Screen `wishwell` (2027-01-02, gmLobby): the fox at the well on top, ONE golden frame with the pull goals (or the tasks of the day) as rows,
+// one painted button, the golden bar Goals | Tasks | Fox | Rules. A taken gift = a green tick, no window, no message.
 let wellTab = 'goals', wellTimer = 0;
 function wellCoin(cls = '') { return `<img class="ww-coin ${cls}" src="${artPath('wishwell-coin')}" alt="Wish Coin">`; }
 function wellStop() { clearInterval(wellTimer); wellTimer = 0; }
-function wellTick() { if (screen !== 'wishwell') return wellStop(); const t = document.querySelectorAll('[data-ww-clock]'); const ms = Rites.ends(Rites.period()) - Date.now(); t.forEach(el => { el.textContent = riteClock(ms); }); }
+function wellTick() { if (screen !== 'wishwell') return wellStop(); if (!Rites.ends) return; const ms = Rites.ends(Rites.period()) - Date.now(); document.querySelectorAll('[data-ww-clock]').forEach(el => { el.textContent = riteClock(ms); }); }
 function wellGo(tab) { if (tab === 'shop') return storeOpen('wish'); wellTab = tab; showWishwell(); }
+// one gift as an enamel square with its step under it: ready = golden light, a tap takes it
+function wellGift(pic, n, hue, name, step, st, act, why) {
+  return `<div class="wel-g${st === 'ready' ? ' ready' : st === 'got' ? ' got' : ''}">${kitSq(pic, n, hue, name, st === 'ready' ? act : st === 'got' ? '' : kitOff(why)).replace('<button ', st === 'ready' ? '<button data-mk="1" ' : '<button ')}<b>${st === 'got' ? '✓' : step}</b></div>`;
+}
 function showWishwell() {
-  const r = Rites.state(S), v = Wishwell.state(S), p = r.ev.period, rite = Rites.rite(p), next = Rites.rite(p + 1);
-  const due = Wishwell.due(S), last = Wishwell.goals[Wishwell.goals.length - 1].at, round = ((p % 4) + 4) % 4 + 1;
+  const r = Rites.state(S), v = Wishwell.state(S), p = r.ev.period, rite = Rites.rite(p), next = Rites.rite(p + 1), due = Wishwell.due(S);
   save(); bagArtVars?.();
-  const wallet = `<div class="ww-wallet"><span onclick="go('rites')">${riteTicket(rite)}<b>${fmt(Rites.tickets(S, rite.id))}</b><i class="ww-plus">+</i></span><span>${riteTicket(next)}<b>${fmt(Rites.tickets(S, next.id))}</b></span><span onclick="wellGo('shop')">${wellCoin()}<b>${fmt(v.coins)}</b><i class="ww-plus">+</i></span></div>`;
-  let body = '';
-  if (wellTab === 'goals') {
-    const rows = Wishwell.goals.map(m => {
-      const st = Wishwell.goalState(S, m.at), pct = Math.min(100, r.ev.pulls / m.at * 100);
-      // One tile with the whole prize: tickets of the NEXT rite.
-      const tile = `<span class="ww-tile tk" style="--tk:${next.hue}" title="${next.ticket}">${riteTicket(next)}<b>×${fmt(m.n)}</b></span><span class="ww-tname">${next.ticket}<small>for ${next.name}</small></span>`;
-      return `<div class="ww-row ${st === 'got' ? 'got' : ''}"><p>Pull ${m.at} times in ${rite.name} <em>(${fmt(r.ev.pulls)}/${m.at})</em></p><div class="ww-rbody"><div class="ww-tiles">${tile}</div>${st === 'got' ? '<i class="ww-stamp">Claimed</i>' : st === 'ready' ? `<button class="ww-gold" onclick="wellGoal(${m.at})">${denPlain}Claim</button>` : `<span class="ww-gocol"><span class="ww-bar"><u style="width:${pct}%"></u></span><button class="ww-go" onclick="go('rites')">${denPlain}Go</button></span>`}</div></div>`;
-    }).join('');
-    const left = Wishwell.leftover(S).reduce((a, m) => a + m.n, 0);
-    body = `<div class="ww-claim"><p>Claim countdown <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p><p class="ww-big">${riteTicket(next)}<b>×${fmt(due - left)}</b>${left ? ` ${riteTicket(rite)}<b>×${fmt(left)}</b>` : ''}</p>${due ? `<button class="ww-gold" onclick="wellClaim()">${denPlain}Claim all</button>` : ''}</div>
-      <div class="ww-board"><div class="ww-list">${rows}</div><p class="ww-foot">Current round ${round}/4 · time remaining <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b></p></div>`;
+  const can = t => !v.done.includes(t.id) && Wishwell.progress(S, t) >= t.goal, tasks = Wishwell.tasks.filter(can).length;
+  let gifts, ready, line;
+  if (wellTab === 'tasks') {
+    ready = tasks; const top = Wishwell.tasks[Wishwell.tasks.length - 1].goal;
+    gifts = Wishwell.tasks.map(t => wellGift(wellCoin(), t.coins, '#eab54a', t.name, t.kind === 'free' ? 'Free' : t.goal, v.done.includes(t.id) ? 'got' : can(t) ? 'ready' : '', `wellTask('${t.id}')`, t.name));
+    line = kitLine(riteTicket(rite), 'Pulls today', Math.min(top, v.dayPulls), top);
   } else {
-    body = `<div class="ww-board tasks"><p class="ww-head">Daily tasks · reset at 00:00 UTC</p><div class="ww-list">${Wishwell.tasks.map(t => {
-      const have = Math.min(t.goal, Wishwell.progress(S, t)), done = v.done.includes(t.id), ready = !done && have >= t.goal;
-      return `<div class="ww-task"><div><b>${t.name}</b><span class="ww-bar"><u style="width:${have / t.goal * 100}%"></u></span><small>${have}/${t.goal}</small></div><span class="ww-tile">${wellCoin()}<b>${t.coins}</b></span>${done ? '<i class="ww-stamp">Claimed</i>' : `<button class="${ready ? 'ww-gold' : 'ww-go'}" onclick="${ready ? `wellTask('${t.id}')` : "go('rites')"}">${denPlain}${ready ? 'Claim' : 'Go'}</button>`}</div>`;
-    }).join('')}</div></div>`;
+    const left = Wishwell.leftover(S).reduce((a, m) => a + m.n, 0), st = Wishwell.goals.map(m => Wishwell.goalState(S, m.at)), top = (Wishwell.goals.find(m => r.ev.pulls < m.at) || Wishwell.goals[Wishwell.goals.length - 1]).at;
+    ready = st.filter(x => x === 'ready').length + (left ? 1 : 0);
+    gifts = Wishwell.goals.map((m, i) => wellGift(riteTicket(next), m.n, next.hue, next.ticket, m.at, st[i], `wellGoal(${m.at})`, `At ${m.at} pulls in ${rite.name}. You have ${r.ev.pulls}.`));
+    if (left) gifts.unshift(wellGift(riteTicket(rite), left, rite.hue, rite.ticket, 'Last rite', 'ready', 'wellLeft()'));
+    line = kitLine(riteTicket(rite), 'Pulls', r.ev.pulls, top);
   }
-  const tabs = [['goals', 'Goals'], ['shop', 'Fox’s Wishes'], ['tasks', 'Tasks']];
-  $('#main').innerHTML = `<section class="ww-room ww-${wellTab}" style="--ww-bg:url('${artPath('wishwell-bg')}')">
-    <div class="ww-top"><button class="ww-help" onclick="wellRules()">${denPlain}?</button>${wallet}</div>
-    <h1 class="ww-title"><span>Wishwell</span></h1>
-    ${wellTab === 'goals' ? `<button class="ww-orb ${due ? 'due' : ''}" onclick="wellClaim()">${denPlain}<b>${Math.round(Math.min(1, r.ev.pulls / last) * 100)}%</b><small>${due ? 'Tap to claim' : 'goals'}</small></button>` : ''}
-    ${body}
-    <div class="ww-nav"><button class="ww-back" data-back onclick="go('home')" aria-label="Back">‹</button>${tabs.map(([id, n], i) => `<button class="${wellTab === id ? 'on' : ''}" onclick="wellGo('${id}')">${denPlain}<i class="ww-nico n${i}">${i === 0 ? riteTicket(next) : i === 1 ? wellCoin() : '✓'}</i><span>${n}</span>${id === 'tasks' && Wishwell.tasks.some(t => !v.done.includes(t.id) && Wishwell.progress(S, t) >= t.goal) || id === 'goals' && due ? '<em></em>' : ''}</button>`).join('')}</div>
-  </section>`;
+  const all = wellTab === 'tasks' ? 'wellTasksAll()' : 'wellClaim()';
+  gmLobby({ id: 'wel twg gml-side gml-fit', title: 'Wishwell', rib: 1, bg: 'wishwell-bg', back: "go('home')",
+    top: [[riteTicket(rite), fgBank(Rites.tickets(S, rite.id)), "go('rites')"], [riteTicket(next), fgBank(Rites.tickets(S, next.id))], [wellCoin(), fgBank(v.coins), "wellGo('shop')"]],
+    pic: '<div class="wel-s"></div>',
+    frame: [`<h2 class="skp-nm">${wellTab === 'tasks' ? 'Today' : `Tickets for ${next.name}`}</h2>`, gmlLine(wellTab === 'tasks' ? 'Wish Coins for every pull of the day' : `Pull in ${rite.name}, <b data-ww-clock>${riteClock(Rites.ends(p) - Date.now())}</b> left`),
+      line, `<div class="wel-gs">${gifts.join('')}</div>`, ready > 1 ? `<div class="gml-go"><i></i><button class="gml-play" data-mk="1" onclick="${all}">${denPlain}<b>Take all</b></button><i></i></div>` : gmlPlay('Star Rites', "go('rites')")],
+    bar: [[riteTicket(next), 'Goals', "wellGo('goals')", due > 0, wellTab !== 'tasks'], ['quest', 'Tasks', "wellGo('tasks')", tasks > 0, wellTab === 'tasks'], [wellCoin(), 'Fox', "wellGo('shop')"]],
+    steps: [[riteTicket(rite), 'Pull in Star Rites', 'The goals pay tickets of the next rite.'], [riteTicket(next), 'Take them here', 'What you forget waits for the next rite.'], [wellCoin(), 'Wish Coins', 'One a pull, for the Fox’s Wishes.']],
+    foot: `Goals at ${Wishwell.goals.map(m => m.at).join(' / ')} pulls.` });
   wellStop(); wellTimer = setInterval(wellTick, 30000);
 }
-function wellClaim() {
-  const r = Wishwell.claimAll(S), p = Rites.period(); if (!r.next && !r.cur) { toast('Pull in ' + Rites.rite(p).name + ' to reach the goals'); return; }
-  save(); toast([r.next && fmt(r.next) + ' ' + Rites.rite(p + 1).ticket, r.cur && fmt(r.cur) + ' ' + Rites.rite(p).ticket].filter(Boolean).join(' + ') + ' added'); showWishwell();
-}
-function wellGoal(at) { const n = Wishwell.claimGoal(S, at); if (!n) return; save(); toast(fmt(n) + ' ' + Rites.rite(Rites.period() + 1).ticket + ' added'); showWishwell(); }
-function wellTask(id) { const n = Wishwell.claimTask(S, id); if (!n) return; save(); toast('+' + n + ' Wish Coins'); showWishwell(); }
-function wellRules() {
-  const at = (id, c, r, n, w = 60, h = 60) => `<span style="display:block;width:${w}px;height:${h}px;background:url('${artPath(id)}') ${c > 1 ? (n % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(n / c) / (r - 1) * 100 : 0}% / ${c * 100}% ${r * 100}% no-repeat"></span>`;
-  howPop('Wishwell', [
-    [at('comp-rites-icons', 4, 4, 0), 'Pull in Star Rites', 'Pull goals pay next rite\'s tickets.'],
-    [howPic('wishwell-bg', 'cover'), 'Claim at the well', 'Missed goals wait for the next rite.'],
-    [howPic('wishwell-coin'), 'Wish Coins', 'One a pull, for the Fox’s Wishes.']],
-    `Goals at ${Wishwell.goals.map(m => m.at).join(' / ')} pulls.`);
-}
+function wellSound() { if (typeof WowAudio !== 'undefined') WowAudio.sfx('reward'); showWishwell(); }
+function wellClaim() { const r = Wishwell.claimAll(S); if (!r.next && !r.cur) return; save(); wellSound(); }
+function wellLeft() { wellClaim(); }
+function wellGoal(at) { if (!Wishwell.claimGoal(S, at)) return; save(); wellSound(); }
+function wellTask(id) { if (!Wishwell.claimTask(S, id)) return; save(); wellSound(); }
+function wellTasksAll() { let n = 0; for (const t of Wishwell.tasks) n += Wishwell.claimTask(S, t.id); if (!n) return; save(); wellSound(); }
