@@ -297,6 +297,6 @@ function unlockChips() {
     if (!u || b.querySelector(':scope>.ul-chip')) continue;
     b.classList.add('ul-locked');
     b.querySelectorAll(':scope>.city-notice,:scope>i:not(.ul-chip),:scope .city-glyph>.city-notice').forEach(x => x.remove());
-    b.insertAdjacentHTML('beforeend', `<i class="ul-chip" aria-hidden="true">${wico('lock')}${Unlocks.chip(u)}</i>`);
+    b.insertAdjacentHTML('beforeend', `<i class="ul-chip" aria-hidden="true">${wico('lock')}${b.closest('.wing-bar') ? Unlocks.chip(u).replace('Lv.', '') : Unlocks.chip(u)}</i>`);
   }
 }
