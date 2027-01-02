@@ -152,7 +152,7 @@ function paSkillIcon(i) { return `<i class="wg-sk" style="background-image:url('
 function paPetSrc() { const id = WonderGear.petTeam(S)[0] || 'd0'; return artPath(typeof petArtId === 'function' ? petArtId(id) : id); }
 // the shown aura under each home pet (nothing on a save that never opened the room, nothing when hidden)
 function petAuraHome() { const v = AuraRoom.data(S); if (!S.paura || v.hide) return ''; return `<img class="pa-home" src="${paArt(AuraRoom.look(S))}" alt="" aria-hidden="true">`; }
-const paO = () => grmOf({ id: 'aura', title: 'Pawlight', R: AuraRoom, tab: paTab, sel: paSel, pick: id => { paSel = id; }, show: 'showAuraRoom', tv: 'paTab', sv: 'paSel', back: 'auraBack()', f: { up: 'paUpgrade', asc: 'paAscend', wear: 'paWear', card: 'paSoul', feed: 'paFeed', skill: 'paSkill' }, art: paArt, icon: paSkillIcon, stat: paStat, val: paVal, dun: 'aura', mid: id => `<div class="grm-ring"><img src="${paArt(id)}" alt=""><img class="on" src="${paPetSrc()}" alt=""></div>`,
+const paO = () => grmOf({ id: 'aura', title: 'Pawlight', R: AuraRoom, tab: paTab, sel: paSel, pick: id => { paSel = id; }, show: 'showAuraRoom', tv: 'paTab', sv: 'paSel', back: 'auraBack()', f: { up: 'paUpgrade', asc: 'paAscend', wear: 'paWear', card: 'paSoul', feed: 'paFeed', skill: 'paSkill' }, art: paArt, icon: paSkillIcon, stat: paStat, val: paVal, dun: 'aura', 
   hide: [AuraRoom.data(S).hide, `paHide(${!AuraRoom.data(S).hide})`], get: m => m.rar === 'SSR' ? null : ['Star Rites', "go('rites')"], bar: skinBar('aura') });
 function showAuraRoom() { AuraRoom.state(S); grmShow(paO()); }
 function paUpgrade() { grmUp(paO()); }
